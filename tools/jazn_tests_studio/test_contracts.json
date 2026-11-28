@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.41",
-  "active_definition_count": 3868,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.42",
+  "active_definition_count": 3870,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72155,13 +72155,13 @@
       "path": "tests/test_stage05_f01_owner_loopback_transport.py",
       "name": "test_verified_mcp_context_reaches_daemon_and_does_not_bleed",
       "purpose": "Verified mcp context reaches daemon and does not bleed",
-      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
         "mcp"
       ],
       "markers": [],
-      "assertion_count": 8,
+      "assertion_count": 10,
       "expected_exceptions": [
         "GatewayError"
       ],
@@ -72197,7 +72197,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 110
+      "line": 113
     },
     "tests/test_stage05_f01_owner_loopback_transport.py::test_ownerless_or_foreign_transport_cannot_poll_or_ack_owned_turn": {
       "path": "tests/test_stage05_f01_owner_loopback_transport.py",
@@ -72220,7 +72220,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 131
+      "line": 134
     },
     "tests/test_stage05_f01_owner_loopback_transport.py::test_owner_check_survives_daemon_restart": {
       "path": "tests/test_stage05_f01_owner_loopback_transport.py",
@@ -72241,7 +72241,53 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 155
+      "line": 158
+    },
+    "tests/test_stage05_f01_owner_loopback_transport.py::test_mcp_pin_refused_over_real_http_without_admission": {
+      "path": "tests/test_stage05_f01_owner_loopback_transport.py",
+      "name": "test_mcp_pin_refused_over_real_http_without_admission",
+      "purpose": "Mcp pin refused over real http without admission",
+      "expected": "Pytest completes this contract cleanly and all 12 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "mcp"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 12,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.admission_owner_context",
+        "latka_jazn.mcp.server"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 185
+    },
+    "tests/test_stage05_f01_owner_loopback_transport.py::test_old_instance_pin_cannot_admit_on_replacement_over_real_http": {
+      "path": "tests/test_stage05_f01_owner_loopback_transport.py",
+      "name": "test_old_instance_pin_cannot_admit_on_replacement_over_real_http",
+      "purpose": "Old instance pin cannot admit on replacement over real http",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.admission_owner_context",
+        "latka_jazn.mcp.server"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 217
     },
     "tests/test_stage05_f01_private_context_boundary.py::test_private_context_policy_never_claims_or_rewrites_data": {
       "path": "tests/test_stage05_f01_private_context_boundary.py",
