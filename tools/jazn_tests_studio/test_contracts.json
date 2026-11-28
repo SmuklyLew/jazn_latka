@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.35",
-  "active_definition_count": 3846,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.36",
+  "active_definition_count": 3850,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -27386,6 +27386,68 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 108
+    },
+    "tests/test_jazn_monitor.py::test_monitor_does_not_follow_redirect_to_unlisted_path": {
+      "path": "tests/test_jazn_monitor.py",
+      "name": "test_monitor_does_not_follow_redirect_to_unlisted_path",
+      "purpose": "Monitor does not follow redirect to unlisted path",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 166
+    },
+    "tests/test_jazn_monitor.py::test_monitor_does_not_follow_redirect_to_another_port": {
+      "path": "tests/test_jazn_monitor.py",
+      "name": "test_monitor_does_not_follow_redirect_to_another_port",
+      "purpose": "Monitor does not follow redirect to another port",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 172
+    },
+    "tests/test_jazn_monitor.py::test_monitor_direct_json_still_works": {
+      "path": "tests/test_jazn_monitor.py",
+      "name": "test_monitor_direct_json_still_works",
+      "purpose": "Monitor direct json still works",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 180
+    },
+    "tests/test_jazn_monitor.py::test_monitor_truncated_http_is_unverified": {
+      "path": "tests/test_jazn_monitor.py",
+      "name": "test_monitor_truncated_http_is_unverified",
+      "purpose": "Monitor truncated http is unverified",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 186
     },
     "tests/test_jazn_monitor_app_identity.py::test_linux_sets_qt_identity_without_calling_windows_shell": {
       "path": "tests/test_jazn_monitor_app_identity.py",
