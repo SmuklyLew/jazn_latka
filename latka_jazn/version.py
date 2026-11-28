@@ -327,7 +327,8 @@ from typing import Any
 # v127.30.10.35 Stage 05: reject contradictory host executor evidence.
 # v127.30.10.36 Stage 05: keep monitor HTTP evidence at the selected loopback endpoint.
 # v127.30.10.37 Stage 05: isolated runtime performance baseline and packaged regression tests.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.37"
+# v127.30.10.38 Stage 05: preserve benchmark CSV schema under strict type checking.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.38"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

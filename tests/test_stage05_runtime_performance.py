@@ -291,9 +291,37 @@ def _write_evidence(output: Path, report: dict[str, Any]) -> None:
         names = ("phase", "elapsed_seconds", "tree_membership_stable", "tree_cpu_percent_one_core",
                  "tree_read_bytes_per_second", "tree_write_bytes_per_second",
                  "tree_read_operations_per_second", "tree_write_operations_per_second")
-        writer = csv.DictWriter(stream, fieldnames=names, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(intervals)
+        # Explicit ordered projection: preserve the CSV schema and empty cells
+        # for unavailable counters without narrowing Mapping keys to literals.
+        writer = csv.writer(stream)
+        writer.writerow(names)
+        writer.writerows([row.get(name) for name in names] for row in intervals)
+
+
+
+def test_performance_csv_preserves_column_order_and_unknown_counters(tmp_path: Path) -> None:
+    samples = [
+        {**_fixture_sample(10), "observed_tree_rss_bytes": 1024, "heartbeat_at_utc": None},
+        {**_fixture_sample(12, cpu=2.0, read=None),
+         "observed_tree_rss_bytes": 1024, "heartbeat_at_utc": None},
+    ]
+    for sample in samples:
+        for process in sample["processes"].values():
+            process.update({"create_time": 1.0, "rss_bytes": 1024, "threads": 1})
+    report: dict[str, Any] = {"samples": samples}
+    _write_evidence(tmp_path, report)
+    with (tmp_path / "intervals.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.reader(stream))
+    assert rows == [
+        ["phase", "elapsed_seconds", "tree_membership_stable", "tree_cpu_percent_one_core",
+         "tree_read_bytes_per_second", "tree_write_bytes_per_second",
+         "tree_read_operations_per_second", "tree_write_operations_per_second"],
+        ["test", "2", "True", "50.0", "", "0.0", "0.0", "0.0"],
+    ]
+    persisted = json.loads((tmp_path / "runtime-performance.json").read_text(encoding="utf-8"))
+    assert persisted["intervals"][0]["tree_read_bytes_per_second"] is None
+    assert persisted["intervals"][0]["tree_write_bytes_per_second"] == 0.0
+    assert persisted["intervals"][0]["tree_cpu_percent_one_core"] == 50.0
 
 
 @pytest.mark.skipif(os.environ.get("JAZN_RUN_PERFORMANCE") != "1",
