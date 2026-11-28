@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.39",
-  "active_definition_count": 3858,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.40",
+  "active_definition_count": 3863,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -71774,6 +71774,111 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 114
+    },
+    "tests/test_stage05_f01_exclusive_submission.py::test_only_one_process_gets_submission_right": {
+      "path": "tests/test_stage05_f01_exclusive_submission.py",
+      "name": "test_only_one_process_gets_submission_right",
+      "purpose": "Only one process gets submission right",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.runtime.idempotency",
+        "latka_jazn.runtime.operation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 38
+    },
+    "tests/test_stage05_f01_exclusive_submission.py::test_two_gateway_instances_only_post_once": {
+      "path": "tests/test_stage05_f01_exclusive_submission.py",
+      "name": "test_two_gateway_instances_only_post_once",
+      "purpose": "Two gateway instances only post once",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "security",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.runtime.idempotency",
+        "latka_jazn.runtime.operation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 78
+    },
+    "tests/test_stage05_f01_exclusive_submission.py::test_reopen_after_reservation_without_post_never_resends": {
+      "path": "tests/test_stage05_f01_exclusive_submission.py",
+      "name": "test_reopen_after_reservation_without_post_never_resends",
+      "purpose": "Reopen after reservation without post never resends",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "GatewayError",
+        "OperationConflictError"
+      ],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.runtime.idempotency",
+        "latka_jazn.runtime.operation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 120
+    },
+    "tests/test_stage05_f01_exclusive_submission.py::test_terminal_cache_is_immutable_across_reopen": {
+      "path": "tests/test_stage05_f01_exclusive_submission.py",
+      "name": "test_terminal_cache_is_immutable_across_reopen",
+      "purpose": "Terminal cache is immutable across reopen",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [
+        "KeyError",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.runtime.idempotency",
+        "latka_jazn.runtime.operation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 159
+    },
+    "tests/test_stage05_f01_exclusive_submission.py::test_two_cache_finalizers_cannot_replace_the_winner": {
+      "path": "tests/test_stage05_f01_exclusive_submission.py",
+      "name": "test_two_cache_finalizers_cannot_replace_the_winner",
+      "purpose": "Two cache finalizers cannot replace the winner",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.runtime.idempotency",
+        "latka_jazn.runtime.operation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 182
     },
     "tests/test_stage05_f01_idempotency_identity_binding.py::test_durable_claim_conflicts_on_any_immutable_binding": {
       "path": "tests/test_stage05_f01_idempotency_identity_binding.py",
