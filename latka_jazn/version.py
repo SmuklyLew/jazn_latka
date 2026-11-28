@@ -330,7 +330,8 @@ from typing import Any
 # v127.30.10.38 Stage 05: preserve benchmark CSV schema under strict type checking.
 # v127.30.10.39 Stage 05 F01: bind durable MCP cache claims to immutable request identity.
 # v127.30.10.40 Stage 05 F01: exclusive gateway submission and immutable terminal MCP cache.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.40"
+# v127.30.10.41 Stage 05 F01: pin MCP admission to verified daemon instance.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.41"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

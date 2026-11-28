@@ -91,7 +91,7 @@ def test_two_gateway_instances_only_post_once(
         calls.append(method)
         if method == "POST":
             assert path == "/chat"
-            assert payload == _PAYLOAD
+            assert payload == {**_PAYLOAD, "expected_daemon_instance_id": "synthetic-instance"}
             record = OperationRegistry(root).get(_REQUEST)
             assert record is not None and record.state == "submitted" and record.attempt_count == 1
             assert polled.wait(timeout=30)
@@ -99,13 +99,15 @@ def test_two_gateway_instances_only_post_once(
             assert method == "GET" and path.startswith("/chat-result?")
             assert payload is None
             polled.set()
-        return {"accepted": True, "done": False, "status": "running", "request_id": _REQUEST}
+        return {"accepted": True, "done": False, "status": "running", "request_id": _REQUEST,
+                "daemon_instance_id": "synthetic-instance"}
 
     def invoke(gateway: SecureHostRuntimeGateway) -> dict[str, Any]:
         start.wait(timeout=30)
         return gateway.chat("synthetic input", request_id=_REQUEST)
 
     for gateway in gateways:
+        monkeypatch.setattr(gateway, "_verified_submission_instance", lambda: "synthetic-instance")
         monkeypatch.setattr(gateway, "_http_json", transport)
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = [pool.submit(invoke, gateway) for gateway in gateways]

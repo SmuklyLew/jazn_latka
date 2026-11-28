@@ -61,6 +61,7 @@ def test_secure_mcp_gateway_transport_timeout_becomes_poll_same_request(
     def fail_http(*_args: object, **_kwargs: object) -> dict[str, Any]:
         raise GatewayError("daemon_unavailable:TransportTimeoutError")
 
+    monkeypatch.setattr(gateway, "_verified_submission_instance", lambda: "synthetic-instance")
     monkeypatch.setattr(gateway, "_http_json", fail_http)
     result = gateway.chat(
         "Spoko. A co pamiętasz?",
@@ -104,8 +105,10 @@ def test_secure_mcp_gateway_pending_ack_is_poll_not_new_turn(
             "done": False,
             "job_status": "running",
             "request_id": "mcp-request-pending",
+            "daemon_instance_id": "synthetic-instance",
         }
 
+    monkeypatch.setattr(gateway, "_verified_submission_instance", lambda: "synthetic-instance")
     monkeypatch.setattr(gateway, "_http_json", pending_http)
     result = gateway.chat(
         "Dokończ tę samą turę.",
@@ -114,6 +117,7 @@ def test_secure_mcp_gateway_pending_ack_is_poll_not_new_turn(
     )
 
     assert observed["payload"]["request_id"] == "mcp-request-pending"
+    assert observed["payload"]["expected_daemon_instance_id"] == "synthetic-instance"
     assert result["chatgpt_host_presentation"]["action"] == "poll_runtime"
     assert result["chatgpt_host_presentation"]["daemon_request_id"] == "mcp-request-pending"
 

@@ -18,6 +18,7 @@ from latka_jazn.core.runtime_daemon import (
     _DenyDaemonRedirect,
     normalize_daemon_request_id,
     read_daemon_auth_token,
+    validate_expected_daemon_instance,
 )
 from latka_jazn.core.runtime_root import find_runtime_root, workspace_runtime_path
 from latka_jazn.runtime.capability_matrix import build_capability_matrix
@@ -32,7 +33,7 @@ from latka_jazn.runtime.resilience import (
     RetryPolicy,
     TransportSupervisor,
 )
-from latka_jazn.version import schema_version
+from latka_jazn.version import PACKAGE_VERSION_FULL, schema_version
 
 SCHEMA_VERSION = schema_version("secure_host_runtime_gateway")
 
@@ -279,6 +280,14 @@ class SecureHostRuntimeGateway:
         target = parse.urlsplit(url)
         owner = current_admission_owner()
         open_url = request.urlopen
+        # Pinning is meaningful only on the exact loopback endpoint. Never
+        # forward a chat POST or a result probe through a redirect/proxy.
+        pinned_chat_transport = target.path in {"/chat", "/chat-result", "/ready"}
+        if pinned_chat_transport:
+            if (target.scheme != "http" or target.hostname not in {"127.0.0.1", "::1", "localhost"}
+                    or target.username is not None or target.password is not None):
+                raise GatewayError("daemon_chat_endpoint_invalid")
+            open_url = request.build_opener(request.ProxyHandler({}), _DenyDaemonRedirect()).open
         if owner is not None and is_admission_owner_endpoint(target.path):
             if (target.scheme != "http" or target.hostname not in {"127.0.0.1", "::1", "localhost"}
                     or target.username is not None or target.password is not None):
@@ -360,6 +369,74 @@ class SecureHostRuntimeGateway:
             }
         return base
 
+    def _verified_submission_instance(self) -> str:
+        """Obtain fresh canonical identity and readiness before a new POST."""
+        from latka_jazn.config import JaznConfig
+        from latka_jazn.core.daemon_autostart import status_allows_runtime_turn
+        from latka_jazn.core.runtime_daemon import status_daemon
+
+        try:
+            endpoint = parse.urlsplit(self.config.daemon_url)
+            host, port = endpoint.hostname, endpoint.port
+            if (endpoint.scheme != "http" or host not in {"127.0.0.1", "localhost", "::1"}
+                    or port is None or not 1 <= port <= 65535 or endpoint.username is not None
+                    or endpoint.password is not None or endpoint.path not in {"", "/"}
+                    or endpoint.query or endpoint.fragment):
+                raise GatewayError("daemon_chat_endpoint_invalid")
+            status = status_daemon(JaznConfig(root=self.runtime_root), host=host, port=port)
+            instance = validate_expected_daemon_instance(status.get("daemon_instance_id"))
+            root = status.get("active_root")
+            ping = status.get("ping")
+            if not (
+                status_allows_runtime_turn(status)
+                and status.get("endpoint_identity_matches") is True
+                and status.get("endpoint_instance_matches") is True
+                and status.get("heartbeat_fresh") is True
+                and status.get("package_integrity_verified") is True
+                and status.get("source_provenance_verified") is True
+                and status.get("runtime_version") == PACKAGE_VERSION_FULL
+                and isinstance(root, str) and root
+                and Path(root).resolve() == self.runtime_root.resolve()
+                and isinstance(ping, dict)
+                and ping.get("runtime_version") == PACKAGE_VERSION_FULL
+            ):
+                raise GatewayError("daemon_submission_identity_unverified")
+            ready = self._http_json("GET", "/ready", retry_safe=True)
+            ready_root = ready.get("active_root")
+            if not (
+                ready.get("daemon_instance_id") == instance
+                and ready.get("runtime_version") == PACKAGE_VERSION_FULL
+                and ready.get("readiness_ok") is True
+                and ready.get("liveness_ok") is True
+                and ready.get("heartbeat_fresh") is True
+                and ready.get("runtime_write_ready") is True
+                and isinstance(ready_root, str) and ready_root
+                and Path(ready_root).resolve() == self.runtime_root.resolve()
+            ):
+                raise GatewayError("daemon_submission_readiness_unverified")
+            return instance
+        except GatewayError:
+            raise
+        except (OSError, RuntimeError, TypeError, ValueError) as exc:
+            raise GatewayError("daemon_submission_identity_unverified") from exc
+
+    @staticmethod
+    def _require_job_binding(
+        value: dict[str, Any], *, request_id: str, instance: str, error_code: str,
+    ) -> None:
+        # /chat may return a completed result with a daemon_job envelope;
+        # /chat-result returns the envelope directly. Never invent absent IDs.
+        nested = value.get("daemon_job")
+        job = nested if isinstance(nested, dict) else value
+        if not (
+            job.get("accepted") is True
+            and job.get("request_id") == request_id
+            and job.get("daemon_instance_id") == instance
+            and ("request_id" not in value or value.get("request_id") == request_id)
+            and ("daemon_instance_id" not in value or value.get("daemon_instance_id") == instance)
+        ):
+            raise GatewayError(error_code)
+
     def _resume_existing_operation(self, request_id: str) -> dict[str, Any]:
         try:
             value = self.result(request_id)
@@ -410,29 +487,40 @@ class SecureHostRuntimeGateway:
         if session_id:
             payload["session_id"] = session_id
 
+        identity_payload = {
+            **payload,
+            **({"admission_owner_sha256": owner} if (owner := current_admission_owner()) is not None else {}),
+        }
         try:
+            if self.operations.get(daemon_request_id) is not None:
+                # A known request is never rebound to a freshly observed daemon.
+                # Preserve the .40 payload/owner conflict check before polling.
+                self.operations.claim(operation_id=daemon_request_id, operation_kind="chat_turn",
+                                      payload=identity_payload)
+                return self._resume_existing_operation(daemon_request_id)
+            instance = self._verified_submission_instance()
             may_submit = self.operations.reserve_submission(
                 operation_id=daemon_request_id,
                 operation_kind="chat_turn",
-                payload={
-                    **payload,
-                    **({"admission_owner_sha256": owner} if (owner := current_admission_owner()) is not None else {}),
-                },
-                relation={"session_id": str(session_id or "")},
+                payload=identity_payload,
+                relation={"session_id": str(session_id or ""), "daemon_instance_id": instance},
             )
         except OperationConflictError as exc:
             raise GatewayError(str(exc)) from exc
 
         if not may_submit:
             return self._resume_existing_operation(daemon_request_id)
+        payload["expected_daemon_instance_id"] = instance
 
         # The registry has already persisted the exclusive submission boundary.
         # Never acquire a second right to POST after an ambiguous outcome.
         try:
             value = self._http_json("POST", "/chat", payload, retry_safe=False)
+            self._require_job_binding(value, request_id=daemon_request_id, instance=instance,
+                                      error_code="daemon_submit_authority_unverified")
         except GatewayError as exc:
             reason = str(exc)
-            if not reason.startswith("daemon_unavailable:"):
+            if not reason.startswith("daemon_unavailable:") and reason != "daemon_submit_authority_unverified":
                 self.operations.transition(
                     daemon_request_id,
                     "failed",
@@ -450,7 +538,9 @@ class SecureHostRuntimeGateway:
                 "ok": False,
                 "accepted": None,
                 "done": False,
-                "error_code": "daemon_chat_submit_outcome_unknown",
+                "error_code": ("daemon_submit_authority_unverified"
+                               if reason == "daemon_submit_authority_unverified"
+                               else "daemon_chat_submit_outcome_unknown"),
                 "request_id": daemon_request_id,
                 "submit_outcome_authoritative": False,
                 "safe_recovery": "poll_same_request_id_before_any_retry",
@@ -484,6 +574,10 @@ class SecureHostRuntimeGateway:
         value = self._http_json("GET", f"/chat-result?{query}", retry_safe=True)
         record = self.operations.get(normalized)
         if record is not None:
+            instance = (record.relation or {}).get("daemon_instance_id")
+            if instance is not None:
+                self._require_job_binding(value, request_id=normalized, instance=instance,
+                                          error_code="daemon_poll_authority_unverified")
             state, result_status = _operation_state(value)
             try:
                 self.operations.transition(

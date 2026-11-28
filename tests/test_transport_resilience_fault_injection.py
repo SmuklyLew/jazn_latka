@@ -182,6 +182,7 @@ def test_gateway_timeout_records_unknown_outcome_and_second_call_only_polls(
         methods.append(method)
         raise GatewayError("daemon_unavailable:TimeoutError")
 
+    monkeypatch.setattr(gateway, "_verified_submission_instance", lambda: "synthetic-instance")
     monkeypatch.setattr(gateway, "_http_json_once", first)
     response = gateway.chat("hello", session_id="s", request_id=request_id)
     assert response["chatgpt_host_presentation"]["action"] == "poll_runtime"
@@ -192,7 +193,8 @@ def test_gateway_timeout_records_unknown_outcome_and_second_call_only_polls(
         methods.append(method)
         assert method == "GET"
         assert "/chat-result?" in path
-        return {"accepted": True, "done": False, "status": "running", "request_id": request_id}
+        return {"accepted": True, "done": False, "status": "running", "request_id": request_id,
+                "daemon_instance_id": "synthetic-instance"}
 
     monkeypatch.setattr(gateway, "_http_json_once", resumed)
     second = gateway.chat("hello", session_id="s", request_id=request_id)

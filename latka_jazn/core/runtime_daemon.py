@@ -4514,6 +4514,12 @@ class JaznDaemonHandler(BaseHTTPRequestHandler):
         if isinstance(payload, dict) and payload.get("__daemon_error__"):
             error_code = str(payload.get("__daemon_error__"))
             return None, False, {"ok": False, "error_code": error_code, **payload}
+        if (isinstance(payload, dict) and payload.get("client") == "secure_mcp_gateway"
+                and "expected_daemon_instance_id" not in payload):
+            return None, False, {"ok": False, "accepted": False,
+                                 "error_code": "daemon_instance_pin_required",
+                                 "request_id": payload.get("request_id"),
+                                 "must_not_resubmit_user_message": True}
         if isinstance(payload, dict) and "expected_daemon_instance_id" in payload:
             try:
                 expected = validate_expected_daemon_instance(payload["expected_daemon_instance_id"])

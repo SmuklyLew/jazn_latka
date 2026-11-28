@@ -190,6 +190,10 @@ class OperationRegistry:
             )
             if current.state != "registered" or current.attempt_count != 0:
                 return False
+            pin = (relation or {}).get("daemon_instance_id")
+            if pin is not None and (current.relation or {}).get("daemon_instance_id") != pin:
+                # Never upgrade/rebind an old registered record to a new daemon.
+                return False
             self.transition(operation_id, "submitted", increment_attempt=True)
             return True
 
@@ -227,6 +231,9 @@ class OperationRegistry:
                 current.result_status = str(result_status)[:128]
             if relation:
                 merged = dict(current.relation or {})
+                if (current.operation_kind == "chat_turn" and "daemon_instance_id" in relation
+                        and relation["daemon_instance_id"] != merged.get("daemon_instance_id")):
+                    raise OperationConflictError("operation_daemon_instance_immutable")
                 merged.update({str(key): str(value) for key, value in relation.items()})
                 current.relation = merged
             return self._write(current)
