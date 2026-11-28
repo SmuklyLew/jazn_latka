@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.42",
-  "active_definition_count": 3870,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.43",
+  "active_definition_count": 3873,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -71879,6 +71879,62 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 184
+    },
+    "tests/test_stage05_f01_executor_pickup_authority.py::test_failed_durable_pickup_never_enters_session_and_never_replays": {
+      "path": "tests/test_stage05_f01_executor_pickup_authority.py",
+      "name": "test_failed_durable_pickup_never_enters_session_and_never_replays",
+      "purpose": "Failed durable pickup never enters session and never replays",
+      "expected": "Pytest completes this contract cleanly and all 26 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 26,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 58
+    },
+    "tests/test_stage05_f01_executor_pickup_authority.py::test_duplicate_pickup_cannot_replace_durable_executor_identity": {
+      "path": "tests/test_stage05_f01_executor_pickup_authority.py",
+      "name": "test_duplicate_pickup_cannot_replace_durable_executor_identity",
+      "purpose": "Duplicate pickup cannot replace durable executor identity",
+      "expected": "Pytest completes this contract cleanly and all 16 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 16,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 114
+    },
+    "tests/test_stage05_f01_executor_pickup_authority.py::test_unregistered_job_has_no_pickup_authority": {
+      "path": "tests/test_stage05_f01_executor_pickup_authority.py",
+      "name": "test_unregistered_job_has_no_pickup_authority",
+      "purpose": "Unregistered job has no pickup authority",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 157
     },
     "tests/test_stage05_f01_idempotency_identity_binding.py::test_durable_claim_conflicts_on_any_immutable_binding": {
       "path": "tests/test_stage05_f01_idempotency_identity_binding.py",
