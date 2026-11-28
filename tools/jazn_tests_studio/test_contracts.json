@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.38",
-  "active_definition_count": 3856,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.39",
+  "active_definition_count": 3858,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -71774,6 +71774,48 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 114
+    },
+    "tests/test_stage05_f01_idempotency_identity_binding.py::test_durable_claim_conflicts_on_any_immutable_binding": {
+      "path": "tests/test_stage05_f01_idempotency_identity_binding.py",
+      "name": "test_durable_claim_conflicts_on_any_immutable_binding",
+      "purpose": "Durable claim conflicts on any immutable binding",
+      "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 11,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.mcp.server_legacy_v76",
+        "latka_jazn.runtime.idempotency"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 28
+    },
+    "tests/test_stage05_f01_idempotency_identity_binding.py::test_private_mcp_explicit_key_cannot_replay_another_request": {
+      "path": "tests/test_stage05_f01_idempotency_identity_binding.py",
+      "name": "test_private_mcp_explicit_key_cannot_replay_another_request",
+      "purpose": "Private mcp explicit key cannot replay another request",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "mcp"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 10,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.mcp.server_legacy_v76",
+        "latka_jazn.runtime.idempotency"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 59
     },
     "tests/test_stage05_f01_identity_witness.py::test_witness_blocks_valid_json_identity_loss_after_restart": {
       "path": "tests/test_stage05_f01_identity_witness.py",
