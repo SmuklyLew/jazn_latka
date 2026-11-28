@@ -333,7 +333,8 @@ from typing import Any
 # v127.30.10.41 Stage 05 F01: pin MCP admission to verified daemon instance.
 # v127.30.10.42 Stage 05 F01-C: align real loopback owner regression with instance pin.
 # v127.30.10.43 Stage 05 F01-D: require durable exclusive executor pickup before session access.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.43"
+# v127.30.10.44 Stage 05 F01-D: align worker resilience regression with durable pickup and no replay.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.44"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

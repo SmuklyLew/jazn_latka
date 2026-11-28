@@ -207,11 +207,19 @@ def test_marker_failure_does_not_destroy_completed_job(tmp_path: Path) -> None:
         server.server_close()
 
 
-def test_recovery_persist_failure_does_not_kill_worker(tmp_path: Path) -> None:
+def test_recovery_persist_failure_does_not_kill_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     server = _server(tmp_path)
     server.write_marker = lambda **_kwargs: {"manifest_current_sha256": None}  # type: ignore[method-assign]
     persist_admission = server._persist_chat_jobs_locked_unsafe
     calls = 0
+    session_accesses = []
+    original_get_session = server.get_session
+
+    def observe_session(*args, **kwargs):
+        session_accesses.append(True)
+        return original_get_session(*args, **kwargs)
 
     def fail_after_durable_admission() -> None:
         nonlocal calls
@@ -221,7 +229,8 @@ def test_recovery_persist_failure_does_not_kill_worker(tmp_path: Path) -> None:
             return
         raise OSError("recovery unavailable after admission")
 
-    server._persist_chat_jobs_locked_unsafe = fail_after_durable_admission  # type: ignore[method-assign]
+    monkeypatch.setattr(server, "get_session", observe_session)
+    monkeypatch.setattr(server, "_persist_chat_jobs_locked_unsafe", fail_after_durable_admission)
     try:
         job, created, error = server.submit_chat_job(
             user_text="hej",
@@ -233,10 +242,106 @@ def test_recovery_persist_failure_does_not_kill_worker(tmp_path: Path) -> None:
         )
         assert created is True and error is None and job is not None
         assert job.done_event.wait(2.0)
-        assert job.status == "completed"
+        # Admission survives, but failed durable execution authority must
+        # prevent session access, inference and replay, not kill the worker.
+        assert job.status == "failed"
+        assert job.result is not None
+        assert job.result["error_code"] == "daemon_chat_execution_authority_persist_failed"
+        assert job.result["execution_started"] is False
+        assert job.result["must_not_replay"] is True
+        assert job.result["must_not_resubmit_user_message"] is True
+        assert job.result["automatic_replay_performed"] is False
+        assert job.started_at_utc is None
+        assert session_accesses == []
+        assert job.turn_context is not None and job.turn_context.cancelled
         summary = server.chat_job_summary()
         assert summary["worker_alive"] is True
         assert server.state.recovery_persist_failure_count >= 1
+        assert server.state.chat_job_pending_count == 0
+        assert server.state.chat_job_failed_count == 1
+    finally:
+        server.close_sessions()
+        server.server_close()
+
+
+def test_worker_recovers_after_persist_failure_without_replaying_denied_turn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    server = _server(tmp_path)
+    monkeypatch.setattr(server, "write_marker", lambda **_kwargs: {"manifest_current_sha256": None})
+    persist = server._persist_chat_jobs_locked_unsafe
+    original_process = _Session.process_user_text
+    executed: list[str] = []
+    calls = 0
+
+    def observe_execution(self: _Session, user_text: str, **kwargs) -> dict:
+        executed.append(user_text)
+        return original_process(self, user_text, **kwargs)
+
+    def fail_after_admission() -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            persist()
+            return
+        raise OSError("synthetic execution authority storage outage")
+
+    def submit(request_id: str, text: str):
+        return server.submit_chat_job(
+            user_text=text, input_field="test", session_id="recovery-session",
+            no_carryover=False, client="test", request_id=request_id,
+        )
+
+    monkeypatch.setattr(_Session, "process_user_text", observe_execution)
+    try:
+        with monkeypatch.context() as fault:
+            fault.setattr(server, "_persist_chat_jobs_locked_unsafe", fail_after_admission)
+            denied, created, error = submit("denied-r", "synthetic denied")
+            assert denied is not None and created and error is None
+            assert denied.done_event.wait(5.0)
+            assert denied.status == "failed"
+            assert denied.result is not None
+            assert denied.result["error_code"] == "daemon_chat_execution_authority_persist_failed"
+            assert denied.result["execution_started"] is False
+            assert executed == []
+            worker = server._chat_worker_thread
+            generation = server._chat_worker_generation
+            assert worker is not None and worker.is_alive()
+            assert denied.worker_generation == generation
+            denied_result = dict(denied.result)
+        # The scoped fault is gone; do not restart or replace the worker.
+        same, created, error = submit("denied-r", "synthetic denied")
+        assert same is denied and not created and error is None
+        assert same.result == denied_result
+        assert executed == []
+        assert server._chat_queue.empty()
+        fresh, created, error = submit("fresh-r", "synthetic fresh")
+        assert fresh is not None and created and error is None
+        assert fresh.done_event.wait(5.0)
+        assert fresh.status == "completed"
+        assert fresh.result is not None and fresh.result["ok"] is True
+        assert fresh.result["final_visible_text"] == "synthetic fresh"
+        assert executed == ["synthetic fresh"]
+        assert server._chat_worker_thread is worker and worker.is_alive()
+        assert server._chat_worker_generation == generation
+        assert fresh.worker_generation == generation
+        assert server.chat_job_summary()["worker_alive"] is True
+        assert server.state.chat_job_pending_count == 0
+        assert server.state.chat_job_failed_count == 1
+        assert server.state.chat_job_completed_count == 1
+        same, created, error = submit("denied-r", "synthetic denied")
+        assert same is denied and not created and error is None
+        assert same.status == "failed" and same.result == denied_result
+        assert executed == ["synthetic fresh"]
+        assert server._chat_queue.empty()
+        rows = {row["request_id"]: row for row in json.loads(
+            server._chat_state_path.read_text(encoding="utf-8")
+        )["jobs"]}
+        assert rows["denied-r"]["status"] == "failed"
+        assert rows["denied-r"]["result_error_code"] == "daemon_chat_execution_authority_persist_failed"
+        assert rows["fresh-r"]["status"] == "completed"
+        assert rows["fresh-r"]["worker_generation"] == generation
+        assert rows["fresh-r"]["execution_daemon_instance_id"] == server.daemon_instance_id
     finally:
         server.close_sessions()
         server.server_close()
