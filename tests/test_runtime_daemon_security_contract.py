@@ -311,6 +311,7 @@ def test_worker_recovers_after_persist_failure_without_replaying_denied_turn(
             denied_result = dict(denied.result)
         # The scoped fault is gone; do not restart or replace the worker.
         same, created, error = submit("denied-r", "synthetic denied")
+        assert same is not None
         assert same is denied and not created and error is None
         assert same.result == denied_result
         assert executed == []
@@ -330,6 +331,7 @@ def test_worker_recovers_after_persist_failure_without_replaying_denied_turn(
         assert server.state.chat_job_failed_count == 1
         assert server.state.chat_job_completed_count == 1
         same, created, error = submit("denied-r", "synthetic denied")
+        assert same is not None
         assert same is denied and not created and error is None
         assert same.status == "failed" and same.result == denied_result
         assert executed == ["synthetic fresh"]
