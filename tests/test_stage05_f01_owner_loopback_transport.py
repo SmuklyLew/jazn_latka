@@ -80,12 +80,15 @@ def test_verified_mcp_context_reaches_daemon_and_does_not_bleed(
             return gateway._http_json("POST", "/chat-submit", {
                 "message": "synthetic input", "request_id": "owned-r",
                 "session_id": "synthetic-session", "client": "secure_mcp_gateway",
+                "expected_daemon_instance_id": server.daemon_instance_id,
             }, retry_safe=False)
 
         monkeypatch.setattr(mcp, "call_tool", dispatch)
         result = mcp.call_public_authenticated("synthetic", {}, meta={"subject": "bob"},
                                                owner_subject="alice")
         assert result["accepted"] is True
+        assert result["daemon_instance_id"] == server.daemon_instance_id
+        assert result["request_id"] == "owned-r"
         assert AUTHENTICATED_HTTP_OWNER.get() is None
         row = json.loads(server._chat_state_path.read_text(encoding="utf-8"))["jobs"][0]
         assert row["admission_owner_sha256"] == public_owner_digest("alice")
@@ -170,3 +173,68 @@ def test_owner_check_survives_daemon_restart(
         assert status == 200 and recovered["request_id"] == "restart-r"
         assert recovered["accepted"] is True
         assert second._chat_queue.empty()
+
+
+
+@pytest.mark.parametrize("endpoint", ["/chat", "/message", "/chat-submit"])
+@pytest.mark.parametrize("pin_kind,error_code", [
+    ("missing", "daemon_instance_pin_required"),
+    ("foreign", "daemon_instance_mismatch"),
+    ("malformed", "invalid_expected_daemon_instance"),
+])
+def test_mcp_pin_refused_over_real_http_without_admission(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage05_public_context: Any,
+    endpoint: str, pin_kind: str, error_code: str,
+) -> None:
+    stage05_public_context(tmp_path, "alice", None)
+    with _running(tmp_path, monkeypatch) as server:
+        payload: dict[str, Any] = {
+            "message": "synthetic canary", "request_id": "pin-denied",
+            "session_id": "synthetic-session", "client": "secure_mcp_gateway",
+        }
+        if pin_kind == "foreign":
+            payload["expected_daemon_instance_id"] = "foreign-" + server.daemon_instance_id
+        elif pin_kind == "malformed":
+            payload["expected_daemon_instance_id"] = None
+        owner = public_owner_digest("alice")
+        # A wrong pin must be refused even for an authenticated, valid owner.
+        status, response = _call(server, "POST", endpoint, payload, owner=owner)
+        assert status == 400
+        assert response["ok"] is False
+        assert response["accepted"] is False
+        assert response["error_code"] == error_code
+        assert response["must_not_resubmit_user_message"] is True
+        assert "synthetic canary" not in repr(response)
+        assert server._chat_queue.empty()
+        assert not server._chat_state_path.exists()
+        status, observed = _call(server, "GET", "/chat-result/pin-denied", owner=owner)
+        assert status == 404
+        assert observed["error_code"] == "chat_job_not_found"
+        assert server._chat_queue.empty()
+        assert not server._chat_state_path.exists()
+
+
+def test_old_instance_pin_cannot_admit_on_replacement_over_real_http(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage05_public_context: Any,
+) -> None:
+    stage05_public_context(tmp_path, "alice", None)
+    with _running(tmp_path, monkeypatch) as original:
+        old_instance = original.daemon_instance_id
+    with _running(tmp_path, monkeypatch) as replacement:
+        assert replacement.daemon_instance_id != old_instance
+        before = (replacement._chat_state_path.read_bytes()
+                  if replacement._chat_state_path.exists() else None)
+        status, rejected = _call(replacement, "POST", "/chat-submit", {
+            "message": "synthetic stale instance", "request_id": "stale-r",
+            "session_id": "synthetic-session", "client": "secure_mcp_gateway",
+            "expected_daemon_instance_id": old_instance,
+        }, owner=public_owner_digest("alice"))
+        assert status == 400
+        assert rejected["error_code"] == "daemon_instance_mismatch"
+        assert rejected["accepted"] is False
+        assert rejected["must_not_resubmit_user_message"] is True
+        assert rejected["request_id"] == "stale-r"
+        assert replacement._chat_queue.empty()
+        after = (replacement._chat_state_path.read_bytes()
+                 if replacement._chat_state_path.exists() else None)
+        assert after == before
