@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.40",
-  "active_definition_count": 3863,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.41",
+  "active_definition_count": 3868,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -11817,14 +11817,14 @@
       "path": "tests/test_chatgpt_transport_timeout_mcp_idempotency.py",
       "name": "test_secure_mcp_gateway_pending_ack_is_poll_not_new_turn",
       "purpose": "Secure mcp gateway pending ack is poll not new turn",
-      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "security",
       "tags": [
         "mcp",
         "repository"
       ],
       "markers": [],
-      "assertion_count": 3,
+      "assertion_count": 4,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.bridge.secure_host_runtime_gateway",
@@ -11836,7 +11836,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 80
+      "line": 81
     },
     "tests/test_chatgpt_transport_timeout_mcp_idempotency.py::test_memory_recall_pending_transport_is_not_misclassified_as_missing_recall": {
       "path": "tests/test_chatgpt_transport_timeout_mcp_idempotency.py",
@@ -11862,7 +11862,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 121
+      "line": 125
     },
     "tests/test_chatgpt_transport_timeout_mcp_idempotency.py::test_resume_transport_timeout_keeps_existing_daemon_request": {
       "path": "tests/test_chatgpt_transport_timeout_mcp_idempotency.py",
@@ -11887,7 +11887,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 150
+      "line": 154
     },
     "tests/test_chatgpt_transport_timeout_mcp_idempotency.py::test_mcp_jsonrpc_request_identity_is_stable_and_subject_scoped": {
       "path": "tests/test_chatgpt_transport_timeout_mcp_idempotency.py",
@@ -11912,7 +11912,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 170
+      "line": 174
     },
     "tests/test_chatgpt_transport_timeout_mcp_idempotency.py::test_mcp_dispatch_propagates_request_id_to_gateway": {
       "path": "tests/test_chatgpt_transport_timeout_mcp_idempotency.py",
@@ -11937,7 +11937,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 197
+      "line": 201
     },
     "tests/test_chatgpt_transport_timeout_mcp_idempotency.py::test_chatgpt_loader_contract_names_transport_timeout_and_idempotent_resume": {
       "path": "tests/test_chatgpt_transport_timeout_mcp_idempotency.py",
@@ -11962,7 +11962,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 250
+      "line": 254
     },
     "tests/test_chatgpt_turn_ingress_gate_wiring.py::test_existing_host_packet_builder_is_now_a_current_turn_gate": {
       "path": "tests/test_chatgpt_turn_ingress_gate_wiring.py",
@@ -71835,7 +71835,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 120
+      "line": 122
     },
     "tests/test_stage05_f01_exclusive_submission.py::test_terminal_cache_is_immutable_across_reopen": {
       "path": "tests/test_stage05_f01_exclusive_submission.py",
@@ -71859,7 +71859,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 159
+      "line": 161
     },
     "tests/test_stage05_f01_exclusive_submission.py::test_two_cache_finalizers_cannot_replace_the_winner": {
       "path": "tests/test_stage05_f01_exclusive_submission.py",
@@ -71878,7 +71878,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 182
+      "line": 184
     },
     "tests/test_stage05_f01_idempotency_identity_binding.py::test_durable_claim_conflicts_on_any_immutable_binding": {
       "path": "tests/test_stage05_f01_idempotency_identity_binding.py",
@@ -71961,6 +71961,131 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 77
+    },
+    "tests/test_stage05_f01_mcp_daemon_instance_pin.py::test_unverified_status_never_reserves_or_posts": {
+      "path": "tests/test_stage05_f01_mcp_daemon_instance_pin.py",
+      "name": "test_unverified_status_never_reserves_or_posts",
+      "purpose": "Unverified status never reserves or posts",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "mcp"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "GatewayError"
+      ],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.core",
+        "latka_jazn.runtime.operation_registry",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 50
+    },
+    "tests/test_stage05_f01_mcp_daemon_instance_pin.py::test_unverified_readiness_never_posts": {
+      "path": "tests/test_stage05_f01_mcp_daemon_instance_pin.py",
+      "name": "test_unverified_readiness_never_posts",
+      "purpose": "Unverified readiness never posts",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "mcp"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "GatewayError"
+      ],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.core",
+        "latka_jazn.runtime.operation_registry",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 68
+    },
+    "tests/test_stage05_f01_mcp_daemon_instance_pin.py::test_pin_persisted_before_post_and_never_rebound": {
+      "path": "tests/test_stage05_f01_mcp_daemon_instance_pin.py",
+      "name": "test_pin_persisted_before_post_and_never_rebound",
+      "purpose": "Pin persisted before post and never rebound",
+      "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "mcp"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 11,
+      "expected_exceptions": [
+        "GatewayError",
+        "OperationConflictError"
+      ],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.core",
+        "latka_jazn.runtime.operation_registry",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 85
+    },
+    "tests/test_stage05_f01_mcp_daemon_instance_pin.py::test_daemon_rejects_unpinned_or_foreign_mcp_before_admission": {
+      "path": "tests/test_stage05_f01_mcp_daemon_instance_pin.py",
+      "name": "test_daemon_rejects_unpinned_or_foreign_mcp_before_admission",
+      "purpose": "Daemon rejects unpinned or foreign mcp before admission",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "mcp"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.core",
+        "latka_jazn.runtime.operation_registry",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 143
+    },
+    "tests/test_stage05_f01_mcp_daemon_instance_pin.py::test_preexisting_registered_record_cannot_acquire_new_pin": {
+      "path": "tests/test_stage05_f01_mcp_daemon_instance_pin.py",
+      "name": "test_preexisting_registered_record_cannot_acquire_new_pin",
+      "purpose": "Preexisting registered record cannot acquire new pin",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "mcp"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.bridge.secure_host_runtime_gateway",
+        "latka_jazn.core",
+        "latka_jazn.runtime.operation_registry",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 159
     },
     "tests/test_stage05_f01_offline_admission_authority.py::test_offline_owner_proof_is_read_only_and_fails_closed": {
       "path": "tests/test_stage05_f01_offline_admission_authority.py",
@@ -78765,7 +78890,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 217
+      "line": 219
     },
     "tests/test_transport_resilience_fault_injection.py::test_capability_matrix_keeps_system_only_dialogue_ready": {
       "path": "tests/test_transport_resilience_fault_injection.py",
@@ -78786,7 +78911,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 275
+      "line": 277
     },
     "tests/test_turn_atomicity.py::test_input_truth_audit_is_pure_and_does_not_touch_canonical_truth_audits": {
       "path": "tests/test_turn_atomicity.py",
