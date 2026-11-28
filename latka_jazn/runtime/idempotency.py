@@ -85,12 +85,23 @@ class IdempotencyStore:
                 connection.execute("BEGIN IMMEDIATE")
                 try:
                     row = connection.execute(
-                        "SELECT payload_hash, state, result_json FROM idempotency_records WHERE idempotency_key=?",
+                        """SELECT operation, turn_id, trace_id, contract_hash, payload_hash,
+                                  state, result_json
+                           FROM idempotency_records WHERE idempotency_key=?""",
                         (idempotency_key,),
                     ).fetchone()
                     if row is not None:
                         connection.commit()
-                        if row["payload_hash"] != payload_hash_value:
+                        # A caller-supplied key is not authority to substitute a
+                        # different request, operation or contract. The immutable
+                        # identity columns already exist in historical records.
+                        if (
+                            row["operation"] != operation
+                            or row["turn_id"] != turn_id
+                            or row["trace_id"] != trace_id
+                            or row["contract_hash"] != contract_hash
+                            or row["payload_hash"] != payload_hash_value
+                        ):
                             return IdempotencyDecision("conflict", idempotency_key, payload_hash_value)
                         parsed = json.loads(row["result_json"]) if row["result_json"] else None
                         return IdempotencyDecision("replay", idempotency_key, payload_hash_value, parsed)
