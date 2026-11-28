@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.36",
-  "active_definition_count": 3850,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.37",
+  "active_definition_count": 3855,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -75042,6 +75042,132 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 34
+    },
+    "tests/test_stage05_runtime_performance.py::test_performance_delta_uses_elapsed_wall_time_and_counter_difference": {
+      "path": "tests/test_stage05_runtime_performance.py",
+      "name": "test_performance_delta_uses_elapsed_wall_time_and_counter_difference",
+      "purpose": "Performance delta uses elapsed wall time and counter difference",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.tools.release_readiness",
+        "latka_jazn.tools.release_staging",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 87
+    },
+    "tests/test_stage05_runtime_performance.py::test_performance_delta_does_not_invent_complete_cpu": {
+      "path": "tests/test_stage05_runtime_performance.py",
+      "name": "test_performance_delta_does_not_invent_complete_cpu",
+      "purpose": "Performance delta does not invent complete cpu",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository",
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.tools.release_readiness",
+        "latka_jazn.tools.release_staging",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 101
+    },
+    "tests/test_stage05_runtime_performance.py::test_performance_unavailable_io_does_not_hide_measured_cpu": {
+      "path": "tests/test_stage05_runtime_performance.py",
+      "name": "test_performance_unavailable_io_does_not_hide_measured_cpu",
+      "purpose": "Performance unavailable io does not hide measured cpu",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository",
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.tools.release_readiness",
+        "latka_jazn.tools.release_staging",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 106
+    },
+    "tests/test_stage05_runtime_performance.py::test_performance_summary_excludes_unknown_intervals_and_weights_elapsed": {
+      "path": "tests/test_stage05_runtime_performance.py",
+      "name": "test_performance_summary_excludes_unknown_intervals_and_weights_elapsed",
+      "purpose": "Performance summary excludes unknown intervals and weights elapsed",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.tools.release_readiness",
+        "latka_jazn.tools.release_staging",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 255
+    },
+    "tests/test_stage05_runtime_performance.py::test_isolated_runtime_performance_baseline": {
+      "path": "tests/test_stage05_runtime_performance.py",
+      "name": "test_isolated_runtime_performance_baseline",
+      "purpose": "Isolated runtime performance baseline",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository",
+        "runtime"
+      ],
+      "markers": [
+        "skipif"
+      ],
+      "assertion_count": 8,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.tools.release_readiness",
+        "latka_jazn.tools.release_staging",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 301
     },
     "tests/test_stage05_studio_instance_checkpoint.py::test_pinned_studio_final_requires_original_instance": {
       "path": "tests/test_stage05_studio_instance_checkpoint.py",
