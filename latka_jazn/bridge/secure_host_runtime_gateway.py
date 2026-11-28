@@ -411,7 +411,7 @@ class SecureHostRuntimeGateway:
             payload["session_id"] = session_id
 
         try:
-            record = self.operations.claim(
+            may_submit = self.operations.reserve_submission(
                 operation_id=daemon_request_id,
                 operation_kind="chat_turn",
                 payload={
@@ -423,16 +423,11 @@ class SecureHostRuntimeGateway:
         except OperationConflictError as exc:
             raise GatewayError(str(exc)) from exc
 
-        if record.state != "registered":
+        if not may_submit:
             return self._resume_existing_operation(daemon_request_id)
 
-        # Persist the side-effect boundary before opening the socket.  A crash at
-        # any later point is therefore recovered by polling, never by replay.
-        self.operations.transition(
-            daemon_request_id,
-            "submitted",
-            increment_attempt=True,
-        )
+        # The registry has already persisted the exclusive submission boundary.
+        # Never acquire a second right to POST after an ambiguous outcome.
         try:
             value = self._http_json("POST", "/chat", payload, retry_safe=False)
         except GatewayError as exc:

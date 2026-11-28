@@ -135,6 +135,8 @@ class IdempotencyStore:
                 connection.close()
 
     def finalize(self, idempotency_key: str, result: Mapping[str, Any], *, state: str = "completed") -> None:
+        if state not in {"completed", "error"}:
+            raise ValueError("idempotency_invalid_final_state")
         serialized = json.dumps(dict(result), ensure_ascii=False, sort_keys=True)
         now = datetime.now(timezone.utc).isoformat()
         connection = connect_runtime_audit(self.path)
@@ -145,12 +147,21 @@ class IdempotencyStore:
                     """
                     UPDATE idempotency_records
                     SET state=?, result_json=?, updated_at_utc=?
-                    WHERE idempotency_key=?
+                    WHERE idempotency_key=? AND state='claimed' AND result_json IS NULL
                     """,
                     (state, serialized, now, idempotency_key),
                 )
                 if cursor.rowcount != 1:
-                    raise KeyError(f"unknown idempotency key: {idempotency_key}")
+                    row = connection.execute(
+                        "SELECT state, result_json FROM idempotency_records WHERE idempotency_key=?",
+                        (idempotency_key,),
+                    ).fetchone()
+                    if row is None:
+                        raise KeyError(f"unknown idempotency key: {idempotency_key}")
+                    # Repeating the exact terminal write is harmless; a different
+                    # result or state must not replace the first durable outcome.
+                    if row["state"] != state or row["result_json"] != serialized:
+                        raise ValueError("idempotency_terminal_conflict")
         finally:
             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000):
                 connection.close()

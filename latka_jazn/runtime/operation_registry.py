@@ -19,6 +19,7 @@ import os
 import uuid
 
 from latka_jazn.core.runtime_root import workspace_runtime_path
+from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
 from latka_jazn.version import schema_version
 
 SCHEMA_VERSION = schema_version("operation_registry")
@@ -90,6 +91,9 @@ class OperationRegistry:
         self.runtime_root = Path(runtime_root).expanduser().resolve()
         self.root = workspace_runtime_path(self.runtime_root) / "operations"
         self._lock = RLock()
+        # Reuse the canonical cross-process file guard on a dedicated registry
+        # lock target (not a SQLite database). All writers share this target.
+        self._write_lock_target = self.root / ".registry"
 
     def _path(self, operation_id: str) -> Path:
         normalized = str(operation_id or "").strip()
@@ -148,7 +152,7 @@ class OperationRegistry:
     ) -> OperationRecord:
         digest = _payload_digest(payload)
         now = _utc_now()
-        with self._lock:
+        with self._lock, runtime_sqlite_write_guard(self._write_lock_target):
             path = self._path(operation_id)
             current = self._read_path(path)
             if current is not None:
@@ -165,6 +169,30 @@ class OperationRegistry:
                 relation=dict(relation or {}) or None,
             ))
 
+    def reserve_submission(
+        self,
+        *,
+        operation_id: str,
+        operation_kind: str,
+        payload: Mapping[str, Any] | str | bytes,
+        relation: Mapping[str, str] | None = None,
+    ) -> bool:
+        """Grant at most one cooperating caller the right to send the request.
+
+        Registration and the submitted boundary share one cross-process lock.
+        No caller may open the socket until the submitted record is persisted.
+        A crash after that write is ambiguous and can only be polled.
+        """
+        with self._lock, runtime_sqlite_write_guard(self._write_lock_target):
+            current = self.claim(
+                operation_id=operation_id, operation_kind=operation_kind,
+                payload=payload, relation=relation,
+            )
+            if current.state != "registered" or current.attempt_count != 0:
+                return False
+            self.transition(operation_id, "submitted", increment_attempt=True)
+            return True
+
     def transition(
         self,
         operation_id: str,
@@ -179,12 +207,14 @@ class OperationRegistry:
         target = str(state or "").strip()
         if target not in VALID_STATES:
             raise ValueError("invalid_operation_state")
-        with self._lock:
+        with self._lock, runtime_sqlite_write_guard(self._write_lock_target):
             current = self._read_path(self._path(operation_id))
             if current is None:
                 raise KeyError(f"unknown_operation:{operation_id}")
             if current.terminal and target != current.state:
                 raise OperationConflictError("terminal_operation_cannot_transition")
+            if target == "registered" and current.state != "registered":
+                raise OperationConflictError("operation_cannot_return_to_registered")
             current.state = target
             current.updated_at_utc = _utc_now()
             if increment_attempt:
@@ -202,10 +232,11 @@ class OperationRegistry:
             return self._write(current)
 
     def note_attempt(self, operation_id: str) -> OperationRecord:
-        current = self.get(operation_id)
-        if current is None:
-            raise KeyError(f"unknown_operation:{operation_id}")
-        return self.transition(operation_id, current.state, increment_attempt=True)
+        with self._lock, runtime_sqlite_write_guard(self._write_lock_target):
+            current = self.get(operation_id)
+            if current is None:
+                raise KeyError(f"unknown_operation:{operation_id}")
+            return self.transition(operation_id, current.state, increment_attempt=True)
 
     def snapshot(self, operation_id: str) -> dict[str, Any] | None:
         record = self.get(operation_id)
