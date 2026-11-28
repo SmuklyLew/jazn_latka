@@ -816,6 +816,7 @@ class DaemonChatJob:
     timeout_profile: str = "default"
     recovery_disposition: str | None = None
     worker_generation: int | None = None
+    execution_daemon_instance_id: str | None = None
     watchdog_terminalized: bool = False
     phase_result_ready_at_utc: str | None = None
     host_turn_id: str | None = None
@@ -893,6 +894,7 @@ class DaemonChatJob:
             "timeout_profile": self.timeout_profile,
             "recovery_disposition": self.recovery_disposition,
             "worker_generation": self.worker_generation,
+            "execution_daemon_instance_id": self.execution_daemon_instance_id,
             "watchdog_terminalized": self.watchdog_terminalized,
             "phase_result_ready_at_utc": self.phase_result_ready_at_utc,
             "host_turn_id": self.host_turn_id,
@@ -1484,6 +1486,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 "last_heartbeat_at_utc": job.last_heartbeat_at_utc,
                 "execution_timeout_seconds": job.execution_timeout_seconds,
                 "timeout_profile": job.timeout_profile,
+                "worker_generation": job.worker_generation,
+                "execution_daemon_instance_id": job.execution_daemon_instance_id,
                 "phase_result_ready_at_utc": job.phase_result_ready_at_utc,
                 "host_turn_id": job.host_turn_id,
                 "host_trace_id": job.host_trace_id,
@@ -1532,6 +1536,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     "status", "error", "result_error_code",
                     "recovery_disposition", "last_heartbeat_at_utc",
                     "execution_timeout_seconds", "timeout_profile",
+                    "worker_generation", "execution_daemon_instance_id",
                     "phase_result_ready_at_utc", "host_turn_id", "host_trace_id",
                     "host_request_contract_hash", "host_request_expires_at_utc",
                     "host_finalization_reason", "host_finalization_attempt_count",
@@ -1673,6 +1678,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 last_heartbeat_at_utc=str(raw.get("last_heartbeat_at_utc") or "") or None,
                 execution_timeout_seconds=float(raw.get("execution_timeout_seconds") or self.execution_timeout_seconds),
                 timeout_profile=str(raw.get("timeout_profile") or "default"),
+                worker_generation=raw.get("worker_generation") if isinstance(raw.get("worker_generation"), int) else None,
+                execution_daemon_instance_id=str(raw.get("execution_daemon_instance_id") or "") or None,
                 result={
                     "ok": False,
                     "error_code": error_code,
@@ -1783,6 +1790,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 last_heartbeat_at_utc=str(raw.get("last_heartbeat_at_utc")) if raw.get("last_heartbeat_at_utc") else None,
                 execution_timeout_seconds=float(raw.get("execution_timeout_seconds") or self.execution_timeout_seconds),
                 timeout_profile=str(raw.get("timeout_profile") or "default"),
+                worker_generation=raw.get("worker_generation") if isinstance(raw.get("worker_generation"), int) else None,
+                execution_daemon_instance_id=str(raw.get("execution_daemon_instance_id") or "") or None,
                 recovery_disposition=(
                     "host_finalization_pending_recovered"
                     if previous_status == DAEMON_CHAT_JOB_HOST_PENDING_STATE
@@ -1906,6 +1915,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
             "timeout_owner": result.get("timeout_owner"),
             "recovery_disposition": job.recovery_disposition,
             "worker_generation": job.worker_generation,
+            "execution_daemon_instance_id": job.execution_daemon_instance_id,
             "last_stage": last_stage,
             "user_text_sha256": hashlib.sha256(job.user_text.encode("utf-8")).hexdigest() if job.user_text else None,
             "contains_user_text": False,
@@ -3493,7 +3503,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
         session: RuntimeSessionWorker | HardIsolatedRuntimeSessionWorker | None = None
         session_key: str | None = None
         with self._chat_jobs_lock:
-            if job.terminal():
+            # Only the canonical queued job can acquire execution authority.
+            # A duplicate pickup of a running/settled job must not reset its
+            # deadline, replace its worker identity or enter the session.
+            if self.chat_jobs.get(job.request_id) is not job or job.status != "queued":
                 return
             # Queue latency is telemetry, not part of the per-turn execution
             # budget. Arm a fresh watchdog window when a queue worker actually
@@ -3504,10 +3517,45 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     pickup_started + job.turn_context.timeout_seconds
                 )
             job.status = "running"
-            job.worker_generation = worker_generation
+            job.worker_generation = (
+                self._chat_worker_generation if worker_generation is None else worker_generation
+            )
+            job.execution_daemon_instance_id = self.daemon_instance_id
             job.started_at_utc = utc_now_iso()
             job.last_heartbeat_at_utc = job.started_at_utc
-            self._persist_chat_jobs_locked(stage="job_started")
+            # Persist the exclusive pickup before any session reset, creation,
+            # model dispatch or semantic write. Admission alone is not proof
+            # that this executor has acquired the right to start.
+            if self._persist_chat_jobs_locked(stage="job_started") is not True:
+                code = "daemon_chat_execution_authority_persist_failed"
+                if job.turn_context is not None:
+                    job.turn_context.cancel(reason=code, error_code=code)
+                job.status = "failed"
+                job.error = code
+                job.started_at_utc = None
+                job.completed_at_utc = utc_now_iso()
+                job.recovery_disposition = "execution_authority_denied_without_replay"
+                job.result = {
+                    "ok": False,
+                    "answer_ok": False,
+                    "error_code": code,
+                    "request_id": job.request_id,
+                    "schema_version": DAEMON_SCHEMA_VERSION,
+                    "execution_state": "rejected",
+                    "execution_started": False,
+                    "automatic_replay_performed": False,
+                    "must_not_replay": True,
+                    "must_not_resubmit_user_message": True,
+                    "must_not_claim_runtime_voice": True,
+                }
+                self.state.chat_job_failed_count += 1
+                self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
+                # If this second write also fails, the already durable
+                # admission remains authoritative and startup recovery never
+                # replays it. Do not retry inference or erase the identity.
+                self._persist_chat_jobs_locked(stage="job_execution_authority_rejected")
+                job.done_event.set()
+                return
         if job.turn_context is not None:
             job.turn_context.mark_interval(
                 "queue_wait",
