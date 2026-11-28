@@ -119,3 +119,71 @@ def test_readiness_requires_runtime_write_and_chat_worker(monkeypatch, tmp_path)
     current["/ready"]["readiness_ok"] = True
     current["/ready"]["runtime_write_ready"] = False
     assert probe.snapshot(root)["services"]["Runtime Core"]["state"] == "unknown"
+
+# Real HTTP transport regressions: synthetic loopback only, no runtime or model.
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from collections.abc import Iterator
+
+
+@contextmanager
+def _probe_http_server(redirect_code: int | None = None, location: str = "/not-allowed",
+                       truncated: bool = False) -> Iterator[tuple[int, list[str]]]:
+    calls: list[str] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            calls.append(self.path)
+            if redirect_code is not None and self.path != "/not-allowed":
+                self.send_response(redirect_code)
+                self.send_header("Location", location)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            body = b'{"models": []}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body) + (100 if truncated else 0)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        worker = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+        worker.start()
+        try:
+            yield int(server.server_port), calls
+        finally:
+            server.shutdown()
+            worker.join(timeout=2)
+
+
+@pytest.mark.parametrize("endpoint", ["/live", "/ready", "/api/tags", "/api/ps"])
+@pytest.mark.parametrize("code", [301, 302, 303, 307, 308])
+def test_monitor_does_not_follow_redirect_to_unlisted_path(endpoint: str, code: int) -> None:
+    with _probe_http_server(code) as (port, calls):
+        assert probe._http_json(port, endpoint) is None
+        assert calls == [endpoint]
+
+
+def test_monitor_does_not_follow_redirect_to_another_port() -> None:
+    with _probe_http_server() as (target_port, target_calls):
+        with _probe_http_server(302, f"http://127.0.0.1:{target_port}/api/tags") as (port, calls):
+            assert probe._http_json(port, "/api/tags") is None
+            assert calls == ["/api/tags"]
+            assert target_calls == []
+
+
+def test_monitor_direct_json_still_works() -> None:
+    with _probe_http_server() as (port, calls):
+        assert probe._http_json(port, "/api/tags") == {"models": []}
+        assert calls == ["/api/tags"]
+
+
+def test_monitor_truncated_http_is_unverified() -> None:
+    with _probe_http_server(truncated=True) as (port, calls):
+        assert probe._http_json(port, "/ready") is None
+        assert calls == ["/ready"]

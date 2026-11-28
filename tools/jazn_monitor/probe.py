@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+from http.client import IncompleteRead
 import json
 import os
 from pathlib import Path
@@ -45,21 +46,31 @@ def _marker(path: Path) -> dict[str, Any] | None:
         return None
 
 
+class _DenyProbeRedirect(request.HTTPRedirectHandler):
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str,
+                         headers: Any, newurl: str) -> None:
+        return None
+
+
 def _http_json(port: int, endpoint: str, timeout: float = 1.5) -> dict[str, Any] | None:
-    """Fixed 127.0.0.1, explicit endpoint whitelist, no ambient proxy."""
+    """Fixed 127.0.0.1, explicit endpoint whitelist, no proxy or redirect."""
     if type(port) is not int or not 1 <= port <= 65535:
         return None
     if endpoint not in {"/live", "/ready", "/api/tags", "/api/ps"}:
         return None
     url = f"http://127.0.0.1:{port}{endpoint}"
-    opener = request.build_opener(request.ProxyHandler({}))
+    opener = request.build_opener(request.ProxyHandler({}), _DenyProbeRedirect())
     req = request.Request(url, headers={"Accept": "application/json"}, method="GET")
     try:
         with opener.open(req, timeout=timeout) as response:
             if response.status != 200:
                 return None
-            return _parse_json(response.read(MAX_JSON + 1))
-    except (OSError, ValueError, UnicodeError):
+            body = response.read(MAX_JSON + 1)
+            declared_length = response.headers.get("Content-Length")
+            if declared_length is not None and int(declared_length) != len(body):
+                return None
+            return _parse_json(body)
+    except (OSError, ValueError, UnicodeError, IncompleteRead):
         return None
 
 
