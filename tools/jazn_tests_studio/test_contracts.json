@@ -1,6 +1,6 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.44",
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.45",
   "active_definition_count": 3874,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
@@ -62005,13 +62005,13 @@
       "path": "tests/test_runtime_daemon_security_contract.py",
       "name": "test_worker_recovers_after_persist_failure_without_replaying_denied_turn",
       "purpose": "Worker recovers after persist failure without replaying denied turn",
-      "expected": "Pytest completes this contract cleanly and all 35 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 37 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "security",
       "tags": [
         "runtime"
       ],
       "markers": [],
-      "assertion_count": 35,
+      "assertion_count": 37,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
@@ -62043,7 +62043,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 350
+      "line": 352
     },
     "tests/test_runtime_daemon_security_contract.py::test_corrupt_recovery_state_is_quarantined": {
       "path": "tests/test_runtime_daemon_security_contract.py",
@@ -62064,7 +62064,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 364
+      "line": 366
     },
     "tests/test_runtime_daemon_security_contract.py::test_startup_timeout_closes_late_session": {
       "path": "tests/test_runtime_daemon_security_contract.py",
@@ -62087,7 +62087,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 380
+      "line": 382
     },
     "tests/test_runtime_feminine_voice_gate.py::test_masculine_narration_is_rejected_before_acceptance": {
       "path": "tests/test_runtime_feminine_voice_gate.py",
