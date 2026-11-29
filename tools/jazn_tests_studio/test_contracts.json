@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.53",
-  "active_definition_count": 3916,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.54",
+  "active_definition_count": 3924,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -73816,6 +73816,212 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 206
+    },
+    "tests/test_stage05_f01_startup_recovery_authority.py::test_startup_scope_is_authorized_and_does_not_leak": {
+      "path": "tests/test_stage05_f01_startup_recovery_authority.py",
+      "name": "test_startup_scope_is_authorized_and_does_not_leak",
+      "purpose": "Startup scope is authorized and does not leak",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 79
+    },
+    "tests/test_stage05_f01_startup_recovery_authority.py::test_worker_startup_revocation_fences_real_storage": {
+      "path": "tests/test_stage05_f01_startup_recovery_authority.py",
+      "name": "test_worker_startup_revocation_fences_real_storage",
+      "purpose": "Worker startup revocation fences real storage",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 95
+    },
+    "tests/test_stage05_f01_startup_recovery_authority.py::test_local_startup_cancel_with_unchanged_durable_grant": {
+      "path": "tests/test_stage05_f01_startup_recovery_authority.py",
+      "name": "test_local_startup_cancel_with_unchanged_durable_grant",
+      "purpose": "Local startup cancel with unchanged durable grant",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 121
+    },
+    "tests/test_stage05_f01_startup_recovery_authority.py::test_startup_cannot_publish_phase1": {
+      "path": "tests/test_stage05_f01_startup_recovery_authority.py",
+      "name": "test_startup_cannot_publish_phase1",
+      "purpose": "Startup cannot publish phase1",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "TurnPublicationDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 142
+    },
+    "tests/test_stage05_f01_startup_recovery_authority.py::test_startup_scope_rejects_missing_grant": {
+      "path": "tests/test_stage05_f01_startup_recovery_authority.py",
+      "name": "test_startup_scope_rejects_missing_grant",
+      "purpose": "Startup scope rejects missing grant",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 151
+    },
+    "tests/test_stage05_f01_startup_recovery_authority.py::test_stale_virgin_server_cannot_claim_newer_ledger": {
+      "path": "tests/test_stage05_f01_startup_recovery_authority.py",
+      "name": "test_stale_virgin_server_cannot_claim_newer_ledger",
+      "purpose": "Stale virgin server cannot claim newer ledger",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 176
+    },
+    "tests/test_stage05_f01_startup_recovery_authority.py::test_startup_recovery_waits_for_existing_writer_before_quarantine": {
+      "path": "tests/test_stage05_f01_startup_recovery_authority.py",
+      "name": "test_startup_recovery_waits_for_existing_writer_before_quarantine",
+      "purpose": "Startup recovery waits for existing writer before quarantine",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "FutureTimeout"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 203
+    },
+    "tests/test_stage05_f01_startup_recovery_authority.py::test_canonical_daemon_lifetime_owner_blocks_before_runtime_init": {
+      "path": "tests/test_stage05_f01_startup_recovery_authority.py",
+      "name": "test_canonical_daemon_lifetime_owner_blocks_before_runtime_init",
+      "purpose": "Canonical daemon lifetime owner blocks before runtime init",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 243
     },
     "tests/test_stage05_f01_subject_bound_idempotency.py::test_cached_generate_is_subject_bound_across_server_reopen": {
       "path": "tests/test_stage05_f01_subject_bound_idempotency.py",
