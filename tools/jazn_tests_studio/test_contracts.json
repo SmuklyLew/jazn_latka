@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.61",
-  "active_definition_count": 3942,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.62",
+  "active_definition_count": 3945,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -71130,12 +71130,13 @@
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
+        "latka_jazn.core.conversation_turn_api",
         "latka_jazn.tools.chatgpt_host_bridge_helper",
         "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 52
+      "line": 63
     },
     "tests/test_stage05_daemon_owned_finalization.py::test_public_phase2_lost_post_does_not_fall_back": {
       "path": "tests/test_stage05_daemon_owned_finalization.py",
@@ -71152,12 +71153,13 @@
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
+        "latka_jazn.core.conversation_turn_api",
         "latka_jazn.tools.chatgpt_host_bridge_helper",
         "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 130
+      "line": 141
     },
     "tests/test_stage05_daemon_owned_finalization.py::test_instance_is_part_of_phase1_contract_hash": {
       "path": "tests/test_stage05_daemon_owned_finalization.py",
@@ -71174,12 +71176,13 @@
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
+        "latka_jazn.core.conversation_turn_api",
         "latka_jazn.tools.chatgpt_host_bridge_helper",
         "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 158
+      "line": 169
     },
     "tests/test_stage05_daemon_owned_finalization.py::test_phase2_missing_durable_authority_fails_closed": {
       "path": "tests/test_stage05_daemon_owned_finalization.py",
@@ -71198,18 +71201,19 @@
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
+        "latka_jazn.core.conversation_turn_api",
         "latka_jazn.tools.chatgpt_host_bridge_helper",
         "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 167
+      "line": 178
     },
     "tests/test_stage05_daemon_owned_finalization.py::test_spawned_phase2_owner_transfer_is_serialized": {
       "path": "tests/test_stage05_daemon_owned_finalization.py",
       "name": "test_spawned_phase2_owner_transfer_is_serialized",
       "purpose": "Spawned phase2 owner transfer is serialized",
-      "expected": "Pytest completes this contract cleanly and all 24 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 25 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
         "repository"
@@ -71217,17 +71221,68 @@
       "markers": [
         "parametrize"
       ],
-      "assertion_count": 24,
+      "assertion_count": 25,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
+        "latka_jazn.core.conversation_turn_api",
         "latka_jazn.tools.chatgpt_host_bridge_helper",
         "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 284
+      "line": 295
+    },
+    "tests/test_stage05_daemon_owned_finalization.py::test_phase2_rejects_real_pending_binding_with_wrong_runtime_version": {
+      "path": "tests/test_stage05_daemon_owned_finalization.py",
+      "name": "test_phase2_rejects_real_pending_binding_with_wrong_runtime_version",
+      "purpose": "Phase2 rejects real pending binding with wrong runtime version",
+      "expected": "Pytest completes this contract cleanly and all 12 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 12,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.conversation_turn_api",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 376
+    },
+    "tests/test_stage05_daemon_owned_finalization.py::test_superseded_daemon_cannot_repair_committed_host_record": {
+      "path": "tests/test_stage05_daemon_owned_finalization.py",
+      "name": "test_superseded_daemon_cannot_repair_committed_host_record",
+      "purpose": "Superseded daemon cannot repair committed host record",
+      "expected": "Pytest completes this contract cleanly and all 18 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "host",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 18,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.conversation_turn_api",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 408
     },
     "tests/test_stage05_durable_ack_recovery.py::test_delivered_outbox_is_monotonic_across_repeated_notifications": {
       "path": "tests/test_stage05_durable_ack_recovery.py",
@@ -71246,19 +71301,19 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 22
+      "line": 21
     },
     "tests/test_stage05_durable_ack_recovery.py::test_ack_reconciliation_requires_exact_durable_capture_and_job_metadata": {
       "path": "tests/test_stage05_durable_ack_recovery.py",
       "name": "test_ack_reconciliation_requires_exact_durable_capture_and_job_metadata",
       "purpose": "Ack reconciliation requires exact durable capture and job metadata",
-      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [],
       "markers": [
         "parametrize"
       ],
-      "assertion_count": 7,
+      "assertion_count": 8,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
@@ -71267,7 +71322,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 44
+      "line": 43
     },
     "tests/test_stage05_durable_ack_recovery.py::test_accepted_ack_reports_job_persistence_failure_and_retry_only_repairs_metadata": {
       "path": "tests/test_stage05_durable_ack_recovery.py",
@@ -71288,7 +71343,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 98
+      "line": 90
     },
     "tests/test_stage05_durable_ack_recovery.py::test_ack_repair_reads_real_consumed_capture": {
       "path": "tests/test_stage05_durable_ack_recovery.py",
@@ -71309,7 +71364,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 205
+      "line": 197
     },
     "tests/test_stage05_executor_settlement.py::test_complete_phase_one_fields_respect_selected_executor": {
       "path": "tests/test_stage05_executor_settlement.py",
@@ -72954,11 +73009,13 @@
       "assertion_count": 18,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn.core"
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 45
+      "line": 55
     },
     "tests/test_stage05_f01_phase2_settlement_fence.py::test_invalid_notification_does_not_change_attempt_state": {
       "path": "tests/test_stage05_f01_phase2_settlement_fence.py",
@@ -72971,11 +73028,13 @@
       "assertion_count": 5,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn.core"
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 92
+      "line": 102
     },
     "tests/test_stage05_f01_phase2_settlement_fence.py::test_failed_predecessor_ack_does_not_release_waiting_successor": {
       "path": "tests/test_stage05_f01_phase2_settlement_fence.py",
@@ -72988,11 +73047,13 @@
       "assertion_count": 7,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn.core"
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 108
+      "line": 118
     },
     "tests/test_stage05_f01_phase2_settlement_fence.py::test_phase2_cannot_enter_store_while_recovery_is_required": {
       "path": "tests/test_stage05_f01_phase2_settlement_fence.py",
@@ -73005,11 +73066,13 @@
       "assertion_count": 5,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn.core"
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 136
+      "line": 146
     },
     "tests/test_stage05_f01_private_context_boundary.py::test_private_context_policy_never_claims_or_rewrites_data": {
       "path": "tests/test_stage05_f01_private_context_boundary.py",
@@ -74213,7 +74276,8 @@
         "latka_jazn.core.turn_timeout",
         "latka_jazn.db.runtime_sqlite",
         "latka_jazn.memory.memory_tier_store",
-        "latka_jazn.memory.turn_memory_transaction"
+        "latka_jazn.memory.turn_memory_transaction",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -74239,7 +74303,8 @@
         "latka_jazn.core.turn_timeout",
         "latka_jazn.db.runtime_sqlite",
         "latka_jazn.memory.memory_tier_store",
-        "latka_jazn.memory.turn_memory_transaction"
+        "latka_jazn.memory.turn_memory_transaction",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -74265,7 +74330,8 @@
         "latka_jazn.core.turn_timeout",
         "latka_jazn.db.runtime_sqlite",
         "latka_jazn.memory.memory_tier_store",
-        "latka_jazn.memory.turn_memory_transaction"
+        "latka_jazn.memory.turn_memory_transaction",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -74291,7 +74357,8 @@
         "latka_jazn.core.turn_timeout",
         "latka_jazn.db.runtime_sqlite",
         "latka_jazn.memory.memory_tier_store",
-        "latka_jazn.memory.turn_memory_transaction"
+        "latka_jazn.memory.turn_memory_transaction",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -74317,7 +74384,8 @@
         "latka_jazn.core.turn_timeout",
         "latka_jazn.db.runtime_sqlite",
         "latka_jazn.memory.memory_tier_store",
-        "latka_jazn.memory.turn_memory_transaction"
+        "latka_jazn.memory.turn_memory_transaction",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -74341,7 +74409,8 @@
         "latka_jazn.core.turn_timeout",
         "latka_jazn.db.runtime_sqlite",
         "latka_jazn.memory.memory_tier_store",
-        "latka_jazn.memory.turn_memory_transaction"
+        "latka_jazn.memory.turn_memory_transaction",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -74367,7 +74436,8 @@
         "latka_jazn.core.turn_timeout",
         "latka_jazn.db.runtime_sqlite",
         "latka_jazn.memory.memory_tier_store",
-        "latka_jazn.memory.turn_memory_transaction"
+        "latka_jazn.memory.turn_memory_transaction",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -74393,11 +74463,41 @@
         "latka_jazn.core.turn_timeout",
         "latka_jazn.db.runtime_sqlite",
         "latka_jazn.memory.memory_tier_store",
-        "latka_jazn.memory.turn_memory_transaction"
+        "latka_jazn.memory.turn_memory_transaction",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
       "line": 243
+    },
+    "tests/test_stage05_f01_startup_recovery_authority.py::test_startup_reconciliation_releases_ledger_before_host_store": {
+      "path": "tests/test_stage05_f01_startup_recovery_authority.py",
+      "name": "test_startup_reconciliation_releases_ledger_before_host_store",
+      "purpose": "Startup reconciliation releases ledger before host store",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "OperationalError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 259
     },
     "tests/test_stage05_f01_subject_bound_idempotency.py::test_cached_generate_is_subject_bound_across_server_reopen": {
       "path": "tests/test_stage05_f01_subject_bound_idempotency.py",
@@ -76576,16 +76676,15 @@
       "path": "tests/test_stage05_owning_daemon_projection_recovery.py",
       "name": "test_owning_daemon_repairs_only_exact_committed_job",
       "purpose": "Owning daemon repairs only exact committed job",
-      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [],
       "markers": [
         "parametrize"
       ],
-      "assertion_count": 7,
+      "assertion_count": 8,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn.config",
         "latka_jazn.core",
         "latka_jazn.core.conversation_turn_api"
       ],
@@ -76823,21 +76922,21 @@
       "path": "tests/test_stage05_public_daemon_ack_authority.py",
       "name": "test_public_accepted_ack_requires_durable_capture",
       "purpose": "Public accepted ack requires durable capture",
-      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [],
       "markers": [
         "parametrize"
       ],
-      "assertion_count": 8,
+      "assertion_count": 10,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn.config",
-        "latka_jazn.core"
+        "latka_jazn.core",
+        "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 14
+      "line": 15
     },
     "tests/test_stage05_public_phase1_recovery.py::test_public_resume_requires_same_live_instance": {
       "path": "tests/test_stage05_public_phase1_recovery.py",
