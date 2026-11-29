@@ -1111,6 +1111,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
         execution_timeout_seconds: float | None = None,
         hard_worker_process_isolation: bool | None = None,
         daemon_instance_id: str | None = None,
+        bootstrap_background_owner: bool = False,
     ) -> None:
         super().__init__(server_address, RequestHandlerClass)
         self.config = config
@@ -1208,6 +1209,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
         self._chat_authority_claimed = False
         self._chat_recovery_snapshot: tuple[bytes | None, bytes | None] | None = None
         self._chat_execution_recovery_required = False
+        # Direct, passive construction preserves deferred first admission.
+        # The canonical daemon start explicitly requires durable ownership
+        # before creating any background store or starting any scheduler.
+        self._background_owner_bootstrap_requested = bootstrap_background_owner
         self._recover_chat_jobs()
         # Resolve optional resource paths independently: absent MEMORY
         # must not prevent construction of the primary dialogue daemon.
@@ -1235,7 +1240,13 @@ class JaznDaemonServer(ThreadingHTTPServer):
         )
         self.rest_cycle_controller: RestCycleController | None = None
         self._rest_cycle_init_error: str | None = None
-        if bool(getattr(config, "rest_cycle_enabled", True)):
+        if bool(getattr(config, "rest_cycle_enabled", True)) and (
+                not self._chat_authority_claimed or self._chat_execution_recovery_required):
+            self._rest_cycle_init_error = (
+                "background_owner_recovery_required" if self._chat_execution_recovery_required
+                else "background_owner_not_established"
+            )
+        elif bool(getattr(config, "rest_cycle_enabled", True)):
             try:
                 with self._background_authority.scope("rest_maintenance", resources=(config.rest_cycle_db_path,)):
                     self.rest_cycle_controller = RestCycleController(
@@ -1503,6 +1514,18 @@ class JaznDaemonServer(ThreadingHTTPServer):
             raise _ChatAdmissionLedgerError("daemon_chat_ledger_unresolved_record")
         return witness
 
+    def _background_owner_history_exists_locked(self) -> bool:
+        """A surviving grant record also proves this is not a virgin ledger."""
+        try:
+            return any(
+                path.name.startswith("daemon_chat_jobs.background-") and path.name.endswith(".json")
+                for path in self._chat_state_path.parent.iterdir()
+            )
+        except FileNotFoundError:
+            return False
+        except OSError as exc:
+            raise _ChatAdmissionLedgerError("daemon_chat_ledger_unreadable") from exc
+
     def _read_chat_admission_ledger_locked(self) -> list[dict[str, Any]] | None:
         """Distinguish a virgin ledger from missing, unreadable or invalid history."""
         try:
@@ -1517,7 +1540,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 raise _ChatAdmissionLedgerError("daemon_chat_ledger_unreadable") from guard_error
             if (self._chat_ledger_seen or established or any(
                 self._chat_state_path.parent.glob("daemon_chat_jobs.json.corrupt-*")
-            )):
+            ) or self._background_owner_history_exists_locked()):
                 raise _ChatAdmissionLedgerError("daemon_chat_ledger_missing") from exc
             return None
         except UnicodeError as exc:
@@ -1554,6 +1577,86 @@ class JaznDaemonServer(ThreadingHTTPServer):
             # is not proof of absence. Do not repair it from an empty cache.
             raise _ChatAdmissionLedgerError("daemon_chat_ledger_unresolved_record")
         return rows
+
+    def _validate_background_owner_header_locked(
+        self, rows: list[dict[str, Any]], *, require_current: bool,
+    ) -> None:
+        """Validate a modern owner header without manufacturing missing history.
+
+        Legacy ledgers can migrate through the existing writer only when no
+        modern owner or background grant evidence requires the v2 contract.
+        The identity witness deliberately covers request IDs, not owner epoch.
+        """
+        payload = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or payload.get("jobs") != rows:
+            raise _ChatAdmissionLedgerError("daemon_chat_ledger_unresolved_record")
+        contract = payload.get("persistence_contract")
+        modern = (
+            require_current or self._background_owner_history_exists_locked()
+            or contract not in (None, "daemon_chat_recovery_metadata/v1")
+            or payload.get("admission_identity_witness_required") is True
+            or "execution_daemon_instance_id" in payload
+            or "active_worker_generation" in payload
+        )
+        if not modern:
+            # The known legacy metadata-only contract has no owner header.
+            # The canonical reader has already validated rows and witness.
+            return
+        owner = payload.get("execution_daemon_instance_id")
+        generation = payload.get("active_worker_generation")
+        if (payload.get("persistence_contract") != "daemon_chat_recovery_metadata/v2"
+                or payload.get("admission_identity_witness_required") is not True
+                or not isinstance(owner, str) or not owner
+                or type(generation) is not int or generation < 0
+                or self._read_chat_admission_witness_locked() != self._chat_admission_identity_witness(rows)
+                or (require_current and owner != self.daemon_instance_id)):
+            raise _ChatAdmissionLedgerError("daemon_background_owner_header_unverified")
+
+    def _establish_background_owner(self) -> bool:
+        """Explicit owner bootstrap; no fabricated chat request or replay.
+
+        Use the snapshot captured by startup recovery, not a freshly adopted
+        snapshot from another daemon. The canonical writer publishes witness
+        before ledger under owner-transfer -> ledger locks. Verify readback
+        before allowing background work; uncertainty latches recovery.
+        No semantic database is opened inside this lock scope.
+        """
+        with self._chat_jobs_lock:
+            if self._chat_execution_recovery_required or self.shutdown_requested.is_set():
+                return False
+            try:
+                with runtime_sqlite_write_guard(
+                    self._phase2_owner_fence_path(), timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+                ), runtime_sqlite_write_guard(
+                    self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+                ):
+                    rows = self._read_chat_admission_ledger_locked()
+                    if rows is not None:
+                        self._validate_background_owner_header_locked(
+                            rows, require_current=self._chat_authority_claimed,
+                        )
+                    if not self._chat_authority_claimed:
+                        if not self._persist_chat_jobs_locked(stage="background_owner_bootstrap"):
+                            raise _ChatAdmissionLedgerError("daemon_background_owner_persist_failed")
+                    published = self._read_chat_admission_ledger_locked()
+                    if published is None:
+                        raise _ChatAdmissionLedgerError("daemon_background_owner_readback_missing")
+                    self._validate_background_owner_header_locked(published, require_current=True)
+                    if rows is not None and (
+                        self._chat_admission_identity_witness(published)
+                        != self._chat_admission_identity_witness(rows)
+                    ):
+                        raise _ChatAdmissionLedgerError("daemon_background_owner_identity_changed")
+                    if rows is None and published:
+                        raise _ChatAdmissionLedgerError("daemon_background_owner_unexpected_jobs")
+                    self._chat_authority_claimed = True
+                return True
+            except (OSError, sqlite3.Error, ValueError, TypeError, RecursionError) as exc:
+                self._chat_authority_claimed = False
+                self._chat_execution_recovery_required = True
+                self.state.recovery_persist_failure_count += 1
+                self.state.last_recovery_persist_error = f"background_owner_bootstrap: {type(exc).__name__}: {exc}"
+                return False
 
     def _persist_chat_jobs_locked_unsafe(self) -> None:
         recoverable = []
@@ -2004,13 +2107,19 @@ class JaznDaemonServer(ThreadingHTTPServer):
         try:
             # Always acquire the owner-transfer fence BEFORE the ledger
             # fence; the nested first claim is re-entrant on this thread.
-            with runtime_sqlite_write_guard(
+            with self._chat_jobs_lock, runtime_sqlite_write_guard(
                 self._phase2_owner_fence_path(), timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
             ):
                 with runtime_sqlite_write_guard(
                     self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
                 ):
                     reconcile = self._recover_chat_jobs_locked()
+                    # Reentrant owner/ledger locks preserve the original
+                    # recovery snapshot until bootstrap and readback finish.
+                    # Never enter host/projection recovery on uncertain ACK.
+                    if (getattr(self, "_background_owner_bootstrap_requested", False)
+                            and not self._establish_background_owner()):
+                        reconcile = []
                 # Only the durably established owner may reconcile host
                 # records. Release the ledger before host-store/projection
                 # work; keep owner transfer serialized until it completes.
@@ -2030,6 +2139,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
     def _recover_chat_jobs_locked(self) -> list[DaemonChatJob]:
         try:
             jobs = self._read_chat_admission_ledger_locked()
+            if jobs is not None and getattr(self, "_background_owner_bootstrap_requested", False):
+                self._validate_background_owner_header_locked(jobs, require_current=False)
         except _ChatAdmissionLedgerError as exc:
             self.state.recovery_persist_failure_count += 1
             self.state.last_recovery_persist_error = f"recovery_read: {exc}"
@@ -4955,6 +5066,9 @@ class JaznDaemonServer(ThreadingHTTPServer):
             readiness_reasons.append("runtime_write_not_ready")
         if not worker_ready:
             readiness_reasons.append("chat_worker_not_ready")
+        if (getattr(self, "_background_owner_bootstrap_requested", False)
+                and (not self._chat_authority_claimed or self._chat_execution_recovery_required)):
+            readiness_reasons.append("daemon_background_owner_not_ready")
         readiness_ok = not readiness_reasons
         active_state = daemon_active_state(
             marker_found=marker_found,
@@ -5849,16 +5963,20 @@ def run_daemon(
                     heartbeat_interval=heartbeat_interval,
                     execution_timeout_seconds=execution_timeout_seconds,
                     daemon_instance_id=daemon_instance_id,
+                    bootstrap_background_owner=True,
                 )
                 server.refresh_timestamp_contract(reason="startup_background", background=True, force=True)
                 server.write_marker()
                 append_daemon_process_event(config.root, "boot_phase", phase="endpoint_bound", daemon_pid=os.getpid())
                 _emit_visible_daemon_event("started", host=host, port=int(port), root=str(config.root), heartbeat_interval_seconds=float(heartbeat_interval))
                 server.start_heartbeat()
-                if server.rest_cycle_controller is not None:
-                    server.rest_cycle_controller.start()
-                if server.memory_sync_controller is not None:
-                    server.memory_sync_controller.start()
+                # Keep the diagnostic endpoint available on a failed
+                # bootstrap, but never start an unauthorized scheduler.
+                if server._chat_authority_claimed and not server._chat_execution_recovery_required:
+                    if server.rest_cycle_controller is not None:
+                        server.rest_cycle_controller.start()
+                    if server.memory_sync_controller is not None:
+                        server.memory_sync_controller.start()
         except RuntimeWorkspaceBusyError:
             print(json.dumps({"ok": False, "started": False,
                               "error_code": "runtime_memory_transition_busy"}), file=sys.stderr)

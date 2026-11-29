@@ -22,12 +22,15 @@ from latka_jazn.memory.turn_memory_transaction import TurnMemoryTransaction
 
 
 @contextmanager
-def _server(root: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[daemon.JaznDaemonServer]:
+def _server(
+    root: Path, monkeypatch: pytest.MonkeyPatch, *, bootstrap_background_owner: bool = False,
+) -> Iterator[daemon.JaznDaemonServer]:
     server = daemon.JaznDaemonServer(
         ("127.0.0.1", 0), daemon.JaznDaemonHandler,
         config=JaznConfig(root=root, memory_mode="off"),
         marker_path=root / "workspace_runtime" / "JAZN_ACTIVE_RUNTIME.json",
         hard_worker_process_isolation=False,
+        bootstrap_background_owner=bootstrap_background_owner,
     )
     monkeypatch.setattr(server, "start_chat_worker", lambda: None)
     monkeypatch.setattr(server, "start_chat_watchdog", lambda: None)

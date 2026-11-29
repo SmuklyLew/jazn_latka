@@ -15,6 +15,7 @@ def _server(tmp_path: Path) -> runtime_daemon.JaznDaemonServer:
     return runtime_daemon.JaznDaemonServer(
         ("127.0.0.1", 0), runtime_daemon.JaznDaemonHandler,
         config=config, marker_path=marker, heartbeat_interval=60.0,
+        bootstrap_background_owner=True,
     )
 
 

@@ -29,7 +29,7 @@ from test_stage05_f01_execution_settlement_fence import _server
 def test_revocation_before_commit_rolls_back_real_store(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str,
 ) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         issuer = server._background_authority
         path = (server.config.rest_cycle_db_path if kind == "rest"
                 else server.config.memory_tier_db_path)
@@ -57,7 +57,7 @@ def test_revocation_before_commit_rolls_back_real_store(
 
 
 def test_rest_maintenance_scope_cannot_write_memory_tier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         rest_path = server.config.rest_cycle_db_path
         memory_path = server.config.memory_tier_db_path
         with pytest.raises(BackgroundAuthorityDenied, match="background_resource_denied"):
@@ -72,7 +72,7 @@ def test_rest_maintenance_scope_cannot_write_memory_tier(tmp_path: Path, monkeyp
 
 
 def test_recovery_latch_blocks_forced_background_scope(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         server._chat_execution_recovery_required = True
         with pytest.raises(BackgroundAuthorityDenied, match="background_execution_blocked"):
             with server._background_authority.scope("memory_sync", resources=(server.config.memory_tier_db_path,)):
@@ -89,7 +89,7 @@ config = JaznConfig(root=root, memory_mode="off")
 config.rest_cycle_enabled = False
 server = JaznDaemonServer(("127.0.0.1", 0), JaznDaemonHandler, config=config,
     marker_path=root / "workspace_runtime" / "JAZN_ACTIVE_RUNTIME.json",
-    hard_worker_process_isolation=False)
+    hard_worker_process_isolation=False, bootstrap_background_owner=True)
 try:
     assert server._chat_authority_claimed
 finally:
@@ -99,7 +99,7 @@ finally:
 
 
 def test_real_successor_denies_background_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         path = server.config.memory_tier_db_path
         issuer = server._background_authority
         with MemoryTierStore(path) as store:
@@ -118,7 +118,7 @@ def test_real_successor_denies_background_commit(tmp_path: Path, monkeypatch: py
 
 
 def test_background_grant_denies_changed_witness(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         issuer = server._background_authority
         with issuer.scope("memory_sync", resources=(server.config.memory_tier_db_path,)):
             before = server._chat_ledger_guard_path.read_bytes()
@@ -131,7 +131,7 @@ def test_background_grant_denies_changed_witness(tmp_path: Path, monkeypatch: py
 
 
 def test_scoped_transaction_rejects_body_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         path = server.config.memory_tier_db_path
         with MemoryTierStore(path) as store:
             with server._background_authority.scope("memory_sync", resources=(path,)):
@@ -142,7 +142,7 @@ def test_scoped_transaction_rejects_body_commit(tmp_path: Path, monkeypatch: pyt
             assert store.con.execute("SELECT value FROM memory_store_meta WHERE key='cp3_raw'").fetchone() is None
 
 def test_rest_controller_discards_scene_after_user_activity(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         controller = server.rest_cycle_controller
         assert controller is not None
         _seed(server.config)
@@ -179,7 +179,7 @@ def test_rest_controller_discards_scene_after_user_activity(tmp_path: Path, monk
 def test_sync_revocation_after_remote_commit_keeps_exact_envelope_without_ack(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         issuer = server._background_authority
         path = server.config.memory_tier_db_path
         with MemoryTierStore(path) as store:
@@ -207,7 +207,7 @@ def test_sync_revocation_after_remote_commit_keeps_exact_envelope_without_ack(
 def test_sync_revocation_after_materialization_is_not_data_conflict(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         issuer = server._background_authority
         path = server.config.memory_tier_db_path
         source = tmp_path / "synthetic_source.sqlite3"
@@ -259,7 +259,7 @@ while not (root / "cp3-transfer-release").exists():
 
 
 def test_commit_first_serializes_real_owner_transfer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    with _server(tmp_path, monkeypatch) as server:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         issuer = server._background_authority
         path = server.config.memory_tier_db_path
         with MemoryTierStore(path) as store:
