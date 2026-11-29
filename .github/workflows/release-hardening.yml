@@ -482,6 +482,21 @@ jobs:
           tests/test_root_local_workspace_layout.py
           tests/test_stage05_f01_durable_write_and_poll.py
           tests/test_stage05_f01_terminal_request_retention.py
+          tests/test_stage05_f01_daemon_execution_generation_fence.py
+          tests/test_stage05_f01_exclusive_submission.py
+          tests/test_stage05_f01_execution_settlement_fence.py
+          tests/test_stage05_f01_executor_pickup_authority.py
+          tests/test_stage05_f01_fence_failure_cleanup.py
+          tests/test_stage05_f01_idempotency_identity_binding.py
+          tests/test_stage05_f01_mcp_daemon_instance_pin.py
+          tests/test_stage05_f01_retirement_and_file_fencing.py
+          tests/test_stage05_f01_semantic_commit_fencing.py
+          tests/test_stage05_f01_session_publication_fencing.py
+          tests/test_stage05_f01_sqlite_commit_fencing.py
+          tests/test_stage05_f01_sqlite_store_boundaries.py
+          tests/test_stage05_f01_startup_recovery_authority.py
+          tests/test_stage05_f01_phase2_settlement_fence.py
+          tests/test_stage05_f01_windows_coverage.py
           tests/test_stage05_f02_diagnostic_authority_binding.py
           tests/test_stage05_f02_local_model_failure.py
           tests/test_stage05_f02_null_executor_failure.py
