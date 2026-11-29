@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import json
+from types import SimpleNamespace
 from pathlib import Path
 from threading import RLock
 from typing import Any
@@ -13,7 +14,8 @@ from latka_jazn.config import JaznConfig
 from latka_jazn.core import runtime_daemon as daemon
 from latka_jazn.core import chatgpt_host_pending_store as store
 from test_finalization_crash_atomicity import _request, _finalize
-from test_stage05_f01_execution_settlement_fence import _server, _submit
+from test_stage05_f01_execution_settlement_fence import _server, _submit, _pickup
+from latka_jazn.tools.chatgpt_host_bridge_helper import build_chatgpt_host_visible_reply_payload
 from test_stage05_f01_phase2_settlement_fence import _pending, _notify
 
 
@@ -162,6 +164,82 @@ def test_accepted_ack_reports_job_persistence_failure_and_retry_only_repairs_met
         retry, error = _notify(server, job, "accepted")
         assert retry is job and error is None
         assert server.state.chat_job_completed_count == count
+        # Keep the original strict no-advance and no-cache-publish sentinels.
+        # Probe both admission and polling with an expired terminal receipt
+        # and a failed prior persistence, which used to trigger cache flush.
+        job.completed_at_utc = "2000-01-01T00:00:00+00:00"
+        server.state.last_recovery_persist_error = "synthetic unresolved write"
+        stable_ledger = server._chat_state_path.read_bytes()
+        stable_ids = set(server.chat_jobs)
+        server._cleanup_chat_jobs_locked()
+        monkeypatch.setattr(server, "_cleanup_chat_jobs_locked",
+                            lambda: pytest.fail("recovery lookup entered cleanup"))
+        monkeypatch.setattr(server, "start_chat_worker",
+                            lambda **_k: pytest.fail("recovery lookup started worker"))
+        monkeypatch.setattr(server, "start_chat_watchdog",
+                            lambda: pytest.fail("recovery lookup started watchdog"))
+        monkeypatch.setattr(server, "rest_cycle_controller", SimpleNamespace(
+            note_user_activity=lambda: pytest.fail("recovery lookup woke runtime"),
+        ))
+        duplicate, created, error = _submit(server, job.request_id, host=True)
+        assert duplicate is job and not created and error is None
+        assert server.get_chat_job(job.request_id) is job
+        assert server.chat_job_summary()["execution_recovery_required"] is True
+        assert set(server.chat_jobs) == stable_ids
         denied, created, error = _submit(server, "new")
         assert denied is None and not created and error is not None
         assert error["error_code"] == "daemon_chat_execution_recovery_required"
+        assert server._chat_state_path.read_bytes() == stable_ledger
+        assert server._chat_ledger_guard_path.read_bytes() == witness
+        assert set(server.chat_jobs) == stable_ids
+        assert _pickup(server) is other
+        server._process_chat_job(other, worker_generation=1)
+        assert other.done_event.is_set() and other.status == "failed"
+        assert other.result is not None
+        assert other.result["execution_started"] is False
+        assert other.result["durable_revocation_verified"] is False
+        assert server._chat_state_path.read_bytes() == stable_ledger
+        assert server._chat_ledger_guard_path.read_bytes() == witness
+
+@pytest.mark.parametrize("fault", ["before_replace", "after_replace"])
+def test_ack_repair_reads_real_consumed_capture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str,
+) -> None:
+    with _server(tmp_path, monkeypatch) as server:
+        job = _pending(server, monkeypatch)
+        assert job.result is not None and job.host_turn_id is not None
+        reply, missing = build_chatgpt_host_visible_reply_payload(
+            job.result, final_text="Rozumiem Twoją wiadomość.",
+        )
+        assert reply is not None and not missing
+        # Use the canonical finalizer and real consumed store, not a mock of
+        # read_committed_host_request. Only inference and ACK fault are synthetic.
+        result, errors = _finalize(tmp_path, reply)
+        assert result is not None and not errors
+        record = store.read_committed_host_request(tmp_path, turn_id=job.host_turn_id)
+        assert record["binding"]["daemon_request_id"] == job.request_id
+        assert record["binding"]["daemon_instance_id"] == server.daemon_instance_id
+        assert record["binding"]["user_text_sha256"] == job.user_text_sha256
+        assert record["request_contract_hash"] == job.host_request_contract_hash
+        original_write = daemon.write_json_atomic
+
+        def fail(path: Path, value: Any, *args: Any, **kwargs: Any) -> Any:
+            if path == server._chat_state_path:
+                if fault == "after_replace":
+                    original_write(path, value, *args, **kwargs)
+                raise OSError("synthetic ACK persistence failure")
+            return original_write(path, value, *args, **kwargs)
+
+        with monkeypatch.context() as injection:
+            injection.setattr(daemon, "write_json_atomic", fail)
+            _, error = _notify(server, job, "accepted")
+        assert error is not None and error["recovery_required"] is True
+        assert job.host_settlement_unverified
+        recovered, error = _notify(server, job, "accepted")
+        assert recovered is job and error is None
+        assert job.host_ack_recovered and server._chat_execution_recovery_required
+        assert job.accepted_finalization_at_utc == record["consumed_at_utc"]
+        assert store.read_committed_host_request(tmp_path, turn_id=job.host_turn_id) == record
+        assert server.state.chat_job_completed_count == 1
+        assert job.snapshot()["must_not_claim_runtime_voice"] is True
+        assert job.snapshot()["next_turn_acceptance_state"] == "recovery_required"

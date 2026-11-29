@@ -1998,6 +1998,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 self.chat_jobs.clear()
 
     def _cleanup_chat_jobs_locked(self) -> None:
+        # The recovery latch protects both durable evidence and the live
+        # receipts needed for explicit repair. Never flush an uncertain cache.
+        if getattr(self, "_chat_execution_recovery_required", False):
+            return
         ttl_seconds = max(60.0, _env_float_value("JAZN_DAEMON_CHAT_JOB_TTL_SECONDS", DEFAULT_DAEMON_CHAT_JOB_TTL_SECONDS))
         now = datetime.now(timezone.utc)
         stale_ids: list[str] = []
@@ -2050,7 +2054,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
 
     def chat_job_summary(self) -> dict[str, Any]:
         with self._chat_jobs_lock:
-            self._cleanup_chat_jobs_locked()
+            if not self._chat_execution_recovery_required:
+                self._cleanup_chat_jobs_locked()
             if not self._chat_execution_recovery_required:
                 reconciled = [
                     job for job in self.chat_jobs.values()
@@ -2060,7 +2065,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     stage="host_finalization_summary_reconciled",
                 ):
                     self._mark_host_settlement_unverified_locked(reconciled)
-            self._advance_host_finalization_waiters_locked(source="summary")
+            if not self._chat_execution_recovery_required:
+                self._advance_host_finalization_waiters_locked(source="summary")
             counts = {
                 "accepted": 0, "queued": 0, "running": 0, "completed": 0,
                 "failed": 0, "execution_timeout": 0, "cancelled": 0, "recovered_after_restart": 0,
@@ -2305,6 +2311,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
             ):
                 return
             with self._chat_jobs_lock:
+                if getattr(self, "_chat_execution_recovery_required", False):
+                    return
                 self._chat_worker_generation += 1
                 generation = self._chat_worker_generation
                 # A replacement must invalidate the old generation durably
@@ -2792,7 +2800,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     }
                 existing = self._read_terminal_chat_job_tombstone_locked(normalized_id, rows=rows)
                 if existing is not None:
-                    self.chat_jobs[normalized_id] = existing
+                    if not getattr(self, "_chat_execution_recovery_required", False):
+                        self.chat_jobs[normalized_id] = existing
                 elif any(row.get("request_id") == normalized_id for row in rows):
                     return None, {
                         "ok": False, "error_code": "daemon_chat_ledger_unresolved_record",
@@ -2829,8 +2838,12 @@ class JaznDaemonServer(ThreadingHTTPServer):
 
         def create_job_serialized() -> tuple[DaemonChatJob | None, bool, dict[str, Any] | None]:
             with self._chat_jobs_lock:
-                self._cleanup_chat_jobs_locked()
-                self._advance_host_finalization_waiters_locked(source="submit_preflight")
+                if not getattr(self, "_chat_execution_recovery_required", False):
+                    self._cleanup_chat_jobs_locked()
+                if not getattr(self, "_chat_execution_recovery_required", False):
+                    self._advance_host_finalization_waiters_locked(source="submit_preflight")
+                # Existing IDs still receive the same owner/fingerprint checks.
+                # During recovery the lookup is read-only, including tombstones.
                 existing, existing_error = existing_job_locked()
                 if existing_error is not None:
                     return None, False, existing_error
@@ -2924,6 +2937,11 @@ class JaznDaemonServer(ThreadingHTTPServer):
                         job.done_event.set()
                 return job, True, None
 
+        # No session-lock allocation, wake notification or worker startup is
+        # needed for an identity lookup in an already latched instance.
+        with self._chat_jobs_lock:
+            if getattr(self, "_chat_execution_recovery_required", False):
+                return create_job_serialized()
         submission_lock = self._session_submission_lock(effective_session_id)
         if submission_lock is None:
             job, created, error = create_job_serialized()
@@ -2933,6 +2951,9 @@ class JaznDaemonServer(ThreadingHTTPServer):
         if error is not None or job is None:
             return job, created, error
 
+        with self._chat_jobs_lock:
+            if getattr(self, "_chat_execution_recovery_required", False):
+                return job, created, None
         if self.rest_cycle_controller is not None:
             try:
                 self.rest_cycle_controller.note_user_activity()
@@ -3034,13 +3055,15 @@ class JaznDaemonServer(ThreadingHTTPServer):
         if not _valid_admission_owner(admission_owner_sha256):
             raise _ChatAdmissionOwnerError("invalid_admission_owner")
         with self._chat_jobs_lock:
-            self._cleanup_chat_jobs_locked()
+            if not getattr(self, "_chat_execution_recovery_required", False):
+                self._cleanup_chat_jobs_locked()
             job = self.chat_jobs.get(str(request_id))
             if job is None:
                 rows = self._read_chat_admission_ledger_locked() or []
                 job = self._read_terminal_chat_job_tombstone_locked(str(request_id), rows=rows)
                 if job is not None:
-                    self.chat_jobs[job.request_id] = job
+                    if not getattr(self, "_chat_execution_recovery_required", False):
+                        self.chat_jobs[job.request_id] = job
                 elif any(row.get("request_id") == str(request_id) for row in rows):
                     raise _ChatAdmissionLedgerError("daemon_chat_ledger_unresolved_record")
             if job is not None and job.admission_owner_sha256 != admission_owner_sha256:
@@ -3055,7 +3078,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                         self._mark_host_settlement_unverified_locked([job])
                 if job is not None and not self._chat_execution_recovery_required:
                     self._recover_committed_job_projections_locked(job)
-                self._advance_host_finalization_waiters_locked(source="chat_job_probe")
+                if not self._chat_execution_recovery_required:
+                    self._advance_host_finalization_waiters_locked(source="chat_job_probe")
                 if job is not None and not self._chat_execution_recovery_required:
                     self._reconcile_committed_notification_locked(job)
             return job
@@ -3813,10 +3837,13 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     "request_id": job.request_id, "execution_started": False,
                     "recovery_required": True, "must_not_replay": True,
                     "must_not_resubmit_user_message": True, "must_not_claim_runtime_voice": True,
+                    "durable_revocation_verified": False,
                 }
                 self.state.chat_job_failed_count += 1
                 self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
-                self._persist_chat_jobs_locked(stage="execution_recovery_required")
+                # No authority was acquired by this queued job. Do not turn
+                # its local refusal into a publication of other uncertain rows.
+                # Durable admission remains available for explicit recovery.
                 job.done_event.set()
                 return
             if (worker_generation is not None and self._chat_worker_generation > 0
