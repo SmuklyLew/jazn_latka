@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.46",
-  "active_definition_count": 3881,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.47",
+  "active_definition_count": 3888,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72956,6 +72956,150 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 151
+    },
+    "tests/test_stage05_f01_session_publication_fencing.py::test_real_history_temp_prepared_but_cancelled_before_replace": {
+      "path": "tests/test_stage05_f01_session_publication_fencing.py",
+      "name": "test_real_history_temp_prepared_but_cancelled_before_replace",
+      "purpose": "Real history temp prepared but cancelled before replace",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 35
+    },
+    "tests/test_stage05_f01_session_publication_fencing.py::test_scoped_history_refuses_wrong_lineage": {
+      "path": "tests/test_stage05_f01_session_publication_fencing.py",
+      "name": "test_scoped_history_refuses_wrong_lineage",
+      "purpose": "Scoped history refuses wrong lineage",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 64
+    },
+    "tests/test_stage05_f01_session_publication_fencing.py::test_scoped_checkpoint_revocation_preserves_previous_bytes": {
+      "path": "tests/test_stage05_f01_session_publication_fencing.py",
+      "name": "test_scoped_checkpoint_revocation_preserves_previous_bytes",
+      "purpose": "Scoped checkpoint revocation preserves previous bytes",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 74
+    },
+    "tests/test_stage05_f01_session_publication_fencing.py::test_revocation_between_primary_and_pointer_reports_partial_publication": {
+      "path": "tests/test_stage05_f01_session_publication_fencing.py",
+      "name": "test_revocation_between_primary_and_pointer_reports_partial_publication",
+      "purpose": "Revocation between primary and pointer reports partial publication",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 102
+    },
+    "tests/test_stage05_f01_session_publication_fencing.py::test_phase1_staging_rejection_does_not_revoke_scoped_pre_turn_checkpoint": {
+      "path": "tests/test_stage05_f01_session_publication_fencing.py",
+      "name": "test_phase1_staging_rejection_does_not_revoke_scoped_pre_turn_checkpoint",
+      "purpose": "Phase1 staging rejection does not revoke scoped pre turn checkpoint",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 131
+    },
+    "tests/test_stage05_f01_session_publication_fencing.py::test_runner_revoked_checkpoint_cannot_be_republished_on_close": {
+      "path": "tests/test_stage05_f01_session_publication_fencing.py",
+      "name": "test_runner_revoked_checkpoint_cannot_be_republished_on_close",
+      "purpose": "Runner revoked checkpoint cannot be republished on close",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 144
+    },
+    "tests/test_stage05_f01_session_publication_fencing.py::test_conflicting_nested_publication_scope_cannot_replace_owner": {
+      "path": "tests/test_stage05_f01_session_publication_fencing.py",
+      "name": "test_conflicting_nested_publication_scope_cannot_replace_owner",
+      "purpose": "Conflicting nested publication scope cannot replace owner",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "TurnPublicationDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 186
     },
     "tests/test_stage05_f01_subject_bound_idempotency.py::test_cached_generate_is_subject_bound_across_server_reopen": {
       "path": "tests/test_stage05_f01_subject_bound_idempotency.py",
