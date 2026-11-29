@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.48",
-  "active_definition_count": 3892,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.49",
+  "active_definition_count": 3899,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -73182,6 +73182,175 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 132
+    },
+    "tests/test_stage05_f01_sqlite_store_boundaries.py::test_legacy_semantic_fact_actual_sql": {
+      "path": "tests/test_stage05_f01_sqlite_store_boundaries.py",
+      "name": "test_legacy_semantic_fact_actual_sql",
+      "purpose": "Legacy semantic fact actual sql",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 38
+    },
+    "tests/test_stage05_f01_sqlite_store_boundaries.py::test_rest_episode_actual_sql": {
+      "path": "tests/test_stage05_f01_sqlite_store_boundaries.py",
+      "name": "test_rest_episode_actual_sql",
+      "purpose": "Rest episode actual sql",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 65
+    },
+    "tests/test_stage05_f01_sqlite_store_boundaries.py::test_scoped_transaction_body_cannot_commit_early": {
+      "path": "tests/test_stage05_f01_sqlite_store_boundaries.py",
+      "name": "test_scoped_transaction_body_cannot_commit_early",
+      "purpose": "Scoped transaction body cannot commit early",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 93
+    },
+    "tests/test_stage05_f01_sqlite_store_boundaries.py::test_revoked_schema_initialization_rolls_back": {
+      "path": "tests/test_stage05_f01_sqlite_store_boundaries.py",
+      "name": "test_revoked_schema_initialization_rolls_back",
+      "purpose": "Revoked schema initialization rolls back",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "contract",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 120
+    },
+    "tests/test_stage05_f01_sqlite_store_boundaries.py::test_legacy_unscoped_import_and_close_compatibility": {
+      "path": "tests/test_stage05_f01_sqlite_store_boundaries.py",
+      "name": "test_legacy_unscoped_import_and_close_compatibility",
+      "purpose": "Legacy unscoped import and close compatibility",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 168
+    },
+    "tests/test_stage05_f01_sqlite_store_boundaries.py::test_scoped_close_cannot_commit_unowned_legacy_sql": {
+      "path": "tests/test_stage05_f01_sqlite_store_boundaries.py",
+      "name": "test_scoped_close_cannot_commit_unowned_legacy_sql",
+      "purpose": "Scoped close cannot commit unowned legacy sql",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 186
+    },
+    "tests/test_stage05_f01_sqlite_store_boundaries.py::test_process_exit_before_commit_preserves_sqlite_integrity": {
+      "path": "tests/test_stage05_f01_sqlite_store_boundaries.py",
+      "name": "test_process_exit_before_commit_preserves_sqlite_integrity",
+      "purpose": "Process exit before commit preserves sqlite integrity",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 206
     },
     "tests/test_stage05_f01_subject_bound_idempotency.py::test_cached_generate_is_subject_bound_across_server_reopen": {
       "path": "tests/test_stage05_f01_subject_bound_idempotency.py",
