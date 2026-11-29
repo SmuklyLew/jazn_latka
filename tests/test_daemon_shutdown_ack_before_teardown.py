@@ -88,11 +88,17 @@ def test_unauthenticated_shutdown_never_starts_teardown(
     assert not instance.shutdown_requested.is_set()
 
 
+@pytest.mark.parametrize("claimed,recovery_required", [
+    (True, False), (False, False), (True, True), (False, True),
+])
 def test_shutdown_marker_reuses_last_evidence_without_full_reverification(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    claimed: bool, recovery_required: bool,
 ) -> None:
     """Only startup verifies the package; the final marker must be bounded."""
     from latka_jazn.config import JaznConfig
+
+    started: list[str] = []
 
     class FakeServer:
         def __init__(self) -> None:
@@ -100,8 +106,12 @@ def test_shutdown_marker_reuses_last_evidence_without_full_reverification(
             self.daemon_instance_id = "verified-instance"
             self.shutdown_requested = threading.Event()
             self._chat_jobs_lock = threading.RLock()
-            self.rest_cycle_controller = None
-            self.memory_sync_controller = None
+            self._chat_authority_claimed = claimed
+            self._chat_execution_recovery_required = recovery_required
+            # This double tests the start/shutdown orchestration contract,
+            # not durable owner verification (covered by real CP4 tests).
+            self.rest_cycle_controller = SimpleNamespace(start=lambda: started.append("rest"))
+            self.memory_sync_controller = SimpleNamespace(start=lambda: started.append("sync"))
             self.auth_token_path = tmp_path / "nonexistent-token"
 
         def refresh_timestamp_contract(self, **_kwargs: object) -> None:
@@ -142,7 +152,11 @@ def test_shutdown_marker_reuses_last_evidence_without_full_reverification(
     )
     monkeypatch.setattr(runtime_daemon, "build_runtime_write_access_status", lambda *_a, **_k: None)
     monkeypatch.setattr(runtime_daemon, "write_active_runtime_marker", lambda *_a, **_k: None)
-    monkeypatch.setattr(runtime_daemon, "JaznDaemonServer", lambda *_a, **_k: server)
+    def construct(*_args: object, **kwargs: object) -> FakeServer:
+        assert kwargs["bootstrap_background_owner"] is True
+        return server
+
+    monkeypatch.setattr(runtime_daemon, "JaznDaemonServer", construct)
     monkeypatch.setattr(runtime_daemon, "_emit_visible_daemon_event", lambda *_a, **_k: None)
     monkeypatch.setattr(
         runtime_daemon, "read_json_file",
@@ -160,6 +174,7 @@ def test_shutdown_marker_reuses_last_evidence_without_full_reverification(
 
     result = runtime_daemon.run_daemon(JaznConfig(root=tmp_path), port=0)
     assert result == 0
+    assert started == (["rest", "sync"] if claimed and not recovery_required else [])
     assert verified["count"] == 1
     assert server.shutdown_requested.is_set()
     assert server.state.status == runtime_daemon.DAEMON_MARKER_STATUS_STOPPED

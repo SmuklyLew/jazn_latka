@@ -146,16 +146,11 @@ class MemoryTierCoreStore:
                                or str(existing_by_id["content_sha256"]) != record.content_sha256):
             raise ValueError("memory_id collision with different tier or content")
 
-        canonical_row = self.con.execute(
-            """SELECT memory_id,record_json FROM memory_records
-               WHERE tier=? AND kind=? AND content_sha256=? AND domain=? AND mode=?""",
-            (record.tier.value, record.kind.value, record.content_sha256, record.domain, record.mode),
-        ).fetchone()
+        existing_record = self.get_canonical_record(record)
         effective_record = record
-        if canonical_row is not None:
-            existing_record = record_from_dict(json.loads(str(canonical_row["record_json"])))
+        if existing_record is not None:
             effective_record = self._merge_duplicate_record(existing_record, record)
-            canonical_id = str(canonical_row["memory_id"])
+            canonical_id = existing_record.memory_id
             if effective_record.memory_id != canonical_id:
                 effective_record = replace(effective_record, memory_id=canonical_id)
 
@@ -331,6 +326,21 @@ class MemoryTierCoreStore:
                 placeholders = ",".join("?" for _ in ids)
                 self.con.execute(f"DELETE FROM memory_records WHERE memory_id IN ({placeholders})", ids)
             return len(ids)
+
+    def get_canonical_record(self, candidate: MemoryRecord) -> MemoryRecord | None:
+        """Resolve the same canonical key used by write_record."""
+        row = self.con.execute(
+            """SELECT memory_id,record_json FROM memory_records
+               WHERE tier=? AND kind=? AND content_sha256=? AND domain=? AND mode=?""",
+            (candidate.tier.value, candidate.kind.value, candidate.content_sha256,
+             candidate.domain, candidate.mode),
+        ).fetchone()
+        if row is None:
+            return None
+        record = record_from_dict(json.loads(str(row["record_json"])))
+        if record.memory_id != str(row["memory_id"]):
+            raise ValueError("canonical memory identity mismatch")
+        return record
 
     def get_record(self, memory_id: str) -> MemoryRecord | None:
         row = self.con.execute("SELECT record_json FROM memory_records WHERE memory_id=?", (memory_id,)).fetchone()

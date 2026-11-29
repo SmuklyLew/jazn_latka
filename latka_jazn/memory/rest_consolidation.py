@@ -42,6 +42,8 @@ class RestConsolidationGate:
         *,
         decided_at_utc: str | None = None,
     ) -> RestConsolidationDecision:
+        if evaluation.scene_id != scene.scene_id:
+            raise ValueError("rest_evaluation_scene_mismatch")
         disposition = evaluation.recommended_disposition
         promotion = self.promotion_gate.assess_rest_candidate(
             replay_items,
@@ -117,5 +119,16 @@ class RestConsolidationGate:
             tags=("rest", "simulated_internal", scene.simulation_kind.value, "requires_review"),
         )
         with MemoryTierCoreStore(self.config.memory_tier_db_path) as store:
-            store.save_record(record)
-        return record.memory_id
+            with store.transaction():
+                store.write_record(record)
+                # The canonical store may merge this candidate with a row
+                # having another evidence-derived memory_id. Resolve it
+                # under the same managed transaction, never return a guessed ID.
+                persisted = store.get_canonical_record(record)
+                if (persisted is None or persisted.tier is not MemoryTier.SHORT_TERM
+                        or persisted.truth_status is not MemoryTruthStatus.INFERRED
+                        or not {item.evidence_key for item in record.evidence}.issubset(
+                            {item.evidence_key for item in persisted.evidence})):
+                    raise ValueError("rest_l2_materialization_unverified")
+                memory_id = persisted.memory_id
+        return memory_id

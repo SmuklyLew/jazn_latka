@@ -1,8 +1,17 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
 
 from latka_jazn.config import JaznConfig
+from latka_jazn.core.background_execution_authority import BackgroundAuthorityDenied
+from latka_jazn.memory.memory_tier_core_store import MemoryTierCoreStore
+from latka_jazn.memory.memory_tier_support import WriteSummary
+from latka_jazn.memory.memory_tiers import MemoryRecord
+from test_stage05_f01_execution_settlement_fence import _server
 from latka_jazn.memory.memory_tier_store import MemoryTierStore
 from latka_jazn.memory.memory_tiers import MemoryTier, MemoryTruthStatus
 from latka_jazn.memory.rest_consolidation import RestConsolidationGate
@@ -77,3 +86,68 @@ def test_non_shadow_mode_materializes_only_inferred_l2(tmp_path) -> None:
         assert record.tier is MemoryTier.SHORT_TERM
         assert record.truth_status is MemoryTruthStatus.INFERRED
         assert "requires_review" in record.tags
+
+
+def test_rest_l2_returns_canonical_id_after_merging_new_evidence(tmp_path: Path) -> None:
+    config = JaznConfig(root=tmp_path, rest_shadow_mode=False)
+    gate = RestConsolidationGate(config)
+    first_item = _item()
+    first_scene = _scene()
+    first = gate.decide(first_scene, RestReflectionEvaluator().evaluate(first_scene, [first_item]), [first_item])
+    assert first.materialized_memory_id
+    second_item = replace(first_item, source_memory_id="source-2",
+                          provenance={**first_item.provenance, "source_row_id": "source-2"})
+    second_scene = replace(first_scene, scene_id="scene-2", source_memory_ids=("source-2",))
+    second_evaluation = RestReflectionEvaluator().evaluate(second_scene, [second_item])
+    second = gate.decide(second_scene, second_evaluation, [second_item])
+    assert second.materialized_memory_id == first.materialized_memory_id
+    assert not second.automatic_l3_allowed
+    with MemoryTierStore(config.memory_tier_db_path) as store:
+        records = store.list_records(tier=MemoryTier.SHORT_TERM)
+        assert len(records) == 1
+        assert records[0].memory_id == second.materialized_memory_id
+        assert records[0].truth_status is MemoryTruthStatus.INFERRED
+        assert {e.source_id for e in records[0].evidence} == {"source-1", "source-2"}
+        assert store.validate()["ok"] is True
+
+
+def test_rest_l2_rejects_mismatched_evaluation_before_opening_store(tmp_path: Path) -> None:
+    config = JaznConfig(root=tmp_path, rest_shadow_mode=False)
+    scene = _scene()
+    evaluation = replace(RestReflectionEvaluator().evaluate(scene, [_item()]), scene_id="other-scene")
+    with pytest.raises(ValueError, match="rest_evaluation_scene_mismatch"):
+        RestConsolidationGate(config).decide(scene, evaluation, [_item()])
+    assert not config.memory_tier_db_path.exists()
+
+
+def test_rest_l2_revocation_after_domain_write_rolls_back(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
+        path = server.config.memory_tier_db_path
+        issuer = server._background_authority
+        with MemoryTierStore(path) as store:
+            before = store.stats()
+        scene = _scene()
+        evaluation = RestReflectionEvaluator().evaluate(scene, [_item()])
+        original = MemoryTierCoreStore.write_record
+        reached_write: list[str] = []
+
+        def revoke_after_write(self: MemoryTierCoreStore, record: MemoryRecord) -> WriteSummary:
+            result = original(self, record)
+            reached_write.append(record.memory_id)
+            assert result.records_written == 1
+            assert self.get_canonical_record(record) is not None
+            issuer.revoke("rest")
+            return result
+
+        with monkeypatch.context() as patch:
+            patch.setattr(MemoryTierCoreStore, "write_record", revoke_after_write)
+            with issuer.scope("rest", resources=(server.config.rest_cycle_db_path, path)):
+                with pytest.raises(BackgroundAuthorityDenied, match="background_grant_revoked"):
+                    RestConsolidationGate(server.config, shadow_mode=False).decide(scene, evaluation, [_item()])
+        assert len(reached_write) == 1
+        with MemoryTierStore(path) as store:
+            assert store.get_record(reached_write[0]) is None
+            assert store.stats() == before
+            assert store.validate()["ok"] is True
