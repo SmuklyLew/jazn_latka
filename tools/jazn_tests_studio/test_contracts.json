@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.47",
-  "active_definition_count": 3888,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.48",
+  "active_definition_count": 3892,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -73100,6 +73100,88 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 186
+    },
+    "tests/test_stage05_f01_sqlite_commit_fencing.py::test_authorized_staged_transaction_and_unscoped_caller": {
+      "path": "tests/test_stage05_f01_sqlite_commit_fencing.py",
+      "name": "test_authorized_staged_transaction_and_unscoped_caller",
+      "purpose": "Authorized staged transaction and unscoped caller",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 50
+    },
+    "tests/test_stage05_f01_sqlite_commit_fencing.py::test_open_memory_transaction_rolls_back_on_revocation": {
+      "path": "tests/test_stage05_f01_sqlite_commit_fencing.py",
+      "name": "test_open_memory_transaction_rolls_back_on_revocation",
+      "purpose": "Open memory transaction rolls back on revocation",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 71
+    },
+    "tests/test_stage05_f01_sqlite_commit_fencing.py::test_other_thread_cancels_open_sqlite_transaction": {
+      "path": "tests/test_stage05_f01_sqlite_commit_fencing.py",
+      "name": "test_other_thread_cancels_open_sqlite_transaction",
+      "purpose": "Other thread cancels open sqlite transaction",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 103
+    },
+    "tests/test_stage05_f01_sqlite_commit_fencing.py::test_failed_commit_rolls_back_and_connection_can_be_reused": {
+      "path": "tests/test_stage05_f01_sqlite_commit_fencing.py",
+      "name": "test_failed_commit_rolls_back_and_connection_can_be_reused",
+      "purpose": "Failed commit rolls back and connection can be reused",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "IntegrityError"
+      ],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 132
     },
     "tests/test_stage05_f01_subject_bound_idempotency.py::test_cached_generate_is_subject_bound_across_server_reopen": {
       "path": "tests/test_stage05_f01_subject_bound_idempotency.py",
