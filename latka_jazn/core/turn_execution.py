@@ -94,6 +94,19 @@ _publication_context: ContextVar[TurnExecutionContext | None] = ContextVar(
 )
 
 
+class TurnSemanticCommitDenied(RuntimeError):
+    """A scoped semantic callback no longer owns the SQLite commit."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+_semantic_commit_context: ContextVar[tuple[TurnExecutionContext, int] | None] = ContextVar(
+    "jazn_semantic_commit_context", default=None,
+)
+
+
 class TurnExecutionContext:
     """Turn-local telemetry, cancellation and delayed semantic persistence.
 
@@ -229,6 +242,18 @@ class TurnExecutionContext:
             reason = self._execution_revocation_reason_locked()
             if reason is not None:
                 raise TurnPublicationDenied(reason)
+            yield
+
+    @contextmanager
+    def _semantic_commit_guard(self, *, owner_thread_id: int) -> Iterator[None]:
+        # Only the actual SQLite commit (or a brief preflight) is fenced.
+        # SQL preparation, BEGIN and rollback must not hold the turn lock.
+        with self._lock:
+            if owner_thread_id != threading.get_ident() or not self._commit_in_progress:
+                raise TurnSemanticCommitDenied("semantic_commit_owner_mismatch")
+            reason = self._commit_revocation_reason_locked()
+            if reason is not None:
+                raise TurnSemanticCommitDenied(reason)
             yield
 
     def _commit_revocation_reason_locked(self) -> str | None:
@@ -664,7 +689,13 @@ class TurnExecutionContext:
                     pending_writes=writes[index:],
                 )
             try:
-                write.commit()
+                if _semantic_commit_context.get() is not None:
+                    raise TurnSemanticCommitDenied("semantic_commit_context_conflict")
+                token = _semantic_commit_context.set((self, threading.get_ident()))
+                try:
+                    write.commit()
+                finally:
+                    _semantic_commit_context.reset(token)
             except Exception as exc:
                 return self._failed_callback_outcome(
                     exc=exc, write=write, writes=writes, committed_writes=committed_writes,
@@ -901,4 +932,21 @@ def turn_publication_guard(
         yield
         return
     with context.publication_guard(session_id=session_id, turn_id=turn_id, trace_id=trace_id):
+        yield
+
+
+@contextmanager
+def turn_semantic_commit_guard() -> Iterator[None]:
+    """Fence a synchronous semantic SQLite commit against turn revocation.
+
+    Unscoped operator/recovery and independent maintenance callers retain their
+    existing authority. This is a cooperative in-process fence, not a durable
+    cross-process worker-generation lease.
+    """
+    binding = _semantic_commit_context.get()
+    if binding is None:
+        yield
+        return
+    context, owner_thread_id = binding
+    with context._semantic_commit_guard(owner_thread_id=owner_thread_id):
         yield

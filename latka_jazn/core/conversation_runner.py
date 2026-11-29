@@ -197,6 +197,7 @@ class ConversationRunner(RunnerOperations):
         self.no_carryover = no_carryover
         self._last_locally_accepted_turn_id: str | None = None
         self._checkpoint_state_unchanged = True
+        self._checkpoint_write_revoked: bool = False
         self._turn_count = int(
             self.state_store.last_load_metadata.get("continuity_turn_count") or 0
         )

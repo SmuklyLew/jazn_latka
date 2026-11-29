@@ -52,17 +52,28 @@ class MemoryTierCoreStore:
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
+        # Imported lazily to keep the memory store usable independently of
+        # the conversation coordinator and avoid an import-time dependency cycle.
+        from latka_jazn.core.turn_execution import turn_semantic_commit_guard
+
         with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
             if self.con.in_transaction:
                 raise RuntimeError("nested memory transactions are forbidden")
+            with turn_semantic_commit_guard():
+                pass
             self.con.execute("BEGIN IMMEDIATE")
             try:
                 yield
+                if not self.con.in_transaction:
+                    raise RuntimeError("memory transaction ended outside its owner")
+                # Cancellation and COMMIT linearize under the same turn lock.
+                # A denial or a failed COMMIT must enter the rollback path too.
+                with turn_semantic_commit_guard():
+                    self.con.commit()
             except BaseException:
-                self.con.rollback()
+                if self.con.in_transaction:
+                    self.con.rollback()
                 raise
-            else:
-                self.con.commit()
 
     def close(self) -> None:
         with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
