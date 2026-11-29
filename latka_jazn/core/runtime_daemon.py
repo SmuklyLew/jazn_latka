@@ -68,8 +68,11 @@ from latka_jazn.core.turn_timeout import (
     runtime_turn_timeout_for_text,
 )
 from latka_jazn.core.turn_execution import TurnExecutionContext
+from latka_jazn.core.daemon_execution_authority import (
+    DaemonExecutionAuthority, EXECUTION_FENCE_TIMEOUT_MS, admission_identity_witness,
+)
 from latka_jazn.core.runtime_truth_gate import daemon_active_state, time_trust_state
-from latka_jazn.db.runtime_sqlite import sqlite_error_diagnostics
+from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard, sqlite_error_diagnostics
 from latka_jazn.memory.runtime_write_access_contract import build_runtime_write_access_status
 from latka_jazn.tools.active_extraction_cache import (
     build_active_runtime_status,
@@ -1151,6 +1154,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
             "daemon_chat_jobs.admission-established"
         )
         self._chat_ledger_seen = False
+        self._chat_authority_claimed = False
         self._recover_chat_jobs()
         self.rest_cycle_controller: RestCycleController | None = None
         self._rest_cycle_init_error: str | None = None
@@ -1351,20 +1355,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
 
     @staticmethod
     def _chat_admission_identity_witness(rows: list[dict[str, Any]]) -> dict[str, Any]:
-        # Bind immutable admission identities, not mutable execution state.
-        # Sorting makes cache recovery/eviction order irrelevant.
-        identities = [
-            [row["request_id"], row.get("request_fingerprint")]
-            + ([row["admission_owner_sha256"]] if row.get("admission_owner_sha256") is not None else [])
-            for row in sorted(rows, key=lambda row: row["request_id"])
-        ]
-        encoded = json.dumps(identities, ensure_ascii=False, sort_keys=True,
-                             separators=(",", ":")).encode("utf-8")
-        return {
-            "schema_version": "daemon_chat_admission_established/v2",
-            "identity_count": len(identities),
-            "identity_sha256": hashlib.sha256(encoded).hexdigest(),
-        }
+        return admission_identity_witness(rows)
 
     def _read_chat_admission_witness_locked(self) -> dict[str, Any] | None:
         try:
@@ -1488,6 +1479,9 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 "timeout_profile": job.timeout_profile,
                 "worker_generation": job.worker_generation,
                 "execution_daemon_instance_id": job.execution_daemon_instance_id,
+                "execution_turn_id": job.turn_context.turn_id if job.turn_context else None,
+                "execution_trace_id": job.turn_context.trace_id if job.turn_context else None,
+                "execution_session_id": job.turn_context.session_id if job.turn_context else None,
                 "phase_result_ready_at_utc": job.phase_result_ready_at_utc,
                 "host_turn_id": job.host_turn_id,
                 "host_trace_id": job.host_trace_id,
@@ -1537,6 +1531,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     "recovery_disposition", "last_heartbeat_at_utc",
                     "execution_timeout_seconds", "timeout_profile",
                     "worker_generation", "execution_daemon_instance_id",
+                    "execution_turn_id", "execution_trace_id", "execution_session_id",
                     "phase_result_ready_at_utc", "host_turn_id", "host_trace_id",
                     "host_request_contract_hash", "host_request_expires_at_utc",
                     "host_finalization_reason", "host_finalization_attempt_count",
@@ -1570,6 +1565,11 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 "persistence_contract": "daemon_chat_recovery_metadata/v2",
                 "contains_user_text": False,
                 "admission_identity_witness_required": True,
+                "execution_daemon_instance_id": self.daemon_instance_id,
+                "active_worker_generation": self._chat_worker_generation or max(
+                    (int(row["worker_generation"] or 0) for row in recoverable
+                     if row["status"] == "running"), default=0,
+                ),
                 "jobs": recoverable,
             },
             durable=True,
@@ -1578,10 +1578,19 @@ class JaznDaemonServer(ThreadingHTTPServer):
 
     def _persist_chat_jobs_locked(self, *, stage: str = "runtime") -> bool:
         try:
-            self._persist_chat_jobs_locked_unsafe()
+            with runtime_sqlite_write_guard(
+                self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+            ):
+                if self._chat_authority_claimed:
+                    previous = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
+                    if (not isinstance(previous, dict)
+                            or previous.get("execution_daemon_instance_id") != self.daemon_instance_id):
+                        raise _ChatAdmissionLedgerError("daemon_execution_instance_superseded")
+                self._persist_chat_jobs_locked_unsafe()
+                self._chat_authority_claimed = True
             self.state.last_recovery_persist_error = None
             return True
-        except (OSError, TypeError, ValueError) as exc:
+        except (OSError, TypeError, ValueError, sqlite3.Error, RecursionError) as exc:
             self.state.recovery_persist_failure_count += 1
             self.state.last_recovery_persist_error = (
                 f"{stage}: {type(exc).__name__}: {exc}"
@@ -2067,6 +2076,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 reason=f"daemon watchdog execution deadline exceeded ({source})",
                 error_code="execution_timeout",
             )
+            if isinstance(job.active_session_worker, HardIsolatedRuntimeSessionWorker):
+                job.active_session_worker.cancel_active_turn(job.turn_context)
             job.turn_context.record_technical_event(
                 "daemon_chat_watchdog_timeout",
                 {
@@ -2163,8 +2174,15 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 and self._chat_worker_thread.is_alive()
             ):
                 return
-            self._chat_worker_generation += 1
-            generation = self._chat_worker_generation
+            with self._chat_jobs_lock:
+                self._chat_worker_generation += 1
+                generation = self._chat_worker_generation
+                # A replacement must invalidate the old generation durably
+                # before its successor can consume another queued request.
+                if force_new and not self._persist_chat_jobs_locked(stage="worker_generation_replaced"):
+                    self._chat_worker_state = "failed"
+                    self._chat_worker_error = "daemon_execution_generation_persist_failed"
+                    return
             self._chat_worker_state = "starting"
             self._chat_worker_error = None
 
@@ -3508,6 +3526,24 @@ class JaznDaemonServer(ThreadingHTTPServer):
             # deadline, replace its worker identity or enter the session.
             if self.chat_jobs.get(job.request_id) is not job or job.status != "queued":
                 return
+            if (worker_generation is not None and self._chat_worker_generation > 0
+                    and worker_generation != self._chat_worker_generation):
+                # The old consumer may have dequeued just before replacement.
+                # This job has not acquired execution authority: return it to
+                # the queue, not to the model. Never replay a running job.
+                try:
+                    self._chat_queue.put_nowait(job)
+                except queue.Full:
+                    job.status = "failed"
+                    job.error = "daemon_stale_worker_queue_full"
+                    job.completed_at_utc = utc_now_iso()
+                    job.result = {"ok": False, "error_code": job.error,
+                                  "request_id": job.request_id, "must_not_replay": True}
+                    self.state.chat_job_failed_count += 1
+                    self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
+                    self._persist_chat_jobs_locked(stage="stale_worker_queue_full")
+                    job.done_event.set()
+                return
             # Queue latency is telemetry, not part of the per-turn execution
             # budget. Arm a fresh watchdog window when a queue worker actually
             # picks the job up; this window still covers orchestration stalls
@@ -3556,6 +3592,20 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 self._persist_chat_jobs_locked(stage="job_execution_authority_rejected")
                 job.done_event.set()
                 return
+            if job.turn_context is not None and job.worker_generation is not None:
+                identity = process_fingerprint(os.getpid())
+                job.turn_context.bind_daemon_execution_authority(DaemonExecutionAuthority(
+                    ledger_path=self._chat_state_path,
+                    witness_path=self._chat_ledger_guard_path,
+                    request_id=job.request_id,
+                    request_fingerprint=str(job.request_fingerprint or ""),
+                    daemon_instance_id=self.daemon_instance_id,
+                    worker_generation=job.worker_generation,
+                    turn_id=job.turn_context.turn_id, trace_id=job.turn_context.trace_id,
+                    session_id=job.turn_context.session_id,
+                    daemon_pid=os.getpid(),
+                    daemon_identity_token=str(identity.get("identity_token") or ""),
+                ))
         if job.turn_context is not None:
             job.turn_context.mark_interval(
                 "queue_wait",
@@ -3563,6 +3613,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
             )
             job.turn_context.mark_interval("worker_pickup", started_monotonic=pickup_started)
         try:
+            if job.turn_context is not None:
+                authority_reason = job.turn_context.check_daemon_execution_authority()
+                if authority_reason is not None:
+                    raise RuntimeError(authority_reason)
             if (job.admission_owner_sha256 is not None
                     and not public_private_context_authorized(self.config.root, job.admission_owner_sha256)):
                 # Refuse before worker creation, engine hydration, retrieval,
@@ -3609,6 +3663,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     started_monotonic=session_init_started,
                     status="completed_or_reused",
                 )
+            if job.turn_context is not None:
+                authority_reason = job.turn_context.check_daemon_execution_authority()
+                if authority_reason is not None:
+                    raise RuntimeError(authority_reason)
             result = session.process_user_text(
                 job.user_text,
                 client=job.client,
@@ -3622,6 +3680,13 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 _timeout_profile=job.timeout_profile,
                 _heartbeat_callback=lambda: setattr(job, "last_heartbeat_at_utc", utc_now_iso()),
             )
+            if job.turn_context is not None:
+                authority_reason = job.turn_context.check_daemon_execution_authority()
+                if authority_reason is not None:
+                    result.update(ok=False, answer_ok=False, host_finalization_pending=False,
+                                  execution_state="rejected", error_code=authority_reason,
+                                  final_visible_text="", exact_runtime_text=None,
+                                  must_not_replay=True, must_not_claim_runtime_voice=True)
             result["ok"] = bool(result.get("ok", True))
             host_channel = job.admits_host_channel()
             if result.get("host_finalization_pending") is True and not host_channel:
@@ -3670,24 +3735,34 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 "async_job": True,
             }
             if host_channel:
+                from contextlib import nullcontext
                 from latka_jazn.core.chat_command_contract import attach_chatgpt_host_contract
 
-                attach_chatgpt_host_contract(
-                    result,
-                    config=self.config,
-                    user_text=job.user_text,
-                    chat_bridge_meta={
-                        "client": job.client,
-                        "input_kind": "daemon_http",
-                        "input_field": job.input_field,
-                        "line_index": None,
-                        "request_id": job.request_id,
-                        "process_lifecycle": "persistent_daemon_async_job",
-                    },
-                )
+                scope = job.turn_context.publication_scope() if job.turn_context is not None else nullcontext()
+                with scope:
+                    attach_chatgpt_host_contract(
+                        result,
+                        config=self.config,
+                        user_text=job.user_text,
+                        chat_bridge_meta={
+                            "client": job.client,
+                            "input_kind": "daemon_http",
+                            "input_field": job.input_field,
+                            "line_index": None,
+                            "request_id": job.request_id,
+                            "process_lifecycle": "persistent_daemon_async_job",
+                        },
+                    )
             with self._chat_jobs_lock:
                 if job.terminal():
                     return
+                if job.turn_context is not None:
+                    authority_reason = job.turn_context.check_daemon_execution_authority()
+                    if authority_reason is not None:
+                        result.update(ok=False, answer_ok=False, host_finalization_pending=False,
+                                      execution_state="rejected", error_code=authority_reason,
+                                      final_visible_text="", exact_runtime_text=None,
+                                      must_not_replay=True, must_not_claim_runtime_voice=True)
                 job.result = result
                 bridge_value = result.get("chatgpt_host_bridge")
                 bridge = bridge_value if isinstance(bridge_value, dict) else {}

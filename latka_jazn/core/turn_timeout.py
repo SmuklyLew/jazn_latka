@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import multiprocessing
 import queue
+import sqlite3
 import threading
 import time
 import unicodedata
@@ -10,6 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable, TypeVar
 
+from latka_jazn.core.daemon_execution_authority import DaemonExecutionAuthority
 from latka_jazn.core.turn_execution import TurnExecutionContext
 from latka_jazn.core.dedicated_private_context import (
     DEDICATED_OWNER_ENV, dedicated_context_enabled, dedicated_context_root,
@@ -504,7 +506,8 @@ def _hard_worker_child_main(
             if operation != "process_user_text":
                 continue
 
-            cancel_event.clear()
+            # Only the parent clears the event before dispatch. A late child
+            # receive must never erase a cancellation already sent by its owner.
             timeout_seconds = max(0.001, float(message.get("timeout_seconds") or 0.001))
             audit_db_raw = str(message.get("audit_db_path") or "").strip()
             try:
@@ -523,10 +526,15 @@ def _hard_worker_child_main(
             turn_context = TurnExecutionContext.create(
                 request_id=str(message.get("request_id") or "") or None,
                 turn_id=str(message.get("turn_id") or "") or None,
+                trace_id=str(message.get("trace_id") or "") or None,
                 session_id=str(message.get("session_id") or session_id or "runtime-session"),
                 timeout_seconds=timeout_seconds,
                 audit_db_path=Path(audit_db_raw) if audit_db_raw else None,
             )
+            authority = message.get("daemon_execution_authority")
+            if isinstance(authority, DaemonExecutionAuthority):
+                turn_context.bind_daemon_execution_authority(authority)
+            turn_context.bind_external_cancellation(cancel_event.is_set)
             turn_context.mark_stage("session_initialization", status="reused_in_worker_process")
             turn_context.record_technical_event(
                 "runtime_worker_process_boundary",
@@ -557,6 +565,9 @@ def _hard_worker_child_main(
             try:
                 kwargs = dict(message.get("kwargs") or {})
                 assert session is not None
+                authority_reason = turn_context.check_daemon_execution_authority()
+                if authority_reason is not None:
+                    raise RuntimeError(authority_reason)
                 result = session.process_user_text(
                     str(message.get("user_text") or ""),
                     _turn_context=turn_context,
@@ -709,6 +720,24 @@ class HardIsolatedRuntimeSessionWorker:
             )
         return value
 
+    def _signal_child_cancellation(self) -> None:
+        context = self.last_turn_context
+        authority = context.daemon_execution_authority if context is not None else None
+        if authority is not None:
+            try:
+                with authority.serialization_guard():
+                    self._cancel_event.set()
+                return
+            except (OSError, sqlite3.Error):
+                # If the shared lock cannot be acquired, signal and proceed
+                # to hard termination. Do not claim a serialized revocation.
+                pass
+        self._cancel_event.set()
+
+    def cancel_active_turn(self, context: TurnExecutionContext) -> None:
+        if self.last_turn_context is context:
+            self._signal_child_cancellation()
+
     def _terminate_child(self, *, reason: str) -> dict[str, Any]:
         with self._termination_lock:
             pid = self._process.pid
@@ -716,7 +745,7 @@ class HardIsolatedRuntimeSessionWorker:
             terminated = False
             killed = False
             try:
-                self._cancel_event.set()
+                self._signal_child_cancellation()
                 cooperative_requested = True
             except (OSError, ValueError):
                 pass
@@ -817,7 +846,9 @@ class HardIsolatedRuntimeSessionWorker:
             "kwargs": kwargs,
             "request_id": parent_context.request_id,
             "turn_id": parent_context.turn_id,
+            "trace_id": parent_context.trace_id,
             "session_id": parent_context.session_id,
+            "daemon_execution_authority": parent_context.daemon_execution_authority,
             "timeout_seconds": child_context_budget,
             "timeout_profile": timeout_profile,
             "audit_db_path": str(parent_context.audit_db_path or ""),
@@ -833,7 +864,11 @@ class HardIsolatedRuntimeSessionWorker:
                     error_code="runtime_worker_process_not_alive",
                     message=f"runtime worker process is not alive (exitcode={self._process.exitcode})",
                 )
-            self._cancel_event.clear()
+            if parent_context.daemon_execution_authority is not None:
+                with parent_context.daemon_dispatch_guard():
+                    self._cancel_event.clear()
+            else:
+                self._cancel_event.clear()
             try:
                 self._connection.send(message)
             except (BrokenPipeError, EOFError, OSError) as exc:
@@ -922,7 +957,7 @@ class HardIsolatedRuntimeSessionWorker:
         if self._closed and not self._process.is_alive():
             return
         self._closed = True
-        self._cancel_event.set()
+        self._signal_child_cancellation()
         if self._process.is_alive():
             try:
                 self._connection.send({"op": "close"})

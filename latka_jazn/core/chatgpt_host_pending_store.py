@@ -421,7 +421,12 @@ def persist_pending_host_request(
             'daemon_request_id': str(bridge.get('daemon_request_id') or ''),
         },
     ).to_dict()
-    _atomic_write(pending_path, record)
+    from latka_jazn.core.turn_execution import turn_pending_publication_guard
+
+    with turn_pending_publication_guard(
+        turn_id=str(binding["turn_id"]), trace_id=str(binding["trace_id"]),
+    ):
+        _atomic_write(pending_path, record)
     return record
 
 

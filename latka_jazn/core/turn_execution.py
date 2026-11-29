@@ -13,6 +13,7 @@ import json
 import os
 import hashlib
 
+from latka_jazn.core.daemon_execution_authority import DaemonExecutionAuthority, DaemonExecutionAuthorityDenied
 from latka_jazn.core.json_types import json_object
 from latka_jazn.core.dedicated_private_context import dedicated_context_enabled, private_child, private_database_path
 from latka_jazn.core.turn_diagnostics import (
@@ -140,6 +141,8 @@ class TurnExecutionContext:
         self.created_monotonic = time.monotonic()
         self.deadline_monotonic = self.created_monotonic + self.timeout_seconds
         self._lock = threading.RLock()
+        self.daemon_execution_authority: DaemonExecutionAuthority | None = None
+        self._external_cancelled: Callable[[], bool] | None = None
         self._stages: dict[str, dict[str, Any]] = {}
         self._staged_writes: list[StagedSemanticWrite] = []
         self._technical_events: list[tuple[str, dict[str, Any]]] = []
@@ -203,6 +206,8 @@ class TurnExecutionContext:
     def _execution_revocation_reason_locked(self) -> str | None:
         if self._cancelled:
             return self._cancellation_error_code or "cancelled"
+        if self._external_cancelled is not None and self._external_cancelled():
+            return "execution_timeout"
         if self._deadline_expired_locked():
             return "execution_timeout"
         return None
@@ -214,6 +219,52 @@ class TurnExecutionContext:
 
     def can_continue(self) -> bool:
         return self.execution_revocation_reason() is None
+
+    def bind_daemon_execution_authority(self, authority: DaemonExecutionAuthority) -> None:
+        with self._lock:
+            if (self.daemon_execution_authority is not None
+                    or (authority.request_id, authority.turn_id, authority.trace_id, authority.session_id)
+                    != (self.request_id, self.turn_id, self.trace_id, self.session_id)):
+                raise DaemonExecutionAuthorityDenied("daemon_execution_lineage_mismatch")
+            self.daemon_execution_authority = authority
+
+    def bind_external_cancellation(self, probe: Callable[[], bool]) -> None:
+        with self._lock:
+            self._external_cancelled = probe
+
+    @contextmanager
+    def _durable_execution_guard(self) -> Iterator[None]:
+        authority = self.daemon_execution_authority
+        if authority is None:
+            yield
+            return
+        try:
+            with authority.guard():
+                yield
+        except DaemonExecutionAuthorityDenied as exc:
+            self.cancel(reason=exc.reason, error_code=exc.reason)
+            raise
+
+    @contextmanager
+    def daemon_dispatch_guard(self) -> Iterator[None]:
+        """Serialize clearing the child's cancellation signal with parent revocation."""
+        with self._lock:
+            with self._durable_execution_guard():
+                reason = self._execution_revocation_reason_locked()
+                if reason is not None:
+                    raise DaemonExecutionAuthorityDenied(reason)
+                yield
+
+    def check_daemon_execution_authority(self) -> str | None:
+        """Check the durable grant at dispatch/settlement, not every recall step."""
+        with self._lock:
+            if self.daemon_execution_authority is None:
+                return None
+            try:
+                with self._durable_execution_guard():
+                    return self._execution_revocation_reason_locked()
+            except DaemonExecutionAuthorityDenied as exc:
+                return exc.reason
 
     @contextmanager
     def publication_scope(self) -> Iterator[None]:
@@ -242,7 +293,14 @@ class TurnExecutionContext:
             reason = self._execution_revocation_reason_locked()
             if reason is not None:
                 raise TurnPublicationDenied(reason)
-            yield
+            try:
+                with self._durable_execution_guard():
+                    reason = self._execution_revocation_reason_locked()
+                    if reason is not None:
+                        raise TurnPublicationDenied(reason)
+                    yield
+            except DaemonExecutionAuthorityDenied as exc:
+                raise TurnPublicationDenied(exc.reason) from exc
 
     @contextmanager
     def _semantic_commit_guard(self, *, owner_thread_id: int) -> Iterator[None]:
@@ -254,7 +312,14 @@ class TurnExecutionContext:
             reason = self._commit_revocation_reason_locked()
             if reason is not None:
                 raise TurnSemanticCommitDenied(reason)
-            yield
+            try:
+                with self._durable_execution_guard():
+                    reason = self._commit_revocation_reason_locked()
+                    if reason is not None:
+                        raise TurnSemanticCommitDenied(reason)
+                    yield
+            except DaemonExecutionAuthorityDenied as exc:
+                raise TurnSemanticCommitDenied(exc.reason) from exc
 
     def _commit_revocation_reason_locked(self) -> str | None:
         return self._execution_revocation_reason_locked() or self._staging_rejected_reason
@@ -681,6 +746,7 @@ class TurnExecutionContext:
     def _commit_staged_writes(self, writes: list[StagedSemanticWrite]) -> dict[str, Any]:
         committed_writes: list[StagedSemanticWrite] = []
         for index, write in enumerate(writes):
+            self.check_daemon_execution_authority()
             with self._lock:
                 reason = self._commit_revocation_reason_locked()
             if reason is not None:
@@ -701,6 +767,7 @@ class TurnExecutionContext:
                     exc=exc, write=write, writes=writes, committed_writes=committed_writes,
                     pending_writes=writes[index + 1:],
                 )
+            self.check_daemon_execution_authority()
             with self._lock:
                 self._committed_write_ids.add(write.write_id)
                 # Cancellation may have classified an in-flight callback as
@@ -742,6 +809,7 @@ class TurnExecutionContext:
         )
 
     def commit_if_allowed(self, result: dict[str, Any], *, job_status: str) -> dict[str, Any]:
+        self.check_daemon_execution_authority()
         with self._lock:
             if self._canonical_committed:
                 return {
@@ -954,4 +1022,15 @@ def turn_semantic_commit_guard() -> Iterator[None]:
         return
     context, owner_thread_id = binding
     with context._semantic_commit_guard(owner_thread_id=owner_thread_id):
+        yield
+
+
+@contextmanager
+def turn_pending_publication_guard(*, turn_id: str, trace_id: str) -> Iterator[None]:
+    """Phase-1 publication is still part of the original daemon execution."""
+    context = _publication_context.get()
+    if context is None:
+        yield
+        return
+    with context.publication_guard(session_id=context.session_id, turn_id=turn_id, trace_id=trace_id):
         yield
