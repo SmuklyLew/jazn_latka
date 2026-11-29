@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.60",
-  "active_definition_count": 3939,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.61",
+  "active_definition_count": 3942,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -71119,7 +71119,9 @@
       "purpose": "Daemon serializes public phase2",
       "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
-      "tags": [],
+      "tags": [
+        "repository"
+      ],
       "markers": [
         "parametrize"
       ],
@@ -71128,11 +71130,12 @@
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
         "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 21
+      "line": 52
     },
     "tests/test_stage05_daemon_owned_finalization.py::test_public_phase2_lost_post_does_not_fall_back": {
       "path": "tests/test_stage05_daemon_owned_finalization.py",
@@ -71140,18 +71143,21 @@
       "purpose": "Public phase2 lost post does not fall back",
       "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
-      "tags": [],
+      "tags": [
+        "repository"
+      ],
       "markers": [],
       "assertion_count": 7,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
         "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 112
+      "line": 130
     },
     "tests/test_stage05_daemon_owned_finalization.py::test_instance_is_part_of_phase1_contract_hash": {
       "path": "tests/test_stage05_daemon_owned_finalization.py",
@@ -71159,18 +71165,69 @@
       "purpose": "Instance is part of phase1 contract hash",
       "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
-      "tags": [],
+      "tags": [
+        "repository"
+      ],
       "markers": [],
       "assertion_count": 1,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
         "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 140
+      "line": 158
+    },
+    "tests/test_stage05_daemon_owned_finalization.py::test_phase2_missing_durable_authority_fails_closed": {
+      "path": "tests/test_stage05_daemon_owned_finalization.py",
+      "name": "test_phase2_missing_durable_authority_fails_closed",
+      "purpose": "Phase2 missing durable authority fails closed",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 167
+    },
+    "tests/test_stage05_daemon_owned_finalization.py::test_spawned_phase2_owner_transfer_is_serialized": {
+      "path": "tests/test_stage05_daemon_owned_finalization.py",
+      "name": "test_spawned_phase2_owner_transfer_is_serialized",
+      "purpose": "Spawned phase2 owner transfer is serialized",
+      "expected": "Pytest completes this contract cleanly and all 24 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 24,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 284
     },
     "tests/test_stage05_durable_ack_recovery.py::test_delivered_outbox_is_monotonic_across_repeated_notifications": {
       "path": "tests/test_stage05_durable_ack_recovery.py",
@@ -74625,6 +74682,23 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 5
+    },
+    "tests/test_stage05_f01_windows_coverage.py::test_legacy_stage05_modules_are_classified_and_f01_authority_runs_on_windows": {
+      "path": "tests/test_stage05_f01_windows_coverage.py",
+      "name": "test_legacy_stage05_modules_are_classified_and_f01_authority_runs_on_windows",
+      "purpose": "Filename prefix alone cannot establish complete F01 coverage.",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "windows"
+      ],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "native_docstring",
+      "line": 16
     },
     "tests/test_stage05_f01_windows_workspace_alias.py::test_dos_comparison_only_normalizes_the_drive_alias": {
       "path": "tests/test_stage05_f01_windows_workspace_alias.py",
