@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 from latka_jazn.core.clock import resolve_timezone
+from latka_jazn.core.semantic_file import append_semantic_bytes
 import hashlib
 import json
 import re
@@ -155,8 +156,9 @@ class JsonlLayerAppender:
         enriched.setdefault("schema_version", RUNTIME_MEMORY_SCHEMA_VERSION)
         enriched.setdefault("fingerprint", fingerprint)
         enriched.setdefault("dedupe_key", fingerprint)
-        with self.path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(enriched, ensure_ascii=False, sort_keys=True) + "\n")
+        append_semantic_bytes(
+            self.path, (json.dumps(enriched, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8"),
+        )
         return RuntimePersistedRecord(
             layer=self.path.stem,
             path=str(self.path),

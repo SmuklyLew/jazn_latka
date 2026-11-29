@@ -1284,6 +1284,18 @@ def attach_chatgpt_host_contract(
                 "host_reply_finalization_required": False,
                 "diagnostic_reason": f"pending_host_request:{exc}",
             })
+    if bridge.get("phase") == "host_visible_generation_requested":
+        from latka_jazn.core.turn_execution import turn_pending_publication_guard
+
+        # A supplied persisted flag is not an execution grant. Reuse must
+        # obey exactly the same lineage/authority check as new publication.
+        with turn_pending_publication_guard(
+            turn_id=str(bridge.get("turn_id") or ""),
+            trace_id=str(bridge.get("trace_id") or ""),
+            request_id=str(bridge.get("daemon_request_id") or "") or None,
+            daemon_instance_id=str(bridge.get("daemon_instance_id") or "") or None,
+        ):
+            pass
     result["chatgpt_host_presentation"] = build_chatgpt_host_presentation_packet(result)
     return result
 

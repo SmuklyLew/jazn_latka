@@ -21,6 +21,7 @@ from latka_jazn.core.session_provenance import (
     validate_final_visible_integrity,
 )
 from latka_jazn.core.turn_execution import TurnExecutionContext, TurnPublicationDenied
+from latka_jazn.core.session_cleanup import discard_session_persistence_active, session_cleanup_scope
 from latka_jazn.core.turn_diagnostics import (
     DiagnosticSeverity,
     FailureKind,
@@ -198,6 +199,7 @@ class ConversationRunner(RunnerOperations):
         self._last_locally_accepted_turn_id: str | None = None
         self._checkpoint_state_unchanged = True
         self._checkpoint_write_revoked: bool = False
+        self._daemon_owned_session: bool = False
         self._turn_count = int(
             self.state_store.last_load_metadata.get("continuity_turn_count") or 0
         )
@@ -273,6 +275,8 @@ class ConversationRunner(RunnerOperations):
             timeout_seconds=runtime_turn_timeout_seconds(config),
             audit_db_path=audit_db_path,
         )
+        if turn_context.daemon_execution_authority is not None:
+            self._daemon_owned_session = True
         persistence_available = config is not None
         memory_context_token = None
         bind_memory_context = getattr(
@@ -856,22 +860,32 @@ class ConversationRunner(RunnerOperations):
                     reset_memory_context(memory_context_token)
 
     def close(self) -> None:
+        # A daemon-owned turn publishes its checkpoint at settlement, not at
+        # worker teardown. Phase-2 or a replacement may already own the newer
+        # disk state (and the same session's L1 records).
+        discard = bool(getattr(self, "_daemon_owned_session", False)
+                       or getattr(self, "_checkpoint_write_revoked", False)
+                       or discard_session_persistence_active())
+        with session_cleanup_scope(discard=discard):
+            self._close_resources()
+
+    def _close_resources(self) -> None:
         bridge = getattr(self, "wake_state_bridge", None)
         try:
-            try:
-                if not getattr(self, "_checkpoint_write_revoked", False):
+            if not discard_session_persistence_active():
+                try:
                     self.state_store.save(
                         self.state,
                         continuity_context=getattr(self, "wake_state_runtime_status", None),
                         turn_count=getattr(self, "_turn_count", 0),
                     )
-            except Exception:
-                pass
-            try:
-                if bridge is not None:
-                    bridge.end_session(self.state.session_id)
-            except Exception:
-                pass
+                except Exception:
+                    pass
+                try:
+                    if bridge is not None:
+                        bridge.end_session(self.state.session_id)
+                except Exception:
+                    pass
         finally:
             composition = getattr(self, "composition", None)
             if composition is not None:

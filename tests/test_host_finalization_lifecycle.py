@@ -32,16 +32,18 @@ SAMPLE_ISO = datetime(2026, 8, 23, 18, 0, tzinfo=timezone.utc).isoformat()
 HEADER = "🕒 2026-08-23 20:00:00"
 
 
-def _phase_one_result(suffix: str = "v1607") -> dict:
+def _phase_one_result(suffix: str = "v1607", *, turn_context=None) -> dict:
     safe_suffix = suffix.replace(" ", "-")
+    turn_id = turn_context.turn_id if turn_context is not None else f"turn-{safe_suffix}"
+    trace_id = turn_context.trace_id if turn_context is not None else f"trace-{safe_suffix}"
     return {
         "ok": True,
         "host_finalization_pending": True,
         "execution_state": "awaiting_host_finalization",
         "runtime_version": "test-version",
         "trace": {
-            "turn_id": f"turn-{safe_suffix}",
-            "trace_id": f"trace-{safe_suffix}",
+            "turn_id": turn_id,
+            "trace_id": trace_id,
             "timestamp_header": HEADER,
             "timezone": "Europe/Warsaw",
         },
@@ -58,15 +60,15 @@ def _phase_one_result(suffix: str = "v1607") -> dict:
             },
         },
         "runtime_turn_contract": {
-            "turn_id": f"turn-{safe_suffix}",
-            "trace_id": f"trace-{safe_suffix}",
+            "turn_id": turn_id,
+            "trace_id": trace_id,
             "handler_name": "RuntimeTurnTruthGate",
             "requires_host_model": True,
             "validation": {"accepted": True},
         },
         "final_response_contract": {
-            "turn_id": f"turn-{safe_suffix}",
-            "trace_id": f"trace-{safe_suffix}",
+            "turn_id": turn_id,
+            "trace_id": trace_id,
             "runtime_version": "test-version",
             "requires_host_model": True,
             "timestamp_header": HEADER,
@@ -92,7 +94,7 @@ class _HostPendingSession:
         self.state = SimpleNamespace(session_id=kwargs.get("session_id"))
 
     def process_user_text(self, user_text: str, **_kwargs) -> dict:
-        return deepcopy(_phase_one_result(user_text))
+        return deepcopy(_phase_one_result(user_text, turn_context=_kwargs["_turn_context"]))
 
     def close(self) -> None:
         return None

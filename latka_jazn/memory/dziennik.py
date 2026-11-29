@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 from latka_jazn.core.clock import resolve_timezone
+from latka_jazn.core.semantic_file import atomic_semantic_text
 from latka_jazn.memory.memory_root import memory_path
 import copy
 import json
@@ -105,10 +106,7 @@ class DziennikRawJournal:
         return data
 
     def save(self, data: dict[str, Any]) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
-        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        tmp.replace(self.path)
+        atomic_semantic_text(self.path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
     def append_entry(self, entry: dict[str, Any], *, version: str, marker: str, deduplicate: bool = True) -> DziennikAppendResult:
         data = self.load()

@@ -1259,13 +1259,23 @@ class JaznDaemonServer(ThreadingHTTPServer):
         finally:
             self._http_worker_slots.release()
 
+    @staticmethod
+    def _discard_session_worker(worker: RuntimeSessionWorker | HardIsolatedRuntimeSessionWorker) -> None:
+        # Production workers provide resource-only cleanup. Preserve the
+        # compatibility contract of injected test/session workers.
+        discard = getattr(worker, "discard_close", None)
+        if callable(discard):
+            discard()
+        else:
+            worker.close()
+
     def _close_session_worker_async(
         self,
         worker: RuntimeSessionWorker | HardIsolatedRuntimeSessionWorker,
     ) -> None:
         def _close() -> None:
             try:
-                worker.close()
+                self._discard_session_worker(worker)
             except (RuntimeError, OSError, TimeoutError):
                 return
 
@@ -4389,6 +4399,29 @@ class JaznDaemonServer(ThreadingHTTPServer):
         if worker_alive:
             self.state.status = "shutdown_degraded"
             self._chat_worker_error = self._chat_worker_error or "chat_worker_shutdown_timeout"
+        # Drain what could finish normally first. Revoke any remaining running
+        # jobs before disposing of their sessions; pending host phase-2 jobs
+        # retain their existing restart contract and are not replayed.
+        with self._chat_jobs_lock:
+            unsettled = [job for job in self.chat_jobs.values() if job.status == "running"]
+            for job in unsettled:
+                reason = "daemon_shutdown_execution_revoked"
+                if job.turn_context is not None:
+                    job.turn_context.cancel(reason=reason, error_code=reason)
+                    if isinstance(job.active_session_worker, HardIsolatedRuntimeSessionWorker):
+                        job.active_session_worker.cancel_active_turn(job.turn_context)
+                job.status = "cancelled"
+                job.error = reason
+                job.completed_at_utc = utc_now_iso()
+                job.recovery_disposition = "shutdown_cancelled_without_replay"
+                job.result = {"ok": False, "error_code": reason, "request_id": job.request_id,
+                              "must_not_replay": True, "must_not_resubmit_user_message": True}
+                self.state.chat_job_cancelled_count += 1
+                self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
+            if unsettled:
+                self._persist_chat_jobs_locked(stage="shutdown_execution_revoked")
+                for job in unsettled:
+                    job.done_event.set()
         with self._sessions_lock:
             sessions = list(self.sessions.values())
             self.sessions.clear()
@@ -4399,7 +4432,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 self._close_session_worker_async(session)
                 continue
             try:
-                session.close()
+                self._discard_session_worker(session)
             except (RuntimeError, OSError, TimeoutError):
                 continue
 

@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import secrets
 import time
-from typing import Any, Mapping
+from typing import Any, ContextManager, Mapping
 
 from latka_jazn.core.runtime_root import workspace_runtime_path
 from latka_jazn.version import PACKAGE_VERSION_FULL, schema_version
@@ -367,8 +367,20 @@ def persist_pending_host_request(
     *,
     ttl_seconds: int | float | None = None,
 ) -> dict[str, Any]:
-    cleanup_expired_host_requests(root)
+    from latka_jazn.core.turn_execution import turn_pending_publication_guard
+
     binding = canonical_host_request_binding(bridge)
+    def publication_guard() -> ContextManager[None]:
+        return turn_pending_publication_guard(
+            turn_id=str(binding["turn_id"]), trace_id=str(binding["trace_id"]),
+            request_id=str(binding.get("daemon_request_id") or "") or None,
+            daemon_instance_id=str(binding.get("daemon_instance_id") or "") or None,
+        )
+    # Even idempotent reuse belongs to the original live execution. A stale
+    # caller must not perform expiry maintenance before this authority check.
+    with publication_guard():
+        pass
+    cleanup_expired_host_requests(root)
     if binding["phase"] != "host_visible_generation_requested":
         raise HostRequestStoreError("host_request_phase_invalid")
     required = (
@@ -402,7 +414,8 @@ def persist_pending_host_request(
         if _is_expired(existing):
             _expire_record(root, pending_path, existing, reason="pending_ttl_elapsed")
             raise HostRequestStoreError("host_request_expired")
-        return existing
+        with publication_guard():
+            return existing
     now = _utc_now()
     ttl = _normalize_ttl(ttl_seconds)
     record = PendingHostRequest(
@@ -421,11 +434,7 @@ def persist_pending_host_request(
             'daemon_request_id': str(bridge.get('daemon_request_id') or ''),
         },
     ).to_dict()
-    from latka_jazn.core.turn_execution import turn_pending_publication_guard
-
-    with turn_pending_publication_guard(
-        turn_id=str(binding["turn_id"]), trace_id=str(binding["trace_id"]),
-    ):
+    with publication_guard():
         _atomic_write(pending_path, record)
     return record
 

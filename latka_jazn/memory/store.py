@@ -155,10 +155,14 @@ class MemoryStore:
 
     def close(self) -> None:
         from latka_jazn.core.turn_execution import turn_semantic_commit_scope_active
+        from latka_jazn.core.session_cleanup import discard_session_persistence_active
 
         with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
             try:
-                if turn_semantic_commit_scope_active():
+                if discard_session_persistence_active():
+                    if self.con.in_transaction:
+                        self.con.rollback()
+                elif turn_semantic_commit_scope_active():
                     if self.con.in_transaction:
                         self.con.rollback()
                         raise RuntimeError("unowned pending semantic transaction at close")

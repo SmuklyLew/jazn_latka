@@ -115,7 +115,9 @@ from latka_jazn.memory.raw_chat_importer import RawChatImporter
 from latka_jazn.model_adapters.factory import build_model_adapter
 from latka_jazn.core.model_guided_speech_runtime import build_speech_adapter_for_turn
 from latka_jazn.core.self_knowledge_contract import build_self_knowledge_summary
-from latka_jazn.core.turn_execution import TurnExecutionContext
+from latka_jazn.core.turn_execution import TurnExecutionContext, TurnSemanticCommitDenied
+from latka_jazn.core.semantic_file import atomic_semantic_text
+from latka_jazn.core.session_cleanup import discard_session_persistence_active
 from latka_jazn.core.blind_route_detector import BlindRouteDetector
 from latka_jazn.core.engine_services import EngineServices
 from latka_jazn.core.turn_diagnostics import (
@@ -291,7 +293,9 @@ class JaznEngine:
             }
             if dedicated_context_enabled():
                 path = validate_engine_runtime_state_path(self.config.root, path)
-            path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            atomic_semantic_text(path, json.dumps(data, ensure_ascii=False, indent=2))
+        except TurnSemanticCommitDenied:
+            raise
         except Exception:
             pass
 
@@ -327,7 +331,8 @@ class JaznEngine:
             return
         self._shutdown_started = True
         try:
-            if not getattr(self, "_preview_read_only_active", False):
+            if (not getattr(self, "_preview_read_only_active", False)
+                    and not discard_session_persistence_active()):
                 self._save_runtime_state()
                 self.store.add_event(
                     "engine_shutdown",
@@ -1584,7 +1589,7 @@ class JaznEngine:
             turn_context.complete_stage("timestamp_acquisition")
         timestamp_header = self.clock.header(sample)
         turn_id = turn_context.turn_id if turn_context is not None else str(uuid.uuid4())
-        trace_id = turn_context.request_id if turn_context is not None else str(uuid.uuid4())
+        trace_id = turn_context.trace_id if turn_context is not None else str(uuid.uuid4())
         intent = str(getattr(intent_report, "primary_intent", None) or "runtime_health_check")
 
         if turn_context is not None:

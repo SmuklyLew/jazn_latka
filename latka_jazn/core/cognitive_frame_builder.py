@@ -46,7 +46,7 @@ class CognitiveFrameBuilder:
         if state.turn_context is not None:
             state.turn_context.complete_stage("timestamp_acquisition")
         state.turn_id = state.turn_context.turn_id if state.turn_context is not None else str(uuid.uuid4())
-        state.trace_id = state.turn_context.request_id if state.turn_context is not None else str(uuid.uuid4())
+        state.trace_id = state.turn_context.trace_id if state.turn_context is not None else str(uuid.uuid4())
         state.now = time.time()
         state.gap = int(state.now - engine.last_turn_at) if engine.last_turn_at else None
         engine.last_turn_at = state.now

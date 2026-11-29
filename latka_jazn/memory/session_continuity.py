@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from latka_jazn.core.clock import resolve_timezone
+from latka_jazn.core.semantic_file import append_semantic_bytes, atomic_semantic_text
 from latka_jazn.core.runtime_root import workspace_runtime_path
 from latka_jazn.memory.memory_root import memory_path, resolve_memory_root
 import hashlib
@@ -108,7 +109,7 @@ class SessionContinuityManager:
             "extra": extra or {},
             "recent_events": recent_events,
         }
-        self.index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
+        atomic_semantic_text(self.index_path, json.dumps(index, ensure_ascii=False, indent=2, sort_keys=True))
         self._append_layer(index)
         return index
 
@@ -146,11 +147,7 @@ class SessionContinuityManager:
             "truth_boundary": "Indeks ciągłości zapisuje stany plików i hash; nie streszcza rozmowy ani nie udaje procesu w tle.",
         }
         line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
-        with self.layer_path.open("ab") as f:
-            data = line.encode("utf-8")
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
+        append_semantic_bytes(self.layer_path, line.encode("utf-8"), durable=True)
 
     def _file_state(self, rel: str) -> ContinuityFileState:
         parts = Path(rel).parts

@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Any
 
 from latka_jazn.core.clock import resolve_timezone
+from latka_jazn.core.semantic_file import append_semantic_bytes
+from latka_jazn.core.turn_execution import TurnSemanticCommitDenied
 from latka_jazn.memory.memory_root import resolve_memory_root
 import hashlib
 import json
@@ -140,11 +142,7 @@ class RuntimeEventLedger:
         return path
 
     def _write_jsonl_bytes(self, path: Path, data: bytes, record: dict[str, Any]) -> LedgerAppendResult:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("ab") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
+        append_semantic_bytes(path, data, durable=True)
         return LedgerAppendResult(
             path=str(path),
             event_id=str(record.get("event_id") or record.get("turn_id") or ""),
@@ -276,6 +274,8 @@ class RuntimeEventLedger:
                 "truth_boundary": "Surowy event runtime: zapisuje, co przeszło przez runtime, bez udawania stałego procesu w tle.",
             }
             return self._append_rotated_jsonl(RUNTIME_EVENTS_PREFIX, record)
+        except TurnSemanticCommitDenied:
+            raise
         except Exception as exc:
             self._safe_error(event_type, exc, payload)
             return None
@@ -330,6 +330,8 @@ class RuntimeEventLedger:
                 local_time_label=created_at_local,
             )
             return turn_result
+        except TurnSemanticCommitDenied:
+            raise
         except Exception as exc:
             self._safe_error("conversation_turn", exc, {"role": role, "text": text, "source": source})
             return None

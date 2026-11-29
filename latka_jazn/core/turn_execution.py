@@ -1009,28 +1009,41 @@ def turn_semantic_commit_scope_active() -> bool:
 
 
 @contextmanager
-def turn_semantic_commit_guard() -> Iterator[None]:
-    """Fence a synchronous semantic SQLite commit against turn revocation.
+def turn_semantic_commit_guard(
+    *, turn_id: str | None = None, trace_id: str | None = None,
+) -> Iterator[None]:
+    """Fence a staged SQLite commit or file publication against revocation.
 
-    Unscoped operator/recovery and independent maintenance callers retain their
-    existing authority. This is a cooperative in-process fence, not a durable
-    cross-process worker-generation lease.
+    For daemon-owned turns this includes durable generation authority. Unscoped
+    operator/recovery and independent maintenance retain their own contracts.
+    Explicit lineage is required to match when a sink carries those IDs.
     """
     binding = _semantic_commit_context.get()
     if binding is None:
         yield
         return
     context, owner_thread_id = binding
+    if ((turn_id is not None and turn_id != context.turn_id)
+            or (trace_id is not None and trace_id != context.trace_id)):
+        raise TurnSemanticCommitDenied("semantic_commit_lineage_mismatch")
     with context._semantic_commit_guard(owner_thread_id=owner_thread_id):
         yield
 
 
 @contextmanager
-def turn_pending_publication_guard(*, turn_id: str, trace_id: str) -> Iterator[None]:
+def turn_pending_publication_guard(
+    *, turn_id: str, trace_id: str, request_id: str | None = None,
+    daemon_instance_id: str | None = None,
+) -> Iterator[None]:
     """Phase-1 publication is still part of the original daemon execution."""
     context = _publication_context.get()
     if context is None:
         yield
         return
+    authority = context.daemon_execution_authority
+    if (request_id is not None and request_id != context.request_id
+            or (daemon_instance_id and authority is not None
+                and daemon_instance_id != authority.daemon_instance_id)):
+        raise TurnPublicationDenied("publication_lineage_mismatch")
     with context.publication_guard(session_id=context.session_id, turn_id=turn_id, trace_id=trace_id):
         yield

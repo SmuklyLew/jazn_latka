@@ -13,6 +13,7 @@ from typing import Any, Callable, TypeVar
 
 from latka_jazn.core.daemon_execution_authority import DaemonExecutionAuthority
 from latka_jazn.core.turn_execution import TurnExecutionContext
+from latka_jazn.core.session_cleanup import session_cleanup_scope
 from latka_jazn.core.dedicated_private_context import (
     DEDICATED_OWNER_ENV, dedicated_context_enabled, dedicated_context_root,
 )
@@ -148,6 +149,13 @@ def run_with_runtime_turn_timeout(func: Callable[[], T], *, command: str, timeou
     return payload  # type: ignore[return-value]
 
 
+def _close_runtime_session(session: Any, *, discard: bool) -> None:
+    close = getattr(session, "close", None)
+    if callable(close):
+        with session_cleanup_scope(discard=discard):
+            close()
+
+
 class RuntimeSessionWorker:
     """Own one JaznRuntimeSession in the same daemon thread for all turns.
 
@@ -181,6 +189,7 @@ class RuntimeSessionWorker:
         self._closed = False
         self._timed_out = False
         self._startup_cancelled = threading.Event()
+        self._lifecycle_lock = threading.Lock()
         self.state: Any = None
         self.config = config
         self.last_turn_context: TurnExecutionContext | None = None
@@ -213,9 +222,7 @@ class RuntimeSessionWorker:
                 source_client=self._source_client,
             )
             if self._startup_cancelled.is_set():
-                close = getattr(session, "close", None)
-                if callable(close):
-                    close()
+                _close_runtime_session(session, discard=True)
                 return
             self._ready.put(("ok", getattr(session, "state", None)))
         except BaseException as exc:  # noqa: BLE001
@@ -226,9 +233,7 @@ class RuntimeSessionWorker:
             op, payload, response_queue = self._requests.get()
             if op == "close":
                 try:
-                    close = getattr(session, "close", None)
-                    if callable(close):
-                        close()
+                    _close_runtime_session(session, discard=bool(payload) or self._timed_out)
                     if response_queue is not None:
                         response_queue.put(("ok", True))
                 except BaseException as exc:  # noqa: BLE001
@@ -284,12 +289,13 @@ class RuntimeSessionWorker:
         timeout_seconds: float | None = None,
         timeout_profile: str = "default",
     ) -> Any:
-        if self._closed:
-            raise RuntimeError("RuntimeSessionWorker is closed")
-        if self._timed_out:
-            raise RuntimeError("RuntimeSessionWorker is retired after an execution timeout")
         response_queue: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=1)
-        self._requests.put((op, payload, response_queue))
+        with self._lifecycle_lock:
+            if self._closed:
+                raise RuntimeError("RuntimeSessionWorker is closed")
+            if self._timed_out:
+                raise RuntimeError("RuntimeSessionWorker is retired after an execution timeout")
+            self._requests.put((op, payload, response_queue))
         effective_timeout = max(0.001, float(timeout_seconds or self._timeout_seconds))
         deadline = time.monotonic() + effective_timeout
         while True:
@@ -380,14 +386,18 @@ class RuntimeSessionWorker:
             timeout_profile=timeout_profile,
         )
 
-    def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        if not self._thread.is_alive():
-            return
-        response_queue: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=1)
-        self._requests.put(("close", None, response_queue))
+    def discard_close(self) -> None:
+        self.close(discard=True)
+
+    def close(self, *, discard: bool = False) -> None:
+        with self._lifecycle_lock:
+            if self._closed:
+                return
+            self._closed = True
+            if not self._thread.is_alive():
+                return
+            response_queue: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=1)
+            self._requests.put(("close", discard, response_queue))
         wait_seconds = min(max(self._timeout_seconds, 1.0), 5.0)
         try:
             response_queue.get(timeout=wait_seconds)
@@ -495,9 +505,10 @@ def _hard_worker_child_main(
                 continue
             operation = str(message.get("op") or "")
             if operation == "close":
-                close = getattr(session, "close", None)
-                if callable(close):
-                    close()
+                # Transfer ownership before closing: the finally block must
+                # not call close twice, even if cleanup itself raises.
+                closing_session, session = session, None
+                _close_runtime_session(closing_session, discard=bool(message.get("discard")))
                 try:
                     connection.send({"kind": "closed", "pid": os.getpid()})
                 except (BrokenPipeError, EOFError, OSError):
@@ -600,9 +611,8 @@ def _hard_worker_child_main(
                 watcher.join(timeout=0.1)
     finally:
         try:
-            close = getattr(session, "close", None)
-            if callable(close):
-                close()
+            # EOF, pipe failure or an exception is not a graceful grant.
+            _close_runtime_session(session, discard=True)
         except BaseException:  # noqa: BLE001 - process is already shutting down
             pass
         connection.close()
@@ -953,25 +963,35 @@ class HardIsolatedRuntimeSessionWorker:
         }
         return result
 
-    def close(self) -> None:
+    def discard_close(self) -> None:
+        self.close(discard=True)
+
+    def close(self, *, discard: bool = False) -> None:
         if self._closed and not self._process.is_alive():
             return
         self._closed = True
         self._signal_child_cancellation()
-        if self._process.is_alive():
-            try:
-                self._connection.send({"op": "close"})
-            except (BrokenPipeError, EOFError, OSError):
-                pass
-            if self._connection.poll(self._cancel_grace_seconds):
-                try:
-                    self._recv_message(error_code="runtime_worker_process_close_failed")
-                except RuntimeWorkerProcessError:
-                    pass
-                self._process.join(timeout=self._cancel_grace_seconds)
-        if self._process.is_alive():
-            self._terminate_child(reason="worker_close")
+        # The dispatch owner alone receives a turn result. Do not have a
+        # concurrent close read it from the pipe as a close acknowledgement.
+        acquired = self._turn_lock.acquire(blocking=False)
         try:
-            self._connection.close()
-        except OSError:
-            pass
+            if acquired and self._process.is_alive():
+                try:
+                    self._connection.send({"op": "close", "discard": discard or self._timed_out})
+                except (BrokenPipeError, EOFError, OSError):
+                    pass
+                if self._connection.poll(self._cancel_grace_seconds):
+                    try:
+                        self._recv_message(error_code="runtime_worker_process_close_failed")
+                    except RuntimeWorkerProcessError:
+                        pass
+                    self._process.join(timeout=self._cancel_grace_seconds)
+            if self._process.is_alive():
+                self._terminate_child(reason="worker_close")
+        finally:
+            if acquired:
+                self._turn_lock.release()
+            try:
+                self._connection.close()
+            except OSError:
+                pass

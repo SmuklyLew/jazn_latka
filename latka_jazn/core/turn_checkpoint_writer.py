@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import json, hashlib
 
 from latka_jazn.core.runtime_root import workspace_runtime_path
+from latka_jazn.core.semantic_file import append_semantic_bytes, atomic_semantic_text
 
 SCHEMA_VERSION = "turn_checkpoint/v1"
 
@@ -46,11 +47,16 @@ class TurnCheckpointWriter:
     def append(self, checkpoint: TurnCheckpoint) -> Path:
         date = (checkpoint.created_at_utc or datetime.now(timezone.utc).isoformat())[:10]
         path = self.base / date / 'turns.jsonl'
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open('a', encoding='utf-8') as f:
-            f.write(json.dumps(checkpoint.to_dict(), ensure_ascii=False, sort_keys=True) + '\n')
+        payload = checkpoint.to_dict()
+        append_semantic_bytes(
+            path, (json.dumps(payload, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8"),
+            turn_id=checkpoint.turn_id, trace_id=checkpoint.trace_id,
+        )
         latest = self.base / 'LATEST_TURN_CHECKPOINT.json'
-        latest.write_text(json.dumps(checkpoint.to_dict(), ensure_ascii=False, indent=2, sort_keys=True), encoding='utf-8')
+        atomic_semantic_text(
+            latest, json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True),
+            turn_id=checkpoint.turn_id, trace_id=checkpoint.trace_id,
+        )
         return path
     def build_and_append(self, *, turn_id: str, trace_id: str, timestamp_header: str, user_text: str, runtime_text: str, visible_text: str, detected_intent: str, route: str, response_generation_mode: str, template_origin: dict[str, Any] | None, validator: dict[str, Any] | None, source_origin: dict[str, Any] | None, memory_sources: list[dict[str, Any]] | None = None, file_sources: list[dict[str, Any]] | None = None, dictionary_sources: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         cp = TurnCheckpoint(
