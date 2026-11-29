@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.58",
-  "active_definition_count": 3931,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.59",
+  "active_definition_count": 3934,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72103,11 +72103,15 @@
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
-        "latka_jazn.core.daemon_execution_authority"
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 52
+      "line": 58
     },
     "tests/test_stage05_f01_execution_settlement_fence.py::test_latched_execution_revocation_preserves_other_durable_rows": {
       "path": "tests/test_stage05_f01_execution_settlement_fence.py",
@@ -72126,11 +72130,90 @@
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core",
-        "latka_jazn.core.daemon_execution_authority"
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 147
+      "line": 153
+    },
+    "tests/test_stage05_f01_execution_settlement_fence.py::test_watchdog_repairs_locally_terminal_uncertain_settlement": {
+      "path": "tests/test_stage05_f01_execution_settlement_fence.py",
+      "name": "test_watchdog_repairs_locally_terminal_uncertain_settlement",
+      "purpose": "Watchdog repairs locally terminal uncertain settlement",
+      "expected": "Pytest completes this contract cleanly and all 19 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 19,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 232
+    },
+    "tests/test_stage05_f01_execution_settlement_fence.py::test_spawned_worker_denied_after_disk_and_ipc_failure_repair": {
+      "path": "tests/test_stage05_f01_execution_settlement_fence.py",
+      "name": "test_spawned_worker_denied_after_disk_and_ipc_failure_repair",
+      "purpose": "Spawned worker denied after disk and ipc failure repair",
+      "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 11,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 348
+    },
+    "tests/test_stage05_f01_execution_settlement_fence.py::test_latched_idle_daemon_blocks_new_background_cycle": {
+      "path": "tests/test_stage05_f01_execution_settlement_fence.py",
+      "name": "test_latched_idle_daemon_blocks_new_background_cycle",
+      "purpose": "Latched idle daemon blocks new background cycle",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 405
     },
     "tests/test_stage05_f01_executor_pickup_authority.py::test_failed_durable_pickup_never_enters_session_and_never_replays": {
       "path": "tests/test_stage05_f01_executor_pickup_authority.py",
