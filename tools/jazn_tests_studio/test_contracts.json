@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.49",
-  "active_definition_count": 3899,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.50",
+  "active_definition_count": 3905,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -71446,6 +71446,167 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 117
+    },
+    "tests/test_stage05_f01_daemon_execution_generation_fence.py::test_revoked_or_unverified_durable_grant_is_denied": {
+      "path": "tests/test_stage05_f01_daemon_execution_generation_fence.py",
+      "name": "test_revoked_or_unverified_durable_grant_is_denied",
+      "purpose": "Revoked or unverified durable grant is denied",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 77
+    },
+    "tests/test_stage05_f01_daemon_execution_generation_fence.py::test_spawned_worker_receives_exact_authority_and_commits": {
+      "path": "tests/test_stage05_f01_daemon_execution_generation_fence.py",
+      "name": "test_spawned_worker_receives_exact_authority_and_commits",
+      "purpose": "Spawned worker receives exact authority and commits",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 172
+    },
+    "tests/test_stage05_f01_daemon_execution_generation_fence.py::test_spawned_worker_rolls_back_after_durable_revocation": {
+      "path": "tests/test_stage05_f01_daemon_execution_generation_fence.py",
+      "name": "test_spawned_worker_rolls_back_after_durable_revocation",
+      "purpose": "Spawned worker rolls back after durable revocation",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 185
+    },
+    "tests/test_stage05_f01_daemon_execution_generation_fence.py::test_revocation_serializes_against_entered_commit_in_spawned_worker": {
+      "path": "tests/test_stage05_f01_daemon_execution_generation_fence.py",
+      "name": "test_revocation_serializes_against_entered_commit_in_spawned_worker",
+      "purpose": "Revocation serializes against entered commit in spawned worker",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied",
+        "FutureTimeout"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 206
+    },
+    "tests/test_stage05_f01_daemon_execution_generation_fence.py::test_pending_host_publication_denied_after_generation_revocation": {
+      "path": "tests/test_stage05_f01_daemon_execution_generation_fence.py",
+      "name": "test_pending_host_publication_denied_after_generation_revocation",
+      "purpose": "Pending host publication denied after generation revocation",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "host"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "TurnPublicationDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 239
+    },
+    "tests/test_stage05_f01_daemon_execution_generation_fence.py::test_daemon_pickup_binds_exact_durable_owner_and_old_consumer_cannot_dispatch": {
+      "path": "tests/test_stage05_f01_daemon_execution_generation_fence.py",
+      "name": "test_daemon_pickup_binds_exact_durable_owner_and_old_consumer_cannot_dispatch",
+      "purpose": "Daemon pickup binds exact durable owner and old consumer cannot dispatch",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 10,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 261
     },
     "tests/test_stage05_f01_dedicated_private_context.py::test_two_dedicated_roots_keep_real_writes_retrieval_and_context_separate": {
       "path": "tests/test_stage05_f01_dedicated_private_context.py",
