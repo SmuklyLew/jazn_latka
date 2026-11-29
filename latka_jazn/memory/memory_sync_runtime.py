@@ -7,6 +7,7 @@ import os
 import sqlite3
 
 from latka_jazn.config import JaznConfig
+from latka_jazn.core.background_execution_authority import check_background_authority
 from latka_jazn.memory.memory_sync_backend import HttpMemorySyncBackend, MemorySyncBackendStatus
 from latka_jazn.memory.memory_sync_contracts import MemorySyncContractError, MemorySyncMode
 from latka_jazn.memory.memory_sync_crypto import (
@@ -274,12 +275,14 @@ class MemorySyncRuntime:
             lease_token = self.runtime.writer_lease_token()
             if lease_token is None:
                 raise MemorySyncContractError("writer lease is required but its secret is unavailable")
+            check_background_authority()
             backend.acquire_writer_lease(
                 stream_id=self.runtime.stream_id,
                 device_id=self.runtime.device_id,
                 lease_token=lease_token,
                 ttl_seconds=self.runtime.writer_lease_ttl_seconds,
             )
+            check_background_authority()
         worker = CloudMemorySyncWorker(
             store_path=str(self.store_path),
             backend=backend,

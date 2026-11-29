@@ -8,6 +8,7 @@ import math
 import random
 
 from latka_jazn.memory.memory_sync_backend import MemorySyncBackend, MemorySyncBackendError
+from latka_jazn.core.background_execution_authority import BackgroundAuthorityDenied, check_background_authority
 from latka_jazn.memory.memory_sync_contracts import (
     MemoryInboxStatus,
     MemorySyncBatch,
@@ -182,8 +183,13 @@ class CloudMemorySyncWorker:
                 max_events=self.config.push_batch_size,
                 max_wire_bytes=self.config.max_batch_wire_bytes,
             )
+            check_background_authority()
             sent = True  # Once the call begins, absence of an ACK proves nothing.
             receipts = self.backend.push_events(batch)
+            check_background_authority()
+        except BackgroundAuthorityDenied:
+            # Do not settle claims or invent a remote failure as a stale owner.
+            raise
         except Exception as exc:
             outcome = "delivery_indeterminate" if sent else "not_sent"
             message = f"{outcome}:{type(exc).__name__}: {exc}"
@@ -256,11 +262,15 @@ class CloudMemorySyncWorker:
         cursor = store.sync_cursor()
         before = cursor.remote_seq if cursor else 0
         try:
+            check_background_authority()
             remote = self.backend.pull_events(
                 stream_id=self.config.stream_id,
                 after_remote_seq=before,
                 limit=self.config.pull_batch_size,
             )
+            check_background_authority()
+        except BackgroundAuthorityDenied:
+            raise
         except Exception as exc:
             message = f"{type(exc).__name__}: {exc}"
             store.record_sync_error(message)
@@ -293,6 +303,9 @@ class CloudMemorySyncWorker:
                 payload = self.crypto.decrypt_event(event, key_provider=self.key_provider)
                 result = materializer.apply_inbox_event(remote_seq=remote_seq, event=event, payload=payload)
                 applied += int(result.applied)
+            except BackgroundAuthorityDenied:
+                # Revocation is not a content/identity conflict.
+                raise
             except Exception as exc:
                 conflicts += 1
                 store.mark_inbox_conflict(

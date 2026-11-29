@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import sqlite3
+from pathlib import Path
 from typing import Iterator
 
 
@@ -26,6 +27,7 @@ def semantic_sqlite_transaction(
     *,
     schema: str | None = None,
     allow_existing_unscoped: bool = False,
+    resource_path: Path | None = None,
 ) -> Iterator[None]:
     """Own BEGIN and COMMIT; rollback on denial, body or commit failure.
 
@@ -40,12 +42,16 @@ def semantic_sqlite_transaction(
         turn_semantic_commit_guard, turn_semantic_commit_scope_active,
     )
 
-    scoped = turn_semantic_commit_scope_active()
+    from latka_jazn.core.background_execution_authority import (
+        background_commit_guard, background_scope_active,
+    )
+
+    scoped = turn_semantic_commit_scope_active() or background_scope_active()
     existing = connection.in_transaction
     if existing and (scoped or schema is not None or not allow_existing_unscoped):
         raise RuntimeError("nested or unowned SQLite transaction is forbidden")
     try:
-        with turn_semantic_commit_guard():
+        with turn_semantic_commit_guard(), background_commit_guard(resource_path, require_resource=True):
             pass
         if not existing:
             if schema is None:
@@ -63,7 +69,7 @@ def semantic_sqlite_transaction(
                 connection.set_authorizer(None)
         if not connection.in_transaction:
             raise RuntimeError("SQLite transaction ended outside its owner")
-        with turn_semantic_commit_guard():
+        with turn_semantic_commit_guard(), background_commit_guard(resource_path, require_resource=True):
             connection.commit()
     except BaseException:
         if connection.in_transaction:

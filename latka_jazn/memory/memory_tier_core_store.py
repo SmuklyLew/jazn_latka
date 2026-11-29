@@ -45,7 +45,7 @@ class MemoryTierCoreStore:
         )
         try:
             with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
-                with semantic_sqlite_transaction(self.con, schema=SCHEMA_SQL):
+                with semantic_sqlite_transaction(self.con, schema=SCHEMA_SQL, resource_path=self.path):
                     self.con.execute("INSERT OR REPLACE INTO memory_store_meta(key,value) VALUES('schema_version',?)", (SCHEMA_VERSION,))
                     self.con.execute(
                         "INSERT OR REPLACE INTO memory_store_meta(key,value) VALUES('truth_boundary',?)",
@@ -60,7 +60,7 @@ class MemoryTierCoreStore:
         with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
             if self.con.in_transaction:
                 raise RuntimeError("nested memory transactions are forbidden")
-            with semantic_sqlite_transaction(self.con):
+            with semantic_sqlite_transaction(self.con, resource_path=self.path):
                 yield
 
     def close(self) -> None:

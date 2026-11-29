@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from typing import Any, Callable, Protocol
+from typing import Any, Callable, ContextManager, Protocol
 import threading
 import time
 
 from latka_jazn.config import JaznConfig
+from latka_jazn.core.background_execution_authority import BackgroundAuthorityDenied, check_background_authority
 from latka_jazn.memory.memory_sync_contracts import MemorySyncMode
 from latka_jazn.memory.memory_sync_runtime import MemorySyncRuntime
 from latka_jazn.memory.memory_sync_worker import MemorySyncWorkerResult
@@ -81,6 +83,8 @@ class MemorySyncController:
         *,
         runtime_busy: RuntimeBusy | None = None,
         recovery_blocked: RuntimeBusy | None = None,
+        execution_scope: Callable[[], ContextManager[None]] | None = None,
+        revoke_execution: Callable[[], None] | None = None,
         sync_runtime: MemorySyncRuntimeLike | None = None,
         utc_now: Callable[[], str] = utc_now_iso,
         monotonic: Callable[[], float] = time.monotonic,
@@ -88,6 +92,8 @@ class MemorySyncController:
         self.config = config
         self.runtime_busy = runtime_busy or (lambda: False)
         self.recovery_blocked = recovery_blocked or (lambda: False)
+        self._execution_scope = execution_scope or nullcontext
+        self._revoke_execution = revoke_execution
         self.sync_runtime = sync_runtime or MemorySyncRuntime(config)
         self._utc_now = utc_now
         self._monotonic = monotonic
@@ -147,6 +153,11 @@ class MemorySyncController:
 
     def stop(self, *, join_timeout_seconds: float = 2.0) -> None:
         self.shutdown_requested.set()
+        if self._revoke_execution is not None:
+            try:
+                self._revoke_execution()
+            except BackgroundAuthorityDenied as exc:
+                self.status.last_error = str(exc)
         thread = self._thread
         if thread is not None and thread.is_alive():
             thread.join(timeout=max(0.0, float(join_timeout_seconds)))
@@ -154,7 +165,7 @@ class MemorySyncController:
         self.status.state = "shutdown_wait_timeout" if self.status.running else "stopped"
 
     def tick(self, *, force: bool = False) -> MemorySyncWorkerResult | None:
-        if not self.status.enabled:
+        if not self.status.enabled or self.shutdown_requested.is_set():
             return None
         # Force may bypass ordinary scheduling/busy policy, never recovery.
         if self.recovery_blocked() or (not force and self.runtime_busy()):
@@ -173,7 +184,18 @@ class MemorySyncController:
             self.status.last_cycle_started_at_utc = self._utc_now()
             self.status.cycle_count += 1
             try:
-                result = self.sync_runtime.sync_once()
+                with self._execution_scope():
+                    if self.shutdown_requested.is_set():
+                        raise BackgroundAuthorityDenied("background_sync_shutdown")
+                    result = self.sync_runtime.sync_once()
+                    check_background_authority()
+            except BackgroundAuthorityDenied as exc:
+                self.status.failed_cycle_count += 1
+                self.status.last_error_at_utc = self._utc_now()
+                self.status.last_error = str(exc)
+                self.status.last_result = None
+                self.status.state = "authority_revoked"
+                return None
             except Exception as exc:  # background replication never kills the dialogue daemon
                 self.status.failed_cycle_count += 1
                 self.status.last_error_at_utc = self._utc_now()

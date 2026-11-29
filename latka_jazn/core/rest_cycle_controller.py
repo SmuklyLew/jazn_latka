@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any, Callable, ContextManager
 import threading
 import time
 
 from latka_jazn.config import JaznConfig
+from latka_jazn.core.background_execution_authority import BackgroundAuthorityDenied, check_background_authority
 from latka_jazn.core.dedicated_private_context import dedicated_context_enabled
 from latka_jazn.memory.continuity_readiness import build_memory_continuity_readiness
 from latka_jazn.memory.dream_sandbox import DreamSandbox
@@ -60,6 +62,9 @@ class RestCycleController:
         config: JaznConfig,
         *,
         runtime_busy: RuntimeBusy | None = None,
+        execution_scope: Callable[[], ContextManager[None]] | None = None,
+        maintenance_scope: Callable[[], ContextManager[None]] | None = None,
+        revoke_execution: Callable[[], None] | None = None,
         store: RestCycleStore | None = None,
         replay: RestReplayEngine | None = None,
         dream: DreamSandbox | None = None,
@@ -71,6 +76,9 @@ class RestCycleController:
     ) -> None:
         self.config = config
         self.runtime_busy = runtime_busy or (lambda: False)
+        self._execution_scope = execution_scope or nullcontext
+        self._maintenance_scope = maintenance_scope or nullcontext
+        self._revoke_execution = revoke_execution
         self._monotonic_ns = monotonic_ns
         self._utc_now = utc_now
         expected_store = config.rest_cycle_db_path
@@ -109,6 +117,8 @@ class RestCycleController:
         now = self._monotonic_ns()
         self._last_user_activity_ns = now
         self.status.last_user_activity_monotonic_ns = now
+        if self._revoke_execution is not None:
+            self._revoke_execution()
         # Never hold up a user turn behind a possibly slow local dream-model call.
         # If a cycle is in progress, the cycle observes the newer activity timestamp
         # and closes itself without persisting a post-activity scene.
@@ -116,7 +126,11 @@ class RestCycleController:
             self.status.state = "user_activity_interrupt_pending"
             return
         try:
-            self._finish_active_episode_for_user_activity(now)
+            if self.store.active_episode():
+                with self._maintenance_scope():
+                    self._finish_active_episode_for_user_activity(now)
+            else:
+                self.status.state = "active_dialogue"
         finally:
             self._execution_lock.release()
 
@@ -157,26 +171,44 @@ class RestCycleController:
 
     def stop(self) -> None:
         self.shutdown_requested.set()
+        if self._revoke_execution is not None:
+            try:
+                self._revoke_execution()
+            except BackgroundAuthorityDenied as exc:
+                self.status.last_error = str(exc)
         if self._thread is not None and self._thread.is_alive():
             self._thread.join(timeout=max(1.0, float(getattr(self.config, "rest_poll_seconds", 5.0)) + 1.0))
-        active = self.store.active_episode()
-        if active:
-            episode_id = str(active["episode_id"])
-            try:
-                self.store.finish_episode(
-                    episode_id,
-                    status="completed",
-                    ended_at_utc=self._utc_now(),
-                    ended_monotonic_ns=self._monotonic_ns(),
-                )
-                self.wake_reports.build_and_persist(episode_id)
-            except Exception as exc:
-                self.status.last_error = f"stop:{type(exc).__name__}:{exc}"
+        if not self._execution_lock.acquire(blocking=False):
+            self.status.state = "shutdown_wait_timeout"
+            return
+        try:
+            active = self.store.active_episode()
+            if active:
+                with self._maintenance_scope():
+                    episode_id = str(active["episode_id"])
+                    try:
+                        self.store.finish_episode(
+                            episode_id,
+                            status="completed",
+                            ended_at_utc=self._utc_now(),
+                            ended_monotonic_ns=self._monotonic_ns(),
+                        )
+                        self.wake_reports.build_and_persist(episode_id)
+                    except Exception as exc:
+                        self.status.last_error = f"stop:{type(exc).__name__}:{exc}"
+        except BackgroundAuthorityDenied as exc:
+            self.status.last_error = str(exc)
+        finally:
+            self._execution_lock.release()
         self.status.state = "stopped"
 
     def close(self) -> None:
         self.stop()
-        self.store.close()
+        if self._execution_lock.acquire(blocking=False):
+            try:
+                self.store.close()
+            finally:
+                self._execution_lock.release()
 
     def tick(self, *, force: bool = False) -> dict[str, Any] | None:
         if not self.status.enabled:
@@ -205,7 +237,40 @@ class RestCycleController:
             if self.runtime_busy():
                 self.status.state = "paused_runtime_busy"
                 return None
-            return self._run_cycle(idle_seconds=idle_seconds, now_ns=now_ns)
+            if self.shutdown_requested.is_set():
+                return None
+            started = False
+            try:
+                with self._execution_scope():
+                    # Admission can race a user-activity notification. The
+                    # durable queued/running check also runs at each COMMIT.
+                    if self._last_user_activity_ns > now_ns:
+                        return None
+                    started = True
+                    result = self._run_cycle(idle_seconds=idle_seconds, now_ns=now_ns)
+                    check_background_authority()
+                    return result
+            except BackgroundAuthorityDenied as exc:
+                # The execution scope has exited. Only a separate, current
+                # owner maintenance scope may settle already persisted rows.
+                if started:
+                    try:
+                        with self._maintenance_scope():
+                            recovered = self.store.recover_open_episode(
+                                ended_at_utc=self._utc_now(),
+                                ended_monotonic_ns=self._monotonic_ns(),
+                                reason="background_authority_revoked",
+                            )
+                            if recovered:
+                                self.wake_reports.build_and_persist(recovered)
+                                self.status.episode_id = None
+                    except (BackgroundAuthorityDenied, OSError, RuntimeError) as repair_error:
+                        self.status.last_error = f"recovery_pending:{repair_error}"
+                        self.status.state = "authority_revoked"
+                        return {"status": "authority_revoked", "error": str(exc), "recovery_required": True}
+                self.status.state = "authority_revoked"
+                self.status.last_error = str(exc)
+                return {"status": "authority_revoked", "error": str(exc)}
         finally:
             self._execution_lock.release()
 
@@ -342,6 +407,10 @@ class RestCycleController:
             )
             self._mark_cycle(cycle_id, "completed")
             return {**payload, "status": "completed"}
+        except BackgroundAuthorityDenied:
+            # A revoked executor cannot write its own failure settlement.
+            # Keep durable partial effects for the current owner's recovery.
+            raise
         except Exception as exc:
             error = f"{type(exc).__name__}: {exc}"
             payload["error"] = error

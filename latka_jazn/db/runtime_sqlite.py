@@ -305,8 +305,10 @@ def connect_runtime_writable(
     # Lazy import avoids a dependency cycle: turn authority itself uses
     # this module's cross-process guard. Only worker startup binds this scope.
     from latka_jazn.core.turn_execution import turn_worker_startup_guard
+    from latka_jazn.core.background_execution_authority import background_commit_guard
 
-    with runtime_sqlite_write_guard(db_path, timeout_ms=timeout_value), turn_worker_startup_guard():
+    with (runtime_sqlite_write_guard(db_path, timeout_ms=timeout_value),
+          turn_worker_startup_guard(), background_commit_guard(db_path, require_resource=True)):
         require_safe_sqlite_write(db_path)
         connection = sqlite3.connect(
             writable_sqlite_uri(db_path),

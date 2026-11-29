@@ -47,6 +47,7 @@ from latka_jazn.core.runtime_root import (
     workspace_runtime_path,
 )
 from latka_jazn.core.rest_cycle_controller import RestCycleController
+from latka_jazn.core.background_execution_authority import BackgroundAuthorityIssuer
 from latka_jazn.memory.memory_sync_controller import MemorySyncController
 from latka_jazn.core.clock import (
     resolve_timezone,
@@ -1208,14 +1209,46 @@ class JaznDaemonServer(ThreadingHTTPServer):
         self._chat_recovery_snapshot: tuple[bytes | None, bytes | None] | None = None
         self._chat_execution_recovery_required = False
         self._recover_chat_jobs()
+        # Resolve optional resource paths independently: absent MEMORY
+        # must not prevent construction of the primary dialogue daemon.
+        def optional_background_path(resolve: Callable[[], Path]) -> tuple[Path, ...]:
+            try:
+                return (resolve().resolve(),)
+            except (OSError, RuntimeError, TypeError, ValueError):
+                return ()
+
+        rest_resources = optional_background_path(lambda: config.rest_cycle_db_path)
+        memory_resources = optional_background_path(lambda: config.memory_tier_db_path)
+        self._background_authority = BackgroundAuthorityIssuer(
+            ledger_path=self._chat_state_path, witness_path=self._chat_ledger_guard_path,
+            instance_id=self.daemon_instance_id,
+            blocked=lambda kind: (
+                not self._chat_authority_claimed or self._chat_execution_recovery_required
+                or (kind != "rest_maintenance" and self.shutdown_requested.is_set())
+            ),
+            allowed_resources={
+                "rest": rest_resources + memory_resources,
+                "rest_maintenance": rest_resources,
+                "memory_sync": memory_resources,
+            },
+            write_record=lambda path, value: write_json_atomic(path, value, durable=True),
+        )
         self.rest_cycle_controller: RestCycleController | None = None
         self._rest_cycle_init_error: str | None = None
         if bool(getattr(config, "rest_cycle_enabled", True)):
             try:
-                self.rest_cycle_controller = RestCycleController(
-                    config,
-                    runtime_busy=self._rest_runtime_busy,
-                )
+                with self._background_authority.scope("rest_maintenance", resources=(config.rest_cycle_db_path,)):
+                    self.rest_cycle_controller = RestCycleController(
+                        config,
+                        runtime_busy=self._rest_runtime_busy,
+                        execution_scope=lambda: self._background_authority.scope(
+                            "rest", resources=rest_resources + memory_resources,
+                        ),
+                        maintenance_scope=lambda: self._background_authority.scope(
+                            "rest_maintenance", resources=rest_resources,
+                        ),
+                        revoke_execution=lambda: self._background_authority.revoke("rest"),
+                    )
             except Exception as exc:
                 # Rest is deliberately fail-soft for the primary chat daemon.
                 self._rest_cycle_init_error = f"{type(exc).__name__}: {exc}"
@@ -1228,6 +1261,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 config,
                 runtime_busy=self._rest_runtime_busy,
                 recovery_blocked=self._background_recovery_blocked,
+                execution_scope=lambda: self._background_authority.scope(
+                    "memory_sync", resources=memory_resources,
+                ),
+                revoke_execution=lambda: self._background_authority.revoke("memory_sync"),
             )
         except (OSError, RuntimeError, TypeError, ValueError) as exc:
             # Cloud durability must never block construction of the dialogue daemon.

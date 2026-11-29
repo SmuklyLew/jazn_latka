@@ -147,7 +147,7 @@ class RestCycleStore:
         )
         try:
             with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
-                with semantic_sqlite_transaction(self.con, schema=SCHEMA_SQL):
+                with semantic_sqlite_transaction(self.con, schema=SCHEMA_SQL, resource_path=self.path):
                     self.con.execute("INSERT OR REPLACE INTO rest_meta(key,value) VALUES('schema_version',?)", (SCHEMA_VERSION,))
                     self.con.execute("INSERT OR REPLACE INTO rest_meta(key,value) VALUES('runtime_version',?)", (PACKAGE_VERSION_FULL,))
                     self.con.execute(
@@ -163,7 +163,7 @@ class RestCycleStore:
         with self._lock, runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
             if self.con.in_transaction:
                 raise RuntimeError("nested rest-cycle transactions are forbidden")
-            with semantic_sqlite_transaction(self.con):
+            with semantic_sqlite_transaction(self.con, resource_path=self.path):
                 yield
 
     def close(self) -> None:
@@ -231,19 +231,29 @@ class RestCycleStore:
                 (status, ended_at_utc, int(ended_monotonic_ns), error, episode_id),
             )
 
-    def recover_open_episode(self, *, ended_at_utc: str, ended_monotonic_ns: int) -> str | None:
-        active = self.active_episode()
-        if not active:
-            return None
-        episode_id = str(active["episode_id"])
-        self.finish_episode(
-            episode_id,
-            status="interrupted",
-            ended_at_utc=ended_at_utc,
-            ended_monotonic_ns=ended_monotonic_ns,
-            error="daemon_restart_or_unclean_rest_shutdown",
-        )
-        return episode_id
+    def recover_open_episode(
+        self, *, ended_at_utc: str, ended_monotonic_ns: int,
+        reason: str = "daemon_restart_or_unclean_rest_shutdown",
+    ) -> str | None:
+        # Recovery is terminal metadata only, never replays a cycle or
+        # materializes a scene. Preserve already committed phases and payloads.
+        with self.transaction():
+            active = self.active_episode()
+            if not active:
+                return None
+            episode_id = str(active["episode_id"])
+            self.con.execute(
+                """UPDATE rest_cycles SET status='failed',ended_at_utc=?,ended_monotonic_ns=?,error=?
+                   WHERE episode_id=? AND status='running'""",
+                (ended_at_utc, int(ended_monotonic_ns), reason, episode_id),
+            )
+            self.con.execute(
+                """UPDATE rest_episodes SET status='interrupted',ended_at_utc=?,ended_monotonic_ns=?,
+                   last_error=?,cycle_count=(SELECT COUNT(*) FROM rest_cycles WHERE episode_id=?)
+                   WHERE episode_id=? AND status='active'""",
+                (ended_at_utc, int(ended_monotonic_ns), reason, episode_id, episode_id),
+            )
+            return episode_id
 
     def next_cycle_ordinal(self, episode_id: str) -> int:
         row = self.con.execute("SELECT COALESCE(MAX(ordinal),0)+1 FROM rest_cycles WHERE episode_id=?", (episode_id,)).fetchone()
