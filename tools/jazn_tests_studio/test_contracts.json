@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 3965,
+  "active_definition_count": 3972,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -65630,7 +65630,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 21
+      "line": 22
     },
     "tests/test_runtime_stability_rest_cycle.py::test_rest_initialization_failure_is_fail_soft_for_dialogue": {
       "path": "tests/test_runtime_stability_rest_cycle.py",
@@ -65650,7 +65650,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 35
+      "line": 36
     },
     "tests/test_runtime_stability_visible_integrity.py::test_valid_rule_handler_has_runtime_owned_origin": {
       "path": "tests/test_runtime_stability_visible_integrity.py",
@@ -71778,6 +71778,168 @@
       "description_source": "source_identity",
       "line": 261
     },
+    "tests/test_stage05_f01_background_owner_bootstrap.py::test_active_bootstrap_without_dialogue_and_empty_restart": {
+      "path": "tests/test_stage05_f01_background_owner_bootstrap.py",
+      "name": "test_active_bootstrap_without_dialogue_and_empty_restart",
+      "purpose": "Active bootstrap without dialogue and empty restart",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "e2e",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 34
+    },
+    "tests/test_stage05_f01_background_owner_bootstrap.py::test_bootstrap_migrates_known_empty_legacy_contract": {
+      "path": "tests/test_stage05_f01_background_owner_bootstrap.py",
+      "name": "test_bootstrap_migrates_known_empty_legacy_contract",
+      "purpose": "Bootstrap migrates known empty legacy contract",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "e2e",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 51
+    },
+    "tests/test_stage05_f01_background_owner_bootstrap.py::test_active_restart_preserves_admitted_identity_without_replay": {
+      "path": "tests/test_stage05_f01_background_owner_bootstrap.py",
+      "name": "test_active_restart_preserves_admitted_identity_without_replay",
+      "purpose": "Active restart preserves admitted identity without replay",
+      "expected": "Pytest completes this contract cleanly and all 12 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "e2e",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 12,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 64
+    },
+    "tests/test_stage05_f01_background_owner_bootstrap.py::test_passive_constructor_preserves_first_admission_snapshot": {
+      "path": "tests/test_stage05_f01_background_owner_bootstrap.py",
+      "name": "test_passive_constructor_preserves_first_admission_snapshot",
+      "purpose": "Passive constructor preserves first admission snapshot",
+      "expected": "Pytest completes this contract cleanly and all 12 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "e2e",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 12,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 87
+    },
+    "tests/test_stage05_f01_background_owner_bootstrap.py::test_established_history_cannot_be_replaced_by_virgin_bootstrap": {
+      "path": "tests/test_stage05_f01_background_owner_bootstrap.py",
+      "name": "test_established_history_cannot_be_replaced_by_virgin_bootstrap",
+      "purpose": "Established history cannot be replaced by virgin bootstrap",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "e2e",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 108
+    },
+    "tests/test_stage05_f01_background_owner_bootstrap.py::test_bootstrap_publication_fault_never_authorizes_background": {
+      "path": "tests/test_stage05_f01_background_owner_bootstrap.py",
+      "name": "test_bootstrap_publication_fault_never_authorizes_background",
+      "purpose": "Bootstrap publication fault never authorizes background",
+      "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "e2e",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 11,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 137
+    },
+    "tests/test_stage05_f01_background_owner_bootstrap.py::test_two_processes_cannot_bootstrap_same_virgin_snapshot": {
+      "path": "tests/test_stage05_f01_background_owner_bootstrap.py",
+      "name": "test_two_processes_cannot_bootstrap_same_virgin_snapshot",
+      "purpose": "Two processes cannot bootstrap same virgin snapshot",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "e2e",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 215
+    },
     "tests/test_stage05_f01_daemon_admission_owner.py::test_owner_is_immutable_across_restart_and_duplicate": {
       "path": "tests/test_stage05_f01_daemon_admission_owner.py",
       "name": "test_owner_is_immutable_across_restart_and_duplicate",
@@ -72494,7 +72656,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 58
+      "line": 61
     },
     "tests/test_stage05_f01_execution_settlement_fence.py::test_latched_execution_revocation_preserves_other_durable_rows": {
       "path": "tests/test_stage05_f01_execution_settlement_fence.py",
@@ -72521,7 +72683,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 153
+      "line": 156
     },
     "tests/test_stage05_f01_execution_settlement_fence.py::test_watchdog_repairs_locally_terminal_uncertain_settlement": {
       "path": "tests/test_stage05_f01_execution_settlement_fence.py",
@@ -72548,7 +72710,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 232
+      "line": 235
     },
     "tests/test_stage05_f01_execution_settlement_fence.py::test_spawned_worker_denied_after_disk_and_ipc_failure_repair": {
       "path": "tests/test_stage05_f01_execution_settlement_fence.py",
@@ -72573,7 +72735,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 348
+      "line": 351
     },
     "tests/test_stage05_f01_execution_settlement_fence.py::test_latched_idle_daemon_blocks_new_background_cycle": {
       "path": "tests/test_stage05_f01_execution_settlement_fence.py",
@@ -72596,7 +72758,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 405
+      "line": 408
     },
     "tests/test_stage05_f01_executor_pickup_authority.py::test_failed_durable_pickup_never_enters_session_and_never_replays": {
       "path": "tests/test_stage05_f01_executor_pickup_authority.py",
