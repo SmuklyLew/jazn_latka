@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 3949,
+  "active_definition_count": 3955,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -23877,19 +23877,19 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 146
+      "line": 145
     },
     "tests/test_host_finalization_lifecycle.py::test_expired_hash_replay_and_terminal_rejection_have_distinct_telemetry": {
       "path": "tests/test_host_finalization_lifecycle.py",
       "name": "test_expired_hash_replay_and_terminal_rejection_have_distinct_telemetry",
       "purpose": "Expired hash replay and terminal rejection have distinct telemetry",
-      "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 12 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
         "host"
       ],
       "markers": [],
-      "assertion_count": 11,
+      "assertion_count": 12,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
@@ -23905,7 +23905,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 178
+      "line": 177
     },
     "tests/test_host_finalization_lifecycle.py::test_pending_host_job_recovers_after_daemon_restart_and_reconciles_consumption": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -72586,6 +72586,149 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 128
+    },
+    "tests/test_stage05_f01_host_expiry_authority.py::test_expired_observation_never_changes_durable_record": {
+      "path": "tests/test_stage05_f01_host_expiry_authority.py",
+      "name": "test_expired_observation_never_changes_durable_record",
+      "purpose": "Expired observation never changes durable record",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 6,
+      "expected_exceptions": [
+        "HostRequestStoreError"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.chatgpt_host_recovery"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 29
+    },
+    "tests/test_stage05_f01_host_expiry_authority.py::test_resolving_token_never_recreates_missing_secret": {
+      "path": "tests/test_stage05_f01_host_expiry_authority.py",
+      "name": "test_resolving_token_never_recreates_missing_secret",
+      "purpose": "Resolving token never recreates missing secret",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "security",
+      "tags": [
+        "host",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "HostRequestStoreError"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.chatgpt_host_recovery"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 62
+    },
+    "tests/test_stage05_f01_host_expiry_authority.py::test_daemon_expiry_requires_current_owner": {
+      "path": "tests/test_stage05_f01_host_expiry_authority.py",
+      "name": "test_daemon_expiry_requires_current_owner",
+      "purpose": "Daemon expiry requires current owner",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "host",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [
+        "HostRequestStoreError"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.chatgpt_host_recovery"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 79
+    },
+    "tests/test_stage05_f01_host_expiry_authority.py::test_daemon_expiry_only_moves_exact_pending_record": {
+      "path": "tests/test_stage05_f01_host_expiry_authority.py",
+      "name": "test_daemon_expiry_only_moves_exact_pending_record",
+      "purpose": "Daemon expiry only moves exact pending record",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "host",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [
+        "HostRequestStoreError"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.chatgpt_host_recovery"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 104
+    },
+    "tests/test_stage05_f01_host_expiry_authority.py::test_expiry_rename_failure_preserves_single_authoritative_directory": {
+      "path": "tests/test_stage05_f01_host_expiry_authority.py",
+      "name": "test_expiry_rename_failure_preserves_single_authoritative_directory",
+      "purpose": "Expiry rename failure preserves single authoritative directory",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "HostRequestStoreError",
+        "OSError"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.chatgpt_host_recovery"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 124
+    },
+    "tests/test_stage05_f01_host_expiry_authority.py::test_expiry_and_claim_serialize_across_processes": {
+      "path": "tests/test_stage05_f01_host_expiry_authority.py",
+      "name": "test_expiry_and_claim_serialize_across_processes",
+      "purpose": "Expiry and claim serialize across processes",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [
+        "HostRequestStoreError"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.chatgpt_host_recovery"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 171
     },
     "tests/test_stage05_f01_idempotency_identity_binding.py::test_durable_claim_conflicts_on_any_immutable_binding": {
       "path": "tests/test_stage05_f01_idempotency_identity_binding.py",
