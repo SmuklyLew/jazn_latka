@@ -302,7 +302,11 @@ def connect_runtime_writable(
     if selected_temp not in {None, "FILE", "MEMORY"}:
         raise ValueError("temp_store must be FILE, MEMORY or None")
     timeout_value = max(1, int(timeout_ms))
-    with runtime_sqlite_write_guard(db_path, timeout_ms=timeout_value):
+    # Lazy import avoids a dependency cycle: turn authority itself uses
+    # this module's cross-process guard. Only worker startup binds this scope.
+    from latka_jazn.core.turn_execution import turn_worker_startup_guard
+
+    with runtime_sqlite_write_guard(db_path, timeout_ms=timeout_value), turn_worker_startup_guard():
         require_safe_sqlite_write(db_path)
         connection = sqlite3.connect(
             writable_sqlite_uri(db_path),

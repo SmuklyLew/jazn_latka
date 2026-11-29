@@ -11,8 +11,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable, TypeVar
 
-from latka_jazn.core.daemon_execution_authority import DaemonExecutionAuthority
-from latka_jazn.core.turn_execution import TurnExecutionContext
+from latka_jazn.core.daemon_execution_authority import (
+    DaemonExecutionAuthority, DaemonExecutionAuthorityDenied,
+)
+from latka_jazn.core.turn_execution import TurnExecutionContext, worker_startup_scope
 from latka_jazn.core.session_cleanup import session_cleanup_scope
 from latka_jazn.core.dedicated_private_context import (
     DEDICATED_OWNER_ENV, dedicated_context_enabled, dedicated_context_root,
@@ -149,6 +151,27 @@ def run_with_runtime_turn_timeout(func: Callable[[], T], *, command: str, timeou
     return payload  # type: ignore[return-value]
 
 
+def _build_worker_startup_context(
+    authority: DaemonExecutionAuthority | None, deadline: float | None,
+    session_id: str | None, cancelled: Callable[[], bool],
+) -> TurnExecutionContext | None:
+    if authority is None:
+        if deadline is not None:
+            raise DaemonExecutionAuthorityDenied("daemon_worker_startup_grant_missing")
+        return None
+    if deadline is None or session_id != authority.session_id:
+        raise DaemonExecutionAuthorityDenied("daemon_worker_startup_lineage_mismatch")
+    context = TurnExecutionContext.create(
+        request_id=authority.request_id, turn_id=authority.turn_id,
+        trace_id=authority.trace_id, session_id=authority.session_id,
+        timeout_seconds=max(0.001, deadline - time.monotonic()),
+    )
+    context.deadline_monotonic = deadline
+    context.bind_daemon_execution_authority(authority)
+    context.bind_external_cancellation(cancelled)
+    return context
+
+
 def _close_runtime_session(session: Any, *, discard: bool) -> None:
     close = getattr(session, "close", None)
     if callable(close):
@@ -176,6 +199,7 @@ class RuntimeSessionWorker:
         source_client: str,
         command: str,
         timeout_seconds: float | None = None,
+        startup_context: TurnExecutionContext | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._config = config
@@ -189,6 +213,11 @@ class RuntimeSessionWorker:
         self._closed = False
         self._timed_out = False
         self._startup_cancelled = threading.Event()
+        self._startup_parent_context: TurnExecutionContext | None = startup_context
+        self._startup_deadline = (
+            min(startup_context.deadline_monotonic, time.monotonic() + self._timeout_seconds)
+            if startup_context is not None else None
+        )
         self._lifecycle_lock = threading.Lock()
         self.state: Any = None
         self.config = config
@@ -199,6 +228,8 @@ class RuntimeSessionWorker:
         # Do not impose a second hidden 10-second cap: on Windows, opening the
         # active-memory SQLite runtime can legitimately take longer than that.
         ready_timeout = max(float(self._timeout_seconds), 0.001)
+        if self._startup_deadline is not None:
+            ready_timeout = max(0.001, min(ready_timeout, self._startup_deadline - time.monotonic()))
         try:
             status, payload = self._ready.get(timeout=ready_timeout)
         except queue.Empty as exc:
@@ -214,20 +245,38 @@ class RuntimeSessionWorker:
 
     def _run(self) -> None:
         session: Any | None = None
+        parent = self._startup_parent_context
+        self._startup_parent_context = None
         try:
-            session = self._session_factory(
-                self._config,
-                session_id=self._session_id,
-                no_carryover=self._no_carryover,
-                source_client=self._source_client,
+            startup = _build_worker_startup_context(
+                parent.daemon_execution_authority if parent is not None else None,
+                self._startup_deadline, self._session_id,
+                lambda: self._startup_cancelled.is_set() or (
+                    parent is not None and parent.execution_revocation_reason() is not None
+                ),
             )
+            with worker_startup_scope(startup):
+                session = self._session_factory(
+                    self._config,
+                    session_id=self._session_id,
+                    no_carryover=self._no_carryover,
+                    source_client=self._source_client,
+                )
             if self._startup_cancelled.is_set():
                 _close_runtime_session(session, discard=True)
                 return
             self._ready.put(("ok", getattr(session, "state", None)))
         except BaseException as exc:  # noqa: BLE001
+            try:
+                _close_runtime_session(session, discard=True)
+            except BaseException:
+                pass  # The failed startup cannot become a usable session.
             self._ready.put(("error", exc))
             return
+        finally:
+            # Never keep the startup grant as the authority of a reused worker.
+            parent = None
+            startup = None
 
         while True:
             op, payload, response_queue = self._requests.get()
@@ -456,6 +505,8 @@ def _hard_worker_child_main(
     no_carryover: bool,
     source_client: str,
     expected_private_scope: tuple[str, ...] | None = None,
+    startup_authority: DaemonExecutionAuthority | None = None,
+    startup_deadline: float | None = None,
 ) -> None:
     """Own the runtime session inside a spawn-safe child process.
 
@@ -467,12 +518,18 @@ def _hard_worker_child_main(
     session: Any | None = None
     try:
         _verify_worker_private_scope(config, expected_private_scope)
-        session = session_factory(
-            config,
-            session_id=session_id,
-            no_carryover=no_carryover,
-            source_client=source_client,
+        startup_context = _build_worker_startup_context(
+            startup_authority, startup_deadline, session_id, cancel_event.is_set,
         )
+        with worker_startup_scope(startup_context):
+            session = session_factory(
+                config,
+                session_id=session_id,
+                no_carryover=no_carryover,
+                source_client=source_client,
+            )
+        startup_context = None
+        startup_authority = None
         connection.send(
             {
                 "kind": "ready",
@@ -481,6 +538,10 @@ def _hard_worker_child_main(
             }
         )
     except BaseException as exc:  # noqa: BLE001 - child must report startup failure
+        try:
+            _close_runtime_session(session, discard=True)
+        except BaseException:
+            pass  # Do not publish a result or retry construction.
         try:
             connection.send(
                 {
@@ -643,6 +704,7 @@ class HardIsolatedRuntimeSessionWorker:
         timeout_seconds: float | None = None,
         cancel_grace_seconds: float = 0.5,
         startup_timeout_seconds: float = 30.0,
+        startup_context: TurnExecutionContext | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._config = config
@@ -653,6 +715,15 @@ class HardIsolatedRuntimeSessionWorker:
         self._timeout_seconds = timeout_seconds or runtime_turn_timeout_seconds(config)
         self._cancel_grace_seconds = max(0.05, float(cancel_grace_seconds))
         self._startup_timeout_seconds = max(1.0, float(startup_timeout_seconds))
+        self._startup_authority: DaemonExecutionAuthority | None = (
+            startup_context.daemon_execution_authority if startup_context is not None else None
+        )
+        startup_deadline = (
+            min(startup_context.deadline_monotonic, time.monotonic() + self._startup_timeout_seconds)
+            if startup_context is not None else None
+        )
+        if startup_deadline is not None and self._startup_authority is None:
+            raise DaemonExecutionAuthorityDenied("daemon_worker_startup_grant_missing")
         self._closed = False
         self._timed_out = False
         self._turn_lock = threading.Lock()
@@ -677,30 +748,64 @@ class HardIsolatedRuntimeSessionWorker:
                 no_carryover,
                 source_client,
                 self._private_scope,
+                self._startup_authority,
+                startup_deadline,
             ),
             name=f"jazn-{command}-session-process",
             daemon=False,
         )
-        self._process.start()
-        child_connection.close()
-        if not self._connection.poll(self._startup_timeout_seconds):
-            self._timed_out = True
-            self._cancel_event.set()
-            self._terminate_child(reason="session_startup_timeout")
-            raise RuntimeTurnTimeoutError(
-                command=self._command,
-                timeout_seconds=self._startup_timeout_seconds,
-                phase="session_process_startup",
-            )
-        startup = self._recv_message(error_code="runtime_worker_process_startup_failed")
-        if startup.get("kind") != "ready":
+        try:
+            self._process.start()
+        except BaseException:
+            self._connection.close()
+            raise
+        finally:
+            child_connection.close()
+        ready_deadline = (
+            startup_deadline if startup_deadline is not None
+            else time.monotonic() + self._startup_timeout_seconds
+        )
+        try:
+            while True:
+                # The child may not yet be registered in the daemon's session
+                # cache. Observe the original local cancellation even if its
+                # durable revocation failed, and signal the startup child.
+                if startup_context is not None:
+                    reason = startup_context.execution_revocation_reason()
+                    if reason is not None:
+                        raise DaemonExecutionAuthorityDenied(reason)
+                remaining = ready_deadline - time.monotonic()
+                if remaining <= 0:
+                    self._timed_out = True
+                    raise RuntimeTurnTimeoutError(
+                        command=self._command,
+                        timeout_seconds=self._startup_timeout_seconds,
+                        phase="session_process_startup",
+                    )
+                if self._connection.poll(min(0.05, remaining)):
+                    break
+            startup = self._recv_message(error_code="runtime_worker_process_startup_failed")
+            if startup.get("kind") != "ready":
+                raise RuntimeWorkerProcessError(
+                    error_code=str(startup.get("error_code") or "runtime_worker_process_startup_failed"),
+                    message=str(startup.get("error") or "runtime worker process failed during startup"),
+                    remote_type=str(startup.get("error_type") or "") or None,
+                )
+            if startup_context is not None:
+                reason = startup_context.check_daemon_execution_authority()
+                if reason is not None:
+                    raise DaemonExecutionAuthorityDenied(reason)
+        except BaseException:
             self._closed = True
-            self._terminate_child(reason="session_startup_failed")
-            raise RuntimeWorkerProcessError(
-                error_code=str(startup.get("error_code") or "runtime_worker_process_startup_failed"),
-                message=str(startup.get("error") or "runtime worker process failed during startup"),
-                remote_type=str(startup.get("error_type") or "") or None,
-            )
+            try:
+                self._terminate_child(reason=(
+                    "session_startup_timeout" if self._timed_out else "session_startup_failed"
+                ))
+            finally:
+                self._connection.close()
+            raise
+        finally:
+            self._startup_authority = None
         self.worker_pid = int(startup.get("pid") or self._process.pid or 0)
         state_value = startup.get("state")
         state_payload: dict[str, Any] = (
@@ -732,7 +837,7 @@ class HardIsolatedRuntimeSessionWorker:
 
     def _signal_child_cancellation(self) -> None:
         context = self.last_turn_context
-        authority = context.daemon_execution_authority if context is not None else None
+        authority = context.daemon_execution_authority if context is not None else self._startup_authority
         if authority is not None:
             try:
                 with authority.serialization_guard():

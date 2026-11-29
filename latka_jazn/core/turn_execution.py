@@ -106,6 +106,9 @@ class TurnSemanticCommitDenied(RuntimeError):
 _semantic_commit_context: ContextVar[tuple[TurnExecutionContext, int] | None] = ContextVar(
     "jazn_semantic_commit_context", default=None,
 )
+_worker_startup_context: ContextVar[TurnExecutionContext | None] = ContextVar(
+    "jazn_worker_startup_context", default=None,
+)
 
 
 class TurnExecutionContext:
@@ -1003,9 +1006,49 @@ def turn_publication_guard(
         yield
 
 
+@contextmanager
+def worker_startup_scope(context: TurnExecutionContext | None) -> Iterator[None]:
+    """Bind cooperating constructor writes to the original durable pickup.
+
+    Startup authority permits construction/hydration, not turn acceptance.
+    Never hold the ledger lock across the entire arbitrary constructor.
+    """
+    if context is None:
+        yield
+        return
+    if (context.daemon_execution_authority is None
+            or _worker_startup_context.get() is not None
+            or _publication_context.get() is not None
+            or _semantic_commit_context.get() is not None):
+        raise DaemonExecutionAuthorityDenied("daemon_worker_startup_context_unverified")
+    with context.daemon_dispatch_guard():
+        pass
+    token = _worker_startup_context.set(context)
+    try:
+        with context.publication_scope():
+            yield
+            # Even a constructor that caught a denied sink cannot report ready
+            # once its original grant, cancellation or deadline was revoked.
+            with context.daemon_dispatch_guard():
+                pass
+    finally:
+        _worker_startup_context.reset(token)
+
+
+@contextmanager
+def turn_worker_startup_guard() -> Iterator[None]:
+    """Fence writable database opening/journal configuration during startup."""
+    context = _worker_startup_context.get()
+    if context is None:
+        yield
+        return
+    with context.publication_guard(session_id=context.session_id):
+        yield
+
+
 def turn_semantic_commit_scope_active() -> bool:
-    """Whether the current synchronous caller is a staged semantic callback."""
-    return _semantic_commit_context.get() is not None
+    """A staged semantic callback or a durably authorized worker startup."""
+    return _semantic_commit_context.get() is not None or _worker_startup_context.get() is not None
 
 
 @contextmanager
@@ -1020,7 +1063,17 @@ def turn_semantic_commit_guard(
     """
     binding = _semantic_commit_context.get()
     if binding is None:
-        yield
+        startup = _worker_startup_context.get()
+        if startup is None:
+            yield
+            return
+        try:
+            with startup.publication_guard(
+                session_id=startup.session_id, turn_id=turn_id, trace_id=trace_id,
+            ):
+                yield
+        except TurnPublicationDenied as exc:
+            raise TurnSemanticCommitDenied(exc.reason) from exc
         return
     context, owner_thread_id = binding
     if ((turn_id is not None and turn_id != context.turn_id)
@@ -1036,6 +1089,8 @@ def turn_pending_publication_guard(
     daemon_instance_id: str | None = None,
 ) -> Iterator[None]:
     """Phase-1 publication is still part of the original daemon execution."""
+    if _worker_startup_context.get() is not None:
+        raise TurnPublicationDenied("daemon_worker_startup_cannot_publish_phase1")
     context = _publication_context.get()
     if context is None:
         yield

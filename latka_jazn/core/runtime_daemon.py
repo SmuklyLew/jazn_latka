@@ -6,6 +6,8 @@ from latka_jazn.core.daemon_status_sanitizer import (
     sanitize_status_payload, sanitized_daemon_status, STATUS_TEXT_REPLACEMENTS,
 )
 
+from contextlib import ExitStack
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
@@ -87,6 +89,10 @@ from latka_jazn.core.process_identity import (
 from latka_jazn.core.source_provenance import read_source_provenance
 from latka_jazn.core.version_source import read_runtime_version_from_version_py
 from latka_jazn.version import PACKAGE_VERSION, PACKAGE_VERSION_FULL, schema_version
+
+_daemon_session_startup_context: ContextVar[TurnExecutionContext | None] = ContextVar(
+    "jazn_daemon_session_startup_context", default=None,
+)
 
 DEFAULT_DAEMON_HOST = "127.0.0.1"
 DEFAULT_DAEMON_PORT = 8787
@@ -1167,6 +1173,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
         )
         self._chat_ledger_seen = False
         self._chat_authority_claimed = False
+        self._chat_recovery_snapshot: tuple[bytes | None, bytes | None] | None = None
         self._chat_execution_recovery_required = False
         self._recover_chat_jobs()
         self.rest_cycle_controller: RestCycleController | None = None
@@ -1336,9 +1343,23 @@ class JaznDaemonServer(ThreadingHTTPServer):
     ) -> tuple[RuntimeSessionWorker | HardIsolatedRuntimeSessionWorker, str]:
         normalized = normalize_daemon_session_id(session_id)
         normalized_command = canonical_chat_command(command)
+        startup_context = _daemon_session_startup_context.get()
+        key = normalized or (
+            startup_context.session_id if startup_context is not None else f"daemon-{uuid.uuid4()}"
+        )
+        if startup_context is not None:
+            if (startup_context.session_id != key
+                    or startup_context.daemon_execution_authority is None):
+                raise RuntimeError("daemon_worker_startup_lineage_mismatch")
+            reason = startup_context.check_daemon_execution_authority()
+            if reason is not None:
+                raise RuntimeError(reason)
+        elif self._session_factory is JaznRuntimeSession:
+            # The canonical daemon creates sessions only after durable pickup.
+            # Injected standalone test/extension factories retain the low-level seam.
+            raise RuntimeError("daemon_worker_startup_grant_missing")
         with self._sessions_lock:
             self._cleanup_idle_sessions_locked()
-            key = normalized or f"daemon-{uuid.uuid4()}"
             existing = self.sessions.get(key)
             if existing is not None and reset_session:
                 self.sessions.pop(key, None)
@@ -1355,23 +1376,22 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 if len(self.sessions) >= self.max_sessions:
                     self.state.session_limit_rejection_count += 1
                     raise RuntimeError("daemon_session_limit_reached")
-                worker_kwargs = {
-                    "session_factory": self._session_factory,
-                    "config": self.config,
-                    "session_id": key,
-                    "no_carryover": no_carryover,
-                    "source_client": client,
-                    "command": normalized_command,
-                    "timeout_seconds": self.execution_timeout_seconds,
-                }
                 if self.hard_worker_process_isolation:
                     existing = HardIsolatedRuntimeSessionWorker(
-                        **worker_kwargs,
+                        session_factory=self._session_factory, config=self.config,
+                        session_id=key, no_carryover=no_carryover, source_client=client,
+                        command=normalized_command, timeout_seconds=self.execution_timeout_seconds,
                         cancel_grace_seconds=self.worker_process_cancel_grace_seconds,
                         startup_timeout_seconds=self.worker_process_startup_timeout_seconds,
+                        startup_context=startup_context,
                     )
                 else:
-                    existing = RuntimeSessionWorker(**worker_kwargs)
+                    existing = RuntimeSessionWorker(
+                        session_factory=self._session_factory, config=self.config,
+                        session_id=key, no_carryover=no_carryover, source_client=client,
+                        command=normalized_command, timeout_seconds=self.execution_timeout_seconds,
+                        startup_context=startup_context,
+                    )
                 self.sessions[key] = existing
             self._session_last_used_monotonic[key] = time.monotonic()
             return existing, "payload" if normalized else "generated"
@@ -1599,6 +1619,16 @@ class JaznDaemonServer(ThreadingHTTPServer):
         )
         self._chat_ledger_seen = True
 
+    def _chat_ledger_snapshot_locked(self) -> tuple[bytes | None, bytes | None]:
+        """Exact first-claim evidence; called with the shared ledger fence."""
+        def read_optional(path: Path) -> bytes | None:
+            try:
+                return path.read_bytes()
+            except FileNotFoundError:
+                return None
+
+        return (read_optional(self._chat_state_path), read_optional(self._chat_ledger_guard_path))
+
     def _persist_chat_jobs_locked(self, *, stage: str = "runtime") -> bool:
         try:
             with runtime_sqlite_write_guard(
@@ -1608,7 +1638,12 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     previous = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
                     if (not isinstance(previous, dict)
                             or previous.get("execution_daemon_instance_id") != self.daemon_instance_id):
+                        self._chat_execution_recovery_required = True
                         raise _ChatAdmissionLedgerError("daemon_execution_instance_superseded")
+                elif (self._chat_recovery_snapshot is None
+                        or self._chat_ledger_snapshot_locked() != self._chat_recovery_snapshot):
+                    self._chat_execution_recovery_required = True
+                    raise _ChatAdmissionLedgerError("daemon_execution_first_claim_snapshot_changed")
                 self._persist_chat_jobs_locked_unsafe()
                 self._chat_authority_claimed = True
             self.state.last_recovery_persist_error = None
@@ -1728,11 +1763,28 @@ class JaznDaemonServer(ThreadingHTTPServer):
         return job
 
     def _recover_chat_jobs(self) -> None:
+        # Read, quarantine, rehydrate and first claim share the exact fence
+        # used by the durable writer and worker publication. Never quarantine
+        # a file that a concurrent writer has already replaced.
+        try:
+            with runtime_sqlite_write_guard(
+                self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+            ):
+                self._recover_chat_jobs_locked()
+        except (OSError, sqlite3.Error, ValueError, TypeError, RecursionError) as exc:
+            self._chat_execution_recovery_required = True
+            self._chat_recovery_snapshot = None
+            self.chat_jobs.clear()
+            self.state.recovery_persist_failure_count += 1
+            self.state.last_recovery_persist_error = f"startup_recovery: {type(exc).__name__}: {exc}"
+
+    def _recover_chat_jobs_locked(self) -> None:
         try:
             jobs = self._read_chat_admission_ledger_locked()
         except _ChatAdmissionLedgerError as exc:
             self.state.recovery_persist_failure_count += 1
             self.state.last_recovery_persist_error = f"recovery_read: {exc}"
+            self._chat_execution_recovery_required = True
             if str(exc) != "daemon_chat_ledger_invalid":
                 return
             quarantine = self._chat_state_path.with_name(
@@ -1750,8 +1802,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 error=self.state.last_recovery_persist_error,
             )
             return
+        self._chat_recovery_snapshot = self._chat_ledger_snapshot_locked()
         if jobs is None:
             return
+        reconcile: list[DaemonChatJob] = []
         for raw in jobs:
             if isinstance(raw, dict) and self._additional_terminal_record(raw):
                 historical = self._rehydrate_terminal_request_locked(raw)
@@ -1889,10 +1943,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
             self.chat_jobs[request_id] = recovered
             if previous_status == DAEMON_CHAT_JOB_HOST_PENDING_STATE:
                 self.state.chat_job_pending_count += 1
-                self._reconcile_host_finalization_job_locked(recovered)
+                reconcile.append(recovered)
             elif previous_status == "failed":
                 self.state.chat_job_failed_count += 1
-                self._reconcile_host_finalization_job_locked(recovered)
+                reconcile.append(recovered)
             elif previous_status == "completed":
                 # A tombstone blocks replay but is not a new failure or a
                 # newly completed turn in this daemon instance.
@@ -1900,7 +1954,17 @@ class JaznDaemonServer(ThreadingHTTPServer):
             else:
                 self.state.chat_job_recovered_count += 1
         if self.chat_jobs:
-            self._persist_chat_jobs_locked(stage="startup_recovery")
+            if not self._persist_chat_jobs_locked(stage="startup_recovery"):
+                self._chat_execution_recovery_required = True
+                self.chat_jobs.clear()
+                return
+            # Only the durably established owner may reconcile host records.
+            changed = False
+            for recovered in reconcile:
+                changed = self._reconcile_host_finalization_job_locked(recovered) or changed
+            if changed and not self._persist_chat_jobs_locked(stage="startup_host_reconciliation"):
+                self._chat_execution_recovery_required = True
+                self.chat_jobs.clear()
 
     def _cleanup_chat_jobs_locked(self) -> None:
         ttl_seconds = max(60.0, _env_float_value("JAZN_DAEMON_CHAT_JOB_TTL_SECONDS", DEFAULT_DAEMON_CHAT_JOB_TTL_SECONDS))
@@ -2761,7 +2825,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     timeout_profile=timeout_profile,
                     turn_context=TurnExecutionContext.create(
                         request_id=normalized_id,
-                        session_id=effective_session_id or "daemon-generated-session",
+                        session_id=effective_session_id or f"daemon-{uuid.uuid4()}",
                         timeout_seconds=job_timeout_seconds,
                         audit_db_path=self.config.audit_db_path,
                     ),
@@ -3702,11 +3766,15 @@ class JaznDaemonServer(ThreadingHTTPServer):
                         self._active_session_ids.discard(normalized_reset_id)
                     if previous is not None:
                         self._close_session_worker_async(previous)
-            session, session_id_source = self.get_session(
-                job.session_id,
-                no_carryover=job.no_carryover,
-                client=job.client,
-            )
+            startup_token = _daemon_session_startup_context.set(job.turn_context)
+            try:
+                session, session_id_source = self.get_session(
+                    job.session_id,
+                    no_carryover=job.no_carryover,
+                    client=job.client,
+                )
+            finally:
+                _daemon_session_startup_context.reset(startup_token)
             with self._chat_jobs_lock:
                 terminalized_while_initializing = job.terminal()
                 if not terminalized_while_initializing:
@@ -5224,92 +5292,106 @@ def run_daemon(
         }
         print(json.dumps(payload, ensure_ascii=False, sort_keys=True), file=sys.stderr)
         return 3
-    try:
-        with runtime_memory_transition_lock(config.root):
-            # Every phase is an operator-owned local JSONL diagnostic, not an alternate
-            # readiness decision. Keep the original identity and integrity gates intact.
-            append_daemon_process_event(config.root, "boot_phase", phase="release_verified", daemon_pid=os.getpid())
-            # runtime_write_v1 is a critical local write layer; initialize a clean store if the release pack omitted stale shards.
-            append_daemon_process_event(config.root, "boot_phase", phase="runtime_write_init", daemon_pid=os.getpid())
-            build_runtime_write_access_status(config, initialize=True, writes_enabled=True)
-            append_daemon_process_event(config.root, "boot_phase", phase="runtime_write_ready", daemon_pid=os.getpid())
-            # Write the normal active-runtime marker first; then the daemon marker extends it.
-            append_daemon_process_event(config.root, "boot_phase", phase="active_marker_write", daemon_pid=os.getpid())
-            write_active_runtime_marker(config.root, marker_output=marker_path, action="daemon_run_start")
-            append_daemon_process_event(config.root, "boot_phase", phase="http_bind", daemon_pid=os.getpid())
-            server = JaznDaemonServer(
-                (host, int(port)),
-                JaznDaemonHandler,
-                config=config,
-                marker_path=marker_path,
-                heartbeat_interval=heartbeat_interval,
-                execution_timeout_seconds=execution_timeout_seconds,
-                daemon_instance_id=daemon_instance_id,
-            )
-            server.refresh_timestamp_contract(reason="startup_background", background=True, force=True)
-            server.write_marker()
-            append_daemon_process_event(config.root, "boot_phase", phase="endpoint_bound", daemon_pid=os.getpid())
-            _emit_visible_daemon_event("started", host=host, port=int(port), root=str(config.root), heartbeat_interval_seconds=float(heartbeat_interval))
-            server.start_heartbeat()
-            if server.rest_cycle_controller is not None:
-                server.rest_cycle_controller.start()
-            if server.memory_sync_controller is not None:
-                server.memory_sync_controller.start()
-    except RuntimeWorkspaceBusyError:
-        print(json.dumps({"ok": False, "started": False,
-                          "error_code": "runtime_memory_transition_busy"}), file=sys.stderr)
-        return 4
-    try:
-        server.serve_forever(poll_interval=0.25)
-    finally:
-        with server._chat_jobs_lock:
-            server.shutdown_requested.set()
+    # One cooperating canonical daemon per resolved workspace, including
+    # startup, marker/token publication, serving and graceful teardown.
+    # An OS-held sidecar lock is released on process exit; it is not a PID
+    # file that another process may unlink based on elapsed time.
+    with ExitStack() as owner:
         try:
-            server.close_sessions()
-        finally:
-            try:
-                # The daemon has already left serve_forever. Rebuilding the full
-                # active marker here would re-verify thousands of files during
-                # the time-critical stop budget. Preserve the most recent
-                # marker evidence and change only the final lifecycle facts.
-                server.state.status = DAEMON_MARKER_STATUS_STOPPED
-                payload = read_json_file(marker_path) or {}
-                payload = dict(payload) if isinstance(payload, dict) else {}
-                payload.update({
-                    "schema_version": DAEMON_SCHEMA_VERSION,
-                    "daemon_instance_id": server.daemon_instance_id,
-                    "active_root": str(config.root),
-                    "daemon_pid": server.state.pid,
-                    "daemon_status": DAEMON_MARKER_STATUS_STOPPED,
-                    "active_state": "inactive",
-                    "runtime_active_state": "inactive",
-                    "runtime_process_active": False,
-                    "heartbeat_fresh": False,
-                    "stopped_at_utc": utc_now_iso(),
-                })
-                nested = payload.get("runtime_daemon")
-                if isinstance(nested, dict):
-                    payload["runtime_daemon"] = {
-                        **nested,
-                        "status": DAEMON_MARKER_STATUS_STOPPED,
-                        "runtime_process_active": False,
-                    }
-                write_json_atomic(marker_path, payload)
-            except (OSError, RuntimeError, ValueError, TypeError) as exc:
-                append_daemon_process_event(
-                    config.root,
-                    "final_stopped_marker_write_failed",
-                    error=f"{type(exc).__name__}: {exc}",
+            owner.enter_context(runtime_sqlite_write_guard(
+                workspace_runtime_path(config.root) / ".locks" / "daemon-lifecycle",
+                timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+            ))
+        except (OSError, sqlite3.Error):
+            print(json.dumps({"ok": False, "started": False,
+                              "error_code": "daemon_lifecycle_owner_busy_or_unverified"}), file=sys.stderr)
+            return 4
+        try:
+            with runtime_memory_transition_lock(config.root):
+                # Every phase is an operator-owned local JSONL diagnostic, not an alternate
+                # readiness decision. Keep the original identity and integrity gates intact.
+                append_daemon_process_event(config.root, "boot_phase", phase="release_verified", daemon_pid=os.getpid())
+                # runtime_write_v1 is a critical local write layer; initialize a clean store if the release pack omitted stale shards.
+                append_daemon_process_event(config.root, "boot_phase", phase="runtime_write_init", daemon_pid=os.getpid())
+                build_runtime_write_access_status(config, initialize=True, writes_enabled=True)
+                append_daemon_process_event(config.root, "boot_phase", phase="runtime_write_ready", daemon_pid=os.getpid())
+                # Write the normal active-runtime marker first; then the daemon marker extends it.
+                append_daemon_process_event(config.root, "boot_phase", phase="active_marker_write", daemon_pid=os.getpid())
+                write_active_runtime_marker(config.root, marker_output=marker_path, action="daemon_run_start")
+                append_daemon_process_event(config.root, "boot_phase", phase="http_bind", daemon_pid=os.getpid())
+                server = JaznDaemonServer(
+                    (host, int(port)),
+                    JaznDaemonHandler,
+                    config=config,
+                    marker_path=marker_path,
+                    heartbeat_interval=heartbeat_interval,
+                    execution_timeout_seconds=execution_timeout_seconds,
+                    daemon_instance_id=daemon_instance_id,
                 )
+                server.refresh_timestamp_contract(reason="startup_background", background=True, force=True)
+                server.write_marker()
+                append_daemon_process_event(config.root, "boot_phase", phase="endpoint_bound", daemon_pid=os.getpid())
+                _emit_visible_daemon_event("started", host=host, port=int(port), root=str(config.root), heartbeat_interval_seconds=float(heartbeat_interval))
+                server.start_heartbeat()
+                if server.rest_cycle_controller is not None:
+                    server.rest_cycle_controller.start()
+                if server.memory_sync_controller is not None:
+                    server.memory_sync_controller.start()
+        except RuntimeWorkspaceBusyError:
+            print(json.dumps({"ok": False, "started": False,
+                              "error_code": "runtime_memory_transition_busy"}), file=sys.stderr)
+            return 4
+        try:
+            server.serve_forever(poll_interval=0.25)
+        finally:
+            with server._chat_jobs_lock:
+                server.shutdown_requested.set()
+            try:
+                server.close_sessions()
             finally:
-                _emit_visible_daemon_event("stopped", root=str(config.root))
-                server.server_close()
                 try:
-                    server.auth_token_path.unlink(missing_ok=True)
-                except OSError:
-                    pass
-                _cleanup_owned_pid_file(config.root, os.getpid())
-    return 0
+                    # The daemon has already left serve_forever. Rebuilding the full
+                    # active marker here would re-verify thousands of files during
+                    # the time-critical stop budget. Preserve the most recent
+                    # marker evidence and change only the final lifecycle facts.
+                    server.state.status = DAEMON_MARKER_STATUS_STOPPED
+                    payload = read_json_file(marker_path) or {}
+                    payload = dict(payload) if isinstance(payload, dict) else {}
+                    payload.update({
+                        "schema_version": DAEMON_SCHEMA_VERSION,
+                        "daemon_instance_id": server.daemon_instance_id,
+                        "active_root": str(config.root),
+                        "daemon_pid": server.state.pid,
+                        "daemon_status": DAEMON_MARKER_STATUS_STOPPED,
+                        "active_state": "inactive",
+                        "runtime_active_state": "inactive",
+                        "runtime_process_active": False,
+                        "heartbeat_fresh": False,
+                        "stopped_at_utc": utc_now_iso(),
+                    })
+                    nested = payload.get("runtime_daemon")
+                    if isinstance(nested, dict):
+                        payload["runtime_daemon"] = {
+                            **nested,
+                            "status": DAEMON_MARKER_STATUS_STOPPED,
+                            "runtime_process_active": False,
+                        }
+                    write_json_atomic(marker_path, payload)
+                except (OSError, RuntimeError, ValueError, TypeError) as exc:
+                    append_daemon_process_event(
+                        config.root,
+                        "final_stopped_marker_write_failed",
+                        error=f"{type(exc).__name__}: {exc}",
+                    )
+                finally:
+                    _emit_visible_daemon_event("stopped", root=str(config.root))
+                    server.server_close()
+                    try:
+                        server.auth_token_path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                    _cleanup_owned_pid_file(config.root, os.getpid())
+        return 0
 
 
 def build_daemon_start_command(

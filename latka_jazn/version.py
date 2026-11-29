@@ -343,7 +343,8 @@ from typing import Any
 # v127.30.10.51 Stage 05 F01-D.4: preserve lineage and fence worker retirement/legacy publications.
 # v127.30.10.52 Stage 05 F01-D.4: strict parity and ambiguous execution settlement fail-closed.
 # v127.30.10.53 Stage 05 F01-D.4: fence lock failure cleanup and strict admission witness validation.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.53"
+# v127.30.10.54 Stage 05 F01-D.4: worker startup grant, synchronized recovery and lifecycle ownership.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.54"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (
