@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.56",
-  "active_definition_count": 3929,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.57",
+  "active_definition_count": 3930,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -71184,11 +71184,12 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
-        "latka_jazn.core"
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 20
+      "line": 22
     },
     "tests/test_stage05_durable_ack_recovery.py::test_ack_reconciliation_requires_exact_durable_capture_and_job_metadata": {
       "path": "tests/test_stage05_durable_ack_recovery.py",
@@ -71204,31 +71205,54 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
-        "latka_jazn.core"
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 42
+      "line": 44
     },
     "tests/test_stage05_durable_ack_recovery.py::test_accepted_ack_reports_job_persistence_failure_and_retry_only_repairs_metadata": {
       "path": "tests/test_stage05_durable_ack_recovery.py",
       "name": "test_accepted_ack_reports_job_persistence_failure_and_retry_only_repairs_metadata",
       "purpose": "Accepted ack reports job persistence failure and retry only repairs metadata",
-      "expected": "Pytest completes this contract cleanly and all 22 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 36 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [],
       "markers": [
         "parametrize"
       ],
-      "assertion_count": 22,
+      "assertion_count": 36,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
-        "latka_jazn.core"
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 96
+      "line": 98
+    },
+    "tests/test_stage05_durable_ack_recovery.py::test_ack_repair_reads_real_consumed_capture": {
+      "path": "tests/test_stage05_durable_ack_recovery.py",
+      "name": "test_ack_repair_reads_real_consumed_capture",
+      "purpose": "Ack repair reads real consumed capture",
+      "expected": "Pytest completes this contract cleanly and all 16 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 16,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.tools.chatgpt_host_bridge_helper"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 205
     },
     "tests/test_stage05_executor_settlement.py::test_complete_phase_one_fields_respect_selected_executor": {
       "path": "tests/test_stage05_executor_settlement.py",
