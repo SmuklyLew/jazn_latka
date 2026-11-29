@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.51",
-  "active_definition_count": 3911,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.52",
+  "active_definition_count": 3912,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72062,6 +72062,26 @@
       "description_source": "source_identity",
       "line": 184
     },
+    "tests/test_stage05_f01_execution_settlement_fence.py::test_final_ledger_write_is_required_for_result_delivery": {
+      "path": "tests/test_stage05_f01_execution_settlement_fence.py",
+      "name": "test_final_ledger_write_is_required_for_result_delivery",
+      "purpose": "Final ledger write is required for result delivery",
+      "expected": "Pytest completes this contract cleanly and all 39 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 39,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 51
+    },
     "tests/test_stage05_f01_executor_pickup_authority.py::test_failed_durable_pickup_never_enters_session_and_never_replays": {
       "path": "tests/test_stage05_f01_executor_pickup_authority.py",
       "name": "test_failed_durable_pickup_never_enters_session_and_never_replays",
@@ -73059,7 +73079,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 263
+      "line": 267
     },
     "tests/test_stage05_f01_semantic_commit_fencing.py::test_cancel_during_callback_never_settles_success": {
       "path": "tests/test_stage05_f01_semantic_commit_fencing.py",
@@ -80510,13 +80530,13 @@
       "path": "tests/test_turn_orchestrator_parity.py",
       "name": "test_deterministic_pipeline_contract_parity_without_external_effects",
       "purpose": "Deterministic pipeline contract parity without external effects",
-      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "contract",
       "tags": [],
       "markers": [
         "parametrize"
       ],
-      "assertion_count": 4,
+      "assertion_count": 5,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
