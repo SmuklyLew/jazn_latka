@@ -14,6 +14,7 @@ import uuid
 from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
 
 from latka_jazn.core.runtime_root import workspace_runtime_path
+from latka_jazn.core.turn_execution import TurnPublicationDenied, turn_publication_guard
 from latka_jazn.version import schema_version
 
 SCHEMA_VERSION = schema_version("conversation_state_store")
@@ -58,7 +59,12 @@ def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary, path)
+        with turn_publication_guard(
+            session_id=str(payload.get("session_id") or ""),
+            turn_id=str(payload.get("turn_id") or ""),
+            trace_id=str(payload.get("trace_id") or ""),
+        ):
+            os.replace(temporary, path)
         _fsync_directory(path.parent)
     finally:
         try:
@@ -278,6 +284,11 @@ class ConversationStateStore:
                     "trace_id": record.trace_id,
                     "record_sha256": payload["record_sha256"],
                 }
+        except TurnPublicationDenied as exc:
+            return {"ok": False, "status": "turn_publication_denied",
+                    "publication_authority_error": exc.reason,
+                    "path": str(path), "session_id": record.session_id,
+                    "turn_id": record.turn_id, "trace_id": record.trace_id}
         except sqlite3.OperationalError:
             return {"ok": False, "status": "turn_commit_lock_timeout",
                     "path": str(path), "session_id": record.session_id, "turn_id": record.turn_id}

@@ -16,6 +16,7 @@ from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
 from latka_jazn.core.admission_owner_context import is_public_session_id
 from latka_jazn.core.json_types import mapping_object
 from latka_jazn.core.runtime_root import workspace_runtime_path
+from latka_jazn.core.turn_execution import TurnPublicationDenied, turn_publication_guard
 from latka_jazn.version import schema_version
 
 SCHEMA_VERSION = schema_version("runtime_session_state")
@@ -70,7 +71,8 @@ def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary, path)
+        with turn_publication_guard(session_id=str(payload.get("session_id") or "")):
+            os.replace(temporary, path)
         _fsync_directory(path.parent)
     finally:
         try:
@@ -615,9 +617,13 @@ class RuntimeSessionStateStore:
         primary_saved = False
         latest_saved = False
         errors: list[str] = []
+        publication_authority_error: str | None = None
         try:
             _atomic_write_json(primary, payload)
             primary_saved = True
+        except TurnPublicationDenied as exc:
+            publication_authority_error = exc.reason
+            errors.append(f"primary:{type(exc).__name__}:{exc}")
         except OSError as exc:
             errors.append(f"primary:{type(exc).__name__}:{exc}")
 
@@ -631,6 +637,9 @@ class RuntimeSessionStateStore:
                 try:
                     _atomic_write_json(self.latest_path, payload)
                     latest_saved = True
+                except TurnPublicationDenied as exc:
+                    publication_authority_error = exc.reason
+                    errors.append(f"latest:{type(exc).__name__}:{exc}")
                 except OSError as exc:
                     errors.append(f"latest:{type(exc).__name__}:{exc}")
 
@@ -652,6 +661,8 @@ class RuntimeSessionStateStore:
             "continuity_wake_snapshot_sha256": (checkpoint.get("wake_state") or {}).get("snapshot_sha256"),
             "atomic_replace_used": True,
         }
+        if publication_authority_error is not None:
+            self.last_save_status["publication_authority_error"] = publication_authority_error
         if errors:
             self.last_save_status.update(
                 session_state_save_error_type="CheckpointWriteError",

@@ -20,7 +20,7 @@ from latka_jazn.core.session_provenance import (
     repair_final_visible_integrity,
     validate_final_visible_integrity,
 )
-from latka_jazn.core.turn_execution import TurnExecutionContext
+from latka_jazn.core.turn_execution import TurnExecutionContext, TurnPublicationDenied
 from latka_jazn.core.turn_diagnostics import (
     DiagnosticSeverity,
     FailureKind,
@@ -542,16 +542,21 @@ class ConversationRunner(RunnerOperations):
             if not persistence_available:
                 commit_status["persistence_degraded"] = bool(answer_ok)
 
-            def reject_lost_authority() -> bool:
+            state_mutated = False
+
+            def reject_lost_authority(publication_error: str | None = None) -> bool:
                 nonlocal answer_ok, host_pending
                 if not (answer_ok or host_pending):
                     return False
-                reason = turn_context.execution_revocation_reason()
+                reason = publication_error or turn_context.execution_revocation_reason()
                 if reason is None and commit_status.get("authority_revoked") is True:
                     reason = str(commit_status.get("reason") or "canonical_authority_revoked")
                 if reason is None:
                     return False
                 answer_ok = host_pending = False
+                if state_mutated:
+                    # Do not let close() republish a rejected in-memory state.
+                    self._checkpoint_write_revoked = True
                 result.update(
                     ok=False, answer_ok=False, host_finalization_pending=False,
                     execution_state="rejected", error_code=reason,
@@ -621,6 +626,7 @@ class ConversationRunner(RunnerOperations):
             if answer_ok:
                 # This worker may no longer represent its original disk checkpoint.
                 self._checkpoint_state_unchanged = False
+                state_mutated = True
                 _update_runtime_session_state(
                     self.state,
                     user_text=user_text,
@@ -635,11 +641,12 @@ class ConversationRunner(RunnerOperations):
                 )
                 self._turn_count += 1
                 try:
-                    save_status = self.state_store.save(
-                        self.state,
-                        continuity_context=self.wake_state_runtime_status,
-                        turn_count=self._turn_count,
-                    )
+                    with turn_context.publication_scope():
+                        save_status = self.state_store.save(
+                            self.state,
+                            continuity_context=self.wake_state_runtime_status,
+                            turn_count=self._turn_count,
+                        )
                 except Exception as exc:
                     save_status = {
                         "saved": False,
@@ -648,23 +655,26 @@ class ConversationRunner(RunnerOperations):
                         "error": str(exc),
                         "persistence_degraded": True,
                     }
+                    if isinstance(exc, TurnPublicationDenied):
+                        save_status["publication_authority_error"] = exc.reason
                     result["persistence_degraded"] = True
                     result["persistence_state"] = "degraded"
-                if reject_lost_authority():
+                if reject_lost_authority(save_status.get("publication_authority_error")):
                     # A checkpoint may already have changed; never report it
                     # as rolled back or append a new accepted history record.
                     result["persistence_degraded"] = True
                     result["persistence_state"] = "degraded"
                 else:
                     try:
-                        conversation_state_status = self.conversation_state_store.append_finalized_turn(
-                            session_id=self.state.session_id,
-                            turn_id=turn_context.turn_id,
-                            trace_id=turn_context.trace_id,
-                            user_text=user_text,
-                            assistant_text=str(result.get("final_visible_text") or ""),
-                            source=client,
-                        )
+                        with turn_context.publication_scope():
+                            conversation_state_status = self.conversation_state_store.append_finalized_turn(
+                                session_id=self.state.session_id,
+                                turn_id=turn_context.turn_id,
+                                trace_id=turn_context.trace_id,
+                                user_text=user_text,
+                                assistant_text=str(result.get("final_visible_text") or ""),
+                                source=client,
+                            )
                     except Exception as exc:
                         conversation_state_status = {
                             "ok": False,
@@ -675,6 +685,9 @@ class ConversationRunner(RunnerOperations):
                             "turn_id": turn_context.turn_id,
                             "trace_id": turn_context.trace_id,
                         }
+                        if isinstance(exc, TurnPublicationDenied):
+                            conversation_state_status["publication_authority_error"] = exc.reason
+                reject_lost_authority(conversation_state_status.get("publication_authority_error"))
                 self._last_locally_accepted_turn_id = (
                     turn_context.turn_id
                     if answer_ok and canonical_persistence_ok and conversation_state_status.get("ok") is True
@@ -689,11 +702,12 @@ class ConversationRunner(RunnerOperations):
                     # session identity/state that phase-2 is allowed to advance
                     # without committing an unfinalized visible answer.
                     try:
-                        pending_checkpoint = self.state_store.save(
-                            self.state,
-                            continuity_context=self.wake_state_runtime_status,
-                            turn_count=self._turn_count,
-                        )
+                        with turn_context.publication_scope():
+                            pending_checkpoint = self.state_store.save(
+                                self.state,
+                                continuity_context=self.wake_state_runtime_status,
+                                turn_count=self._turn_count,
+                            )
                         save_status = {
                             **pending_checkpoint,
                             "saved": bool(pending_checkpoint.get("session_state_saved")),
@@ -702,6 +716,13 @@ class ConversationRunner(RunnerOperations):
                             "intermediate_state": True,
                             "final_turn_state_committed": False,
                         }
+                        if reject_lost_authority(save_status.get("publication_authority_error")):
+                            result["persistence_degraded"] = bool(
+                                save_status.get("continuity_checkpoint_written")
+                            )
+                            result["persistence_state"] = (
+                                "degraded" if result["persistence_degraded"] else "not_committed"
+                            )
                     except Exception as exc:
                         save_status = {
                             "saved": False,
@@ -712,6 +733,9 @@ class ConversationRunner(RunnerOperations):
                             "intermediate_state": True,
                             "final_turn_state_committed": False,
                         }
+                        if isinstance(exc, TurnPublicationDenied):
+                            save_status["publication_authority_error"] = exc.reason
+                            reject_lost_authority(exc.reason)
                 else:
                     save_status = {
                         "saved": False,
@@ -834,11 +858,12 @@ class ConversationRunner(RunnerOperations):
         bridge = getattr(self, "wake_state_bridge", None)
         try:
             try:
-                self.state_store.save(
-                    self.state,
-                    continuity_context=getattr(self, "wake_state_runtime_status", None),
-                    turn_count=getattr(self, "_turn_count", 0),
-                )
+                if not getattr(self, "_checkpoint_write_revoked", False):
+                    self.state_store.save(
+                        self.state,
+                        continuity_context=getattr(self, "wake_state_runtime_status", None),
+                        turn_count=getattr(self, "_turn_count", 0),
+                    )
             except Exception:
                 pass
             try:

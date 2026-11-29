@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -78,6 +79,19 @@ class StagedSemanticWrite:
     created_at_utc: str
     commit: Callable[[], Any] = field(repr=False)
     compensate: Callable[[], Any] | None = field(default=None, repr=False)
+
+
+class TurnPublicationDenied(OSError):
+    """A scoped turn lost permission before atomic file publication."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+_publication_context: ContextVar[TurnExecutionContext | None] = ContextVar(
+    "jazn_turn_publication_context", default=None,
+)
 
 
 class TurnExecutionContext:
@@ -187,6 +201,35 @@ class TurnExecutionContext:
 
     def can_continue(self) -> bool:
         return self.execution_revocation_reason() is None
+
+    @contextmanager
+    def publication_scope(self) -> Iterator[None]:
+        """Bind existing synchronous session-store calls to this exact turn."""
+        current = _publication_context.get()
+        if current is not None and current is not self:
+            raise TurnPublicationDenied("publication_context_conflict")
+        token = _publication_context.set(self)
+        try:
+            yield
+        finally:
+            _publication_context.reset(token)
+
+    @contextmanager
+    def publication_guard(
+        self, *, session_id: str, turn_id: str | None = None,
+        trace_id: str | None = None,
+    ) -> Iterator[None]:
+        # Only the atomic replace belongs inside this critical section.
+        # Preparing/fsyncing the temporary file and directory fsync stay out.
+        with self._lock:
+            if (session_id != self.session_id
+                    or (turn_id is not None and turn_id != self.turn_id)
+                    or (trace_id is not None and trace_id != self.trace_id)):
+                raise TurnPublicationDenied("publication_lineage_mismatch")
+            reason = self._execution_revocation_reason_locked()
+            if reason is not None:
+                raise TurnPublicationDenied(reason)
+            yield
 
     def _commit_revocation_reason_locked(self) -> str | None:
         return self._execution_revocation_reason_locked() or self._staging_rejected_reason
@@ -844,3 +887,18 @@ class TurnExecutionContext:
                     store.close()
                 except Exception:
                     pass
+
+
+
+@contextmanager
+def turn_publication_guard(
+    *, session_id: str, turn_id: str | None = None, trace_id: str | None = None,
+) -> Iterator[None]:
+    """Fence scoped local-turn publication; preserve independent recovery callers."""
+    context = _publication_context.get()
+    if context is None:
+        # Host phase-2 and operator recovery have their own authority gates.
+        yield
+        return
+    with context.publication_guard(session_id=session_id, turn_id=turn_id, trace_id=trace_id):
+        yield
