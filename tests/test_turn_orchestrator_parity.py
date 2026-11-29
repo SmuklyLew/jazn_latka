@@ -52,8 +52,9 @@ def test_deterministic_pipeline_contract_parity_without_external_effects(tmp_pat
         client = {"client": "chatgpt", "lifecycle": "persistent_session", "_turn_context": context, "no_carryover": True}
         try:
             envelope = baseline(engine, text, client_context=client) if mode == "baseline" else engine.process_turn(text, client_context=client)
-            assert envelope.trace.turn_id == "parity-turn"
-            assert envelope.trace.trace_id == "parity-request"
+            assert envelope.trace.turn_id == context.turn_id
+            assert envelope.trace.trace_id == context.trace_id
+            assert envelope.trace.trace_id != context.request_id
             assert not context._canonical_committed
             outcomes.append(_contracts(envelope))
         finally:

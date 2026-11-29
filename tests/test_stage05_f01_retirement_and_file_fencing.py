@@ -237,16 +237,20 @@ class _CloseProbe:
 def test_worker_closes_once_with_correct_cleanup_scope(
     tmp_path: Path, hard: bool, discard: bool,
 ) -> None:
-    kwargs = dict(
-        session_factory=_CloseProbe, config=JaznConfig(root=tmp_path, memory_mode="off"),
-        session_id="synthetic", no_carryover=True, source_client="test",
-        command="--chat", timeout_seconds=30,
-    )
+    config = JaznConfig(root=tmp_path, memory_mode="off")
     worker: RuntimeSessionWorker | HardIsolatedRuntimeSessionWorker
     if hard:
-        worker = HardIsolatedRuntimeSessionWorker(**kwargs, startup_timeout_seconds=45, cancel_grace_seconds=2)
+        worker = HardIsolatedRuntimeSessionWorker(
+            session_factory=_CloseProbe, config=config, session_id="synthetic",
+            no_carryover=True, source_client="test", command="--chat",
+            timeout_seconds=30, startup_timeout_seconds=45, cancel_grace_seconds=2,
+        )
     else:
-        worker = RuntimeSessionWorker(**kwargs)
+        worker = RuntimeSessionWorker(
+            session_factory=_CloseProbe, config=config, session_id="synthetic",
+            no_carryover=True, source_client="test", command="--chat",
+            timeout_seconds=30,
+        )
     try:
         if discard:
             worker.discard_close()

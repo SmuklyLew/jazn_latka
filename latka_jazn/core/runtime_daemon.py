@@ -821,6 +821,7 @@ class DaemonChatJob:
     worker_generation: int | None = None
     execution_daemon_instance_id: str | None = None
     watchdog_terminalized: bool = False
+    execution_settlement_pending: bool = False
     phase_result_ready_at_utc: str | None = None
     host_turn_id: str | None = None
     host_trace_id: str | None = None
@@ -862,6 +863,7 @@ class DaemonChatJob:
     def phase_result_ready(self) -> bool:
         return bool(
             self.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE
+            and not self.execution_settlement_pending
             and isinstance(self.result, dict)
             and self.phase_result_ready_at_utc
         )
@@ -928,7 +930,17 @@ class DaemonChatJob:
         }
         if self.turn_context is not None:
             payload["turn_telemetry"] = self.turn_context.snapshot()
-        if include_result and self.result is not None:
+        if self.execution_settlement_pending:
+            # Until the final metadata write returns, the computed result
+            # is not an externally observable terminal/phase-1 receipt.
+            payload.update(
+                ok=False, job_status="running", done=False,
+                phase_result_ready=False, awaiting_host_finalization=False,
+                phase_result_ready_at_utc=None, completed_at_utc=None,
+                next_turn_acceptance_state="turn_in_flight",
+                execution_settlement_pending=True,
+            )
+        elif include_result and self.result is not None:
             payload["result"] = self.result
         return payload
 
@@ -1155,6 +1167,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
         )
         self._chat_ledger_seen = False
         self._chat_authority_claimed = False
+        self._chat_execution_recovery_required = False
         self._recover_chat_jobs()
         self.rest_cycle_controller: RestCycleController | None = None
         self._rest_cycle_init_error: str | None = None
@@ -1984,6 +1997,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 "worker_state": self._chat_worker_state,
                 "worker_error": self._chat_worker_error,
                 "worker_generation": self._chat_worker_generation,
+                "execution_recovery_required": getattr(self, "_chat_execution_recovery_required", False),
                 "watchdog_alive": bool(self._chat_watchdog_thread and self._chat_watchdog_thread.is_alive()),
                 "last_terminal_job": last_terminal_job,
                 "process_liveness": {
@@ -2118,7 +2132,14 @@ class JaznDaemonServer(ThreadingHTTPServer):
         job.watchdog_terminalized = True
         self.state.chat_job_execution_timeout_count += 1
         self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
-        self._persist_chat_jobs_locked(stage="watchdog_terminal")
+        if self._persist_chat_jobs_locked(stage="watchdog_terminal") is not True:
+            # The cancellation signal and the local terminal status do not
+            # prove that the durable old generation was revoked.
+            self._chat_execution_recovery_required = True
+            if job.result is not None:
+                job.result.update(recovery_required=True, durable_revocation_verified=False,
+                                  must_not_replay=True, must_not_resubmit_user_message=True)
+        job.execution_settlement_pending = False
         return job.active_session_worker
 
     def _scan_overdue_chat_jobs(self) -> bool:
@@ -2190,6 +2211,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 # A replacement must invalidate the old generation durably
                 # before its successor can consume another queued request.
                 if force_new and not self._persist_chat_jobs_locked(stage="worker_generation_replaced"):
+                    self._chat_execution_recovery_required = True
                     self._chat_worker_state = "failed"
                     self._chat_worker_error = "daemon_execution_generation_persist_failed"
                     return
@@ -2231,7 +2253,9 @@ class JaznDaemonServer(ThreadingHTTPServer):
                                             0, self.state.chat_job_pending_count - 1
                                         )
                                         self.state.chat_job_failed_count += 1
-                                        self._persist_chat_jobs_locked(stage="worker_job_failure")
+                                        if self._persist_chat_jobs_locked(stage="worker_job_failure") is not True:
+                                            self._reject_unverified_execution_settlement_locked(job)
+                                        job.execution_settlement_pending = False
                                         job.done_event.set()
                                 if generation == self._chat_worker_generation:
                                     self._chat_worker_error = error
@@ -2293,7 +2317,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
             for job in self.chat_jobs.values()
             if job.session_id == normalized
             and job.request_id != exclude_request_id
-            and not job.terminal()
+            and (not job.terminal() or job.execution_settlement_pending)
         ]
         return max(
             candidates,
@@ -2473,6 +2497,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
         return True
 
     def _advance_host_finalization_waiters_locked(self, *, source: str) -> bool:
+        if getattr(self, "_chat_execution_recovery_required", False):
+            return False
         changed = False
         timeout_seconds = max(
             0.0,
@@ -2497,6 +2523,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 changed = True
                 continue
 
+            if predecessor.execution_settlement_pending:
+                continue
             if predecessor.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE:
                 if self._reconcile_host_finalization_job_locked(predecessor):
                     changed = True
@@ -2697,6 +2725,12 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     return None, False, existing_error
                 if existing is not None:
                     return existing, False, None
+                if getattr(self, "_chat_execution_recovery_required", False):
+                    return None, False, {
+                        "ok": False, "error_code": "daemon_chat_execution_recovery_required",
+                        "request_id": normalized_id, "recovery_required": True,
+                        "must_not_resubmit_user_message": True,
+                    }
 
                 pending_current = sum(1 for item in self.chat_jobs.values() if not item.terminal())
                 if pending_current >= self._chat_queue.maxsize:
@@ -2918,6 +2952,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
 
     def _recover_committed_job_projections_locked(self, job: DaemonChatJob) -> None:
         """Repair the existing commit under the owning daemon lock, never execute a turn."""
+        if job.execution_settlement_pending:
+            return
         if not (job.status == "completed" or (
             job.status == "recovered_after_restart"
             and job.recovery_disposition == "completed_request_result_unavailable"
@@ -2981,6 +3017,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
             HostRequestStoreError, read_committed_host_request, mark_daemon_finalization_notification,
         )
 
+        if job.execution_settlement_pending:
+            return False
         if not (job.status == "completed" or (
             job.status == "recovered_after_restart"
             and job.recovery_disposition == "completed_request_result_unavailable"
@@ -3173,6 +3211,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
         return True
 
     def _reconcile_host_finalization_job_locked(self, job: DaemonChatJob) -> bool:
+        if job.execution_settlement_pending:
+            return False
         changed = False
         if job.status == "failed":
             changed = self._adopt_durable_host_settlement_locked(job)
@@ -3536,6 +3576,25 @@ class JaznDaemonServer(ThreadingHTTPServer):
             # deadline, replace its worker identity or enter the session.
             if self.chat_jobs.get(job.request_id) is not job or job.status != "queued":
                 return
+            if getattr(self, "_chat_execution_recovery_required", False):
+                code = "daemon_chat_execution_recovery_required"
+                if job.turn_context is not None:
+                    job.turn_context.cancel(reason=code, error_code=code)
+                job.status = "failed"
+                job.error = code
+                job.completed_at_utc = utc_now_iso()
+                job.recovery_disposition = "execution_authority_denied_without_replay"
+                job.result = {
+                    "ok": False, "answer_ok": False, "error_code": code,
+                    "request_id": job.request_id, "execution_started": False,
+                    "recovery_required": True, "must_not_replay": True,
+                    "must_not_resubmit_user_message": True, "must_not_claim_runtime_voice": True,
+                }
+                self.state.chat_job_failed_count += 1
+                self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
+                self._persist_chat_jobs_locked(stage="execution_recovery_required")
+                job.done_event.set()
+                return
             if (worker_generation is not None and self._chat_worker_generation > 0
                     and worker_generation != self._chat_worker_generation):
                 # The old consumer may have dequeued just before replacement.
@@ -3602,6 +3661,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 self._persist_chat_jobs_locked(stage="job_execution_authority_rejected")
                 job.done_event.set()
                 return
+            job.execution_settlement_pending = True
             if job.turn_context is not None and job.worker_generation is not None:
                 identity = process_fingerprint(os.getpid())
                 job.turn_context.bind_daemon_execution_authority(DaemonExecutionAuthority(
@@ -3944,31 +4004,82 @@ class JaznDaemonServer(ThreadingHTTPServer):
         finally:
             if session_key:
                 with self._sessions_lock:
-                    self._active_session_ids.discard(session_key)
-                    self._session_last_used_monotonic[session_key] = time.monotonic()
+                    # An old consumer may unwind after a successor has already
+                    # registered a different worker for the same session.
+                    if self.sessions.get(session_key) is session:
+                        self._active_session_ids.discard(session_key)
+                        self._session_last_used_monotonic[session_key] = time.monotonic()
+            retire_unverified = False
             with self._chat_jobs_lock:
-                if job.active_session_worker is session:
-                    job.active_session_worker = None
                 if not job.done_event.is_set():
-                    if job.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE:
+                    phase_pending = job.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE
+                    if phase_pending:
                         job.phase_result_ready_at_utc = utc_now_iso()
                     else:
                         job.completed_at_utc = utc_now_iso()
                         self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
-                    self._persist_chat_jobs_locked(
-                        stage=(
-                            "job_phase_result_ready"
-                            if job.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE
-                            else "job_terminal"
-                        )
+                    persisted = self._persist_chat_jobs_locked(
+                        stage="job_phase_result_ready" if phase_pending else "job_terminal",
                     )
+                    if persisted is not True:
+                        self._reject_unverified_execution_settlement_locked(job)
+                        retire_unverified = session is not None
+                    job.execution_settlement_pending = False
                     job.done_event.set()
+                if job.active_session_worker is session:
+                    job.active_session_worker = None
                 self._advance_host_finalization_waiters_locked(source="worker_finally")
+            if retire_unverified and session is not None:
+                self._retire_session_worker(session)
             try:
                 self.write_marker()
             except (OSError, RuntimeError, ValueError, TypeError) as exc:
                 self.state.marker_write_failure_count += 1
                 self.state.last_marker_write_error = f"{type(exc).__name__}: {exc}"
+
+    def _reject_unverified_execution_settlement_locked(self, job: DaemonChatJob) -> None:
+        """Never expose an execution result whose final ledger write was ambiguous.
+
+        The preceding semantic/file effects may already be durable. Do not
+        replay, delete them or claim rollback. Preserve request identity and
+        host binding for explicit recovery; this instance stops new execution.
+        Independent already-accepted phase-2 notification recovery is separate.
+        """
+        code = "daemon_chat_execution_settlement_unverified"
+        self._chat_execution_recovery_required = True
+        if job.turn_context is not None:
+            job.turn_context.cancel(reason=code, error_code=code)
+            if isinstance(job.active_session_worker, HardIsolatedRuntimeSessionWorker):
+                job.active_session_worker.cancel_active_turn(job.turn_context)
+        if job.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE:
+            self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
+        elif job.status == "completed":
+            self.state.chat_job_completed_count = max(0, self.state.chat_job_completed_count - 1)
+        elif job.status == "failed":
+            self.state.chat_job_failed_count = max(0, self.state.chat_job_failed_count - 1)
+        elif job.status == "host_finalization_rejected":
+            self.state.chat_job_host_finalization_rejected_count = max(
+                0, self.state.chat_job_host_finalization_rejected_count - 1,
+            )
+        elif job.status == "execution_timeout":
+            self.state.chat_job_execution_timeout_count = max(
+                0, self.state.chat_job_execution_timeout_count - 1,
+            )
+        self.state.chat_job_failed_count += 1
+        job.status = "failed"
+        job.error = code
+        job.completed_at_utc = utc_now_iso()
+        job.phase_result_ready_at_utc = None
+        job.accepted_finalization_at_utc = None
+        job.recovery_disposition = "execution_settlement_unverified_without_replay"
+        job.result = {
+            "ok": False, "answer_ok": False, "error_code": code,
+            "request_id": job.request_id, "execution_state": "rejected",
+            "host_finalization_pending": False, "final_visible_text": "",
+            "recovery_required": True, "durable_revocation_verified": False,
+            "persistence_effects_unknown": True, "must_not_replay": True,
+            "must_not_resubmit_user_message": True, "must_not_claim_runtime_voice": True,
+        }
 
     def _local_timestamp_contract(self, *, reason: str) -> dict[str, Any]:
         return daemon_timestamp_contract(
@@ -4419,8 +4530,13 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 self.state.chat_job_cancelled_count += 1
                 self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
             if unsettled:
-                self._persist_chat_jobs_locked(stage="shutdown_execution_revoked")
+                if self._persist_chat_jobs_locked(stage="shutdown_execution_revoked") is not True:
+                    self._chat_execution_recovery_required = True
+                    for job in unsettled:
+                        if job.result is not None:
+                            job.result.update(recovery_required=True, durable_revocation_verified=False)
                 for job in unsettled:
+                    job.execution_settlement_pending = False
                     job.done_event.set()
         with self._sessions_lock:
             sessions = list(self.sessions.values())
@@ -4620,36 +4736,32 @@ class JaznDaemonHandler(BaseHTTPRequestHandler):
         return parsed.path, urllib.parse.parse_qs(parsed.query, keep_blank_values=False)
 
     def _chat_job_response(self, job: DaemonChatJob, *, created: bool, force_envelope: bool = False) -> None:
-        snapshot = job.snapshot(include_result=True)
-        snapshot["daemon_instance_id"] = self._daemon_server().daemon_instance_id
-        snapshot["created"] = bool(created)
-        snapshot["idempotent_replay"] = not bool(created)
-        snapshot["daemon_chat_jobs"] = self._daemon_server().chat_job_summary()
-        snapshot["runtime_daemon"] = self._daemon_server().state.to_dict()
-        if job.status == "completed" and isinstance(job.result, dict) and not force_envelope:
-            result = dict(job.result)
-            result.setdefault("ok", True)
-            result["daemon_job"] = snapshot
-            self._json_response(result, status=HTTPStatus.OK)
-            return
-        if job.phase_result_ready() and isinstance(job.result, dict) and not force_envelope:
-            result = dict(job.result)
-            result.setdefault("ok", True)
-            result["daemon_job"] = snapshot
-            self._json_response(result, status=HTTPStatus.OK)
-            return
-        if job.terminal() and job.status != "completed" and isinstance(job.result, dict) and not force_envelope:
-            result = dict(job.result)
-            result["daemon_job"] = snapshot
-            self._json_response(result, status=HTTPStatus.INTERNAL_SERVER_ERROR)
-            return
+        server = self._daemon_server()
+        with server._chat_jobs_lock:
+            summary = server.chat_job_summary()
+            snapshot = job.snapshot(include_result=True)
+            snapshot["daemon_instance_id"] = server.daemon_instance_id
+            snapshot["created"] = bool(created)
+            snapshot["idempotent_replay"] = not bool(created)
+            snapshot["daemon_chat_jobs"] = summary
+            snapshot["runtime_daemon"] = server.state.to_dict()
+            value = snapshot.get("result")
+            result = dict(value) if isinstance(value, dict) else None
+        # The HTTP writer uses one snapshot, never re-reads mutable job state
+        # after releasing the owning daemon's lock.
+        if result is not None and not force_envelope:
+            if snapshot["job_status"] == "completed" or snapshot["phase_result_ready"]:
+                result.setdefault("ok", True)
+                result["daemon_job"] = snapshot
+                self._json_response(result, status=HTTPStatus.OK)
+                return
+            if snapshot["done"]:
+                result["daemon_job"] = snapshot
+                self._json_response(result, status=HTTPStatus.INTERNAL_SERVER_ERROR)
+                return
         self._json_response(
             snapshot,
-            status=(
-                HTTPStatus.OK
-                if job.terminal() or job.phase_result_ready()
-                else HTTPStatus.ACCEPTED
-            ),
+            status=HTTPStatus.OK if snapshot["done"] or snapshot["phase_result_ready"] else HTTPStatus.ACCEPTED,
         )
 
     def _admission_owner_header(self) -> str | None:

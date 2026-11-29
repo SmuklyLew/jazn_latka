@@ -341,7 +341,8 @@ from typing import Any
 # v127.30.10.49 Stage 05 F01-D.3: shared guarded SQLite transactions for legacy memory, tiers and rest.
 # v127.30.10.50 Stage 05 F01-D.4: bind guarded storage to durable daemon execution generation across spawn.
 # v127.30.10.51 Stage 05 F01-D.4: preserve lineage and fence worker retirement/legacy publications.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.51"
+# v127.30.10.52 Stage 05 F01-D.4: strict parity and ambiguous execution settlement fail-closed.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.52"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (
