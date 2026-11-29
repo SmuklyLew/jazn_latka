@@ -10,6 +10,7 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 import hashlib
 import json
+import re
 from pathlib import Path
 import sqlite3
 from typing import Any, ContextManager, Iterator
@@ -70,8 +71,15 @@ class DaemonExecutionAuthority:
             ids = [row.get("request_id") for row in rows]
             if not all(isinstance(item, str) and item for item in ids) or len(set(ids)) != len(ids):
                 raise ValueError("invalid identities")
+            for row in rows:
+                owner = row.get("admission_owner_sha256")
+                if ("user_text" in row or (owner is not None and (
+                        not isinstance(owner, str) or re.fullmatch(r"[0-9a-f]{64}", owner) is None))):
+                    raise ValueError("invalid admission row")
             if (payload.get("persistence_contract") != "daemon_chat_recovery_metadata/v2"
                     or payload.get("admission_identity_witness_required") is not True
+                    or not isinstance(witness, dict)
+                    or type(witness.get("identity_count")) is not int
                     or witness != admission_identity_witness(rows)):
                 raise ValueError("invalid admission witness")
         except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:

@@ -57,23 +57,27 @@ class _CrossProcessFileLock:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         handle = self.path.open("a+b")
-        handle.seek(0, os.SEEK_END)
-        if handle.tell() == 0:
-            handle.write(b"\0")
-            handle.flush()
-        deadline = time.monotonic() + self.timeout_seconds
-        while True:
-            try:
-                self._try_lock(handle)
-                self._handle = handle
-                return
-            except (BlockingIOError, OSError):
-                if time.monotonic() >= deadline:
-                    handle.close()
-                    raise sqlite3.OperationalError(
-                        f"runtime sqlite write lock timeout after {self.timeout_seconds:.3g}s: {self.path}"
-                    )
-                time.sleep(min(0.05, max(0.001, deadline - time.monotonic())))
+        try:
+            handle.seek(0, os.SEEK_END)
+            if handle.tell() == 0:
+                handle.write(b"\0")
+                handle.flush()
+            deadline = time.monotonic() + self.timeout_seconds
+            while True:
+                try:
+                    self._try_lock(handle)
+                    self._handle = handle
+                    return
+                except (BlockingIOError, OSError):
+                    if time.monotonic() >= deadline:
+                        raise sqlite3.OperationalError(
+                            f"runtime sqlite write lock timeout after {self.timeout_seconds:.3g}s: {self.path}"
+                        )
+                    time.sleep(min(0.05, max(0.001, deadline - time.monotonic())))
+        except BaseException:
+            # Ownership has not transferred to the guard on failed acquisition.
+            handle.close()
+            raise
 
     @staticmethod
     def _try_lock(handle: Any) -> None:
@@ -131,32 +135,35 @@ def runtime_sqlite_write_guard(
             f"runtime sqlite process lock timeout after {timeout_seconds:.3g}s: {key}"
         )
 
-    depths = getattr(_WRITE_GUARD_STATE, "depths", None)
-    if depths is None:
-        depths = {}
-        _WRITE_GUARD_STATE.depths = depths
-    current_depth = int(depths.get(key, 0))
-    if current_depth > 0:
-        depths[key] = current_depth + 1
+    try:
+        depths = getattr(_WRITE_GUARD_STATE, "depths", None)
+        if depths is None:
+            depths = {}
+            _WRITE_GUARD_STATE.depths = depths
+        current_depth = int(depths.get(key, 0))
+        if current_depth > 0:
+            depths[key] = current_depth + 1
+            try:
+                yield
+            finally:
+                remaining = int(depths.get(key, 1)) - 1
+                if remaining > 0:
+                    depths[key] = remaining
+                else:
+                    depths.pop(key, None)
+            return
+
+        file_lock = _CrossProcessFileLock(_lock_file_path(path), timeout_seconds=timeout_seconds)
         try:
+            file_lock.acquire()
+            depths[key] = 1
             yield
         finally:
-            remaining = int(depths.get(key, 1)) - 1
-            if remaining > 0:
-                depths[key] = remaining
-            else:
-                depths.pop(key, None)
-            process_lock.release()
-        return
-
-    file_lock = _CrossProcessFileLock(_lock_file_path(path), timeout_seconds=timeout_seconds)
-    try:
-        file_lock.acquire()
-        depths[key] = 1
-        yield
+            depths.pop(key, None)
+            file_lock.release()
     finally:
-        depths.pop(key, None)
-        file_lock.release()
+        # Even path resolution, acquisition or OS unlock failure must not
+        # strand this process-local RLock. Propagate the original uncertainty.
         process_lock.release()
 
 
