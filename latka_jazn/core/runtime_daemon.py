@@ -2758,6 +2758,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 turn_id=predecessor.host_turn_id,
                 request_contract_hash=predecessor.host_request_contract_hash,
                 reason="successor_gate_timeout_superseded_unclaimed_phase1",
+                daemon_request_id=predecessor.request_id,
+                owner_guard=lambda: self._host_repair_owner_scope_locked(predecessor),
             )
         except (HostRequestStoreError, OSError, RuntimeError, ValueError, TypeError) as exc:
             append_daemon_process_event(
@@ -3544,6 +3546,24 @@ class JaznDaemonServer(ThreadingHTTPServer):
             )
         return True
 
+    def _expire_pending_host_job_locked(
+        self, job: DaemonChatJob, *, now: datetime | None = None,
+    ) -> dict[str, Any]:
+        from latka_jazn.core.chatgpt_host_pending_store import (
+            HostRequestStoreError, expire_pending_host_request,
+        )
+        if (self._chat_execution_recovery_required or not job.host_turn_id
+                or not job.host_request_contract_hash
+                or job.status != DAEMON_CHAT_JOB_HOST_PENDING_STATE):
+            raise HostRequestStoreError("host_request_expiry_owner_unverified")
+        return expire_pending_host_request(
+            self.config.root, turn_id=job.host_turn_id,
+            request_contract_hash=job.host_request_contract_hash,
+            daemon_request_id=job.request_id,
+            owner_guard=lambda: self._host_repair_owner_scope_locked(job),
+            now=now,
+        )
+
     def _reconcile_host_finalization_job_locked(self, job: DaemonChatJob) -> bool:
         if job.execution_settlement_pending:
             return False
@@ -3558,6 +3578,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
             from latka_jazn.core.chatgpt_host_pending_store import host_request_lifecycle_state
 
             lifecycle = host_request_lifecycle_state(self.config.root, turn_id=job.host_turn_id)
+            if lifecycle.get("state") == "pending" and lifecycle.get("ttl_elapsed") is True:
+                lifecycle = self._expire_pending_host_job_locked(job)
         except (OSError, RuntimeError, ValueError, TypeError):
             return False
         contract_hash = str(lifecycle.get("request_contract_hash") or "")
@@ -3727,6 +3749,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                         self._chat_execution_recovery_required = True
                         return deny("phase2_durable_owner_unverified", uncertain=True)
                     lifecycle = host_request_lifecycle_state(self.config.root, turn_id=turn_id)
+                    if lifecycle.get("state") == "pending" and lifecycle.get("ttl_elapsed") is True:
+                        lifecycle = self._expire_pending_host_job_locked(job)
                     binding = lifecycle.get("binding")
                     if not (
                         lifecycle.get("found") is True and lifecycle.get("state") == "pending"

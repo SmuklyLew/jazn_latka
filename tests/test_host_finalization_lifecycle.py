@@ -12,7 +12,6 @@ from latka_jazn.config import JaznConfig
 from latka_jazn.core import runtime_daemon
 from latka_jazn.core.chatgpt_host_pending_store import (
     claim_pending_host_request,
-    cleanup_expired_host_requests,
     consume_claimed_host_request,
     issue_continuation_token,
 )
@@ -202,10 +201,11 @@ def test_expired_hash_replay_and_terminal_rejection_have_distinct_telemetry(tmp_
         assert server.state.chat_job_host_finalization_replay_rejected_count == 1
 
         expired_job = _phase_one(server, "request-expired")
-        cleanup_expired_host_requests(
-            tmp_path,
-            now=datetime(2030, 1, 1, tzinfo=timezone.utc),
-        )
+        with server._chat_jobs_lock:
+            lifecycle = server._expire_pending_host_job_locked(
+                expired_job, now=datetime(2030, 1, 1, tzinfo=timezone.utc),
+            )
+        assert lifecycle["state"] == "expired"
         assert server.get_chat_job(expired_job.request_id) is expired_job
         assert expired_job.status == "host_finalization_expired"
 

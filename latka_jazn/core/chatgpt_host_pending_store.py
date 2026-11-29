@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import contextmanager, nullcontext
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 import base64
@@ -9,10 +10,12 @@ import json
 import os
 from pathlib import Path
 import secrets
+import sqlite3
 import time
-from typing import Any, ContextManager, Mapping
+from typing import Any, Callable, ContextManager, Iterator, Mapping
 
 from latka_jazn.core.runtime_root import workspace_runtime_path
+from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
 from latka_jazn.version import PACKAGE_VERSION_FULL, schema_version
 
 SCHEMA_VERSION = schema_version("chatgpt_host_pending_request")
@@ -92,15 +95,22 @@ def _write_private_bytes(path: Path, payload: bytes) -> None:
             pass
 
 
-def _continuation_secret(root: Path) -> bytes:
+def _continuation_secret(root: Path, *, create: bool = True) -> bytes:
     path = _continuation_secret_path(root)
     try:
         value = path.read_bytes()
     except FileNotFoundError:
-        value = secrets.token_bytes(32)
+        if not create:
+            raise HostRequestStoreError("continuation_secret_missing")
         try:
-            _write_private_bytes(path, value)
-        except OSError as exc:
+            with runtime_sqlite_write_guard(path, timeout_ms=2000):
+                # Multiple first issuers must converge on the same secret.
+                try:
+                    value = path.read_bytes()
+                except FileNotFoundError:
+                    value = secrets.token_bytes(32)
+                    _write_private_bytes(path, value)
+        except (OSError, sqlite3.Error) as exc:
             raise HostRequestStoreError(f"continuation_secret_unwritable:{type(exc).__name__}") from exc
     except OSError as exc:
         raise HostRequestStoreError(f"continuation_secret_unreadable:{type(exc).__name__}") from exc
@@ -264,6 +274,18 @@ def _read(path: Path) -> dict[str, Any]:
     return value
 
 
+@contextmanager
+def _host_turn_mutation_guard(root: Path, turn_id: str) -> Iterator[None]:
+    # The lock key is stable across directory renames. Only mutators acquire
+    # it; observation must not even create a lock sidecar.
+    path = _store_root(root) / "turn_locks" / _safe_id(turn_id)
+    try:
+        with runtime_sqlite_write_guard(path, timeout_ms=2000):
+            yield
+    except sqlite3.Error as exc:
+        raise HostRequestStoreError("host_request_mutation_lock_failed") from exc
+
+
 def _is_expired(record: Mapping[str, Any], *, now: datetime | None = None) -> bool:
     expires = _parse_utc(record.get("expires_at_utc"))
     return bool(expires is not None and expires <= (now or _utc_now()))
@@ -284,24 +306,53 @@ def _expire_record(root: Path, source: Path, record: dict[str, Any], *, reason: 
 
 
 def cleanup_expired_host_requests(root: Path, *, now: datetime | None = None) -> dict[str, int]:
-    """Move expired pending/claimed records out of active state without enabling replay."""
+    """Explicit legacy maintenance, never a daemon-bound or claimed mutation.
+
+    Daemon records require the current owning daemon's per-job expiry path.
+    A claimed record can represent an in-flight or indeterminate commit, so
+    TTL alone is insufficient to settle it.
+    """
     current = now or _utc_now()
     counts = {"pending_expired": 0, "claimed_expired": 0, "unreadable": 0}
-    for state in ("pending", "claimed"):
-        directory = _store_root(root) / state
-        if not directory.is_dir():
-            continue
-        for path in directory.glob("*.json"):
-            try:
-                record = _read(path)
-            except HostRequestStoreError:
-                counts["unreadable"] += 1
+    directory = _store_root(root) / "pending"
+    if not directory.is_dir():
+        return counts
+    for path in directory.glob("*.json"):
+        try:
+            record = _read(path)
+            binding = record.get("binding")
+            if not isinstance(binding, dict) or binding.get("daemon_request_id"):
                 continue
             if not _is_expired(record, now=current):
                 continue
-            _expire_record(root, path, record, reason=f"{state}_ttl_elapsed")
-            counts[f"{state}_expired"] += 1
+            turn_id = str(binding.get("turn_id") or "")
+            if not turn_id or path != _path(root, "pending", turn_id):
+                counts["unreadable"] += 1
+                continue
+            result = expire_pending_host_request(
+                root, turn_id=turn_id,
+                request_contract_hash=str(record.get("request_contract_hash") or ""),
+                now=current,
+            )
+            if result.get("state") == "expired":
+                counts["pending_expired"] += 1
+        except HostRequestStoreError:
+            counts["unreadable"] += 1
     return counts
+
+
+def expire_pending_host_request(
+    root: Path, *, turn_id: str, request_contract_hash: str,
+    now: datetime | None = None,
+    daemon_request_id: str | None = None,
+    owner_guard: Callable[[], ContextManager[bool]] | None = None,
+) -> dict[str, Any]:
+    """Expire exactly one TTL-elapsed pending record under its authority."""
+    return _settle_pending_host_request(
+        root, turn_id=turn_id, request_contract_hash=request_contract_hash,
+        reason="pending_ttl_elapsed", ttl_only=True, now=now,
+        daemon_request_id=daemon_request_id, owner_guard=owner_guard,
+    )
 
 
 def abandon_pending_host_request(
@@ -310,55 +361,65 @@ def abandon_pending_host_request(
     turn_id: str,
     request_contract_hash: str,
     reason: str,
+    daemon_request_id: str | None = None,
+    owner_guard: Callable[[], ContextManager[bool]] | None = None,
 ) -> dict[str, Any]:
-    """Atomically terminalize one *unclaimed* phase-1 request as expired.
+    """Terminalize one unclaimed request; never rewrite a claimed capture."""
+    return _settle_pending_host_request(
+        root, turn_id=turn_id, request_contract_hash=request_contract_hash,
+        reason=reason, ttl_only=False, daemon_request_id=daemon_request_id,
+        owner_guard=owner_guard,
+    )
 
-    This is the bounded supersession path used when a newer user turn has
-    waited for the previous host-finalization gate and that previous request is
-    still merely pending. A claimed request may already be committing phase 2,
-    so it is never cancelled here. Consumed/expired records are returned
-    idempotently and replay protection remains authoritative.
-    """
 
-    cleanup_expired_host_requests(root)
+def _settle_pending_host_request(
+    root: Path, *, turn_id: str, request_contract_hash: str, reason: str,
+    ttl_only: bool, now: datetime | None = None,
+    daemon_request_id: str | None,
+    owner_guard: Callable[[], ContextManager[bool]] | None,
+) -> dict[str, Any]:
     supplied_hash = str(request_contract_hash or "").strip().lower()
     if not supplied_hash:
         raise HostRequestStoreError("host_request_contract_hash_missing")
-
-    consumed_path = _path(root, "consumed", turn_id)
-    expired_path = _path(root, "expired", turn_id)
-    claimed_path = _path(root, "claimed", turn_id)
-    pending_path = _path(root, "pending", turn_id)
-    for state, path in (("consumed", consumed_path), ("expired", expired_path), ("claimed", claimed_path)):
-        if not path.is_file():
-            continue
-        record = _read(path)
-        expected = str(record.get("request_contract_hash") or "").strip().lower()
-        if not hmac.compare_digest(expected, supplied_hash):
-            raise HostRequestStoreError("host_request_contract_hash_mismatch")
-        return _host_request_lifecycle_payload(record, state=state)
-
-    record = _read(pending_path)
-    expected = str(record.get("request_contract_hash") or "").strip().lower()
-    if not hmac.compare_digest(expected, supplied_hash):
-        raise HostRequestStoreError("host_request_contract_hash_mismatch")
-
-    # Move first: directory/state is the atomic authority. If a concurrent
-    # finalizer claimed the request, the source disappears and we re-read its
-    # authoritative lifecycle instead of manufacturing a second terminal state.
-    expired_path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        _replace_path(pending_path, expired_path)
-    except FileNotFoundError:
-        return host_request_lifecycle_state(root, turn_id=turn_id)
-
-    record["state"] = "expired"
-    record["expired_at_utc"] = _utc_now().isoformat()
-    record["expiration_reason"] = str(reason or "host_finalization_abandoned")[:160]
-    record["settlement_authority"] = "durable_host_request_store"
-    record["abandoned_for_successor"] = True
-    _atomic_write(expired_path, record)
-    return _host_request_lifecycle_payload(record, state="expired")
+    if daemon_request_id and owner_guard is None:
+        raise HostRequestStoreError("host_request_expiry_owner_unverified")
+    scope = owner_guard() if owner_guard is not None else nullcontext(True)
+    # Owner-transfer -> ledger check (released by owner scope) -> turn lock.
+    # No store lock may be held while obtaining the owner scope.
+    with scope as verified:
+        if not verified:
+            raise HostRequestStoreError("host_request_expiry_owner_unverified")
+        with _host_turn_mutation_guard(root, turn_id):
+            for state in ("consumed", "expired", "claimed", "pending"):
+                path = _path(root, state, turn_id)
+                if not path.is_file():
+                    continue
+                record = _read(path)
+                binding = record.get("binding")
+                if not isinstance(binding, dict) or binding.get("turn_id") != turn_id:
+                    raise HostRequestStoreError("host_request_expiry_binding_invalid")
+                expected = str(record.get("request_contract_hash") or "").strip().lower()
+                if not hmac.compare_digest(expected, supplied_hash):
+                    raise HostRequestStoreError("host_request_contract_hash_mismatch")
+                bound = str(binding.get("daemon_request_id") or "")
+                if bound != (daemon_request_id or "") or (bound and owner_guard is None):
+                    raise HostRequestStoreError("host_request_expiry_owner_unverified")
+                if state != "pending" or (ttl_only and not _is_expired(record, now=now)):
+                    return _host_request_lifecycle_payload(record, state=state)
+                # Directory placement is authoritative even when the subsequent
+                # metadata rewrite fails. Never recreate the pending source.
+                destination = _path(root, "expired", turn_id)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                _replace_path(path, destination)
+                record["state"] = "expired"
+                record["expired_at_utc"] = (now or _utc_now()).isoformat()
+                record["expiration_reason"] = str(reason or "host_finalization_abandoned")[:160]
+                record["settlement_authority"] = "durable_host_request_store"
+                if not ttl_only:
+                    record["abandoned_for_successor"] = True
+                _atomic_write(destination, record)
+                return _host_request_lifecycle_payload(record, state="expired")
+    return host_request_lifecycle_state(root, turn_id=turn_id)
 
 
 def persist_pending_host_request(
@@ -376,11 +437,6 @@ def persist_pending_host_request(
             request_id=str(binding.get("daemon_request_id") or "") or None,
             daemon_instance_id=str(binding.get("daemon_instance_id") or "") or None,
         )
-    # Even idempotent reuse belongs to the original live execution. A stale
-    # caller must not perform expiry maintenance before this authority check.
-    with publication_guard():
-        pass
-    cleanup_expired_host_requests(root)
     if binding["phase"] != "host_visible_generation_requested":
         raise HostRequestStoreError("host_request_phase_invalid")
     required = (
@@ -397,49 +453,47 @@ def persist_pending_host_request(
     supplied = str(bridge.get("host_request_contract_hash") or "").strip().lower()
     if supplied != calculated:
         raise HostRequestStoreError("host_request_contract_hash_mismatch")
-    pending_path = _path(root, "pending", binding["turn_id"])
-    consumed_path = _path(root, "consumed", binding["turn_id"])
-    claimed_path = _path(root, "claimed", binding["turn_id"])
-    expired_path = _path(root, "expired", binding["turn_id"])
-    if consumed_path.exists():
-        raise HostRequestStoreError("host_request_already_consumed")
-    if claimed_path.exists():
-        raise HostRequestStoreError("host_request_already_claimed")
-    if expired_path.exists():
-        raise HostRequestStoreError("host_request_expired")
-    if pending_path.exists():
-        existing = _read(pending_path)
-        if str(existing.get("request_contract_hash") or "") != calculated:
-            raise HostRequestStoreError("pending_host_request_conflict")
-        if _is_expired(existing):
-            _expire_record(root, pending_path, existing, reason="pending_ttl_elapsed")
+    with publication_guard(), _host_turn_mutation_guard(root, binding["turn_id"]):
+        pending_path = _path(root, "pending", binding["turn_id"])
+        consumed_path = _path(root, "consumed", binding["turn_id"])
+        claimed_path = _path(root, "claimed", binding["turn_id"])
+        expired_path = _path(root, "expired", binding["turn_id"])
+        if consumed_path.exists():
+            raise HostRequestStoreError("host_request_already_consumed")
+        if claimed_path.exists():
+            raise HostRequestStoreError("host_request_already_claimed")
+        if expired_path.exists():
             raise HostRequestStoreError("host_request_expired")
-        with publication_guard():
+        if pending_path.exists():
+            existing = _read(pending_path)
+            if str(existing.get("request_contract_hash") or "") != calculated:
+                raise HostRequestStoreError("pending_host_request_conflict")
+            if _is_expired(existing):
+                raise HostRequestStoreError("host_request_expired")
             return existing
-    now = _utc_now()
-    ttl = _normalize_ttl(ttl_seconds)
-    record = PendingHostRequest(
-        state="pending",
-        request_contract_hash=calculated,
-        binding=binding,
-        created_at_utc=now.isoformat(),
-        expires_at_utc=(now + timedelta(seconds=ttl)).isoformat(),
-        generation_context={
-            'host_generation_policy': dict(bridge.get('host_generation_policy') or {}),
-            'host_generation_rules': list(bridge.get('host_generation_rules') or []),
-            'required_visible_prefix': bridge.get('required_visible_prefix'),
-            'runtime_summary': dict(bridge.get('runtime_summary') or {}),
-            'session_continuity_commit': dict(bridge.get('session_continuity_commit') or {}),
-            'host_generation_context': dict(bridge.get('host_generation_context') or {}),
-            'daemon_request_id': str(bridge.get('daemon_request_id') or ''),
-        },
-    ).to_dict()
-    with publication_guard():
+        now = _utc_now()
+        ttl = _normalize_ttl(ttl_seconds)
+        record = PendingHostRequest(
+            state="pending",
+            request_contract_hash=calculated,
+            binding=binding,
+            created_at_utc=now.isoformat(),
+            expires_at_utc=(now + timedelta(seconds=ttl)).isoformat(),
+            generation_context={
+                'host_generation_policy': dict(bridge.get('host_generation_policy') or {}),
+                'host_generation_rules': list(bridge.get('host_generation_rules') or []),
+                'required_visible_prefix': bridge.get('required_visible_prefix'),
+                'runtime_summary': dict(bridge.get('runtime_summary') or {}),
+                'session_continuity_commit': dict(bridge.get('session_continuity_commit') or {}),
+                'host_generation_context': dict(bridge.get('host_generation_context') or {}),
+                'daemon_request_id': str(bridge.get('daemon_request_id') or ''),
+            },
+        ).to_dict()
         _atomic_write(pending_path, record)
-    return record
+        return record
 
 
-def _token_for_record(root: Path, record: Mapping[str, Any]) -> str:
+def _token_for_record(root: Path, record: Mapping[str, Any], *, create_secret: bool = True) -> str:
     contract_hash = str(record.get("request_contract_hash") or "").strip().lower()
     binding_value = record.get("binding")
     binding: dict[str, Any] = binding_value if isinstance(binding_value, dict) else {}
@@ -448,7 +502,7 @@ def _token_for_record(root: Path, record: Mapping[str, Any]) -> str:
     if not contract_hash or not turn_id or not created_at:
         raise HostRequestStoreError("continuation_binding_invalid")
     material = f"{SCHEMA_VERSION}\n{contract_hash}\n{turn_id}\n{created_at}".encode("utf-8")
-    digest = hmac.new(_continuation_secret(root), material, hashlib.sha256).digest()
+    digest = hmac.new(_continuation_secret(root, create=create_secret), material, hashlib.sha256).digest()
     encoded = base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
     return f"{_TOKEN_PREFIX}.{encoded}"
 
@@ -459,37 +513,35 @@ def issue_continuation_token(
     turn_id: str,
     request_contract_hash: str,
 ) -> dict[str, Any]:
-    cleanup_expired_host_requests(root)
-    pending_path = _path(root, "pending", turn_id)
-    record = _read(pending_path)
-    if _is_expired(record):
-        _expire_record(root, pending_path, record, reason="token_issue_after_expiry")
-        raise HostRequestStoreError("host_request_expired")
-    expected = str(record.get("request_contract_hash") or "")
-    supplied = str(request_contract_hash or "").strip().lower()
-    if expected != supplied:
-        raise HostRequestStoreError("host_request_contract_hash_mismatch")
-    token = _token_for_record(root, record)
-    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
-    existing_hash = str(record.get("continuation_token_sha256") or "")
-    if existing_hash and not hmac.compare_digest(existing_hash, token_hash):
-        raise HostRequestStoreError("continuation_token_conflict")
-    if not existing_hash:
-        record["continuation_token_sha256"] = token_hash
-        record["token_issued_at_utc"] = _utc_now().isoformat()
-        _atomic_write(pending_path, record)
-    return {
-        "continuation_token": token,
-        "expires_at_utc": record.get("expires_at_utc"),
-        "turn_id": turn_id,
-        "trace_id": (record.get("binding") or {}).get("trace_id"),
-        "request_contract_hash": expected,
-        "state": record.get("state"),
-    }
+    with _host_turn_mutation_guard(root, turn_id):
+        pending_path = _path(root, "pending", turn_id)
+        record = _read(pending_path)
+        if _is_expired(record):
+            raise HostRequestStoreError("host_request_expired")
+        expected = str(record.get("request_contract_hash") or "")
+        supplied = str(request_contract_hash or "").strip().lower()
+        if expected != supplied:
+            raise HostRequestStoreError("host_request_contract_hash_mismatch")
+        existing_hash = str(record.get("continuation_token_sha256") or "")
+        token = _token_for_record(root, record, create_secret=not existing_hash)
+        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        if existing_hash and not hmac.compare_digest(existing_hash, token_hash):
+            raise HostRequestStoreError("continuation_token_conflict")
+        if not existing_hash:
+            record["continuation_token_sha256"] = token_hash
+            record["token_issued_at_utc"] = _utc_now().isoformat()
+            _atomic_write(pending_path, record)
+        return {
+            "continuation_token": token,
+            "expires_at_utc": record.get("expires_at_utc"),
+            "turn_id": turn_id,
+            "trace_id": (record.get("binding") or {}).get("trace_id"),
+            "request_contract_hash": expected,
+            "state": record.get("state"),
+        }
 
 
 def resolve_continuation_token(root: Path, token: str) -> dict[str, Any]:
-    cleanup_expired_host_requests(root)
     candidate = str(token or "").strip()
     if not candidate.startswith(f"{_TOKEN_PREFIX}.") or len(candidate) > 256:
         raise HostRequestStoreError("continuation_token_invalid")
@@ -503,141 +555,150 @@ def resolve_continuation_token(root: Path, token: str) -> dict[str, Any]:
             stored_hash = str(record.get("continuation_token_sha256") or "")
             if not stored_hash or not hmac.compare_digest(stored_hash, candidate_hash):
                 continue
-            expected_token = _token_for_record(root, record)
+            expected_token = _token_for_record(root, record, create_secret=False)
             if not hmac.compare_digest(expected_token, candidate):
                 raise HostRequestStoreError("continuation_token_invalid")
             if state == "consumed":
                 raise HostRequestStoreError("host_request_replay_detected", record=record)
-            if state == "expired" or _is_expired(record):
-                if state != "expired":
-                    _expire_record(root, path, record, reason="token_resolve_after_expiry")
-                raise HostRequestStoreError("host_request_expired", record=record)
             if state == "claimed":
                 if str(record.get("state") or "") == "indeterminate":
                     raise HostRequestStoreError("host_request_persistence_indeterminate", record=record)
                 raise HostRequestStoreError("host_request_in_progress", record=record)
+            if state == "expired" or _is_expired(record):
+                raise HostRequestStoreError("host_request_expired", record=record)
             return record
     raise HostRequestStoreError("continuation_token_not_found")
 
 
 def claim_pending_host_request(root: Path, *, turn_id: str, request_contract_hash: str) -> dict[str, Any]:
-    cleanup_expired_host_requests(root)
-    pending_path = _path(root, "pending", turn_id)
-    claimed_path = _path(root, "claimed", turn_id)
-    consumed_path = _path(root, "consumed", turn_id)
-    expired_path = _path(root, "expired", turn_id)
-    if consumed_path.exists():
-        raise HostRequestStoreError("host_request_replay_detected")
-    if expired_path.exists():
-        raise HostRequestStoreError("host_request_expired")
-    if claimed_path.exists():
-        claimed = _read(claimed_path)
-        if str(claimed.get("state") or "") == "indeterminate":
-            raise HostRequestStoreError("host_request_persistence_indeterminate")
-        raise HostRequestStoreError("host_request_in_progress")
-    record = _read(pending_path)
-    if _is_expired(record):
-        _expire_record(root, pending_path, record, reason="claim_after_expiry")
-        raise HostRequestStoreError("host_request_expired")
-    expected = str(record.get("request_contract_hash") or "")
-    if expected != str(request_contract_hash or "").strip().lower():
-        raise HostRequestStoreError("host_request_contract_hash_mismatch")
-    record["state"] = "claimed"
-    record["claimed_at_utc"] = _utc_now().isoformat()
-    claimed_path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        _replace_path(pending_path, claimed_path)
-    except FileNotFoundError as exc:
+    with _host_turn_mutation_guard(root, turn_id):
+        pending_path = _path(root, "pending", turn_id)
+        claimed_path = _path(root, "claimed", turn_id)
+        consumed_path = _path(root, "consumed", turn_id)
+        expired_path = _path(root, "expired", turn_id)
         if consumed_path.exists():
-            raise HostRequestStoreError("host_request_replay_detected") from exc
-        raise HostRequestStoreError("pending_host_request_not_found") from exc
-    _atomic_write(claimed_path, record)
-    return record
+            raise HostRequestStoreError("host_request_replay_detected")
+        if expired_path.exists():
+            raise HostRequestStoreError("host_request_expired")
+        if claimed_path.exists():
+            claimed = _read(claimed_path)
+            if str(claimed.get("state") or "") == "indeterminate":
+                raise HostRequestStoreError("host_request_persistence_indeterminate")
+            raise HostRequestStoreError("host_request_in_progress")
+        record = _read(pending_path)
+        if _is_expired(record):
+            raise HostRequestStoreError("host_request_expired")
+        expected = str(record.get("request_contract_hash") or "")
+        if expected != str(request_contract_hash or "").strip().lower():
+            raise HostRequestStoreError("host_request_contract_hash_mismatch")
+        record["state"] = "claimed"
+        record["claimed_at_utc"] = _utc_now().isoformat()
+        claimed_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            _replace_path(pending_path, claimed_path)
+        except FileNotFoundError as exc:
+            if consumed_path.exists():
+                raise HostRequestStoreError("host_request_replay_detected") from exc
+            raise HostRequestStoreError("pending_host_request_not_found") from exc
+        _atomic_write(claimed_path, record)
+        return record
 
 
 def release_claimed_host_request(root: Path, *, turn_id: str) -> None:
-    claimed_path = _path(root, "claimed", turn_id)
-    if not claimed_path.exists():
-        return
-    record = _read(claimed_path)
-    if _is_expired(record):
-        _expire_record(root, claimed_path, record, reason="release_after_expiry")
-        return
-    record["state"] = "pending"
-    record["claimed_at_utc"] = None
-    pending_path = _path(root, "pending", turn_id)
-    _atomic_write(claimed_path, record)
-    pending_path.parent.mkdir(parents=True, exist_ok=True)
-    _replace_path(claimed_path, pending_path)
+    with _host_turn_mutation_guard(root, turn_id):
+        claimed_path = _path(root, "claimed", turn_id)
+        if not claimed_path.exists():
+            return
+        record = _read(claimed_path)
+        if (record.get("state") in {"indeterminate", "consumed"}
+                or record.get("finalization_state") == "commit_accepted"
+                or record.get("final_visible_capture") is not None):
+            raise HostRequestStoreError("host_request_persistence_indeterminate", record=record)
+        if _is_expired(record):
+            _expire_record(root, claimed_path, record, reason="release_after_expiry")
+            return
+        record["state"] = "pending"
+        record["claimed_at_utc"] = None
+        pending_path = _path(root, "pending", turn_id)
+        _atomic_write(claimed_path, record)
+        pending_path.parent.mkdir(parents=True, exist_ok=True)
+        _replace_path(claimed_path, pending_path)
 
 
 def request_host_regeneration(root: Path, *, turn_id: str, reason: str) -> dict[str, Any]:
-    claimed_path = _path(root, 'claimed', turn_id)
-    record = _read(claimed_path)
-    attempts = int(record.get('regeneration_attempts') or 0)
-    maximum = int(record.get('max_regeneration_attempts') or 1)
-    if attempts >= maximum:
-        _expire_record(root, claimed_path, record, reason='regeneration_budget_exhausted')
-        raise HostRequestStoreError('host_regeneration_budget_exhausted')
-    record['state'] = 'pending'
-    record['claimed_at_utc'] = None
-    record['regeneration_attempts'] = attempts + 1
-    record['last_regeneration_reason'] = str(reason or 'host_finalization_rejected')
-    record['last_regeneration_at_utc'] = _utc_now().isoformat()
-    pending_path = _path(root, 'pending', turn_id)
-    _atomic_write(claimed_path, record)
-    pending_path.parent.mkdir(parents=True, exist_ok=True)
-    _replace_path(claimed_path, pending_path)
-    return record
+    with _host_turn_mutation_guard(root, turn_id):
+        claimed_path = _path(root, 'claimed', turn_id)
+        record = _read(claimed_path)
+        if (record.get("state") in {"indeterminate", "consumed"}
+                or record.get("finalization_state") == "commit_accepted"
+                or record.get("final_visible_capture") is not None):
+            raise HostRequestStoreError("host_request_persistence_indeterminate", record=record)
+        attempts = int(record.get('regeneration_attempts') or 0)
+        maximum = int(record.get('max_regeneration_attempts') or 1)
+        if attempts >= maximum:
+            _expire_record(root, claimed_path, record, reason='regeneration_budget_exhausted')
+            raise HostRequestStoreError('host_regeneration_budget_exhausted')
+        record['state'] = 'pending'
+        record['claimed_at_utc'] = None
+        record['regeneration_attempts'] = attempts + 1
+        record['last_regeneration_reason'] = str(reason or 'host_finalization_rejected')
+        record['last_regeneration_at_utc'] = _utc_now().isoformat()
+        pending_path = _path(root, 'pending', turn_id)
+        _atomic_write(claimed_path, record)
+        pending_path.parent.mkdir(parents=True, exist_ok=True)
+        _replace_path(claimed_path, pending_path)
+        return record
 
 
 def mark_claimed_host_request_indeterminate(root: Path, *, turn_id: str, error: str) -> dict[str, Any]:
     """Fail closed after persistence starts and its exact outcome cannot be proven."""
-    claimed_path = _path(root, "claimed", turn_id)
-    record = _read(claimed_path)
-    record["state"] = "indeterminate"
-    record["persistence_error"] = str(error or "host_visible_reply_persistence_failed")
-    record["indeterminate_at_utc"] = _utc_now().isoformat()
-    _atomic_write(claimed_path, record)
-    return record
+    with _host_turn_mutation_guard(root, turn_id):
+        claimed_path = _path(root, "claimed", turn_id)
+        record = _read(claimed_path)
+        record["state"] = "indeterminate"
+        record["persistence_error"] = str(error or "host_visible_reply_persistence_failed")
+        record["indeterminate_at_utc"] = _utc_now().isoformat()
+        _atomic_write(claimed_path, record)
+        return record
 
 
 def consume_claimed_host_request(
     root: Path, *, turn_id: str, request_contract_hash: str,
     final_visible_capture: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    claimed_path = _path(root, "claimed", turn_id)
-    record = _read(claimed_path)
-    if str(record.get("request_contract_hash") or "") != str(request_contract_hash or "").strip().lower():
-        raise HostRequestStoreError("host_request_contract_hash_mismatch")
-    binding_value = record.get("binding")
-    binding = binding_value if isinstance(binding_value, Mapping) else {}
-    daemon_request_id = str(binding.get("daemon_request_id") or "").strip()
-    record["state"] = "consumed"
-    if final_visible_capture is not None:
-        # Candidate and acceptance share the same atomic rename. Before this
-        # commit there is no accepted assistant event or conversation projection.
-        record["final_visible_capture"] = final_visible_capture
-        record["finalization_state"] = "commit_accepted"
-    record["consumed_at_utc"] = _utc_now().isoformat()
-    # The durable consumed record is the settlement authority for a host-finalized
-    # turn.  Daemon notification is an idempotent projection/outbox delivery, not
-    # a second source of truth.  This prevents a lost ACK from manufacturing a
-    # second terminal state for the same logical turn.
-    record["settlement_authority"] = "durable_host_request_store"
-    record["daemon_finalization_notification_state"] = (
-        "pending" if daemon_request_id else "not_applicable"
-    )
-    record["daemon_finalization_notification_attempts"] = int(
-        record.get("daemon_finalization_notification_attempts") or 0
-    )
-    record["daemon_finalization_notification_last_at_utc"] = None
-    record["daemon_finalization_notification_error"] = None
-    consumed_path = _path(root, "consumed", turn_id)
-    _atomic_write(claimed_path, record)
-    consumed_path.parent.mkdir(parents=True, exist_ok=True)
-    _replace_path(claimed_path, consumed_path)
-    return record
+    with _host_turn_mutation_guard(root, turn_id):
+        claimed_path = _path(root, "claimed", turn_id)
+        record = _read(claimed_path)
+        if str(record.get("request_contract_hash") or "") != str(request_contract_hash or "").strip().lower():
+            raise HostRequestStoreError("host_request_contract_hash_mismatch")
+        binding_value = record.get("binding")
+        binding = binding_value if isinstance(binding_value, Mapping) else {}
+        daemon_request_id = str(binding.get("daemon_request_id") or "").strip()
+        record["state"] = "consumed"
+        if final_visible_capture is not None:
+            # Candidate and acceptance share the same atomic rename. Before this
+            # commit there is no accepted assistant event or conversation projection.
+            record["final_visible_capture"] = final_visible_capture
+            record["finalization_state"] = "commit_accepted"
+        record["consumed_at_utc"] = _utc_now().isoformat()
+        # The durable consumed record is the settlement authority for a host-finalized
+        # turn.  Daemon notification is an idempotent projection/outbox delivery, not
+        # a second source of truth.  This prevents a lost ACK from manufacturing a
+        # second terminal state for the same logical turn.
+        record["settlement_authority"] = "durable_host_request_store"
+        record["daemon_finalization_notification_state"] = (
+            "pending" if daemon_request_id else "not_applicable"
+        )
+        record["daemon_finalization_notification_attempts"] = int(
+            record.get("daemon_finalization_notification_attempts") or 0
+        )
+        record["daemon_finalization_notification_last_at_utc"] = None
+        record["daemon_finalization_notification_error"] = None
+        consumed_path = _path(root, "consumed", turn_id)
+        _atomic_write(claimed_path, record)
+        consumed_path.parent.mkdir(parents=True, exist_ok=True)
+        _replace_path(claimed_path, consumed_path)
+        return record
 
 
 def read_committed_host_request(root: Path, *, turn_id: str) -> dict[str, Any]:
@@ -684,7 +745,8 @@ def read_committed_host_request(root: Path, *, turn_id: str) -> dict[str, Any]:
 
 
 def host_request_store_status(root: Path) -> dict[str, Any]:
-    cleanup = cleanup_expired_host_requests(root)
+    # Compatibility field: this read-only operation performs no cleanup.
+    cleanup = {"pending_expired": 0, "claimed_expired": 0, "unreadable": 0}
     counts: dict[str, int] = {}
     for state in ("pending", "claimed", "consumed", "expired"):
         directory = _store_root(root) / state
@@ -714,6 +776,7 @@ def _host_request_lifecycle_payload(record: Mapping[str, Any], *, state: str) ->
     return {
         "found": True,
         "state": effective_state,
+        "ttl_elapsed": state == "pending" and _is_expired(record),
         "request_contract_hash": str(record.get("request_contract_hash") or ""),
         "binding": dict(record.get("binding") or {}),
         "generation_context": dict(record.get("generation_context") or {}),
@@ -746,7 +809,6 @@ def _host_request_lifecycle_payload(record: Mapping[str, Any], *, state: str) ->
 def host_request_lifecycle_state(root: Path, *, turn_id: str) -> dict[str, Any]:
     """Read one host request's durable settlement state without exposing its token."""
 
-    cleanup_expired_host_requests(root)
     for state in ("consumed", "expired", "claimed", "pending"):
         path = _path(root, state, turn_id)
         if not path.is_file():
@@ -777,7 +839,6 @@ def host_request_lifecycle_by_daemon_request_id(
         raise HostRequestStoreError("daemon_request_id_missing")
     if len(requested) > 256:
         raise HostRequestStoreError("daemon_request_id_too_large")
-    cleanup_expired_host_requests(root)
     matches: list[tuple[str, dict[str, Any]]] = []
     for state in ("consumed", "expired", "claimed", "pending"):
         directory = _store_root(root) / state

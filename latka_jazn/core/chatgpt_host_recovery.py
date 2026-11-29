@@ -14,7 +14,7 @@ from latka_jazn.core.chatgpt_host_executor_contract import (
 )
 from latka_jazn.core.chatgpt_host_pending_store import (
     HostRequestStoreError,
-    cleanup_expired_host_requests,
+    _is_expired,
     issue_continuation_token,
     read_committed_host_request,
 )
@@ -136,7 +136,6 @@ def recover_pending_host_request(
     if len(requested_id) > 256:
         raise HostRequestStoreError("daemon_request_id_too_large")
 
-    cleanup_expired_host_requests(Path(root))
     store_root = _bridge_store_root(Path(root))
     matches: list[tuple[str, dict[str, Any]]] = []
 
@@ -158,6 +157,8 @@ def recover_pending_host_request(
     state, record = matches[0]
     if state != "pending" or str(record.get("state") or "") != "pending":
         raise _state_error(state, record)
+    if _is_expired(record):
+        raise HostRequestStoreError("host_request_expired", record=record)
 
     binding = _binding(record)
     actual_turn_id = str(binding.get("turn_id") or "").strip()
