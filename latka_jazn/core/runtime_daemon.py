@@ -830,6 +830,7 @@ class DaemonChatJob:
     execution_settlement_pending: bool = False
     host_settlement_unverified: bool = False
     host_ack_recovered: bool = False
+    revocation_repair_attempted: bool = False
     phase_result_ready_at_utc: str | None = None
     host_turn_id: str | None = None
     host_trace_id: str | None = None
@@ -1238,7 +1239,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
             if self._active_session_ids:
                 return True
         with self._chat_jobs_lock:
-            return any(job.status in {"queued", "running"} for job in self.chat_jobs.values())
+            return (
+                getattr(self, "_chat_execution_recovery_required", False)
+                or any(job.status in {"queued", "running"} for job in self.chat_jobs.values())
+            )
 
     def rest_cycle_status(self) -> dict[str, Any]:
         controller = self.rest_cycle_controller
@@ -1660,7 +1664,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
 
         return (read_optional(self._chat_state_path), read_optional(self._chat_ledger_guard_path))
 
-    def _revoke_latched_execution_locked(self, job: DaemonChatJob) -> bool:
+    def _revoke_latched_execution_locked(self, job: DaemonChatJob, *, repair: bool = False) -> bool:
         """Revoke one exact running grant without publishing an uncertain cache.
 
         Caller owns the daemon job lock. The same interprocess fence as
@@ -1680,23 +1684,53 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 or authority.worker_generation != job.worker_generation):
             return False
         try:
-            with authority.guard():
-                # guard verifies the v2 witness, process identity, generation
-                # and exact running row under the shared serialization lock.
+            guard = authority.revocation_repair_guard() if repair else authority.guard()
+            with guard:
+                # The repair guard also accepts exact already-settled rows.
+                # In that case re-establish durability without changing any
+                # settlement metadata, never adopt or disclose a result.
                 payload = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
                 row = next(item for item in payload["jobs"] if item["request_id"] == job.request_id)
-                row.update(
-                    status="cancelled",
-                    error="daemon_recovery_execution_revoked",
-                    result_error_code="daemon_recovery_execution_revoked",
-                    completed_at_utc=utc_now_iso(),
-                    recovery_disposition="execution_authority_denied_without_replay",
-                )
+                if row["status"] == "running":
+                    row.update(
+                        status="cancelled",
+                        error="daemon_recovery_execution_revoked",
+                        result_error_code="daemon_recovery_execution_revoked",
+                        completed_at_utc=utc_now_iso(),
+                        recovery_disposition="execution_authority_denied_without_replay",
+                    )
                 write_json_atomic(self._chat_state_path, payload, durable=True)
             return True
         except (OSError, RuntimeError, ValueError, TypeError, KeyError,
                 StopIteration, sqlite3.Error, RecursionError):
             return False
+
+    def _repair_latched_revocation_locked(self, job: DaemonChatJob) -> bool:
+        """One bounded repair attempt for a locally settled, uncertain grant.
+
+        Only the watchdog invokes this on a later pass. A read of a
+        non-running row is insufficient after an ambiguous write: repeat
+        the durable write of the verified payload. Do not retry inference,
+        clear the latch, change counters or repair other cache entries.
+        """
+        context = job.turn_context
+        if (not getattr(self, "_chat_execution_recovery_required", False)
+                or not job.terminal() or not job.done_event.is_set()
+                or job.revocation_repair_attempted
+                or context is None or not context.cancelled
+                or context.daemon_execution_authority is None
+                or job.result is None
+                or job.result.get("durable_revocation_verified") is not False):
+            return False
+        job.revocation_repair_attempted = True
+        verified = self._revoke_latched_execution_locked(job, repair=True)
+        job.result.update(
+            durable_revocation_repair_attempted=True,
+            durable_revocation_verified=verified,
+            recovery_required=True, must_not_replay=True,
+            must_not_resubmit_user_message=True, must_not_claim_runtime_voice=True,
+        )
+        return verified
 
     def _cancel_execution_context_locked(self, job: DaemonChatJob, *, reason: str, code: str) -> bool:
         """Local cancellation and IPC are not evidence of durable revocation.
@@ -2318,6 +2352,12 @@ class JaznDaemonServer(ThreadingHTTPServer):
         with self._chat_jobs_lock:
             if not getattr(self, "_chat_execution_recovery_required", False):
                 self._advance_host_finalization_waiters_locked(source="watchdog")
+            else:
+                # Do not let terminal status in the cache conceal a still
+                # running grant. No retry on submit/poll or in the same pass
+                # that first reports an ambiguous revocation.
+                for job in self.chat_jobs.values():
+                    self._repair_latched_revocation_locked(job)
             now = time.monotonic()
             for job in self.chat_jobs.values():
                 # execution_timeout owns active execution only. A queued job has

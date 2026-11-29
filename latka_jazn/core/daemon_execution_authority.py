@@ -61,7 +61,7 @@ class DaemonExecutionAuthority:
     daemon_pid: int
     daemon_identity_token: str
 
-    def _validate_locked(self) -> None:
+    def _validate_locked(self, *, allow_settled_for_revocation: bool = False) -> None:
         try:
             payload = json.loads(self.ledger_path.read_text(encoding="utf-8"))
             witness = json.loads(self.witness_path.read_text(encoding="utf-8"))
@@ -93,7 +93,15 @@ class DaemonExecutionAuthority:
         if len(matching) != 1:
             raise DaemonExecutionAuthorityDenied("daemon_execution_request_unverified")
         row = matching[0]
-        if (row.get("status") != "running"
+        status = row.get("status")
+        # A daemon may re-establish durability of an already non-running row,
+        # but a normal execution guard must NEVER accept that row.
+        settled = allow_settled_for_revocation and status in (
+            "completed", "failed", "execution_timeout", "cancelled",
+            "recovered_after_restart", "host_finalization_expired",
+            "host_finalization_rejected", "awaiting_host_finalization",
+        )
+        if ((status != "running" and not settled)
                 or not self.request_fingerprint
                 or row.get("request_fingerprint") != self.request_fingerprint
                 or row.get("execution_daemon_instance_id") != self.daemon_instance_id
@@ -124,4 +132,20 @@ class DaemonExecutionAuthority:
             except (OSError, sqlite3.Error) as exc:
                 raise DaemonExecutionAuthorityDenied("daemon_execution_fence_unavailable") from exc
             self._validate_locked()
+            yield
+
+    @contextmanager
+    def revocation_repair_guard(self) -> Iterator[None]:
+        """Daemon-only metadata repair; never grants semantic publication.
+
+        Require the same owner, generation, process identity, witness and
+        exact lineage even if the earlier uncertain replacement already
+        changed the row to a recognized non-running state.
+        """
+        with ExitStack() as stack:
+            try:
+                stack.enter_context(self.serialization_guard())
+            except (OSError, sqlite3.Error) as exc:
+                raise DaemonExecutionAuthorityDenied("daemon_execution_fence_unavailable") from exc
+            self._validate_locked(allow_settled_for_revocation=True)
             yield
