@@ -13,12 +13,14 @@ from latka_jazn.memory.memory_sync_contracts import (
     MemorySyncBatch,
     MemorySyncContractError,
     MemorySyncMode,
+    MemorySyncEvent,
     MemorySyncPlainEvent,
     MemorySyncReceiptStatus,
     parse_utc,
 )
 from latka_jazn.memory.memory_sync_crypto import MemoryCryptoProvider, MemoryKeyProvider
 from latka_jazn.memory.memory_sync_materializer import MemorySyncEventMaterializer
+from latka_jazn.memory.memory_sync_store import ReservedSyncSequence
 from latka_jazn.memory.memory_tier_store import MemoryTierStore
 
 
@@ -142,15 +144,14 @@ class CloudMemorySyncWorker:
             )
         events = []
         row_by_event_id: dict[str, dict[str, Any]] = {}
+        sent = False
         try:
             for row in rows:
                 event_id = str(row["event_id"])
                 row_by_event_id[event_id] = row
-                envelope = store.get_sync_envelope(event_id)
-                if envelope is None:
-                    reserved = store.reserve_sync_sequence(
-                        stream_id=self.config.stream_id, device_id=self.config.device_id
-                    )
+
+                def build(reserved: ReservedSyncSequence, row: dict[str, Any] = row,
+                          event_id: str = event_id) -> MemorySyncEvent:
                     payload = row.get("payload")
                     if not isinstance(payload, dict):
                         raise MemorySyncContractError("outbox payload must be an object")
@@ -170,17 +171,22 @@ class CloudMemorySyncWorker:
                         thought_id=self._optional_string(payload.get("thought_id")),
                         previous_device_event_sha256=reserved.previous_device_event_sha256,
                     )
-                    envelope = self.crypto.encrypt_event(plain, key_provider=self.key_provider)
-                    store.save_sync_envelope(envelope)
-                events.append(envelope)
+                    return self.crypto.encrypt_event(plain, key_provider=self.key_provider)
+
+                events.append(store.prepare_sync_envelope(
+                    event_id=event_id, stream_id=self.config.stream_id,
+                    device_id=self.config.device_id, build=build,
+                ))
             batch = MemorySyncBatch(
                 events,
                 max_events=self.config.push_batch_size,
                 max_wire_bytes=self.config.max_batch_wire_bytes,
             )
+            sent = True  # Once the call begins, absence of an ACK proves nothing.
             receipts = self.backend.push_events(batch)
         except Exception as exc:
-            message = f"{type(exc).__name__}: {exc}"
+            outcome = "delivery_indeterminate" if sent else "not_sent"
+            message = f"{outcome}:{type(exc).__name__}: {exc}"
             for row in rows:
                 store.fail_outbox_with_backoff(
                     str(row["event_id"]),
@@ -285,9 +291,8 @@ class CloudMemorySyncWorker:
                 break
             try:
                 payload = self.crypto.decrypt_event(event, key_provider=self.key_provider)
-                materializer.apply(event_type=event.event_type, payload=payload)
-                store.mark_inbox_applied(remote_seq=remote_seq, event_id=event.event_id)
-                applied += 1
+                result = materializer.apply_inbox_event(remote_seq=remote_seq, event=event, payload=payload)
+                applied += int(result.applied)
             except Exception as exc:
                 conflicts += 1
                 store.mark_inbox_conflict(

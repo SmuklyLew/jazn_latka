@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any, Mapping
 
 from latka_jazn.memory.memory_promotion import PromotionDecision, PromotionOutcome, PromotionRequest
-from latka_jazn.memory.memory_sync_contracts import MemorySyncContractError
+from latka_jazn.memory.memory_sync_contracts import MemorySyncContractError, MemorySyncEvent
 from latka_jazn.memory.memory_tier_store import MemoryTierStore
 from latka_jazn.memory.memory_tier_support import record_from_dict
 from latka_jazn.memory.memory_tiers import LongTermMemoryRecord, MemoryTier, ShortTermMemoryRecord
@@ -35,6 +35,31 @@ class MemorySyncEventMaterializer:
         self.store = store
 
     def apply(self, *, event_type: str, payload: Mapping[str, Any]) -> MemoryMaterializationResult:
+        with self.store.transaction():
+            return self._apply_in_transaction(event_type=event_type, payload=payload)
+
+    def apply_inbox_event(
+        self, *, remote_seq: int, event: MemorySyncEvent, payload: Mapping[str, Any],
+    ) -> MemoryMaterializationResult:
+        """Materialize and settle the exact inbox event in one transaction."""
+        with self.store.transaction():
+            row = self.store.con.execute(
+                "SELECT event_json,status FROM memory_sync_inbox WHERE remote_seq=?", (remote_seq,)
+            ).fetchone()
+            if row is None:
+                raise MemorySyncContractError("inbox event missing")
+            import json
+            if json.loads(str(row["event_json"])) != event.to_dict():
+                raise MemorySyncContractError("inbox envelope changed before materialization")
+            if str(row["status"]) == "applied":
+                return MemoryMaterializationResult(False, event.event_type, reason="already_applied")
+            # Validate pending identity and contiguous cursor first. These
+            # writes are invisible externally until the domain writes commit.
+            self.store._mark_inbox_applied_in_transaction(remote_seq=remote_seq, event_id=event.event_id)
+            return self._apply_in_transaction(event_type=event.event_type, payload=payload)
+
+    def _apply_in_transaction(self, *, event_type: str, payload: Mapping[str, Any]) -> MemoryMaterializationResult:
+        self.store._require_transaction()
         if event_type not in self.SUPPORTED_EVENT_TYPES:
             raise MemorySyncContractError(f"unsupported remote memory event type: {event_type}")
         if int(payload.get("record_payload_version") or 0) != 1:
@@ -56,9 +81,8 @@ class MemorySyncEventMaterializer:
         if tiers != {MemoryTier.WORKING, MemoryTier.SHORT_TERM}:
             raise MemorySyncContractError("runtime-turn payload must contain one working and one short-term record")
         records_written = 0
-        with self.store.transaction():
-            for record in records:
-                records_written += self.store.write_record(record).records_written
+        for record in records:
+            records_written += self.store.write_record(record).records_written
         return MemoryMaterializationResult(
             applied=True,
             event_type="memory.runtime_turn_staged",
@@ -108,14 +132,13 @@ class MemorySyncEventMaterializer:
             if not isinstance(candidate, LongTermMemoryRecord):
                 raise MemorySyncContractError("long_term_record is not a long-term memory record")
             long_term = candidate
-        with self.store.transaction():
-            summary = self.store.write_promotion(
-                source,
-                request,
-                decision,
-                long_term,
-                emit_outbox=False,
-            )
+        summary = self.store.write_promotion(
+            source,
+            request,
+            decision,
+            long_term,
+            emit_outbox=False,
+        )
         return MemoryMaterializationResult(
             applied=True,
             event_type="memory.promotion",

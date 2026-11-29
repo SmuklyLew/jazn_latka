@@ -8,6 +8,7 @@ import hashlib
 import importlib
 import json
 import secrets
+import threading
 from urllib import parse as urlparse
 
 from latka_jazn.memory.memory_sync_contracts import (
@@ -97,7 +98,9 @@ class MemoryWriterLeaseState:
 class MemoryCloudRepository(Protocol):
     def ensure_schema(self) -> None: ...
     def status(self, stream_id: str) -> MemoryCloudStreamStatus: ...
-    def ingest(self, batch: MemorySyncBatch) -> Sequence[MemorySyncReceipt]: ...
+    def ingest(
+        self, batch: MemorySyncBatch, *, writer_lease_token_sha256: str | None = None,
+    ) -> Sequence[MemorySyncReceipt]: ...
     def pull(self, *, stream_id: str, after_remote_seq: int, limit: int) -> Sequence[tuple[int, MemorySyncEvent]]: ...
     def commit_snapshot(self, manifest: MemorySnapshotManifest) -> None: ...
     def latest_snapshot(self, stream_id: str) -> MemorySnapshotManifest | None: ...
@@ -175,7 +178,9 @@ class PostgresMemoryCloudRepository:
             ).fetchone()
         return MemoryCloudStreamStatus(stream_id, remote_seq, str(snapshot[0]) if snapshot else None)
 
-    def ingest(self, batch: MemorySyncBatch) -> Sequence[MemorySyncReceipt]:
+    def ingest(
+        self, batch: MemorySyncBatch, *, writer_lease_token_sha256: str | None = None,
+    ) -> Sequence[MemorySyncReceipt]:
         receipts: list[MemorySyncReceipt] = []
         now = datetime.now(timezone.utc)
         with self._connection() as con:
@@ -191,6 +196,20 @@ class PostgresMemoryCloudRepository:
                 ).fetchone()
                 if stream_row is None:
                     raise MemoryCloudRepositoryError("memory stream row disappeared during ingest")
+                if writer_lease_token_sha256 is not None:
+                    # Stream -> lease order is shared with acquire/renew/release.
+                    # Both row locks survive through event insertion and COMMIT.
+                    lease = con.execute(
+                        "SELECT device_id,lease_token_sha256,lease_expires_at_utc "
+                        "FROM jazn_memory_writer_leases WHERE stream_id=%s FOR UPDATE",
+                        (batch.stream_id,),
+                    ).fetchone()
+                    if (lease is None or len({event.device_id for event in batch.events}) != 1
+                            or str(lease[0]) != batch.events[0].device_id
+                            or not secrets.compare_digest(str(lease[1]), writer_lease_token_sha256)
+                            or lease[2] <= datetime.now(timezone.utc)):
+                        raise MemoryCloudRepositoryError("writer lease is missing, expired or owned by another device")
+                now = datetime.now(timezone.utc)
                 next_seq = int(stream_row[0])
                 for event in batch.events:
                     existing = con.execute(
@@ -333,6 +352,11 @@ class PostgresMemoryCloudRepository:
                     "INSERT INTO jazn_memory_streams(stream_id,next_remote_seq) VALUES(%s,1) "
                     "ON CONFLICT(stream_id) DO NOTHING", (stream_id,),
                 )
+                con.execute(
+                    "SELECT stream_id FROM jazn_memory_streams WHERE stream_id=%s FOR UPDATE", (stream_id,),
+                ).fetchone()
+                now = datetime.now(timezone.utc)
+                expires = now + timedelta(seconds=ttl)
                 row = con.execute(
                     "SELECT device_id,lease_token_sha256,lease_expires_at_utc "
                     "FROM jazn_memory_writer_leases WHERE stream_id=%s FOR UPDATE", (stream_id,),
@@ -366,6 +390,9 @@ class PostgresMemoryCloudRepository:
     ) -> bool:
         with self._connection() as con:
             with con.transaction():
+                con.execute(
+                    "SELECT stream_id FROM jazn_memory_streams WHERE stream_id=%s FOR UPDATE", (stream_id,),
+                ).fetchone()
                 cursor = con.execute(
                     "DELETE FROM jazn_memory_writer_leases "
                     "WHERE stream_id=%s AND device_id=%s AND lease_token_sha256=%s",
@@ -429,6 +456,7 @@ class InMemoryMemoryCloudRepository:
         self._idempotency: dict[tuple[str, str], tuple[int, MemorySyncEvent]] = {}
         self._snapshots: dict[str, list[MemorySnapshotManifest]] = {}
         self._leases: dict[str, tuple[str, str, datetime]] = {}
+        self._lease_ingest_lock = threading.RLock()
 
     def ensure_schema(self) -> None:
         return None
@@ -442,38 +470,48 @@ class InMemoryMemoryCloudRepository:
             latest_snapshot_id=snapshots[-1].snapshot_id if snapshots else None,
         )
 
-    def ingest(self, batch: MemorySyncBatch) -> Sequence[MemorySyncReceipt]:
-        now = datetime.now(timezone.utc)
-        values = self._events.setdefault(batch.stream_id, [])
-        receipts: list[MemorySyncReceipt] = []
-        for event in batch.events:
-            existing = self._event_ids.get((event.stream_id, event.event_id)) or self._idempotency.get(
-                (event.stream_id, event.idempotency_key)
-            )
-            if existing is not None:
-                seq, stored = existing
-                if (
-                    stored.event_id == event.event_id
-                    and stored.idempotency_key == event.idempotency_key
-                    and stored.ciphertext_sha256 == event.ciphertext_sha256
+    def ingest(
+        self, batch: MemorySyncBatch, *, writer_lease_token_sha256: str | None = None,
+    ) -> Sequence[MemorySyncReceipt]:
+        with self._lease_ingest_lock:
+            if writer_lease_token_sha256 is not None:
+                devices = {event.device_id for event in batch.events}
+                if len(devices) != 1 or not self.validate_writer_lease(
+                    stream_id=batch.stream_id, device_id=batch.events[0].device_id,
+                    lease_token_sha256=writer_lease_token_sha256,
                 ):
-                    receipts.append(PostgresMemoryCloudRepository._receipt(
-                        event, MemorySyncReceiptStatus.ALREADY_EXISTS, seq, now
-                    ))
-                else:
-                    receipts.append(PostgresMemoryCloudRepository._receipt(
-                        event, MemorySyncReceiptStatus.REJECTED, None, now,
-                        error_code="identity_hash_conflict",
-                    ))
-                continue
-            seq = len(values) + 1
-            values.append((seq, event))
-            self._event_ids[(event.stream_id, event.event_id)] = (seq, event)
-            self._idempotency[(event.stream_id, event.idempotency_key)] = (seq, event)
-            receipts.append(PostgresMemoryCloudRepository._receipt(
-                event, MemorySyncReceiptStatus.ACCEPTED, seq, now
-            ))
-        return tuple(receipts)
+                    raise MemoryCloudRepositoryError("writer lease is missing, expired or owned by another device")
+            now = datetime.now(timezone.utc)
+            values = self._events.setdefault(batch.stream_id, [])
+            receipts: list[MemorySyncReceipt] = []
+            for event in batch.events:
+                existing = self._event_ids.get((event.stream_id, event.event_id)) or self._idempotency.get(
+                    (event.stream_id, event.idempotency_key)
+                )
+                if existing is not None:
+                    seq, stored = existing
+                    if (
+                        stored.event_id == event.event_id
+                        and stored.idempotency_key == event.idempotency_key
+                        and stored.ciphertext_sha256 == event.ciphertext_sha256
+                    ):
+                        receipts.append(PostgresMemoryCloudRepository._receipt(
+                            event, MemorySyncReceiptStatus.ALREADY_EXISTS, seq, now
+                        ))
+                    else:
+                        receipts.append(PostgresMemoryCloudRepository._receipt(
+                            event, MemorySyncReceiptStatus.REJECTED, None, now,
+                            error_code="identity_hash_conflict",
+                        ))
+                    continue
+                seq = len(values) + 1
+                values.append((seq, event))
+                self._event_ids[(event.stream_id, event.event_id)] = (seq, event)
+                self._idempotency[(event.stream_id, event.idempotency_key)] = (seq, event)
+                receipts.append(PostgresMemoryCloudRepository._receipt(
+                    event, MemorySyncReceiptStatus.ACCEPTED, seq, now
+                ))
+            return tuple(receipts)
 
     def pull(self, *, stream_id: str, after_remote_seq: int, limit: int) -> Sequence[tuple[int, MemorySyncEvent]]:
         if after_remote_seq < 0:
@@ -514,41 +552,44 @@ class InMemoryMemoryCloudRepository:
     def _set_lease(
         self, *, stream_id: str, device_id: str, lease_token_sha256: str, ttl_seconds: int, renew_only: bool
     ) -> MemoryWriterLeaseState:
-        now = datetime.now(timezone.utc)
-        current = self._leases.get(stream_id)
-        if current is not None:
-            same = current[0] == device_id and secrets.compare_digest(current[1], lease_token_sha256)
-            if renew_only and not same:
-                raise MemoryCloudRepositoryError("writer lease cannot be renewed by a different owner")
-            if current[2] > now and not same:
-                raise MemoryCloudRepositoryError("memory stream already has an active writer lease")
-        elif renew_only:
-            raise MemoryCloudRepositoryError("writer lease does not exist")
-        expires = now + timedelta(seconds=max(10, min(int(ttl_seconds), 3600)))
-        self._leases[stream_id] = (device_id, lease_token_sha256, expires)
-        return MemoryWriterLeaseState(stream_id, device_id, expires)
+        with self._lease_ingest_lock:
+            now = datetime.now(timezone.utc)
+            current = self._leases.get(stream_id)
+            if current is not None:
+                same = current[0] == device_id and secrets.compare_digest(current[1], lease_token_sha256)
+                if renew_only and not same:
+                    raise MemoryCloudRepositoryError("writer lease cannot be renewed by a different owner")
+                if current[2] > now and not same:
+                    raise MemoryCloudRepositoryError("memory stream already has an active writer lease")
+            elif renew_only:
+                raise MemoryCloudRepositoryError("writer lease does not exist")
+            expires = now + timedelta(seconds=max(10, min(int(ttl_seconds), 3600)))
+            self._leases[stream_id] = (device_id, lease_token_sha256, expires)
+            return MemoryWriterLeaseState(stream_id, device_id, expires)
 
     def release_writer_lease(
         self, *, stream_id: str, device_id: str, lease_token_sha256: str
     ) -> bool:
-        current = self._leases.get(stream_id)
-        if current is None:
-            return False
-        if current[0] != device_id or not secrets.compare_digest(current[1], lease_token_sha256):
-            return False
-        del self._leases[stream_id]
-        return True
+        with self._lease_ingest_lock:
+            current = self._leases.get(stream_id)
+            if current is None:
+                return False
+            if current[0] != device_id or not secrets.compare_digest(current[1], lease_token_sha256):
+                return False
+            del self._leases[stream_id]
+            return True
 
     def validate_writer_lease(
         self, *, stream_id: str, device_id: str, lease_token_sha256: str
     ) -> bool:
-        current = self._leases.get(stream_id)
-        return bool(
-            current is not None
-            and current[0] == device_id
-            and secrets.compare_digest(current[1], lease_token_sha256)
-            and current[2] > datetime.now(timezone.utc)
-        )
+        with self._lease_ingest_lock:
+            current = self._leases.get(stream_id)
+            return bool(
+                current is not None
+                and current[0] == device_id
+                and secrets.compare_digest(current[1], lease_token_sha256)
+                and current[2] > datetime.now(timezone.utc)
+            )
 
 
 class CloudObjectStore(Protocol):
@@ -692,11 +733,10 @@ class MemoryCloudGatewayService:
             devices = {event.device_id for event in batch.events}
             if len(devices) != 1:
                 raise MemorySyncContractError("a leased batch must contain events from exactly one device")
-            if not self.repository.validate_writer_lease(
-                stream_id=batch.stream_id, device_id=next(iter(devices)), lease_token_sha256=token_sha
-            ):
-                raise MemoryCloudRepositoryError("writer lease is missing, expired or owned by another device")
-        return {"receipts": [receipt.to_dict() for receipt in self.repository.ingest(batch)]}
+            receipts = self.repository.ingest(batch, writer_lease_token_sha256=token_sha)
+        else:
+            receipts = self.repository.ingest(batch)
+        return {"receipts": [receipt.to_dict() for receipt in receipts]}
 
     def pull_events(self, *, stream_id: str, after: int, limit: int) -> dict[str, Any]:
         values = self.repository.pull(stream_id=stream_id, after_remote_seq=after, limit=limit)
