@@ -541,8 +541,41 @@ class ConversationRunner(RunnerOperations):
                     )
             if not persistence_available:
                 commit_status["persistence_degraded"] = bool(answer_ok)
+
+            def reject_lost_authority() -> bool:
+                nonlocal answer_ok, host_pending
+                if not (answer_ok or host_pending):
+                    return False
+                reason = turn_context.execution_revocation_reason()
+                if reason is None and commit_status.get("authority_revoked") is True:
+                    reason = str(commit_status.get("reason") or "canonical_authority_revoked")
+                if reason is None:
+                    return False
+                answer_ok = host_pending = False
+                result.update(
+                    ok=False, answer_ok=False, host_finalization_pending=False,
+                    execution_state="rejected", error_code=reason,
+                    final_visible_text="", exact_runtime_text=None,
+                    must_not_replay=True, must_not_resubmit_user_message=True,
+                    must_not_claim_runtime_voice=True,
+                )
+                result["persistence_degraded"] = bool(
+                    result.get("persistence_degraded")
+                    or commit_status.get("persistence_degraded")
+                    or commit_status.get("committed_count")
+                    or result.get("session_persistence_ok")
+                )
+                result["persistence_state"] = (
+                    "degraded" if result["persistence_degraded"] else "not_committed"
+                )
+                return True
+
+            authority_lost = reject_lost_authority()
             canonical_persistence_ok = bool(commit_status.get("committed"))
-            persistence_degraded = bool(answer_ok and not canonical_persistence_ok)
+            persistence_degraded = bool(
+                (answer_ok and not canonical_persistence_ok)
+                or (authority_lost and result.get("persistence_degraded"))
+            )
             result["canonical_persistence"] = commit_status
             result["canonical_persistence_ok"] = canonical_persistence_ok
             result["persistence_degraded"] = persistence_degraded
@@ -561,7 +594,9 @@ class ConversationRunner(RunnerOperations):
                     },
                 )
             result["persistence_state"] = (
-                "committed"
+                ("degraded" if persistence_degraded else "not_committed")
+                if authority_lost
+                else "committed"
                 if canonical_persistence_ok
                 else "awaiting_finalization"
                 if host_pending
@@ -580,6 +615,9 @@ class ConversationRunner(RunnerOperations):
                 "trace_id": turn_context.trace_id,
             }
 
+            # Recheck after status collection, before touching session state.
+            # This is a gate, not a transaction fence for the storage methods.
+            reject_lost_authority()
             if answer_ok:
                 # This worker may no longer represent its original disk checkpoint.
                 self._checkpoint_state_unchanged = False
@@ -612,28 +650,34 @@ class ConversationRunner(RunnerOperations):
                     }
                     result["persistence_degraded"] = True
                     result["persistence_state"] = "degraded"
-                try:
-                    conversation_state_status = self.conversation_state_store.append_finalized_turn(
-                        session_id=self.state.session_id,
-                        turn_id=turn_context.turn_id,
-                        trace_id=turn_context.trace_id,
-                        user_text=user_text,
-                        assistant_text=str(result.get("final_visible_text") or ""),
-                        source=client,
-                    )
-                except Exception as exc:
-                    conversation_state_status = {
-                        "ok": False,
-                        "status": "conversation_state_commit_exception",
-                        "error_type": type(exc).__name__,
-                        "error": str(exc),
-                        "session_id": self.state.session_id,
-                        "turn_id": turn_context.turn_id,
-                        "trace_id": turn_context.trace_id,
-                    }
+                if reject_lost_authority():
+                    # A checkpoint may already have changed; never report it
+                    # as rolled back or append a new accepted history record.
+                    result["persistence_degraded"] = True
+                    result["persistence_state"] = "degraded"
+                else:
+                    try:
+                        conversation_state_status = self.conversation_state_store.append_finalized_turn(
+                            session_id=self.state.session_id,
+                            turn_id=turn_context.turn_id,
+                            trace_id=turn_context.trace_id,
+                            user_text=user_text,
+                            assistant_text=str(result.get("final_visible_text") or ""),
+                            source=client,
+                        )
+                    except Exception as exc:
+                        conversation_state_status = {
+                            "ok": False,
+                            "status": "conversation_state_commit_exception",
+                            "error_type": type(exc).__name__,
+                            "error": str(exc),
+                            "session_id": self.state.session_id,
+                            "turn_id": turn_context.turn_id,
+                            "trace_id": turn_context.trace_id,
+                        }
                 self._last_locally_accepted_turn_id = (
                     turn_context.turn_id
-                    if canonical_persistence_ok and conversation_state_status.get("ok") is True
+                    if answer_ok and canonical_persistence_ok and conversation_state_status.get("ok") is True
                     else None
                 )
                 if conversation_state_status.get("ok") is not True:
@@ -708,6 +752,15 @@ class ConversationRunner(RunnerOperations):
                 session_provenance["host_finalization_pending"] = host_pending
                 result["session_provenance"] = session_provenance
 
+            if reject_lost_authority():
+                # Authority lost during a storage callback is not a successful
+                # settlement. Keep truthful storage receipts for recovery.
+                if (result.get("session_persistence_ok")
+                        or conversation_state_status.get("ok") is True):
+                    result["persistence_degraded"] = True
+                    result["persistence_state"] = "degraded"
+                self._last_locally_accepted_turn_id = None
+                result["session_provenance"]["host_finalization_pending"] = False
             final_status = (
                 "awaiting_host_finalization"
                 if host_pending

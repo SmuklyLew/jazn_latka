@@ -85,8 +85,11 @@ class TurnExecutionContext:
 
     The object is shared by the timeout owner and the session worker.  Canonical
     callbacks remain in memory until the final integrity, consensus and truth
-    gates authorize a commit.  A deadline/cancellation check is repeated before
-    every callback so a late worker cannot write after an execution timeout.
+    gates authorize a single commit attempt. Authority is checked before and
+    after every callback and at the final settlement boundary. An already
+    entered callback is not interruptible by this coordinator: its effects
+    require storage-level fencing or compensation. Never hold the context
+    lock across arbitrary storage callbacks or recovery I/O.
     """
 
     def __init__(
@@ -118,6 +121,9 @@ class TurnExecutionContext:
         self._cancellation_error_code: str | None = None
         self._cancelled_at_utc: str | None = None
         self._canonical_committed = False
+        self._commit_started = False
+        self._commit_in_progress = False
+        self._staging_rejected_reason: str | None = None
         self._committed_write_ids: set[str] = set()
         self._rejected_write_ids: set[str] = set()
         self._audit_sequence = 0
@@ -167,9 +173,23 @@ class TurnExecutionContext:
     def _deadline_expired_locked(self) -> bool:
         return time.monotonic() >= self.deadline_monotonic
 
-    def can_continue(self) -> bool:
+    def _execution_revocation_reason_locked(self) -> str | None:
+        if self._cancelled:
+            return self._cancellation_error_code or "cancelled"
+        if self._deadline_expired_locked():
+            return "execution_timeout"
+        return None
+
+    def execution_revocation_reason(self) -> str | None:
+        """Current execution authority, independent of phase-1 staging rejection."""
         with self._lock:
-            return not self._cancelled and not self._deadline_expired_locked()
+            return self._execution_revocation_reason_locked()
+
+    def can_continue(self) -> bool:
+        return self.execution_revocation_reason() is None
+
+    def _commit_revocation_reason_locked(self) -> str | None:
+        return self._execution_revocation_reason_locked() or self._staging_rejected_reason
 
     def cancel(self, *, reason: str, error_code: str = "cancelled") -> None:
         with self._lock:
@@ -292,7 +312,7 @@ class TurnExecutionContext:
         compensate: Callable[[], Any] | None = None,
     ) -> str | None:
         with self._lock:
-            if self._cancelled or self._deadline_expired_locked():
+            if self._commit_started or self._commit_revocation_reason_locked() is not None:
                 return None
             write = StagedSemanticWrite(
                 write_id=str(uuid.uuid4()),
@@ -429,6 +449,10 @@ class TurnExecutionContext:
         return None
 
     def _reject_staging_locked(self, *, reason: str) -> int:
+        # A rejected staging set is terminal for this turn. An empty set
+        # after rejection must never be mistaken for a fresh successful commit.
+        if self._staging_rejected_reason is None:
+            self._staging_rejected_reason = reason
         count = 0
         for write in self._staged_writes:
             if write.write_id not in self._committed_write_ids and write.write_id not in self._rejected_write_ids:
@@ -506,6 +530,143 @@ class TurnExecutionContext:
             "complete": bool(writes) and len(compensated) == len(writes) and not failures,
         }
 
+    def _revoked_commit_outcome(
+        self,
+        *,
+        reason: str,
+        writes: list[StagedSemanticWrite],
+        committed_writes: list[StagedSemanticWrite],
+        pending_writes: list[StagedSemanticWrite],
+    ) -> dict[str, Any]:
+        with self._lock:
+            self._reject_staging_locked(reason=reason)
+            rejected = sum(write.write_id in self._rejected_write_ids for write in writes)
+            self.complete_stage("canonical_persistence_commit", status="cancelled", error_code=reason)
+        # Cancellation/watchdog must not wait for an arbitrary compensator
+        # or a blocked recovery outbox. Only the single commit owner may do it.
+        compensation = self._compensate_committed_writes(committed_writes)
+        recovery = self._write_recovery_outbox({
+            "reason": reason,
+            "authority_revoked": True,
+            "partial_commit_detected": bool(committed_writes),
+            "committed_write_ids": [item.write_id for item in committed_writes],
+            "pending_write_ids": [item.write_id for item in pending_writes],
+            "compensation": compensation,
+        })
+        return {
+            "committed": False,
+            "committed_count": len(committed_writes),
+            "rejected_count": rejected,
+            "reason": reason,
+            "authority_revoked": True,
+            "persistence_degraded": True,
+            "partial_commit_detected": bool(committed_writes),
+            "compensation": compensation,
+            "recovery_outbox": recovery,
+        }
+
+    def _failed_callback_outcome(
+        self,
+        *,
+        exc: Exception,
+        write: StagedSemanticWrite,
+        writes: list[StagedSemanticWrite],
+        committed_writes: list[StagedSemanticWrite],
+        pending_writes: list[StagedSemanticWrite],
+    ) -> dict[str, Any]:
+        with self._lock:
+            revoked = self._commit_revocation_reason_locked() is not None
+            self._reject_staging_locked(reason="canonical_commit_failed")
+            rejected = sum(item.write_id in self._rejected_write_ids for item in writes)
+            self.complete_stage(
+                "canonical_persistence_commit", status="failed_degraded",
+                error_code=type(exc).__name__,
+            )
+        compensation = self._compensate_committed_writes(committed_writes)
+        # An exception is not evidence that the failing callback made no
+        # durable change. Only completed callbacks have known effects here.
+        failure = {
+            "reason": "canonical_commit_failed",
+            "error_code": type(exc).__name__,
+            "error": str(exc),
+            "failed_write_id": write.write_id,
+            "failed_write_effect_unknown": True,
+            "authority_revoked": revoked,
+            "partial_commit_detected": bool(committed_writes),
+        }
+        recovery = self._write_recovery_outbox({
+            **failure,
+            "committed_write_ids": [item.write_id for item in committed_writes],
+            "pending_write_ids": [item.write_id for item in pending_writes],
+            "compensation": compensation,
+        })
+        return {
+            **failure,
+            "committed": False,
+            "committed_count": len(committed_writes),
+            "rejected_count": rejected,
+            "persistence_degraded": True,
+            "compensation": compensation,
+            "recovery_outbox": recovery,
+        }
+
+    def _commit_staged_writes(self, writes: list[StagedSemanticWrite]) -> dict[str, Any]:
+        committed_writes: list[StagedSemanticWrite] = []
+        for index, write in enumerate(writes):
+            with self._lock:
+                reason = self._commit_revocation_reason_locked()
+            if reason is not None:
+                return self._revoked_commit_outcome(
+                    reason=reason, writes=writes, committed_writes=committed_writes,
+                    pending_writes=writes[index:],
+                )
+            try:
+                write.commit()
+            except Exception as exc:
+                return self._failed_callback_outcome(
+                    exc=exc, write=write, writes=writes, committed_writes=committed_writes,
+                    pending_writes=writes[index + 1:],
+                )
+            with self._lock:
+                self._committed_write_ids.add(write.write_id)
+                # Cancellation may have classified an in-flight callback as
+                # rejected before it returned. Account for the actual effect.
+                self._rejected_write_ids.discard(write.write_id)
+                committed_writes.append(write)
+                reason = self._commit_revocation_reason_locked()
+            if reason is not None:
+                return self._revoked_commit_outcome(
+                    reason=reason, writes=writes, committed_writes=committed_writes,
+                    pending_writes=writes[index + 1:],
+                )
+
+        # Cancellation and successful settlement compete under the same lock.
+        # In particular, a cancelled last callback cannot publish success, and
+        # an empty staging set cannot bypass the final authority check.
+        with self._lock:
+            reason = self._commit_revocation_reason_locked()
+            if reason is None:
+                self._staged_writes.clear()
+                self._canonical_committed = True
+                self.complete_stage("canonical_persistence_commit", status="completed")
+                return {
+                    "committed": True,
+                    "committed_count": len(committed_writes),
+                    "rejected_count": 0,
+                    "reason": "success_gates_passed",
+                    "persistence_degraded": False,
+                    "partial_commit_detected": False,
+                    "compensation": {
+                        "attempted": 0, "compensated_count": 0, "compensated_write_ids": [],
+                        "unavailable_write_ids": [], "failures": [], "complete": False,
+                    },
+                    "recovery_outbox": {"written": False, "path": None, "error_code": None},
+                }
+        return self._revoked_commit_outcome(
+            reason=reason, writes=writes, committed_writes=committed_writes,
+            pending_writes=[],
+        )
+
     def commit_if_allowed(self, result: dict[str, Any], *, job_status: str) -> dict[str, Any]:
         with self._lock:
             if self._canonical_committed:
@@ -514,95 +675,30 @@ class TurnExecutionContext:
                     "reason": "already_committed", "persistence_degraded": False,
                     "partial_commit_detected": False,
                 }
-            if self._cancelled or self._deadline_expired_locked():
-                reason = self._cancellation_error_code or "execution_timeout"
-                return self.reject_staging(reason=reason)
+            if self._commit_started:
+                return {
+                    "committed": False, "committed_count": 0, "rejected_count": 0,
+                    "reason": ("canonical_commit_in_progress" if self._commit_in_progress
+                               else "canonical_commit_already_attempted"),
+                    "authority_revoked": True,
+                    "persistence_degraded": True,
+                    "partial_commit_detected": bool(self._committed_write_ids),
+                }
+            reason = self._commit_revocation_reason_locked()
+            if reason is not None:
+                return {**self.reject_staging(reason=reason), "authority_revoked": True}
             failure = self._gate_failure_reason(result, job_status=job_status)
             if failure:
                 return self.reject_staging(reason=failure)
             writes = list(self._staged_writes)
+            self._commit_started = True
+            self._commit_in_progress = True
             self.start_stage("canonical_persistence_commit")
-
-        committed_writes: list[StagedSemanticWrite] = []
-        for index, write in enumerate(writes):
+        try:
+            return self._commit_staged_writes(writes)
+        finally:
             with self._lock:
-                if self._cancelled or self._deadline_expired_locked():
-                    reason = self._cancellation_error_code or "execution_timeout"
-                    rejected = self._reject_staging_locked(reason=reason)
-                    compensation = self._compensate_committed_writes(committed_writes)
-                    recovery = self._write_recovery_outbox({
-                        "reason": reason,
-                        "partial_commit_detected": bool(committed_writes),
-                        "committed_write_ids": [item.write_id for item in committed_writes],
-                        "pending_write_ids": [item.write_id for item in writes[index:]],
-                        "compensation": compensation,
-                    })
-                    self.complete_stage("canonical_persistence_commit", status="cancelled", error_code=reason)
-                    return {
-                        "committed": False,
-                        "committed_count": len(committed_writes),
-                        "rejected_count": rejected,
-                        "reason": reason,
-                        "persistence_degraded": True,
-                        "partial_commit_detected": bool(committed_writes),
-                        "compensation": compensation,
-                        "recovery_outbox": recovery,
-                    }
-            try:
-                write.commit()
-            except Exception as exc:
-                with self._lock:
-                    rejected = self._reject_staging_locked(reason="canonical_commit_failed")
-                    self.complete_stage(
-                        "canonical_persistence_commit",
-                        status="failed_degraded",
-                        error_code=type(exc).__name__,
-                    )
-                compensation = self._compensate_committed_writes(committed_writes)
-                recovery = self._write_recovery_outbox({
-                    "reason": "canonical_commit_failed",
-                    "error_code": type(exc).__name__,
-                    "error": str(exc),
-                    "failed_write_id": write.write_id,
-                    "partial_commit_detected": bool(committed_writes),
-                    "committed_write_ids": [item.write_id for item in committed_writes],
-                    "pending_write_ids": [item.write_id for item in writes[index + 1:]],
-                    "compensation": compensation,
-                })
-                return {
-                    "committed": False,
-                    "committed_count": len(committed_writes),
-                    "rejected_count": rejected,
-                    "reason": "canonical_commit_failed",
-                    "error_code": type(exc).__name__,
-                    "error": str(exc),
-                    "failed_write_id": write.write_id,
-                    "persistence_degraded": True,
-                    "partial_commit_detected": bool(committed_writes),
-                    "compensation": compensation,
-                    "recovery_outbox": recovery,
-                }
-            with self._lock:
-                self._committed_write_ids.add(write.write_id)
-            committed_writes.append(write)
-
-        with self._lock:
-            self._staged_writes.clear()
-            self._canonical_committed = True
-            self.complete_stage("canonical_persistence_commit", status="completed")
-        return {
-            "committed": True,
-            "committed_count": len(committed_writes),
-            "rejected_count": 0,
-            "reason": "success_gates_passed",
-            "persistence_degraded": False,
-            "partial_commit_detected": False,
-            "compensation": {
-                "attempted": 0, "compensated_count": 0, "compensated_write_ids": [],
-                "unavailable_write_ids": [], "failures": [], "complete": False,
-            },
-            "recovery_outbox": {"written": False, "path": None, "error_code": None},
-        }
+                self._commit_in_progress = False
 
     def finalize_total(self, *, status: str, error_code: str | None = None) -> None:
         with self._lock:

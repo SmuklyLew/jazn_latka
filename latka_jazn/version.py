@@ -335,7 +335,8 @@ from typing import Any
 # v127.30.10.43 Stage 05 F01-D: require durable exclusive executor pickup before session access.
 # v127.30.10.44 Stage 05 F01-D: align worker resilience regression with durable pickup and no replay.
 # v127.30.10.45 Stage 05 F01-D.1: explicit Optional narrowing in worker recovery test.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.45"
+# v127.30.10.46 Stage 05 F01-D.2: exclusive semantic commit and revocation-aware settlement.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.46"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (
