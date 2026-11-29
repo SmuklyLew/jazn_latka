@@ -1,12 +1,12 @@
 {
   "base_branch": "master",
-  "base_merge_commit": "8b96f151dc88fb0deedd64efa7e20d6f1998aed3",
-  "base_version": "16.3.25.5.116.0.34.94.6.127.30.10.55-jss-v104-v80-convergence",
-  "commit_date": "2026-11-29T13:56:39Z",
+  "base_merge_commit": "b351357d68795ccfed705e96da3357b6edca3779",
+  "base_version": "16.3.25.5.116.0.34.94.6.127.30.10.56-jss-v104-v80-convergence",
+  "commit_date": "2026-11-29T14:22:29Z",
   "dirty": false,
-  "generated_at_utc": "2026-11-29T13:56:39+00:00",
+  "generated_at_utc": "2026-11-29T14:22:29+00:00",
   "generation_mode": "release_metadata",
-  "git_tree_sha": "7bb1404d0b052b221e911b3cc48b0038f0457276",
+  "git_tree_sha": "9fdc9f503f27891af3618bc496e4febf97cc880e",
   "legacy_aliases": {
     "base_merge_commit": "source_commit",
     "base_version": "source_version",
@@ -18,17 +18,17 @@
     "base_version": "16.3.25.5.116.0.34.94.6.74-recall-ollama-jss-status",
     "relationship": "merge_base_to_immutable_source_commit",
     "resolution": "resolved",
-    "source_commit": "8b96f151dc88fb0deedd64efa7e20d6f1998aed3",
-    "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.55-jss-v104-v80-convergence"
+    "source_commit": "b351357d68795ccfed705e96da3357b6edca3779",
+    "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.56-jss-v104-v80-convergence"
   },
   "metadata_only_paths": [
     "PACKAGE_INTEGRITY_MANIFEST.json",
     "SOURCE_PROVENANCE.json"
   ],
-  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.55-jss-v104-v80-convergence",
+  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.56-jss-v104-v80-convergence",
   "remote_url": "https://github.com/SmuklyLew/jazn_latka",
   "repository": "SmuklyLew/jazn_latka",
-  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.55-jss-v104-v80-convergence",
+  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.56-jss-v104-v80-convergence",
   "schema_contract": {
     "accepted_schema_versions": [
       "source_provenance/v2"
@@ -48,11 +48,11 @@
     }
   },
   "schema_version": "source_provenance/v2",
-  "source_commit": "8b96f151dc88fb0deedd64efa7e20d6f1998aed3",
+  "source_commit": "b351357d68795ccfed705e96da3357b6edca3779",
   "source_commit_policy": "base_merge_commit identifies the immutable code/content commit; current HEAD may be that commit or a descendant changing only release metadata files",
-  "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.55-jss-v104-v80-convergence",
+  "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.56-jss-v104-v80-convergence",
   "tag": null,
   "truth_boundary": "Git fields were derived from canonical Git objects. The provenance records the immutable code/content commit rather than pretending a self-referential metadata commit can name itself. Only descendants changing SOURCE_PROVENANCE.json and PACKAGE_INTEGRITY_MANIFEST.json remain valid. Contract schema identity is independent from runtime/release identity. source_commit/source_version identify the immutable code-content source; lineage.base_* identifies the resolved merge-base when available; legacy aliases remain for migration compatibility only.",
-  "update_version": "16.3.25.5.116.0.34.94.6.127.30.10.55-jss-v104-v80-convergence",
+  "update_version": "16.3.25.5.116.0.34.94.6.127.30.10.56-jss-v104-v80-convergence",
   "version_source": "latka_jazn/version.py"
 }
