@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-11-29T19:30:26+00:00",
-  "updated_at_utc": "2026-11-29T19:30:26+00:00",
+  "generated_at_utc": "2026-11-29T20:21:09+00:00",
+  "updated_at_utc": "2026-11-29T20:21:09+00:00",
   "start_file": "run.py",
-  "file_count": 4127,
-  "static_file_count": 4127,
+  "file_count": 4131,
+  "static_file_count": 4131,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -337,8 +337,8 @@
     },
     {
       "path": ".github/workflows/release-hardening.yml",
-      "size_bytes": 33927,
-      "sha256": "cfe92486ccd6c86bf27f353fae338e631f6fde6d28f0b28e252f46c00ffdef3a",
+      "size_bytes": 33990,
+      "sha256": "b06300ac02dffb49b3629a23cdf824bd31b4baa41a82aa4a6af84e69b3c234e4",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -527,7 +527,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3008,
-      "sha256": "cd57256ee34317b6461b3b158cf3aa5561be633afdd823b90d76082fa9acbbec",
+      "sha256": "1b83adcd037c414e8238e9bea029c64a60e900bca6db1193b0e4a647fc056206",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2767,8 +2767,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
-      "size_bytes": 27264,
-      "sha256": "e4c3e4fd32e48134a04e4edb35559640003d61f9b9a212344d301f4a30474334",
+      "size_bytes": 30656,
+      "sha256": "9d75c9aa4f3bd1d8cd28f36dc8ccfeaf06b6114c9629cd097e96a82af2e8d531",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2785,8 +2785,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.10/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 229639,
-      "sha256": "c23a9a9d943c282f798301e1f31e7965ca3cc9eba1e61ddd9d23dec12f45e8ab",
+      "size_bytes": 233031,
+      "sha256": "c3f3413cea7a5577ea9ba568fd507dc5985a73352df4db07fb743f0c43511d6f",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -7303,8 +7303,8 @@
     },
     {
       "path": "latka_jazn/core/runtime_daemon.py",
-      "size_bytes": 367179,
-      "sha256": "80c219b4858c1807372aca448c54f950bfab044e3d933de2951f2251d1d989df",
+      "size_bytes": 374468,
+      "sha256": "f9358b775445522f018a88492ec1269a1cce1a6ac07ff85a3109355b73d025c9",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -12307,8 +12307,8 @@
     },
     {
       "path": "tests/archive/README.md",
-      "size_bytes": 12909,
-      "sha256": "d47c40742c6e422c2c071d47e45952e82f3e6e9b7873eae2a6d4f0f9d9d30fc5",
+      "size_bytes": 13851,
+      "sha256": "849eed60aa55897fcd684f5a7bbaeb55c48edd917eb47af55c48f0d8e86c09f8",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -20271,6 +20271,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/archive/test_runtime_stability_rest_cycle_v16_3_25_5_116_0_34_94_6_127_30_10_63_checkpoint3.py",
+      "size_bytes": 1791,
+      "sha256": "4c4496eaeeecd29017f1993e626d37d92dcbb5d684de15ddf9dfd8f3e34056da",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/archive/test_runtime_stability_wake_state__pre_v16_3_25_5_116_0_34_22.py",
       "size_bytes": 24756,
       "sha256": "b00d7b4f13589fd978c7284a649f8234577ddec653fba1be00918e0bdf66595f",
@@ -20334,6 +20343,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/archive/test_stage05_f01_background_commit_authority_v16_3_25_5_116_0_34_94_6_127_30_10_63_checkpoint3.py",
+      "size_bytes": 15195,
+      "sha256": "0e56ea600c44c0588c41229f5b92ed45fc391dd3e64ea49637eaf9c342384381",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/archive/test_stage05_f01_execution_settlement_fence_v16_3_25_5_116_0_34_94_6_127_30_10_57.py",
       "size_bytes": 6830,
       "sha256": "78def9b3e5695167d4d5ceff842f65d61ebbc9463d916540558236d7f197eb13",
@@ -20346,6 +20364,15 @@
       "path": "tests/archive/test_stage05_f01_execution_settlement_fence_v16_3_25_5_116_0_34_94_6_127_30_10_58.py",
       "size_bytes": 11352,
       "sha256": "13efd12881cdf302006f3f169e4e8992caf05ca4fd00d51c1b727819cc84c5ec",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/test_stage05_f01_execution_settlement_fence_v16_3_25_5_116_0_34_94_6_127_30_10_63_checkpoint3.py",
+      "size_bytes": 21086,
+      "sha256": "00b45d42f3338729b9fb375809406d7fa844d3b710cf3675bde85169acb46620",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -33880,8 +33907,8 @@
     },
     {
       "path": "tests/test_runtime_stability_rest_cycle.py",
-      "size_bytes": 1791,
-      "sha256": "4c4496eaeeecd29017f1993e626d37d92dcbb5d684de15ddf9dfd8f3e34056da",
+      "size_bytes": 1832,
+      "sha256": "287b707769884a205804e909cd0be078dd58e1564a9ac07f7a56c04bf7b162af",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34267,8 +34294,17 @@
     },
     {
       "path": "tests/test_stage05_f01_background_commit_authority.py",
-      "size_bytes": 15195,
-      "sha256": "0e56ea600c44c0588c41229f5b92ed45fc391dd3e64ea49637eaf9c342384381",
+      "size_bytes": 15558,
+      "sha256": "aba1e469c3e160f6c9cc468a22632875a660a2c322feba45131dd390fcd39185",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_stage05_f01_background_owner_bootstrap.py",
+      "size_bytes": 12958,
+      "sha256": "21634c203de3d79ef96eb24a117cfd790a19c2b076c72d306f8debaf07e4a3e5",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34321,8 +34357,8 @@
     },
     {
       "path": "tests/test_stage05_f01_execution_settlement_fence.py",
-      "size_bytes": 21086,
-      "sha256": "00b45d42f3338729b9fb375809406d7fa844d3b710cf3675bde85169acb46620",
+      "size_bytes": 21201,
+      "sha256": "507ca9113bbc91f4e509a369042c37252f40472742fbd6899db178dc899848b4",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -36940,8 +36976,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3512679,
-      "sha256": "c23792cdec17b30043769a796cdb707e85d431bf96d362b29b364946f34dbb92",
+      "size_bytes": 3519275,
+      "sha256": "d1e23a061aaef02051281af46940d444d22aacb5b5f18c03795746b962e4889b",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
