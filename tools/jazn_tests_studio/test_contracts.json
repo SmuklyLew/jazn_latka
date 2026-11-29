@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 3955,
+  "active_definition_count": 3965,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -71506,6 +71506,277 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 103
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_revocation_before_commit_rolls_back_real_store": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_revocation_before_commit_rolls_back_real_store",
+      "purpose": "Revocation before commit rolls back real store",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 29
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_rest_maintenance_scope_cannot_write_memory_tier": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_rest_maintenance_scope_cannot_write_memory_tier",
+      "purpose": "Rest maintenance scope cannot write memory tier",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 59
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_recovery_latch_blocks_forced_background_scope": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_recovery_latch_blocks_forced_background_scope",
+      "purpose": "Recovery latch blocks forced background scope",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 74
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_real_successor_denies_background_commit": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_real_successor_denies_background_commit",
+      "purpose": "Real successor denies background commit",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 101
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_background_grant_denies_changed_witness": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_background_grant_denies_changed_witness",
+      "purpose": "Background grant denies changed witness",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 120
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_scoped_transaction_rejects_body_commit": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_scoped_transaction_rejects_body_commit",
+      "purpose": "Scoped transaction rejects body commit",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "DatabaseError"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 133
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_rest_controller_discards_scene_after_user_activity": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_rest_controller_discards_scene_after_user_activity",
+      "purpose": "Rest controller discards scene after user activity",
+      "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 11,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 144
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_sync_revocation_after_remote_commit_keeps_exact_envelope_without_ack": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_sync_revocation_after_remote_commit_keeps_exact_envelope_without_ack",
+      "purpose": "Sync revocation after remote commit keeps exact envelope without ack",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 179
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_sync_revocation_after_materialization_is_not_data_conflict": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_sync_revocation_after_materialization_is_not_data_conflict",
+      "purpose": "Sync revocation after materialization is not data conflict",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 207
+    },
+    "tests/test_stage05_f01_background_commit_authority.py::test_commit_first_serializes_real_owner_transfer": {
+      "path": "tests/test_stage05_f01_background_commit_authority.py",
+      "name": "test_commit_first_serializes_real_owner_transfer",
+      "purpose": "Commit first serializes real owner transfer",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.dream_sandbox",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_materializer",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_cycle_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 261
     },
     "tests/test_stage05_f01_daemon_admission_owner.py::test_owner_is_immutable_across_restart_and_duplicate": {
       "path": "tests/test_stage05_f01_daemon_admission_owner.py",
