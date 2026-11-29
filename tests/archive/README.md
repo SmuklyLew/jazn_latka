@@ -77,3 +77,5 @@ Additional append-only provenance:
 | `tests/test_stage05_durable_ack_recovery.py` from `67e6baef18d4f493fa7adc97a06bf8340a7135d2` before binding ACK retry to a real ledger and verified capture (original retry/counter assertions retained) | `test_stage05_durable_ack_recovery_v16_3_25_5_116_0_34_94_6_127_30_10_55.py` | `edbc5ceae7f09f5ec4f50a393228965f64a6dbd7` |
 
 | `tests/test_stage05_durable_ack_recovery.py` from `a3d0dd6bae1796371274a138d5c5769a9da02701` before expanded recovery-read-only and actual consumed-capture tests (all original assertions retained) | `test_stage05_durable_ack_recovery_v16_3_25_5_116_0_34_94_6_127_30_10_56.py` | `c85ffb632ce50db5d4d9fe19aa6a966c259975cc` |
+
+| `tests/test_stage05_f01_execution_settlement_fence.py` from `94902dd201ab51fbb9cdb2ee982e68b210593370` before targeted revocation fault matrix (all original tests retained) | `test_stage05_f01_execution_settlement_fence_v16_3_25_5_116_0_34_94_6_127_30_10_57.py` | `68870d1e516c868da1e2f9cff8e2e6e86359a094` |

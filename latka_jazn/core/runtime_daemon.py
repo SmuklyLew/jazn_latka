@@ -1660,7 +1660,66 @@ class JaznDaemonServer(ThreadingHTTPServer):
 
         return (read_optional(self._chat_state_path), read_optional(self._chat_ledger_guard_path))
 
+    def _revoke_latched_execution_locked(self, job: DaemonChatJob) -> bool:
+        """Revoke one exact running grant without publishing an uncertain cache.
+
+        Caller owns the daemon job lock. The same interprocess fence as
+        cooperating storage commits validates ownership, lineage and witness.
+        A write exception (even after replacement) is not a durable ACK.
+        """
+        context = job.turn_context
+        authority = context.daemon_execution_authority if context is not None else None
+        if (not getattr(self, "_chat_execution_recovery_required", False)
+                or not getattr(self, "_chat_authority_claimed", False)
+                or authority is None
+                or authority.ledger_path != self._chat_state_path
+                or authority.witness_path != self._chat_ledger_guard_path
+                or authority.daemon_instance_id != self.daemon_instance_id
+                or authority.request_id != job.request_id
+                or authority.request_fingerprint != job.request_fingerprint
+                or authority.worker_generation != job.worker_generation):
+            return False
+        try:
+            with authority.guard():
+                # guard verifies the v2 witness, process identity, generation
+                # and exact running row under the shared serialization lock.
+                payload = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
+                row = next(item for item in payload["jobs"] if item["request_id"] == job.request_id)
+                row.update(
+                    status="cancelled",
+                    error="daemon_recovery_execution_revoked",
+                    result_error_code="daemon_recovery_execution_revoked",
+                    completed_at_utc=utc_now_iso(),
+                    recovery_disposition="execution_authority_denied_without_replay",
+                )
+                write_json_atomic(self._chat_state_path, payload, durable=True)
+            return True
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError,
+                StopIteration, sqlite3.Error, RecursionError):
+            return False
+
+    def _cancel_execution_context_locked(self, job: DaemonChatJob, *, reason: str, code: str) -> bool:
+        """Local cancellation and IPC are not evidence of durable revocation.
+
+        An IPC failure must not abort the independent ledger fence or allow
+        ordinary publication from the now-uncertain cache.
+        """
+        if job.turn_context is None:
+            return False
+        job.turn_context.cancel(reason=reason, error_code=code)
+        if isinstance(job.active_session_worker, HardIsolatedRuntimeSessionWorker):
+            try:
+                job.active_session_worker.cancel_active_turn(job.turn_context)
+            except (OSError, RuntimeError, ValueError, sqlite3.Error):
+                self._chat_execution_recovery_required = True
+                return True
+        return False
+
     def _persist_chat_jobs_locked(self, *, stage: str = "runtime") -> bool:
+        # Only the explicit single-row revocation and proven ACK repair
+        # may change this ledger after recovery has been latched.
+        if getattr(self, "_chat_execution_recovery_required", False):
+            return False
         try:
             with runtime_sqlite_write_guard(
                 self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
@@ -2200,13 +2259,11 @@ class JaznDaemonServer(ThreadingHTTPServer):
         if job.terminal():
             return None
         timeout_seconds = float(job.execution_timeout_seconds or self.execution_timeout_seconds)
+        ipc_failed = self._cancel_execution_context_locked(
+            job, reason=f"daemon watchdog execution deadline exceeded ({source})",
+            code="execution_timeout",
+        )
         if job.turn_context is not None:
-            job.turn_context.cancel(
-                reason=f"daemon watchdog execution deadline exceeded ({source})",
-                error_code="execution_timeout",
-            )
-            if isinstance(job.active_session_worker, HardIsolatedRuntimeSessionWorker):
-                job.active_session_worker.cancel_active_turn(job.turn_context)
             job.turn_context.record_technical_event(
                 "daemon_chat_watchdog_timeout",
                 {
@@ -2237,13 +2294,20 @@ class JaznDaemonServer(ThreadingHTTPServer):
         job.watchdog_terminalized = True
         self.state.chat_job_execution_timeout_count += 1
         self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
-        if self._persist_chat_jobs_locked(stage="watchdog_terminal") is not True:
+        if getattr(self, "_chat_execution_recovery_required", False):
+            verified = self._revoke_latched_execution_locked(job)
+            job.result.update(recovery_required=True, durable_revocation_verified=verified,
+                              must_not_replay=True, must_not_resubmit_user_message=True,
+                              must_not_claim_runtime_voice=True)
+        elif self._persist_chat_jobs_locked(stage="watchdog_terminal") is not True:
             # The cancellation signal and the local terminal status do not
             # prove that the durable old generation was revoked.
             self._chat_execution_recovery_required = True
             if job.result is not None:
                 job.result.update(recovery_required=True, durable_revocation_verified=False,
                                   must_not_replay=True, must_not_resubmit_user_message=True)
+        if ipc_failed:
+            job.result["ipc_cancellation_signal_failed"] = True
         job.execution_settlement_pending = False
         return job.active_session_worker
 
@@ -2252,7 +2316,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
         terminalized_jobs: list[DaemonChatJob] = []
         replace_worker = False
         with self._chat_jobs_lock:
-            self._advance_host_finalization_waiters_locked(source="watchdog")
+            if not getattr(self, "_chat_execution_recovery_required", False):
+                self._advance_host_finalization_waiters_locked(source="watchdog")
             now = time.monotonic()
             for job in self.chat_jobs.values():
                 # execution_timeout owns active execution only. A queued job has
@@ -2272,7 +2337,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 replace_worker = replace_worker or was_running
         for session in {id(worker): worker for worker in retired}.values():
             self._retire_session_worker(session)
-        if replace_worker and not self.shutdown_requested.is_set():
+        if (replace_worker and not self.shutdown_requested.is_set()
+                and not getattr(self, "_chat_execution_recovery_required", False)):
             self.start_chat_worker(force_new=True)
         for job in terminalized_jobs:
             job.done_event.set()
@@ -2360,7 +2426,12 @@ class JaznDaemonServer(ThreadingHTTPServer):
                                             0, self.state.chat_job_pending_count - 1
                                         )
                                         self.state.chat_job_failed_count += 1
-                                        if self._persist_chat_jobs_locked(stage="worker_job_failure") is not True:
+                                        if getattr(self, "_chat_execution_recovery_required", False):
+                                            self._reject_unverified_execution_settlement_locked(job)
+                                            verified = self._revoke_latched_execution_locked(job)
+                                            if job.result is not None:
+                                                job.result["durable_revocation_verified"] = verified
+                                        elif self._persist_chat_jobs_locked(stage="worker_job_failure") is not True:
                                             self._reject_unverified_execution_settlement_locked(job)
                                         job.execution_settlement_pending = False
                                         job.done_event.set()
@@ -4273,17 +4344,25 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     else:
                         job.completed_at_utc = utc_now_iso()
                         self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
-                    persisted = self._persist_chat_jobs_locked(
-                        stage="job_phase_result_ready" if phase_pending else "job_terminal",
-                    )
-                    if persisted is not True:
+                    if getattr(self, "_chat_execution_recovery_required", False):
                         self._reject_unverified_execution_settlement_locked(job)
+                        verified = self._revoke_latched_execution_locked(job)
+                        if job.result is not None:
+                            job.result["durable_revocation_verified"] = verified
                         retire_unverified = session is not None
+                    else:
+                        persisted = self._persist_chat_jobs_locked(
+                            stage="job_phase_result_ready" if phase_pending else "job_terminal",
+                        )
+                        if persisted is not True:
+                            self._reject_unverified_execution_settlement_locked(job)
+                            retire_unverified = session is not None
                     job.execution_settlement_pending = False
                     job.done_event.set()
                 if job.active_session_worker is session:
                     job.active_session_worker = None
-                self._advance_host_finalization_waiters_locked(source="worker_finally")
+                if not getattr(self, "_chat_execution_recovery_required", False):
+                    self._advance_host_finalization_waiters_locked(source="worker_finally")
             if retire_unverified and session is not None:
                 self._retire_session_worker(session)
             try:
@@ -4302,10 +4381,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
         """
         code = "daemon_chat_execution_settlement_unverified"
         self._chat_execution_recovery_required = True
-        if job.turn_context is not None:
-            job.turn_context.cancel(reason=code, error_code=code)
-            if isinstance(job.active_session_worker, HardIsolatedRuntimeSessionWorker):
-                job.active_session_worker.cancel_active_turn(job.turn_context)
+        ipc_failed = self._cancel_execution_context_locked(job, reason=code, code=code)
         if job.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE:
             self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
         elif job.status == "completed":
@@ -4335,6 +4411,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
             "persistence_effects_unknown": True, "must_not_replay": True,
             "must_not_resubmit_user_message": True, "must_not_claim_runtime_voice": True,
         }
+        if ipc_failed:
+            job.result["ipc_cancellation_signal_failed"] = True
 
     def _local_timestamp_contract(self, *, reason: str) -> dict[str, Any]:
         return daemon_timestamp_contract(
@@ -4772,20 +4850,25 @@ class JaznDaemonServer(ThreadingHTTPServer):
             unsettled = [job for job in self.chat_jobs.values() if job.status == "running"]
             for job in unsettled:
                 reason = "daemon_shutdown_execution_revoked"
-                if job.turn_context is not None:
-                    job.turn_context.cancel(reason=reason, error_code=reason)
-                    if isinstance(job.active_session_worker, HardIsolatedRuntimeSessionWorker):
-                        job.active_session_worker.cancel_active_turn(job.turn_context)
+                ipc_failed = self._cancel_execution_context_locked(job, reason=reason, code=reason)
                 job.status = "cancelled"
                 job.error = reason
                 job.completed_at_utc = utc_now_iso()
                 job.recovery_disposition = "shutdown_cancelled_without_replay"
                 job.result = {"ok": False, "error_code": reason, "request_id": job.request_id,
                               "must_not_replay": True, "must_not_resubmit_user_message": True}
+                if ipc_failed:
+                    job.result["ipc_cancellation_signal_failed"] = True
                 self.state.chat_job_cancelled_count += 1
                 self.state.chat_job_pending_count = max(0, self.state.chat_job_pending_count - 1)
             if unsettled:
-                if self._persist_chat_jobs_locked(stage="shutdown_execution_revoked") is not True:
+                if getattr(self, "_chat_execution_recovery_required", False):
+                    for job in unsettled:
+                        verified = self._revoke_latched_execution_locked(job)
+                        if job.result is not None:
+                            job.result.update(recovery_required=True, durable_revocation_verified=verified,
+                                              must_not_claim_runtime_voice=True)
+                elif self._persist_chat_jobs_locked(stage="shutdown_execution_revoked") is not True:
                     self._chat_execution_recovery_required = True
                     for job in unsettled:
                         if job.result is not None:
