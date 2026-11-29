@@ -6,6 +6,7 @@ from typing import Any, Iterator
 import json
 import sqlite3
 
+from latka_jazn.db.semantic_sqlite import semantic_sqlite_transaction
 from latka_jazn.db.runtime_sqlite import connect_runtime_writable, runtime_sqlite_write_guard
 import threading
 import uuid
@@ -144,28 +145,26 @@ class RestCycleStore:
             isolation_level=None,
             check_same_thread=False,
         )
-        with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
-            self.con.executescript(SCHEMA_SQL)
-            self.con.execute("INSERT OR REPLACE INTO rest_meta(key,value) VALUES('schema_version',?)", (SCHEMA_VERSION,))
-            self.con.execute("INSERT OR REPLACE INTO rest_meta(key,value) VALUES('runtime_version',?)", (PACKAGE_VERSION_FULL,))
-            self.con.execute(
-                "INSERT OR REPLACE INTO rest_meta(key,value) VALUES('truth_boundary',?)",
-                ("Synthetic rest content is isolated from factual memory and cannot auto-promote to L3.",),
-            )
+        try:
+            with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
+                with semantic_sqlite_transaction(self.con, schema=SCHEMA_SQL):
+                    self.con.execute("INSERT OR REPLACE INTO rest_meta(key,value) VALUES('schema_version',?)", (SCHEMA_VERSION,))
+                    self.con.execute("INSERT OR REPLACE INTO rest_meta(key,value) VALUES('runtime_version',?)", (PACKAGE_VERSION_FULL,))
+                    self.con.execute(
+                        "INSERT OR REPLACE INTO rest_meta(key,value) VALUES('truth_boundary',?)",
+                        ("Synthetic rest content is isolated from factual memory and cannot auto-promote to L3.",),
+                    )
+        except BaseException:
+            self.con.close()
+            raise
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
         with self._lock, runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
             if self.con.in_transaction:
                 raise RuntimeError("nested rest-cycle transactions are forbidden")
-            self.con.execute("BEGIN IMMEDIATE")
-            try:
+            with semantic_sqlite_transaction(self.con):
                 yield
-            except BaseException:
-                self.con.rollback()
-                raise
-            else:
-                self.con.commit()
 
     def close(self) -> None:
         with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):

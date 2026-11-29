@@ -935,6 +935,11 @@ def turn_publication_guard(
         yield
 
 
+def turn_semantic_commit_scope_active() -> bool:
+    """Whether the current synchronous caller is a staged semantic callback."""
+    return _semantic_commit_context.get() is not None
+
+
 @contextmanager
 def turn_semantic_commit_guard() -> Iterator[None]:
     """Fence a synchronous semantic SQLite commit against turn revocation.

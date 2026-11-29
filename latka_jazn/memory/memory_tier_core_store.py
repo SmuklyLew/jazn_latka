@@ -7,6 +7,7 @@ from typing import Any, Iterator
 import json
 import sqlite3
 
+from latka_jazn.db.semantic_sqlite import semantic_sqlite_transaction
 from latka_jazn.db.runtime_sqlite import connect_runtime_writable, runtime_sqlite_write_guard
 
 from latka_jazn.memory.memory_tier_schema import SCHEMA_SQL
@@ -42,38 +43,25 @@ class MemoryTierCoreStore:
             temp_store="FILE",
             cache_size=-16384,
         )
-        with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
-            self.con.executescript(SCHEMA_SQL)
-            self.con.execute("INSERT OR REPLACE INTO memory_store_meta(key,value) VALUES('schema_version',?)", (SCHEMA_VERSION,))
-            self.con.execute(
-                "INSERT OR REPLACE INTO memory_store_meta(key,value) VALUES('truth_boundary',?)",
-                ("L1/L2/L3 są rozdzielone. L2 nie jest promocją L3, a outbox nie dowodzi wykonania efektu.",),
-            )
+        try:
+            with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
+                with semantic_sqlite_transaction(self.con, schema=SCHEMA_SQL):
+                    self.con.execute("INSERT OR REPLACE INTO memory_store_meta(key,value) VALUES('schema_version',?)", (SCHEMA_VERSION,))
+                    self.con.execute(
+                        "INSERT OR REPLACE INTO memory_store_meta(key,value) VALUES('truth_boundary',?)",
+                        ("L1/L2/L3 są rozdzielone. L2 nie jest promocją L3, a outbox nie dowodzi wykonania efektu.",),
+                    )
+        except BaseException:
+            self.con.close()
+            raise
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
-        # Imported lazily to keep the memory store usable independently of
-        # the conversation coordinator and avoid an import-time dependency cycle.
-        from latka_jazn.core.turn_execution import turn_semantic_commit_guard
-
         with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
             if self.con.in_transaction:
                 raise RuntimeError("nested memory transactions are forbidden")
-            with turn_semantic_commit_guard():
-                pass
-            self.con.execute("BEGIN IMMEDIATE")
-            try:
+            with semantic_sqlite_transaction(self.con):
                 yield
-                if not self.con.in_transaction:
-                    raise RuntimeError("memory transaction ended outside its owner")
-                # Cancellation and COMMIT linearize under the same turn lock.
-                # A denial or a failed COMMIT must enter the rollback path too.
-                with turn_semantic_commit_guard():
-                    self.con.commit()
-            except BaseException:
-                if self.con.in_transaction:
-                    self.con.rollback()
-                raise
 
     def close(self) -> None:
         with runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):

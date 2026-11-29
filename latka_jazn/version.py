@@ -338,7 +338,8 @@ from typing import Any
 # v127.30.10.46 Stage 05 F01-D.2: exclusive semantic commit and revocation-aware settlement.
 # v127.30.10.47 Stage 05 F01-D.3: fence local session file publication.
 # v127.30.10.48 Stage 05 F01-D.3: repair runner typing and fence scoped memory-tier SQLite commits.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.48"
+# v127.30.10.49 Stage 05 F01-D.3: shared guarded SQLite transactions for legacy memory, tiers and rest.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.49"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (
