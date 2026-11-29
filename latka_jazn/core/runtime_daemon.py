@@ -6,14 +6,14 @@ from latka_jazn.core.daemon_status_sanitizer import (
     sanitize_status_payload, sanitized_daemon_status, STATUS_TEXT_REPLACEMENTS,
 )
 
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 import hashlib
 import json
 import os
@@ -1773,6 +1773,49 @@ class JaznDaemonServer(ThreadingHTTPServer):
         # while phase-2 acquires a semantic SQLite writer lock.
         return self._chat_state_path.with_name("daemon_chat_jobs.phase2-owner")
 
+    @contextmanager
+    def _host_repair_owner_scope_locked(self, job: DaemonChatJob) -> Iterator[bool]:
+        """Hold current daemon ownership across a historical host repair.
+
+        The job lock is held by the caller. A historical execution instance
+        is evidence of origin, not permission to write after owner transfer.
+        The current ledger owner and immutable admission identity authorize
+        repair; each caller must still verify the committed capture/binding.
+        Never keep the ledger fence while acquiring projection/SQLite locks.
+        """
+        verified = False
+        with ExitStack() as locks:
+            if (getattr(self, "_chat_authority_claimed", False) is True
+                    and isinstance(getattr(self, "_chat_state_path", None), Path)
+                    and isinstance(getattr(self, "_chat_ledger_guard_path", None), Path)):
+                try:
+                    locks.enter_context(runtime_sqlite_write_guard(
+                        self._phase2_owner_fence_path(), timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+                    ))
+                    with runtime_sqlite_write_guard(
+                        self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+                    ):
+                        rows = self._read_chat_admission_ledger_locked()
+                        payload = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
+                        if (rows is not None and isinstance(payload, dict)
+                                and payload.get("jobs") == rows
+                                and payload.get("persistence_contract") == "daemon_chat_recovery_metadata/v2"
+                                and payload.get("admission_identity_witness_required") is True
+                                and payload.get("execution_daemon_instance_id") == self.daemon_instance_id):
+                            row = next((r for r in rows if r["request_id"] == job.request_id), None)
+                            verified = bool(
+                                row is not None and job.request_fingerprint
+                                and row.get("request_fingerprint") == job.request_fingerprint
+                                and row.get("admission_owner_sha256") == job.admission_owner_sha256
+                                and row.get("user_text_sha256") == job.user_text_sha256
+                                and row.get("session_id") == job.session_id
+                            )
+                except (OSError, ValueError, TypeError, sqlite3.Error, RecursionError):
+                    verified = False
+            if not verified:
+                self._chat_execution_recovery_required = True
+            yield verified
+
     def _persist_chat_jobs_locked(self, *, stage: str = "runtime") -> bool:
         # Only the explicit single-row revocation and proven ACK repair
         # may change this ledger after recovery has been latched.
@@ -1926,10 +1969,20 @@ class JaznDaemonServer(ThreadingHTTPServer):
             # fence; the nested first claim is re-entrant on this thread.
             with runtime_sqlite_write_guard(
                 self._phase2_owner_fence_path(), timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
-            ), runtime_sqlite_write_guard(
-                self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
             ):
-                self._recover_chat_jobs_locked()
+                with runtime_sqlite_write_guard(
+                    self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+                ):
+                    reconcile = self._recover_chat_jobs_locked()
+                # Only the durably established owner may reconcile host
+                # records. Release the ledger before host-store/projection
+                # work; keep owner transfer serialized until it completes.
+                changed = False
+                for recovered in reconcile:
+                    changed = self._reconcile_host_finalization_job_locked(recovered) or changed
+                if changed and not self._persist_chat_jobs_locked(stage="startup_host_reconciliation"):
+                    self._chat_execution_recovery_required = True
+                    self.chat_jobs.clear()
         except (OSError, sqlite3.Error, ValueError, TypeError, RecursionError) as exc:
             self._chat_execution_recovery_required = True
             self._chat_recovery_snapshot = None
@@ -1937,7 +1990,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
             self.state.recovery_persist_failure_count += 1
             self.state.last_recovery_persist_error = f"startup_recovery: {type(exc).__name__}: {exc}"
 
-    def _recover_chat_jobs_locked(self) -> None:
+    def _recover_chat_jobs_locked(self) -> list[DaemonChatJob]:
         try:
             jobs = self._read_chat_admission_ledger_locked()
         except _ChatAdmissionLedgerError as exc:
@@ -1945,7 +1998,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
             self.state.last_recovery_persist_error = f"recovery_read: {exc}"
             self._chat_execution_recovery_required = True
             if str(exc) != "daemon_chat_ledger_invalid":
-                return
+                return []
             quarantine = self._chat_state_path.with_name(
                 f"{self._chat_state_path.name}.corrupt-{int(time.time())}-{uuid.uuid4().hex[:8]}"
             )
@@ -1960,10 +2013,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 quarantine=str(quarantine) if quarantine else None,
                 error=self.state.last_recovery_persist_error,
             )
-            return
+            return []
         self._chat_recovery_snapshot = self._chat_ledger_snapshot_locked()
         if jobs is None:
-            return
+            return []
         reconcile: list[DaemonChatJob] = []
         for raw in jobs:
             if isinstance(raw, dict) and self._additional_terminal_record(raw):
@@ -2116,14 +2169,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
             if not self._persist_chat_jobs_locked(stage="startup_recovery"):
                 self._chat_execution_recovery_required = True
                 self.chat_jobs.clear()
-                return
-            # Only the durably established owner may reconcile host records.
-            changed = False
-            for recovered in reconcile:
-                changed = self._reconcile_host_finalization_job_locked(recovered) or changed
-            if changed and not self._persist_chat_jobs_locked(stage="startup_host_reconciliation"):
-                self._chat_execution_recovery_required = True
-                self.chat_jobs.clear()
+                return []
+        return reconcile
 
     def _cleanup_chat_jobs_locked(self) -> None:
         # The recovery latch protects both durable evidence and the live
@@ -3256,35 +3303,39 @@ class JaznDaemonServer(ThreadingHTTPServer):
         from latka_jazn.core.conversation_turn_api import RunnerOperations
 
         try:
-            record = read_committed_host_request(self.config.root, turn_id=turn_id)
-            binding = record.get("binding")
-            if not (isinstance(binding, dict)
-                    and record.get("request_contract_hash") == digest
-                    and binding.get("daemon_request_id") == job.request_id
-                    and binding.get("turn_id") == turn_id and binding.get("trace_id") == trace_id
-                    and binding.get("user_text_sha256") == user_hash):
-                job.host_projection_recovery_status = "binding_mismatch"
-                return
-            # Do not alter session state under an executing worker. The
-            # canonical projection also checks before-state/continuity hashes.
-            if any(other is not job and other.status == "running"
-                   and other.session_id == job.session_id
-                   for other in self.chat_jobs.values()):
-                job.host_projection_recovery_status = "deferred_active_session"
-                return
-            repair = RunnerOperations.recover_projection(
-                config=self.config, turn_id=turn_id, request_id=job.request_id,
-            )
-            capture = repair.get("capture") or {}
-            conversation = repair.get("conversation") or {}
-            session = repair.get("session") or {}
-            job.host_projection_recovery_status = (
-                "published" if repair.get("acceptance_state") == "already_committed"
-                and capture.get("projection_status") == "published"
-                and conversation.get("ok") is True and session.get("saved") is True
-                else "pending_recovery"
-            )
-        except (HostRequestStoreError, OSError, RuntimeError, ValueError, TypeError):
+            with self._host_repair_owner_scope_locked(job) as verified:
+                if not verified:
+                    job.host_projection_recovery_status = "pending_recovery"
+                    return
+                record = read_committed_host_request(self.config.root, turn_id=turn_id)
+                binding = record.get("binding")
+                if not (isinstance(binding, dict)
+                        and record.get("request_contract_hash") == digest
+                        and binding.get("daemon_request_id") == job.request_id
+                        and binding.get("turn_id") == turn_id and binding.get("trace_id") == trace_id
+                        and binding.get("user_text_sha256") == user_hash):
+                    job.host_projection_recovery_status = "binding_mismatch"
+                    return
+                # Do not alter session state under an executing worker. The
+                # canonical projection also checks before-state/continuity hashes.
+                if any(other is not job and other.status == "running"
+                       and other.session_id == job.session_id
+                       for other in self.chat_jobs.values()):
+                    job.host_projection_recovery_status = "deferred_active_session"
+                    return
+                repair = RunnerOperations.recover_projection(
+                    config=self.config, turn_id=turn_id, request_id=job.request_id,
+                )
+                capture = repair.get("capture") or {}
+                conversation = repair.get("conversation") or {}
+                session = repair.get("session") or {}
+                job.host_projection_recovery_status = (
+                    "published" if repair.get("acceptance_state") == "already_committed"
+                    and capture.get("projection_status") == "published"
+                    and conversation.get("ok") is True and session.get("saved") is True
+                    else "pending_recovery"
+                )
+        except (HostRequestStoreError, OSError, RuntimeError, ValueError, TypeError, sqlite3.Error):
             job.host_projection_recovery_status = "pending_recovery"
 
     def _reconcile_committed_notification_locked(self, job: DaemonChatJob) -> bool:
@@ -3312,25 +3363,28 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 and re.fullmatch(r"[0-9a-f]{64}", user_hash)):
             return False
         try:
-            record = read_committed_host_request(self.config.root, turn_id=turn_id)
-            binding = record.get("binding")
-            if not (isinstance(binding, dict)
-                    and record.get("request_contract_hash") == digest
-                    and binding.get("daemon_request_id") == job.request_id
-                    and binding.get("turn_id") == turn_id and binding.get("trace_id") == trace_id
-                    and binding.get("user_text_sha256") == user_hash):
-                return False
-            if record.get("daemon_finalization_notification_state") == "delivered":
-                return True
-            # A failed write of the job journal must never be reported as a
-            # durable ACK. Retry only the projection, not candidate acceptance.
-            if self._persist_chat_jobs_locked(stage="host_finalization_ack_recovery") is not True:
-                return False
-            settlement = mark_daemon_finalization_notification(
-                self.config.root, turn_id=turn_id, request_contract_hash=digest, delivered=True,
-            )
-            return settlement.get("daemon_finalization_notification_state") == "delivered"
-        except (HostRequestStoreError, OSError, RuntimeError, ValueError, TypeError):
+            with self._host_repair_owner_scope_locked(job) as verified:
+                if not verified:
+                    return False
+                record = read_committed_host_request(self.config.root, turn_id=turn_id)
+                binding = record.get("binding")
+                if not (isinstance(binding, dict)
+                        and record.get("request_contract_hash") == digest
+                        and binding.get("daemon_request_id") == job.request_id
+                        and binding.get("turn_id") == turn_id and binding.get("trace_id") == trace_id
+                        and binding.get("user_text_sha256") == user_hash):
+                    return False
+                if record.get("daemon_finalization_notification_state") == "delivered":
+                    return True
+                # A failed write of the job journal must never be reported as a
+                # durable ACK. Retry only the projection, not candidate acceptance.
+                if self._persist_chat_jobs_locked(stage="host_finalization_ack_recovery") is not True:
+                    return False
+                settlement = mark_daemon_finalization_notification(
+                    self.config.root, turn_id=turn_id, request_contract_hash=digest, delivered=True,
+                )
+                return settlement.get("daemon_finalization_notification_state") == "delivered"
+        except (HostRequestStoreError, OSError, RuntimeError, ValueError, TypeError, sqlite3.Error):
             return False
 
     def _terminalize_host_finalization_locked(
@@ -3779,33 +3833,40 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     and not public_private_context_authorized(self.config.root, admission_owner_sha256)):
                 return None, {"ok": False, "error_code": "public_private_context_owner_unverified",
                               "request_id": request_id, "must_not_replay": True}
-            if str(outcome or "").strip().lower() == "accepted":
-                try:
-                    record = read_committed_host_request(self.config.root, turn_id=turn_id)
-                except (HostRequestStoreError, OSError, RuntimeError, ValueError, TypeError):
+            with self._host_repair_owner_scope_locked(job) as verified:
+                if not verified:
                     return job, {
-                        "ok": False, "error_code": "host_finalization_committed_capture_required",
-                        "request_id": request_id,
+                        "ok": False, "error_code": "host_finalization_durable_owner_unverified",
+                        "request_id": request_id, "recovery_required": True,
+                        "must_not_replay": True, "must_not_claim_runtime_voice": True,
                     }
-                binding = record.get("binding")
-                digest = str(request_contract_hash or "").strip().lower()
-                if not (
-                    isinstance(binding, dict)
-                    and digest
-                    and record.get("request_contract_hash") == digest
-                    and binding.get("daemon_request_id") == request_id
-                    and binding.get("turn_id") == turn_id
-                    and binding.get("trace_id") == trace_id
-                ):
-                    return job, {
-                        "ok": False, "error_code": "host_finalization_committed_binding_mismatch",
-                        "request_id": request_id,
-                    }
-            return self.note_host_finalization(
-                request_id=request_id, turn_id=turn_id, trace_id=trace_id,
-                request_contract_hash=request_contract_hash, outcome=outcome,
-                reason=reason, terminal=terminal,
-            )
+                if str(outcome or "").strip().lower() == "accepted":
+                    try:
+                        record = read_committed_host_request(self.config.root, turn_id=turn_id)
+                    except (HostRequestStoreError, OSError, RuntimeError, ValueError, TypeError):
+                        return job, {
+                            "ok": False, "error_code": "host_finalization_committed_capture_required",
+                            "request_id": request_id,
+                        }
+                    binding = record.get("binding")
+                    digest = str(request_contract_hash or "").strip().lower()
+                    if not (
+                        isinstance(binding, dict)
+                        and digest
+                        and record.get("request_contract_hash") == digest
+                        and binding.get("daemon_request_id") == request_id
+                        and binding.get("turn_id") == turn_id
+                        and binding.get("trace_id") == trace_id
+                    ):
+                        return job, {
+                            "ok": False, "error_code": "host_finalization_committed_binding_mismatch",
+                            "request_id": request_id,
+                        }
+                return self.note_host_finalization(
+                    request_id=request_id, turn_id=turn_id, trace_id=trace_id,
+                    request_contract_hash=request_contract_hash, outcome=outcome,
+                    reason=reason, terminal=terminal,
+                )
 
     def _repair_uncertain_accepted_ack_locked(self, job: DaemonChatJob) -> bool:
         """Repair one proven accepted receipt, never republish the live cache.

@@ -1,9 +1,10 @@
 """F01-D.4: phase-2 notification and successor release require durable evidence."""
 from __future__ import annotations
 
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, Iterator
 
 import pytest
 
@@ -13,7 +14,10 @@ from test_host_finalization_gate import _host_pending_result
 from test_stage05_f01_execution_settlement_fence import _server, _submit, _pickup
 
 
-def _pending(server: daemon.JaznDaemonServer, monkeypatch: pytest.MonkeyPatch) -> daemon.DaemonChatJob:
+def _pending(
+    server: daemon.JaznDaemonServer, monkeypatch: pytest.MonkeyPatch,
+    *, runtime_version: str | None = None,
+) -> daemon.DaemonChatJob:
     job, created, error = _submit(server, "phase2", host=True)
     assert job is not None and created and error is None
     assert _pickup(server) is job
@@ -22,7 +26,13 @@ def _pending(server: daemon.JaznDaemonServer, monkeypatch: pytest.MonkeyPatch) -
         state = SimpleNamespace(session_id=job.session_id)
 
         def process_user_text(self, user_text: str, **kwargs: Any) -> dict[str, Any]:
-            return _host_pending_result(user_text, turn_context=kwargs["_turn_context"])
+            result = _host_pending_result(user_text, turn_context=kwargs["_turn_context"])
+            if runtime_version is not None:
+                # The actual phase-1 publisher calculates the immutable binding.
+                # Never edit a stored binding or rehash a persisted request.
+                result["runtime_version"] = runtime_version
+                result["final_response_contract"]["runtime_version"] = runtime_version
+            return result
 
     monkeypatch.setattr(server, "get_session", lambda *_a, **_k: (Session(), "payload"))
     server._process_chat_job(job, worker_generation=1)
@@ -154,3 +164,32 @@ def test_phase2_cannot_enter_store_while_recovery_is_required(
         assert result["recovery_required"] is True
         assert result["must_not_replay"] is True
         assert "final_visible_text" not in result
+
+
+@contextmanager
+def _committed_job(
+    root: Path, monkeypatch: pytest.MonkeyPatch, *, historical: bool = False,
+) -> Iterator[tuple[daemon.JaznDaemonServer, daemon.DaemonChatJob]]:
+    from latka_jazn.version import PACKAGE_VERSION_FULL
+    from latka_jazn.tools.chatgpt_host_bridge_helper import build_chatgpt_host_visible_reply_payload
+    from test_finalization_crash_atomicity import _finalize
+
+    with ExitStack() as stack:
+        server = stack.enter_context(_server(root, monkeypatch))
+        job = _pending(server, monkeypatch, runtime_version=PACKAGE_VERSION_FULL)
+        assert job.result is not None and job.host_turn_id is not None
+        candidate, missing = build_chatgpt_host_visible_reply_payload(
+            job.result, final_text="Rozumiem Twoją wiadomość.",
+        )
+        assert candidate is not None and not missing
+        result, errors = _finalize(root, candidate)
+        assert result is not None and not errors
+        settled, error = _notify(server, job, "accepted")
+        assert settled is job and error is None and job.status == "completed"
+        if historical:
+            server = stack.enter_context(_server(root, monkeypatch))
+            job = server.chat_jobs[job.request_id]
+            assert job.status == "recovered_after_restart"
+            assert job.recovery_disposition == "completed_request_result_unavailable"
+        assert server._chat_authority_claimed
+        yield server, job

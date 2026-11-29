@@ -351,7 +351,8 @@ from typing import Any
 # v127.30.10.59 Stage 05 F01-D.4: bounded revocation repair and recovery background gate.
 # v127.30.10.60 Stage 05 F01-D.4: monotonic generation and owner-transfer fencing.
 # v127.30.10.61 Stage 05 F01-D.4: real phase-2 authority and owner-transfer regression coverage.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.61"
+# v127.30.10.62 Stage 05 F01-D.4: real phase-1 version binding and guarded host repair.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.62"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

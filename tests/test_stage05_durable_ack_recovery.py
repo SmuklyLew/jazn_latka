@@ -5,7 +5,6 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from types import SimpleNamespace
 from pathlib import Path
-from threading import RLock
 from typing import Any
 
 import pytest
@@ -16,7 +15,7 @@ from latka_jazn.core import chatgpt_host_pending_store as store
 from test_finalization_crash_atomicity import _request, _finalize
 from test_stage05_f01_execution_settlement_fence import _server, _submit, _pickup
 from latka_jazn.tools.chatgpt_host_bridge_helper import build_chatgpt_host_visible_reply_payload
-from test_stage05_f01_phase2_settlement_fence import _pending, _notify
+from test_stage05_f01_phase2_settlement_fence import _pending, _notify, _committed_job
 
 
 def test_delivered_outbox_is_monotonic_across_repeated_notifications(tmp_path: Path) -> None:
@@ -44,54 +43,47 @@ def test_delivered_outbox_is_monotonic_across_repeated_notifications(tmp_path: P
 def test_ack_reconciliation_requires_exact_durable_capture_and_job_metadata(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str,
 ) -> None:
-    server = object.__new__(daemon.JaznDaemonServer)
-    server.config = JaznConfig(root=tmp_path)
-    server._chat_jobs_lock = RLock()
-    job = daemon.DaemonChatJob(
-        request_id="r", user_text="", input_field="message", session_id="s",
-        no_carryover=False, client="chatgpt_daemon_bridge", status="completed",
-        user_text_sha256="b" * 64, host_turn_id="t", host_trace_id="x",
-        host_request_contract_hash="a" * 64, result={"ok": True},
-    )
-    record: dict[str, Any] = {
-        "binding": {"daemon_request_id": "r", "turn_id": "t", "trace_id": "x", "user_text_sha256": "b" * 64},
-        "request_contract_hash": "a" * 64, "daemon_finalization_notification_state": "pending",
-    }
-    if damage == "wrong_hash":
-        record["request_contract_hash"] = "c" * 64
-    elif damage == "wrong_request":
-        record["binding"]["daemon_request_id"] = "other"
-    elif damage == "wrong_user_hash":
-        record["binding"]["user_text_sha256"] = "c" * 64
-    elif damage == "already_delivered":
-        record["daemon_finalization_notification_state"] = "delivered"
-    elif damage == "historical_tombstone":
-        job.status = "recovered_after_restart"
-        job.recovery_disposition = "completed_request_result_unavailable"
-    calls: list[str] = []
+    with _committed_job(
+        tmp_path, monkeypatch, historical=damage == "historical_tombstone",
+    ) as (server, job):
+        assert job.host_turn_id is not None
+        record = store.read_committed_host_request(tmp_path, turn_id=job.host_turn_id)
+        # Keep the focused outbox-state cases; do not replace owner evidence.
+        record["daemon_finalization_notification_state"] = "pending"
+        if damage == "wrong_hash":
+            record["request_contract_hash"] = "c" * 64
+        elif damage == "wrong_request":
+            record["binding"]["daemon_request_id"] = "other"
+        elif damage == "wrong_user_hash":
+            record["binding"]["user_text_sha256"] = "c" * 64
+        elif damage == "already_delivered":
+            record["daemon_finalization_notification_state"] = "delivered"
+        calls: list[str] = []
 
-    def persist(**_k: Any) -> bool:
-        calls.append("persist")
-        return damage != "write_failed"
+        def persist(**_k: Any) -> bool:
+            calls.append("persist")
+            return damage != "write_failed"
 
-    def mark(*_a: Any, **_k: Any) -> dict[str, Any]:
-        calls.append("mark")
-        return {"daemon_finalization_notification_state": "delivered"}
+        def mark(*_a: Any, **_k: Any) -> dict[str, Any]:
+            calls.append("mark")
+            return {"daemon_finalization_notification_state": "delivered"}
 
-    monkeypatch.setattr(store, "read_committed_host_request", lambda *_a, **_k: record)
-    monkeypatch.setattr(store, "mark_daemon_finalization_notification", mark)
-    monkeypatch.setattr(server, "_persist_chat_jobs_locked", persist)
-    result = server._reconcile_committed_notification_locked(job)
-    if damage in {"none", "historical_tombstone"}:
-        assert result is True
-        assert calls == ["persist", "mark"]
-    elif damage == "already_delivered":
-        assert result is True
-        assert not calls
-    else:
-        assert result is False
-        assert calls == (["persist"] if damage == "write_failed" else [])
-    assert job.result == {"ok": True}
+        monkeypatch.setattr(store, "read_committed_host_request", lambda *_a, **_k: record)
+        monkeypatch.setattr(store, "mark_daemon_finalization_notification", mark)
+        monkeypatch.setattr(server, "_persist_chat_jobs_locked", persist)
+        before_result = job.result
+        with server._chat_jobs_lock:
+            result = server._reconcile_committed_notification_locked(job)
+        if damage in {"none", "historical_tombstone"}:
+            assert result is True
+            assert calls == ["persist", "mark"]
+        elif damage == "already_delivered":
+            assert result is True
+            assert not calls
+        else:
+            assert result is False
+            assert calls == (["persist"] if damage == "write_failed" else [])
+        assert job.result == before_result
 
 
 @pytest.mark.parametrize("fault", ["before_replace", "after_replace"])

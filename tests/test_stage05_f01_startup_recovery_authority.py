@@ -255,3 +255,48 @@ def test_canonical_daemon_lifetime_owner_blocks_before_runtime_init(
         with runtime_sqlite_write_guard(lock_path, timeout_ms=1000):
             result = pool.submit(daemon.run_daemon, JaznConfig(root=tmp_path, memory_mode="off"), port=0)
             assert result.result(timeout=15) == 4
+
+def test_startup_reconciliation_releases_ledger_before_host_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from test_stage05_f01_phase2_settlement_fence import _pending
+    from latka_jazn.version import PACKAGE_VERSION_FULL
+    import sqlite3
+
+    first = _server(tmp_path, monkeypatch)
+    second: daemon.JaznDaemonServer | None = None
+    try:
+        job = _pending(first, monkeypatch, runtime_version=PACKAGE_VERSION_FULL)
+        original = daemon.JaznDaemonServer._reconcile_host_finalization_job_locked
+        observed: list[str] = []
+
+        def acquire(path: Path) -> None:
+            with runtime_sqlite_write_guard(path, timeout_ms=300):
+                pass
+
+        def reconcile(server: daemon.JaznDaemonServer, recovered: daemon.DaemonChatJob) -> bool:
+            assert server._chat_authority_claimed
+            assert recovered.request_id == job.request_id
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                # Independent thread cannot inherit reentrant guard depth.
+                pool.submit(acquire, server._chat_state_path).result(timeout=5)
+                with pytest.raises(sqlite3.OperationalError, match="timeout"):
+                    pool.submit(acquire, server._phase2_owner_fence_path()).result(timeout=5)
+            observed.append(recovered.request_id)
+            return original(server, recovered)
+
+        monkeypatch.setattr(daemon.JaznDaemonServer, "_reconcile_host_finalization_job_locked", reconcile)
+        second = _server(tmp_path, monkeypatch)
+        assert observed == [job.request_id]
+        assert second._chat_authority_claimed
+        assert not second._chat_execution_recovery_required
+        assert second._chat_queue.empty()
+        assert json.loads(second._chat_state_path.read_text(encoding="utf-8"))[
+            "execution_daemon_instance_id"
+        ] == second.daemon_instance_id
+    finally:
+        if second is not None:
+            second.close_sessions()
+            second.server_close()
+        first.close_sessions()
+        first.server_close()
