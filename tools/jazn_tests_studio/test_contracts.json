@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.59",
-  "active_definition_count": 3934,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.60",
+  "active_definition_count": 3939,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72358,6 +72358,122 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 83
+    },
+    "tests/test_stage05_f01_generation_repair_boundary.py::test_terminal_persistence_preserves_durable_generation_without_running_rows": {
+      "path": "tests/test_stage05_f01_generation_repair_boundary.py",
+      "name": "test_terminal_persistence_preserves_durable_generation_without_running_rows",
+      "purpose": "Terminal persistence preserves durable generation without running rows",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_controller"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 23
+    },
+    "tests/test_stage05_f01_generation_repair_boundary.py::test_historical_repair_requires_no_running_authority": {
+      "path": "tests/test_stage05_f01_generation_repair_boundary.py",
+      "name": "test_historical_repair_requires_no_running_authority",
+      "purpose": "Historical repair requires no running authority",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_controller"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 55
+    },
+    "tests/test_stage05_f01_generation_repair_boundary.py::test_historical_repair_denies_unverified_owner_or_lineage": {
+      "path": "tests/test_stage05_f01_generation_repair_boundary.py",
+      "name": "test_historical_repair_denies_unverified_owner_or_lineage",
+      "purpose": "Historical repair denies unverified owner or lineage",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_controller"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 73
+    },
+    "tests/test_stage05_f01_generation_repair_boundary.py::test_phase2_old_owner_denied_before_host_store": {
+      "path": "tests/test_stage05_f01_generation_repair_boundary.py",
+      "name": "test_phase2_old_owner_denied_before_host_store",
+      "purpose": "Phase2 old owner denied before host store",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_controller"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 102
+    },
+    "tests/test_stage05_f01_generation_repair_boundary.py::test_memory_sync_recovery_cannot_be_bypassed_by_force": {
+      "path": "tests/test_stage05_f01_generation_repair_boundary.py",
+      "name": "test_memory_sync_recovery_cannot_be_bypassed_by_force",
+      "purpose": "Memory sync recovery cannot be bypassed by force",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_controller"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 128
     },
     "tests/test_stage05_f01_idempotency_identity_binding.py::test_durable_claim_conflicts_on_any_immutable_binding": {
       "path": "tests/test_stage05_f01_idempotency_identity_binding.py",
