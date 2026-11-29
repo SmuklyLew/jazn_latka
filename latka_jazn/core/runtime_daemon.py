@@ -829,6 +829,7 @@ class DaemonChatJob:
     watchdog_terminalized: bool = False
     execution_settlement_pending: bool = False
     host_settlement_unverified: bool = False
+    host_ack_recovered: bool = False
     phase_result_ready_at_utc: str | None = None
     host_turn_id: str | None = None
     host_trace_id: str | None = None
@@ -970,6 +971,14 @@ class DaemonChatJob:
             )
         elif include_result and self.result is not None:
             payload["result"] = self.result
+        if self.host_ack_recovered:
+            # A repaired historical receipt never clears the instance-wide
+            # recovery latch or promises that another turn may execute.
+            payload.update(
+                host_ack_recovered=True, recovery_required=True,
+                next_turn_acceptance_state="recovery_required",
+                must_not_replay=True, must_not_claim_runtime_voice=True,
+            )
         return payload
 
 
@@ -3573,6 +3582,93 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 reason=reason, terminal=terminal,
             )
 
+    def _repair_uncertain_accepted_ack_locked(self, job: DaemonChatJob) -> bool:
+        """Repair one proven accepted receipt, never republish the live cache.
+
+        The caller holds the job lock. Preserve the instance recovery latch
+        even after success: unrelated execution/revocation remains uncertain.
+        """
+        from latka_jazn.core.chatgpt_host_pending_store import (
+            HostRequestStoreError, read_committed_host_request,
+        )
+
+        if (not getattr(self, "_chat_authority_claimed", False)
+                or not (job.host_settlement_unverified or job.host_ack_recovered)
+                or job.execution_settlement_pending or job.status != "completed"):
+            return False
+        turn_id = str(job.host_turn_id or "")
+        trace_id = str(job.host_trace_id or "")
+        digest = str(job.host_request_contract_hash or "")
+        user_hash = str(job.user_text_sha256 or "")
+        if (not turn_id or not trace_id or not job.request_fingerprint
+                or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                or re.fullmatch(r"[0-9a-f]{64}", user_hash) is None
+                or not _parse_iso_utc(job.completed_at_utc)
+                or job.execution_daemon_instance_id != self.daemon_instance_id):
+            return False
+        try:
+            with runtime_sqlite_write_guard(
+                self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+            ):
+                rows = self._read_chat_admission_ledger_locked()
+                payload = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
+                witness = self._read_chat_admission_witness_locked()
+                if (rows is None or not isinstance(payload, dict)
+                        or payload.get("jobs") != rows
+                        or payload.get("persistence_contract") != "daemon_chat_recovery_metadata/v2"
+                        or payload.get("admission_identity_witness_required") is not True
+                        or payload.get("execution_daemon_instance_id") != self.daemon_instance_id
+                        or witness != self._chat_admission_identity_witness(rows)):
+                    return False
+                row = next((item for item in rows if item["request_id"] == job.request_id), None)
+                if (row is None or row.get("status") not in {"awaiting_host_finalization", "completed"}
+                        or row.get("request_fingerprint") != job.request_fingerprint
+                        or row.get("admission_owner_sha256") != job.admission_owner_sha256
+                        or row.get("user_text_sha256") != user_hash
+                        or row.get("session_id") != job.session_id
+                        or row.get("execution_daemon_instance_id") != self.daemon_instance_id
+                        or row.get("host_turn_id") != turn_id
+                        or row.get("host_trace_id") != trace_id
+                        or row.get("host_request_contract_hash") != digest):
+                    return False
+                # This canonical reader verifies consumed state, capture hash
+                # and MessageEnvelope. A caller's "accepted" is not evidence.
+                record = read_committed_host_request(self.config.root, turn_id=turn_id)
+                binding = record.get("binding")
+                accepted_at = record.get("consumed_at_utc")
+                if (not isinstance(binding, dict)
+                        or record.get("request_contract_hash") != digest
+                        or binding.get("daemon_request_id") != job.request_id
+                        or binding.get("daemon_instance_id") != self.daemon_instance_id
+                        or binding.get("turn_id") != turn_id
+                        or binding.get("trace_id") != trace_id
+                        or binding.get("user_text_sha256") != user_hash
+                        or not isinstance(accepted_at, str) or not _parse_iso_utc(accepted_at)):
+                    return False
+                # The identity witness covers immutable IDs, fingerprints and
+                # owners; none changes. Preserve all other durable rows and
+                # the active generation, even if the live cache disagrees.
+                row.update(
+                    status="completed", error=None, result_error_code=None,
+                    recovery_disposition="completed_request_result_unavailable",
+                    completed_at_utc=job.completed_at_utc,
+                    accepted_finalization_at_utc=accepted_at,
+                    host_finalization_reason=self._terminal_metadata_code(
+                        job.host_finalization_reason,
+                    ) or "host_visible_reply_finalized",
+                    host_finalization_attempt_count=job.host_finalization_attempt_count,
+                    last_host_attempt_at_utc=job.last_host_attempt_at_utc,
+                )
+                payload["jobs"] = rows
+                write_json_atomic(self._chat_state_path, payload, durable=True)
+            job.accepted_finalization_at_utc = accepted_at
+            job.host_settlement_unverified = False
+            job.host_ack_recovered = True
+            return True
+        except (HostRequestStoreError, OSError, RuntimeError, ValueError, TypeError,
+                sqlite3.Error, RecursionError):
+            return False
+
     def note_host_finalization(
         self,
         *,
@@ -3588,7 +3684,13 @@ class JaznDaemonServer(ThreadingHTTPServer):
             job = self.chat_jobs.get(str(request_id))
             if job is None:
                 return None, {"ok": False, "error_code": "chat_job_not_found", "request_id": request_id}
-            if self._chat_execution_recovery_required:
+            if getattr(self, "_chat_execution_recovery_required", True):
+                if (str(outcome or "").strip().lower() == "accepted"
+                        and str(turn_id or "") == job.host_turn_id
+                        and str(trace_id or "") == job.host_trace_id
+                        and str(request_contract_hash or "").strip().lower() == job.host_request_contract_hash
+                        and self._repair_uncertain_accepted_ack_locked(job)):
+                    return job, None
                 return job, {
                     "ok": False, "error_code": "host_finalization_job_persist_failed",
                     "request_id": request_id, "recovery_required": True,
@@ -3677,7 +3779,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                              "request_id": request_id, "recovery_required": True,
                              "must_not_replay": True}
             self._advance_host_finalization_waiters_locked(source="host_finalization_notification")
-            if self._chat_execution_recovery_required:
+            if getattr(self, "_chat_execution_recovery_required", True):
                 return job, {"ok": False, "error_code": "host_finalization_job_persist_failed",
                              "request_id": request_id, "recovery_required": True,
                              "must_not_replay": True}

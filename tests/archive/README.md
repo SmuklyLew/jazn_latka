@@ -73,3 +73,5 @@ Additional append-only provenance:
 | `tests/test_dependency_studio.py` from `1c34472cd743c5249c7434e407ed792e513c416d` before fixing minimal preflight fixture and expanding entrypoint/scope matrix (original assertions retained) | `test_dependency_studio_v16_3_25_5_116_0_34_94_6_127_30_10_27.py` | `fabea7a012c29116bf2446e1533a9c516360c412` |
 
 | `tests/test_dependency_studio.py` from `3724a8386e339d1ce2f45dfcaeffd254f9a4a5d3` before forced non-UTF-8 child stdio and strict diagnostic decoding (original exit/error/no-traceback assertions retained) | `test_dependency_studio_v16_3_25_5_116_0_34_94_6_127_30_10_30.py` | `18173b70f0ec842c3ba2149b96c199cc2cb49187` |
+
+| `tests/test_stage05_durable_ack_recovery.py` from `67e6baef18d4f493fa7adc97a06bf8340a7135d2` before binding ACK retry to a real ledger and verified capture (original retry/counter assertions retained) | `test_stage05_durable_ack_recovery_v16_3_25_5_116_0_34_94_6_127_30_10_55.py` | `edbc5ceae7f09f5ec4f50a393228965f64a6dbd7` |

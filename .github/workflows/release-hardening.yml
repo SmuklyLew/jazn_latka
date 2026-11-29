@@ -496,6 +496,7 @@ jobs:
           tests/test_stage05_f01_sqlite_store_boundaries.py
           tests/test_stage05_f01_startup_recovery_authority.py
           tests/test_stage05_f01_phase2_settlement_fence.py
+          tests/test_stage05_durable_ack_recovery.py
           tests/test_stage05_f01_windows_coverage.py
           tests/test_stage05_f02_diagnostic_authority_binding.py
           tests/test_stage05_f02_local_model_failure.py

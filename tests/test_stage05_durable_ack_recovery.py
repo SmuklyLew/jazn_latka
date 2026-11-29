@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import json
 from pathlib import Path
 from threading import RLock
 from typing import Any
@@ -12,6 +13,8 @@ from latka_jazn.config import JaznConfig
 from latka_jazn.core import runtime_daemon as daemon
 from latka_jazn.core import chatgpt_host_pending_store as store
 from test_finalization_crash_atomicity import _request, _finalize
+from test_stage05_f01_execution_settlement_fence import _server, _submit
+from test_stage05_f01_phase2_settlement_fence import _pending, _notify
 
 
 def test_delivered_outbox_is_monotonic_across_repeated_notifications(tmp_path: Path) -> None:
@@ -89,29 +92,76 @@ def test_ack_reconciliation_requires_exact_durable_capture_and_job_metadata(
     assert job.result == {"ok": True}
 
 
+@pytest.mark.parametrize("fault", ["before_replace", "after_replace"])
 def test_accepted_ack_reports_job_persistence_failure_and_retry_only_repairs_metadata(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str,
 ) -> None:
-    server = object.__new__(daemon.JaznDaemonServer)
-    server.config = JaznConfig(root=tmp_path)
-    server._chat_jobs_lock = RLock()
-    server.state = daemon.DaemonRuntimeState(root=str(tmp_path), host="127.0.0.1", port=8787)
-    job = daemon.DaemonChatJob(
-        request_id="r", user_text="synthetic", input_field="message", session_id="s",
-        no_carryover=False, client="chatgpt_daemon_bridge", status="awaiting_host_finalization",
-        host_turn_id="t", host_trace_id="x", host_request_contract_hash="a" * 64,
-    )
-    server.chat_jobs = {"r": job}
-    monkeypatch.setattr(server, "_advance_host_finalization_waiters_locked", lambda **_k: False)
-    outcomes = iter([False, True])
-    monkeypatch.setattr(server, "_persist_chat_jobs_locked", lambda **_k: next(outcomes))
-    kwargs = {"request_id": "r", "turn_id": "t", "trace_id": "x",
-              "request_contract_hash": "a" * 64, "outcome": "accepted",
-              "reason": "synthetic", "terminal": True}
-    first, error = server.note_host_finalization(**kwargs)
-    assert first is job and error is not None
-    assert error["error_code"] == "host_finalization_job_persist_failed"
-    count = server.state.chat_job_completed_count
-    retry, error = server.note_host_finalization(**kwargs)
-    assert retry is job and error is None
-    assert server.state.chat_job_completed_count == count == 1
+    with _server(tmp_path, monkeypatch) as server:
+        job = _pending(server, monkeypatch)
+        other, created, error = _submit(server, "unrelated")
+        assert other is not None and created and error is None
+        original_write = daemon.write_json_atomic
+        committed: dict[str, Any] = {
+            "binding": {"daemon_request_id": job.request_id,
+                        "daemon_instance_id": server.daemon_instance_id,
+                        "turn_id": job.host_turn_id, "trace_id": job.host_trace_id,
+                        "user_text_sha256": job.user_text_sha256},
+            "request_contract_hash": job.host_request_contract_hash,
+            "consumed_at_utc": daemon.utc_now_iso(),
+        }
+        monkeypatch.setattr(store, "read_committed_host_request", lambda *_a, **_k: committed)
+
+        def fail(path: Path, value: Any, *args: Any, **kwargs: Any) -> Any:
+            if path == server._chat_state_path:
+                if fault == "after_replace":
+                    original_write(path, value, *args, **kwargs)
+                raise OSError("synthetic ACK persistence failure")
+            return original_write(path, value, *args, **kwargs)
+
+        with monkeypatch.context() as injection:
+            injection.setattr(daemon, "write_json_atomic", fail)
+            first, error = _notify(server, job, "accepted")
+        assert first is job and error is not None
+        assert error["error_code"] == "host_finalization_job_persist_failed"
+        count = server.state.chat_job_completed_count
+        assert job.host_settlement_unverified
+        before = json.loads(server._chat_state_path.read_text(encoding="utf-8"))
+        witness = server._chat_ledger_guard_path.read_bytes()
+        # A conflicting identity must not permit recovery.
+        committed["binding"]["user_text_sha256"] = "0" * 64
+        _, error = _notify(server, job, "accepted")
+        assert error is not None
+        assert json.loads(server._chat_state_path.read_text(encoding="utf-8")) == before
+        committed["binding"]["user_text_sha256"] = job.user_text_sha256
+
+        # A successful ACK repair writes the durable row, not the live cache.
+        other.host_finalization_reason = "synthetic unpersisted mutation"
+        monkeypatch.setattr(server, "_persist_chat_jobs_locked",
+                            lambda **_k: pytest.fail("ACK retry published the entire live cache"))
+        monkeypatch.setattr(server, "_advance_host_finalization_waiters_locked",
+                            lambda **_k: pytest.fail("ACK retry released a successor"))
+        retry, error = _notify(server, job, "accepted")
+        assert retry is job and error is None
+        assert server.state.chat_job_completed_count == count == 1
+        after = json.loads(server._chat_state_path.read_text(encoding="utf-8"))
+        assert {k: v for k, v in after.items() if k != "jobs"} == {
+            k: v for k, v in before.items() if k != "jobs"
+        }
+        assert [r for r in after["jobs"] if r["request_id"] != job.request_id] == [
+            r for r in before["jobs"] if r["request_id"] != job.request_id
+        ]
+        repaired = next(r for r in after["jobs"] if r["request_id"] == job.request_id)
+        assert repaired["status"] == "completed"
+        assert repaired["accepted_finalization_at_utc"] == committed["consumed_at_utc"]
+        assert server._chat_ledger_guard_path.read_bytes() == witness
+        assert job.host_ack_recovered and not job.host_settlement_unverified
+        assert job.snapshot()["next_turn_acceptance_state"] == "recovery_required"
+        assert job.snapshot()["must_not_claim_runtime_voice"] is True
+        assert "final_visible_text" not in job.snapshot()["result"]
+        assert server._chat_execution_recovery_required
+        retry, error = _notify(server, job, "accepted")
+        assert retry is job and error is None
+        assert server.state.chat_job_completed_count == count
+        denied, created, error = _submit(server, "new")
+        assert denied is None and not created and error is not None
+        assert error["error_code"] == "daemon_chat_execution_recovery_required"
