@@ -3649,13 +3649,27 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     or job.host_turn_id != turn_id or job.host_trace_id != trace_id
                     or job.host_request_contract_hash != digest):
                 return deny("phase2_daemon_job_not_verified")
+            # An initialized, durably claimed owner is a prerequisite, not
+            # an optional optimization. Never fall back to a live-cache
+            # identity if the backing paths or claim are unavailable.
+            if (getattr(self, "_chat_authority_claimed", False) is not True
+                    or not isinstance(getattr(self, "_chat_state_path", None), Path)
+                    or not isinstance(getattr(self, "_chat_ledger_guard_path", None), Path)):
+                self._chat_execution_recovery_required = True
+                return deny("phase2_durable_owner_unverified", uncertain=True)
             try:
                 # Serialize the complete candidate commit + lifecycle ACK
                 # with cooperating first claim/recovery ownership transfer.
                 with runtime_sqlite_write_guard(
                     self._phase2_owner_fence_path(), timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
                 ):
-                    if not self._phase2_durable_owner_verified_locked(job):
+                    try:
+                        owner_verified = self._phase2_durable_owner_verified_locked(job)
+                    except (OSError, ValueError, TypeError, sqlite3.Error, RecursionError):
+                        # Missing, unreadable or malformed durable evidence
+                        # is not an invitation to reconstruct it from cache.
+                        owner_verified = False
+                    if not owner_verified:
                         self._chat_execution_recovery_required = True
                         return deny("phase2_durable_owner_unverified", uncertain=True)
                     lifecycle = host_request_lifecycle_state(self.config.root, turn_id=turn_id)

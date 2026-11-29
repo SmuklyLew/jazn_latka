@@ -1,9 +1,12 @@
 """Stage 05: daemon-owned public phase-2 authority, settlement and no replay."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
+import subprocess
+import sys
 import threading
-from typing import Any
+from typing import Any, Iterator
 
 import pytest
 
@@ -12,6 +15,34 @@ from latka_jazn.core import chat_command_contract as bridge
 from latka_jazn.core import chatgpt_host_pending_store as store
 from latka_jazn.core import runtime_daemon as daemon
 from latka_jazn.version import PACKAGE_VERSION_FULL
+from latka_jazn.tools.chatgpt_host_bridge_helper import build_chatgpt_host_visible_reply_payload
+from test_stage05_f01_execution_settlement_fence import _server
+from test_stage05_f01_phase2_settlement_fence import _pending
+from test_stage05_f01_daemon_execution_generation_fence import _wait_for
+
+
+@pytest.fixture
+def phase2_server(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[tuple[daemon.JaznDaemonServer, daemon.DaemonChatJob]]:
+    # Real constructor, admission, pickup, pending store, ledger and witness.
+    # Only the existing synthetic inference boundary is substituted.
+    with _server(tmp_path, monkeypatch) as server:
+        job = _pending(server, monkeypatch)
+        assert server._chat_authority_claimed is True
+        assert server._chat_state_path.is_file()
+        assert server._chat_ledger_guard_path.is_file()
+        yield server, job
+
+
+def _candidate_binding(
+    server: daemon.JaznDaemonServer, job: daemon.DaemonChatJob,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    candidate = {"turn_id": job.host_turn_id, "trace_id": job.host_trace_id,
+                 "host_request_contract_hash": job.host_request_contract_hash}
+    authority = {**candidate, "request_id": job.request_id,
+                 "daemon_instance_id": server.daemon_instance_id}
+    return authority, candidate
 
 
 @pytest.mark.parametrize("damage", [
@@ -19,30 +50,17 @@ from latka_jazn.version import PACKAGE_VERSION_FULL
     "wrong_trace", "wrong_hash", "claimed", "ack_failed",
 ])
 def test_daemon_serializes_public_phase2(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str,
+    phase2_server: tuple[daemon.JaznDaemonServer, daemon.DaemonChatJob],
+    monkeypatch: pytest.MonkeyPatch, damage: str,
 ) -> None:
-    server = object.__new__(daemon.JaznDaemonServer)
-    server.config = JaznConfig(root=tmp_path)
-    server.daemon_instance_id = "instance"
-    server.state = daemon.DaemonRuntimeState(root=str(tmp_path), host="127.0.0.1", port=8787)
-    server._chat_jobs_lock = threading.RLock()
-    server.shutdown_requested = threading.Event()
-    digest = "a" * 64
-    job = daemon.DaemonChatJob(
-        request_id="r", user_text="synthetic", input_field="message",
-        session_id="s", no_carryover=False, client="chatgpt_daemon_bridge",
-        status="awaiting_host_finalization", result={"ok": True},
-        phase_result_ready_at_utc="2026-11-25T16:00:00+00:00",
-        host_turn_id="t", host_trace_id="x", host_request_contract_hash=digest,
-    )
-    server.chat_jobs = {"r": job}
-    binding = {"daemon_request_id": "r", "daemon_instance_id": "instance",
-               "turn_id": "t", "trace_id": "x", "runtime_version": PACKAGE_VERSION_FULL}
+    server, job = phase2_server
+    digest = job.host_request_contract_hash
+    binding = {"daemon_request_id": job.request_id, "daemon_instance_id": server.daemon_instance_id,
+               "turn_id": job.host_turn_id, "trace_id": job.host_trace_id,
+               "runtime_version": PACKAGE_VERSION_FULL}
     lifecycle: dict[str, Any] = {"found": True, "state": "pending",
                                 "binding": binding, "request_contract_hash": digest}
-    authority = {"request_id": "r", "daemon_instance_id": "instance",
-                 "turn_id": "t", "trace_id": "x", "host_request_contract_hash": digest}
-    candidate = {"turn_id": "t", "trace_id": "x", "host_request_contract_hash": digest}
+    authority, candidate = _candidate_binding(server, job)
     if damage == "shutdown":
         server.shutdown_requested.set()
     elif damage == "wrong_instance":
@@ -141,3 +159,203 @@ def test_instance_is_part_of_phase1_contract_hash() -> None:
     first = {"daemon_request_id": "r", "daemon_instance_id": "first", "turn_id": "t"}
     second = {**first, "daemon_instance_id": "second"}
     assert store.calculate_host_request_contract_hash(first) != store.calculate_host_request_contract_hash(second)
+
+@pytest.mark.parametrize("damage", [
+    "unclaimed", "missing_path", "missing_ledger", "unreadable_ledger",
+    "invalid_ledger", "missing_witness", "invalid_witness", "wrong_lineage",
+])
+def test_phase2_missing_durable_authority_fails_closed(
+    phase2_server: tuple[daemon.JaznDaemonServer, daemon.DaemonChatJob],
+    monkeypatch: pytest.MonkeyPatch, damage: str,
+) -> None:
+    server, job = phase2_server
+    ledger, witness = server._chat_state_path, server._chat_ledger_guard_path
+    authority, candidate = _candidate_binding(server, job)
+
+    def contents(path: Path) -> bytes | None:
+        return path.read_bytes() if path.is_file() else None
+
+    with monkeypatch.context() as injection:
+        if damage == "unclaimed":
+            injection.setattr(server, "_chat_authority_claimed", False)
+        elif damage == "missing_path":
+            injection.delattr(server, "_chat_state_path")
+        elif damage == "missing_ledger":
+            ledger.unlink()
+        elif damage == "invalid_ledger":
+            ledger.write_text("{", encoding="utf-8")
+        elif damage == "missing_witness":
+            witness.unlink()
+        elif damage == "invalid_witness":
+            witness.write_text("{}", encoding="utf-8")
+        elif damage == "wrong_lineage":
+            payload = json.loads(ledger.read_text(encoding="utf-8"))
+            row = next(item for item in payload["jobs"] if item["request_id"] == job.request_id)
+            row["host_trace_id"] = "different-trace"
+            daemon.write_json_atomic(ledger, payload, durable=True)
+        elif damage == "unreadable_ledger":
+            original = Path.read_text
+
+            def read(path: Path, *args: Any, **kwargs: Any) -> str:
+                if path == ledger:
+                    raise PermissionError("synthetic read denial")
+                return original(path, *args, **kwargs)
+
+            injection.setattr(Path, "read_text", read)
+        before = (contents(ledger), contents(witness))
+        injection.setattr(store, "host_request_lifecycle_state",
+                          lambda *_a, **_k: pytest.fail("unverified owner entered host store"))
+        injection.setattr(bridge, "persist_chatgpt_host_visible_reply",
+                          lambda **_k: pytest.fail("unverified owner finalized"))
+        outcome = server.finalize_public_host_candidate(
+            authority=authority, candidate=candidate, chat_bridge_meta={}, contract={},
+            host_action_evidence=[],
+        )["result"]
+        assert outcome["ok"] is False
+        assert outcome["accepted"] is False
+        assert outcome["error_code"] == "phase2_durable_owner_unverified"
+        assert outcome["recovery_required"] is True
+        assert outcome["must_not_replay"] is True
+        assert outcome["must_not_claim_runtime_voice"] is True
+        assert "final_visible_text" not in outcome
+        assert server._chat_execution_recovery_required
+        assert (contents(ledger), contents(witness)) == before
+
+
+# Fresh interpreter on both Linux and Windows; no inherited in-process RLock.
+# Probe the actual OS sidecar fence at two phase-2 boundaries, then construct
+# a real successor using the canonical startup recovery after release.
+_OWNER_PROBE = """
+import json
+import sqlite3
+import sys
+import time
+from pathlib import Path
+from latka_jazn.config import JaznConfig
+from latka_jazn.core.runtime_daemon import JaznDaemonServer, JaznDaemonHandler
+from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
+
+root, mode = Path(sys.argv[1]), sys.argv[2]
+ledger = root / "workspace_runtime" / "daemon_chat_jobs.json"
+fence = ledger.with_name("daemon_chat_jobs.phase2-owner")
+
+def wait(name):
+    deadline = time.monotonic() + 30
+    while not (root / name).exists():
+        if time.monotonic() > deadline:
+            raise TimeoutError(name)
+        time.sleep(0.01)
+
+(root / "owner-probe-ready").touch()
+if mode == "during":
+    for stage in ("commit", "ack"):
+        wait("probe-" + stage)
+        try:
+            with runtime_sqlite_write_guard(fence, timeout_ms=200):
+                raise AssertionError("owner fence was not held during " + stage)
+        except sqlite3.OperationalError as exc:
+            if "timeout" not in str(exc).lower():
+                raise
+            (root / ("blocked-" + stage)).touch()
+    wait("owner-probe-release")
+
+server = JaznDaemonServer(
+    ("127.0.0.1", 0), JaznDaemonHandler,
+    config=JaznConfig(root=root, memory_mode="off"),
+    marker_path=root / "workspace_runtime" / "JAZN_ACTIVE_RUNTIME.json",
+    hard_worker_process_isolation=False,
+)
+try:
+    payload = json.loads(ledger.read_text(encoding="utf-8"))
+    assert server._chat_authority_claimed
+    assert payload["execution_daemon_instance_id"] == server.daemon_instance_id
+    assert server._chat_queue.empty()
+    (root / "replacement-owner.json").write_text(
+        json.dumps({"instance": server.daemon_instance_id, "jobs": payload["jobs"]}),
+        encoding="utf-8",
+    )
+finally:
+    server.close_sessions()
+    server.server_close()
+"""
+
+
+@pytest.mark.parametrize("takeover", ["before", "during"])
+def test_spawned_phase2_owner_transfer_is_serialized(
+    phase2_server: tuple[daemon.JaznDaemonServer, daemon.DaemonChatJob],
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, takeover: str,
+) -> None:
+    server, job = phase2_server
+    authority, _ = _candidate_binding(server, job)
+    assert job.result is not None and job.host_turn_id is not None
+    candidate, missing = build_chatgpt_host_visible_reply_payload(
+        job.result, final_text="Rozumiem Twoją wiadomość.",
+    )
+    assert candidate is not None and not missing
+    child = subprocess.Popen([sys.executable, "-X", "utf8", "-c",
+                              _OWNER_PROBE, str(tmp_path), takeover])
+    try:
+        _wait_for(tmp_path / "owner-probe-ready")
+        if takeover == "before":
+            assert child.wait(timeout=40) == 0
+            before = server._chat_state_path.read_bytes()
+            monkeypatch.setattr(store, "host_request_lifecycle_state",
+                                lambda *_a, **_k: pytest.fail("superseded owner entered host store"))
+        else:
+            original_persist = bridge.persist_chatgpt_host_visible_reply
+            original_ack = server.note_public_host_finalization
+
+            def persist(**kwargs: Any) -> Any:
+                (tmp_path / "probe-commit").touch()
+                _wait_for(tmp_path / "blocked-commit")
+                return original_persist(**kwargs)
+
+            def ack(**kwargs: Any) -> Any:
+                (tmp_path / "probe-ack").touch()
+                _wait_for(tmp_path / "blocked-ack")
+                return original_ack(**kwargs)
+
+            monkeypatch.setattr(bridge, "persist_chatgpt_host_visible_reply", persist)
+            monkeypatch.setattr(server, "note_public_host_finalization", ack)
+        result = server.finalize_public_host_candidate(
+            authority=authority, candidate=candidate, chat_bridge_meta={}, contract={},
+            host_action_evidence=[],
+        )["result"]
+        if takeover == "before":
+            assert result["accepted"] is False
+            assert result["error_code"] == "phase2_durable_owner_unverified"
+            assert result["must_not_replay"] is True
+            assert "final_visible_text" not in result
+            assert server._chat_state_path.read_bytes() == before
+            assert not list(tmp_path.rglob("consumed/*.json"))
+        else:
+            assert result["accepted"] is True, result
+            assert result["host_finalization_lifecycle_complete"] is True
+            assert (tmp_path / "blocked-commit").is_file()
+            assert (tmp_path / "blocked-ack").is_file()
+            assert child.poll() is None
+            record = store.read_committed_host_request(tmp_path, turn_id=job.host_turn_id)
+            assert record["binding"]["daemon_request_id"] == job.request_id
+            assert record["binding"]["daemon_instance_id"] == server.daemon_instance_id
+            assert len(list(tmp_path.rglob("consumed/*.json"))) == 1
+            (tmp_path / "owner-probe-release").touch()
+            assert child.wait(timeout=40) == 0
+        replacement = json.loads((tmp_path / "replacement-owner.json").read_text(encoding="utf-8"))
+        assert replacement["instance"] != server.daemon_instance_id
+        ledger = json.loads(server._chat_state_path.read_text(encoding="utf-8"))
+        assert ledger["execution_daemon_instance_id"] == replacement["instance"]
+        assert len([r for r in ledger["jobs"] if r["request_id"] == job.request_id]) == 1
+        if takeover == "during":
+            row = next(r for r in ledger["jobs"] if r["request_id"] == job.request_id)
+            assert row["status"] in {"completed", "recovered_after_restart"}
+            assert len(list(tmp_path.rglob("consumed/*.json"))) == 1
+            replay = server.finalize_public_host_candidate(
+                authority=authority, candidate=candidate, chat_bridge_meta={}, contract={},
+                host_action_evidence=[],
+            )["result"]
+            assert replay["accepted"] is False and replay["must_not_replay"] is True
+    finally:
+        if child.poll() is None:
+            (tmp_path / "owner-probe-release").touch()
+            child.terminate()
+            child.wait(timeout=15)

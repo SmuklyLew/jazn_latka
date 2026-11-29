@@ -81,3 +81,6 @@ Additional append-only provenance:
 | `tests/test_stage05_f01_execution_settlement_fence.py` from `94902dd201ab51fbb9cdb2ee982e68b210593370` before targeted revocation fault matrix (all original tests retained) | `test_stage05_f01_execution_settlement_fence_v16_3_25_5_116_0_34_94_6_127_30_10_57.py` | `68870d1e516c868da1e2f9cff8e2e6e86359a094` |
 
 | `tests/test_stage05_f01_execution_settlement_fence.py` from `4374be2089631a6f44995ed41cc1c55618b0e307` before terminal revocation repair and spawned IPC/disk matrix (all original tests retained) | `test_stage05_f01_execution_settlement_fence_v16_3_25_5_116_0_34_94_6_127_30_10_58.py` | `8b5974c47a32f5d72c7c0d34cb3a33274177a0e7` |
+
+| `tests/test_stage05_daemon_owned_finalization.py` from `8a98a471669398fba6fcadb08689eb4a547fea57` before real daemon fixture and cross-process owner transfer (all original scenario assertions retained) | `test_stage05_daemon_owned_finalization_v16_3_25_5_116_0_34_94_6_127_30_10_60.py` | `21ab8b49e90a898a428ad0ccc623266df3b6757f` |
+| `tests/test_stage05_f01_windows_coverage.py` from `8a98a471669398fba6fcadb08689eb4a547fea57` before legacy Stage 05 coverage classification (original test unchanged) | `test_stage05_f01_windows_coverage_v16_3_25_5_116_0_34_94_6_127_30_10_60.py` | `c5d1f06d703849ed3d32631fff0b67245d222a2e` |

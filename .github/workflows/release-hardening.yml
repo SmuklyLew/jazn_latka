@@ -498,6 +498,29 @@ jobs:
           tests/test_stage05_f01_startup_recovery_authority.py
           tests/test_stage05_f01_phase2_settlement_fence.py
           tests/test_stage05_durable_ack_recovery.py
+          tests/test_stage05_all_projection_recovery.py
+          tests/test_stage05_audit_projection.py
+          tests/test_stage05_cli_runtime_first.py
+          tests/test_stage05_conflicting_executor_evidence.py
+          tests/test_stage05_context_rejection_diagnostics.py
+          tests/test_stage05_conversation_projection_crash.py
+          tests/test_stage05_daemon_owned_finalization.py
+          tests/test_stage05_executor_settlement.py
+          tests/test_stage05_jsonl_authority.py
+          tests/test_stage05_llm_route_independence.py
+          tests/test_stage05_modern_executor_authority.py
+          tests/test_stage05_ollama_runtime_first.py
+          tests/test_stage05_owning_daemon_projection_recovery.py
+          tests/test_stage05_pinned_daemon_admission.py
+          tests/test_stage05_public_cli_phase1_authority.py
+          tests/test_stage05_public_daemon_ack_authority.py
+          tests/test_stage05_public_phase1_recovery.py
+          tests/test_stage05_public_phase2_authority.py
+          tests/test_stage05_runtime_identity_authority.py
+          tests/test_stage05_studio_instance_checkpoint.py
+          tests/test_stage05_studio_live_authority.py
+          tests/test_stage05_studio_presubmit_hash.py
+          tests/test_stage05_terminal_failure_recheck_concurrency.py
           tests/test_stage05_f01_windows_coverage.py
           tests/test_stage05_f02_diagnostic_authority_binding.py
           tests/test_stage05_f02_local_model_failure.py
@@ -538,7 +561,8 @@ jobs:
             tests/test_jss_unified_monitor_bridge.py `
             tests/test_jazn_monitor_ps_status.py `
             tests/test_jazn_monitor_observability_qt.py `
-            tests/test_jazn_monitor_tray.py
+            tests/test_jazn_monitor_tray.py `
+            tests/test_stage05_studio_terminal_failure_async_qt.py
           if ($LASTEXITCODE -ne 0) { throw "Windows JSS Ollama regressions failed" }
 
       # Separate Tcl interpreters and event queues by *process*, not only by
