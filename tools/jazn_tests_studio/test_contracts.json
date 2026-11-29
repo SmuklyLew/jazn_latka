@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.57",
-  "active_definition_count": 3930,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.58",
+  "active_definition_count": 3931,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72102,11 +72102,35 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
-        "latka_jazn.core"
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 51
+      "line": 52
+    },
+    "tests/test_stage05_f01_execution_settlement_fence.py::test_latched_execution_revocation_preserves_other_durable_rows": {
+      "path": "tests/test_stage05_f01_execution_settlement_fence.py",
+      "name": "test_latched_execution_revocation_preserves_other_durable_rows",
+      "purpose": "Latched execution revocation preserves other durable rows",
+      "expected": "Pytest completes this contract cleanly and all 17 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 17,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 147
     },
     "tests/test_stage05_f01_executor_pickup_authority.py::test_failed_durable_pickup_never_enters_session_and_never_replays": {
       "path": "tests/test_stage05_f01_executor_pickup_authority.py",
