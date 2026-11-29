@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.54",
-  "active_definition_count": 3924,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.55",
+  "active_definition_count": 3929,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72635,6 +72635,76 @@
       "description_source": "source_identity",
       "line": 217
     },
+    "tests/test_stage05_f01_phase2_settlement_fence.py::test_all_phase2_notifications_require_verified_ledger": {
+      "path": "tests/test_stage05_f01_phase2_settlement_fence.py",
+      "name": "test_all_phase2_notifications_require_verified_ledger",
+      "purpose": "All phase2 notifications require verified ledger",
+      "expected": "Pytest completes this contract cleanly and all 18 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 18,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 45
+    },
+    "tests/test_stage05_f01_phase2_settlement_fence.py::test_invalid_notification_does_not_change_attempt_state": {
+      "path": "tests/test_stage05_f01_phase2_settlement_fence.py",
+      "name": "test_invalid_notification_does_not_change_attempt_state",
+      "purpose": "Invalid notification does not change attempt state",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 92
+    },
+    "tests/test_stage05_f01_phase2_settlement_fence.py::test_failed_predecessor_ack_does_not_release_waiting_successor": {
+      "path": "tests/test_stage05_f01_phase2_settlement_fence.py",
+      "name": "test_failed_predecessor_ack_does_not_release_waiting_successor",
+      "purpose": "Failed predecessor ack does not release waiting successor",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 108
+    },
+    "tests/test_stage05_f01_phase2_settlement_fence.py::test_phase2_cannot_enter_store_while_recovery_is_required": {
+      "path": "tests/test_stage05_f01_phase2_settlement_fence.py",
+      "name": "test_phase2_cannot_enter_store_while_recovery_is_required",
+      "purpose": "Phase2 cannot enter store while recovery is required",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 136
+    },
     "tests/test_stage05_f01_private_context_boundary.py::test_private_context_policy_never_claims_or_rewrites_data": {
       "path": "tests/test_stage05_f01_private_context_boundary.py",
       "name": "test_private_context_policy_never_claims_or_rewrites_data",
@@ -74289,6 +74359,23 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 40
+    },
+    "tests/test_stage05_f01_windows_coverage.py::test_all_active_f01_modules_are_in_windows_release_gate": {
+      "path": "tests/test_stage05_f01_windows_coverage.py",
+      "name": "test_all_active_f01_modules_are_in_windows_release_gate",
+      "purpose": "All active f01 modules are in windows release gate",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "windows"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 5
     },
     "tests/test_stage05_f01_windows_workspace_alias.py::test_dos_comparison_only_normalizes_the_drive_alias": {
       "path": "tests/test_stage05_f01_windows_workspace_alias.py",
