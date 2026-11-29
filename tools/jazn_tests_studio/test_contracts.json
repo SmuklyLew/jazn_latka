@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.52",
-  "active_definition_count": 3912,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.53",
+  "active_definition_count": 3916,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72137,6 +72137,94 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 157
+    },
+    "tests/test_stage05_f01_fence_failure_cleanup.py::test_failed_fence_does_not_strand_process_lock": {
+      "path": "tests/test_stage05_f01_fence_failure_cleanup.py",
+      "name": "test_failed_fence_does_not_strand_process_lock",
+      "purpose": "Failed fence does not strand process lock",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "OSError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.db"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 26
+    },
+    "tests/test_stage05_f01_fence_failure_cleanup.py::test_failed_sidecar_initialization_closes_handle": {
+      "path": "tests/test_stage05_f01_fence_failure_cleanup.py",
+      "name": "test_failed_sidecar_initialization_closes_handle",
+      "purpose": "Failed sidecar initialization closes handle",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "OSError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.db"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 55
+    },
+    "tests/test_stage05_f01_fence_failure_cleanup.py::test_lock_timeout_closes_handle": {
+      "path": "tests/test_stage05_f01_fence_failure_cleanup.py",
+      "name": "test_lock_timeout_closes_handle",
+      "purpose": "Lock timeout closes handle",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "OperationalError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.db"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 68
+    },
+    "tests/test_stage05_f01_fence_failure_cleanup.py::test_worker_rejects_malformed_admission_evidence": {
+      "path": "tests/test_stage05_f01_fence_failure_cleanup.py",
+      "name": "test_worker_rejects_malformed_admission_evidence",
+      "purpose": "Worker rejects malformed admission evidence",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.db"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 83
     },
     "tests/test_stage05_f01_idempotency_identity_binding.py::test_durable_claim_conflicts_on_any_immutable_binding": {
       "path": "tests/test_stage05_f01_idempotency_identity_binding.py",
