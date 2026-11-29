@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 3972,
+  "active_definition_count": 3975,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -17378,11 +17378,13 @@
       "path": "tests/test_daemon_shutdown_ack_before_teardown.py",
       "name": "test_shutdown_marker_reuses_last_evidence_without_full_reverification",
       "purpose": "Only startup verifies the package; the final marker must be bounded.",
-      "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 13 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [],
-      "markers": [],
-      "assertion_count": 11,
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 13,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
@@ -17390,7 +17392,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 91
+      "line": 94
     },
     "tests/test_daemon_shutdown_ack_before_teardown.py::test_shutdown_waits_for_finalization_lock_before_ack": {
       "path": "tests/test_daemon_shutdown_ack_before_teardown.py",
@@ -17408,7 +17410,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 177
+      "line": 192
     },
     "tests/test_daemon_shutdown_http_body.py::test_authenticated_shutdown_ack_with_real_http_request": {
       "path": "tests/test_daemon_shutdown_http_body.py",
@@ -60468,7 +60470,10 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_tier_core_store",
         "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.memory_tier_support",
         "latka_jazn.memory.memory_tiers",
         "latka_jazn.memory.rest_consolidation",
         "latka_jazn.memory.rest_contracts",
@@ -60476,7 +60481,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 44
+      "line": 53
     },
     "tests/test_rest_reflection_consolidation.py::test_shadow_mode_never_materializes_memory": {
       "path": "tests/test_rest_reflection_consolidation.py",
@@ -60492,7 +60497,10 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_tier_core_store",
         "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.memory_tier_support",
         "latka_jazn.memory.memory_tiers",
         "latka_jazn.memory.rest_consolidation",
         "latka_jazn.memory.rest_contracts",
@@ -60500,7 +60508,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 53
+      "line": 62
     },
     "tests/test_rest_reflection_consolidation.py::test_non_shadow_mode_materializes_only_inferred_l2": {
       "path": "tests/test_rest_reflection_consolidation.py",
@@ -60514,7 +60522,10 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_tier_core_store",
         "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.memory_tier_support",
         "latka_jazn.memory.memory_tiers",
         "latka_jazn.memory.rest_consolidation",
         "latka_jazn.memory.rest_contracts",
@@ -60522,7 +60533,86 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 62
+      "line": 71
+    },
+    "tests/test_rest_reflection_consolidation.py::test_rest_l2_returns_canonical_id_after_merging_new_evidence": {
+      "path": "tests/test_rest_reflection_consolidation.py",
+      "name": "test_rest_l2_returns_canonical_id_after_merging_new_evidence",
+      "purpose": "Rest l2 returns canonical id after merging new evidence",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.memory_tier_support",
+        "latka_jazn.memory.memory_tiers",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_reflection"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 91
+    },
+    "tests/test_rest_reflection_consolidation.py::test_rest_l2_rejects_mismatched_evaluation_before_opening_store": {
+      "path": "tests/test_rest_reflection_consolidation.py",
+      "name": "test_rest_l2_rejects_mismatched_evaluation_before_opening_store",
+      "purpose": "Rest l2 rejects mismatched evaluation before opening store",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.memory_tier_support",
+        "latka_jazn.memory.memory_tiers",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_reflection"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 114
+    },
+    "tests/test_rest_reflection_consolidation.py::test_rest_l2_revocation_after_domain_write_rolls_back": {
+      "path": "tests/test_rest_reflection_consolidation.py",
+      "name": "test_rest_l2_revocation_after_domain_write_rolls_back",
+      "purpose": "Rest l2 revocation after domain write rolls back",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.memory_tier_support",
+        "latka_jazn.memory.memory_tiers",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_reflection"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 123
     },
     "tests/test_rest_replay.py::test_replay_is_bounded_source_grounded_and_penalizes_recent": {
       "path": "tests/test_rest_replay.py",
