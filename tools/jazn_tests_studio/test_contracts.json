@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.50",
-  "active_definition_count": 3905,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.51",
+  "active_definition_count": 3911,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -23723,7 +23723,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 143
+      "line": 145
     },
     "tests/test_host_finalization_gate.py::test_two_rapid_successors_do_not_overtake_each_other": {
       "path": "tests/test_host_finalization_gate.py",
@@ -23744,7 +23744,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 171
+      "line": 173
     },
     "tests/test_host_finalization_gate.py::test_waiting_turn_supersedes_stale_unclaimed_finalization_after_bounded_gate": {
       "path": "tests/test_host_finalization_gate.py",
@@ -23765,7 +23765,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 200
+      "line": 202
     },
     "tests/test_host_finalization_gate.py::test_claimed_predecessor_is_never_abandoned_by_successor_gate": {
       "path": "tests/test_host_finalization_gate.py",
@@ -23786,7 +23786,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 238
+      "line": 240
     },
     "tests/test_host_finalization_gate.py::test_terminal_finalization_failure_fails_waiter_without_execution": {
       "path": "tests/test_host_finalization_gate.py",
@@ -23807,7 +23807,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 269
+      "line": 271
     },
     "tests/test_host_finalization_gate.py::test_duplicate_accepted_ack_is_idempotent_and_late_ack_cannot_touch_new_turn": {
       "path": "tests/test_host_finalization_gate.py",
@@ -23828,7 +23828,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 300
+      "line": 302
     },
     "tests/test_host_finalization_gate.py::test_restart_recovers_predecessor_but_never_replays_waiting_successor": {
       "path": "tests/test_host_finalization_gate.py",
@@ -23849,7 +23849,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 347
+      "line": 349
     },
     "tests/test_host_finalization_lifecycle.py::test_phase_one_waits_without_terminal_failure_and_phase_two_completes": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -23877,7 +23877,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 144
+      "line": 146
     },
     "tests/test_host_finalization_lifecycle.py::test_expired_hash_replay_and_terminal_rejection_have_distinct_telemetry": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -23905,7 +23905,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 176
+      "line": 178
     },
     "tests/test_host_finalization_lifecycle.py::test_pending_host_job_recovers_after_daemon_restart_and_reconciles_consumption": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -23933,7 +23933,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 219
+      "line": 221
     },
     "tests/test_host_finalization_lifecycle.py::test_host_candidate_guard_rejects_undeclared_memory_source": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -23962,7 +23962,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 284
+      "line": 286
     },
     "tests/test_host_finalization_lifecycle.py::test_host_generation_context_is_bounded_sanitized_and_hash_bound": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -23990,7 +23990,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 309
+      "line": 311
     },
     "tests/test_host_finalization_lifecycle.py::test_host_candidate_rejects_undeclared_memory_claim_and_runtime_template": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -24020,7 +24020,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 336
+      "line": 338
     },
     "tests/test_host_finalization_lifecycle.py::test_chatgpt_synthesizer_produces_host_context_without_runtime_draft": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -24049,7 +24049,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 373
+      "line": 375
     },
     "tests/test_host_finalization_lifecycle.py::test_mcp_phase_two_completes_the_same_daemon_job": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -24078,7 +24078,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 389
+      "line": 391
     },
     "tests/test_host_finalization_notification_idempotency.py::test_regeneration_then_acceptance_are_distinct_operations": {
       "path": "tests/test_host_finalization_notification_idempotency.py",
@@ -56185,7 +56185,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 134
+      "line": 136
     },
     "tests/test_persistent_runtime_e2e_hardening.py::test_epistemic_ledger_uses_canonical_runtime_journal_policy": {
       "path": "tests/test_persistent_runtime_e2e_hardening.py",
@@ -56210,7 +56210,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 154
+      "line": 156
     },
     "tests/test_persistent_runtime_e2e_hardening.py::test_host_finalization_does_not_end_liveness_and_pending_turn_recovers_after_restart": {
       "path": "tests/test_persistent_runtime_e2e_hardening.py",
@@ -56236,7 +56236,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 176
+      "line": 178
     },
     "tests/test_persistent_runtime_e2e_hardening.py::test_real_daemon_job_loop_continues_session_across_os_processes": {
       "path": "tests/test_persistent_runtime_e2e_hardening.py",
@@ -56261,7 +56261,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 293
+      "line": 295
     },
     "tests/test_persistent_runtime_e2e_hardening.py::test_interrupted_host_finalization_restarts_without_replay_or_false_acceptance": {
       "path": "tests/test_persistent_runtime_e2e_hardening.py",
@@ -56287,7 +56287,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 357
+      "line": 359
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_ensure_starts_resolved_subject_b_never_requested_a": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -72864,6 +72864,202 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 203
+    },
+    "tests/test_stage05_f01_retirement_and_file_fencing.py::test_actual_runtime_preserves_distinct_trace_and_close_cannot_overwrite_successor": {
+      "path": "tests/test_stage05_f01_retirement_and_file_fencing.py",
+      "name": "test_actual_runtime_preserves_distinct_trace_and_close_cannot_overwrite_successor",
+      "purpose": "Actual runtime preserves distinct trace and close cannot overwrite successor",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_cleanup",
+        "latka_jazn.core.turn_checkpoint_writer",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.dziennik",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.runtime_persistence",
+        "latka_jazn.memory.session_continuity",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 96
+    },
+    "tests/test_stage05_f01_retirement_and_file_fencing.py::test_revoked_callback_cannot_publish_legacy_file": {
+      "path": "tests/test_stage05_f01_retirement_and_file_fencing.py",
+      "name": "test_revoked_callback_cannot_publish_legacy_file",
+      "purpose": "Revoked callback cannot publish legacy file",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_cleanup",
+        "latka_jazn.core.turn_checkpoint_writer",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.dziennik",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.runtime_persistence",
+        "latka_jazn.memory.session_continuity",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 141
+    },
+    "tests/test_stage05_f01_retirement_and_file_fencing.py::test_scoped_checkpoint_rejects_foreign_trace_before_append": {
+      "path": "tests/test_stage05_f01_retirement_and_file_fencing.py",
+      "name": "test_scoped_checkpoint_rejects_foreign_trace_before_append",
+      "purpose": "Scoped checkpoint rejects foreign trace before append",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_cleanup",
+        "latka_jazn.core.turn_checkpoint_writer",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.dziennik",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.runtime_persistence",
+        "latka_jazn.memory.session_continuity",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 193
+    },
+    "tests/test_stage05_f01_retirement_and_file_fencing.py::test_retired_legacy_store_close_rolls_back_unowned_transaction": {
+      "path": "tests/test_stage05_f01_retirement_and_file_fencing.py",
+      "name": "test_retired_legacy_store_close_rolls_back_unowned_transaction",
+      "purpose": "Retired legacy store close rolls back unowned transaction",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_cleanup",
+        "latka_jazn.core.turn_checkpoint_writer",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.dziennik",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.runtime_persistence",
+        "latka_jazn.memory.session_continuity",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 206
+    },
+    "tests/test_stage05_f01_retirement_and_file_fencing.py::test_worker_closes_once_with_correct_cleanup_scope": {
+      "path": "tests/test_stage05_f01_retirement_and_file_fencing.py",
+      "name": "test_worker_closes_once_with_correct_cleanup_scope",
+      "purpose": "Worker closes once with correct cleanup scope",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_cleanup",
+        "latka_jazn.core.turn_checkpoint_writer",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.dziennik",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.runtime_persistence",
+        "latka_jazn.memory.session_continuity",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 237
+    },
+    "tests/test_stage05_f01_retirement_and_file_fencing.py::test_pending_idempotent_reuse_cannot_bypass_authority": {
+      "path": "tests/test_stage05_f01_retirement_and_file_fencing.py",
+      "name": "test_pending_idempotent_reuse_cannot_bypass_authority",
+      "purpose": "Pending idempotent reuse cannot bypass authority",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "TurnPublicationDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.process_identity",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_cleanup",
+        "latka_jazn.core.turn_checkpoint_writer",
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.memory.dziennik",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.runtime_persistence",
+        "latka_jazn.memory.session_continuity",
+        "latka_jazn.memory.store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 263
     },
     "tests/test_stage05_f01_semantic_commit_fencing.py::test_cancel_during_callback_never_settles_success": {
       "path": "tests/test_stage05_f01_semantic_commit_fencing.py",
