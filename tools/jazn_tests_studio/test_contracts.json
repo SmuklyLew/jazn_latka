@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.45",
-  "active_definition_count": 3874,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.46",
+  "active_definition_count": 3881,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72703,6 +72703,143 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 203
+    },
+    "tests/test_stage05_f01_semantic_commit_fencing.py::test_cancel_during_callback_never_settles_success": {
+      "path": "tests/test_stage05_f01_semantic_commit_fencing.py",
+      "name": "test_cancel_during_callback_never_settles_success",
+      "purpose": "Cancel during callback never settles success",
+      "expected": "Pytest completes this contract cleanly and all 23 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 23,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 34
+    },
+    "tests/test_stage05_f01_semantic_commit_fencing.py::test_expired_last_callback_with_no_compensator_reports_unresolved_effect": {
+      "path": "tests/test_stage05_f01_semantic_commit_fencing.py",
+      "name": "test_expired_last_callback_with_no_compensator_reports_unresolved_effect",
+      "purpose": "Expired last callback with no compensator reports unresolved effect",
+      "expected": "Pytest completes this contract cleanly and all 13 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 13,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 89
+    },
+    "tests/test_stage05_f01_semantic_commit_fencing.py::test_concurrent_commit_does_not_duplicate_callbacks_or_admit_late_staging": {
+      "path": "tests/test_stage05_f01_semantic_commit_fencing.py",
+      "name": "test_concurrent_commit_does_not_duplicate_callbacks_or_admit_late_staging",
+      "purpose": "Concurrent commit does not duplicate callbacks or admit late staging",
+      "expected": "Pytest completes this contract cleanly and all 12 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 12,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 116
+    },
+    "tests/test_stage05_f01_semantic_commit_fencing.py::test_rejected_staging_is_terminal_even_if_next_candidate_passes_gates": {
+      "path": "tests/test_stage05_f01_semantic_commit_fencing.py",
+      "name": "test_rejected_staging_is_terminal_even_if_next_candidate_passes_gates",
+      "purpose": "Rejected staging is terminal even if next candidate passes gates",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 149
+    },
+    "tests/test_stage05_f01_semantic_commit_fencing.py::test_explicit_rejection_during_commit_revokes_last_callback": {
+      "path": "tests/test_stage05_f01_semantic_commit_fencing.py",
+      "name": "test_explicit_rejection_during_commit_revokes_last_callback",
+      "purpose": "Explicit rejection during commit revokes last callback",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 161
+    },
+    "tests/test_stage05_f01_semantic_commit_fencing.py::test_failed_callback_is_not_replayed_and_uncertain_effect_is_reported": {
+      "path": "tests/test_stage05_f01_semantic_commit_fencing.py",
+      "name": "test_failed_callback_is_not_replayed_and_uncertain_effect_is_reported",
+      "purpose": "Failed callback is not replayed and uncertain effect is reported",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 181
+    },
+    "tests/test_stage05_f01_semantic_commit_fencing.py::test_runner_rejects_revoked_commit_without_checkpoint_or_accepted_history": {
+      "path": "tests/test_stage05_f01_semantic_commit_fencing.py",
+      "name": "test_runner_rejects_revoked_commit_without_checkpoint_or_accepted_history",
+      "purpose": "Runner rejects revoked commit without checkpoint or accepted history",
+      "expected": "Pytest completes this contract cleanly and all 14 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 14,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.turn_execution"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 202
     },
     "tests/test_stage05_f01_session_and_task_isolation.py::test_canonical_admission_partitions_worker_and_gate_keys_across_restart": {
       "path": "tests/test_stage05_f01_session_and_task_isolation.py",
