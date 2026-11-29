@@ -200,6 +200,11 @@ class RestCycleController:
             self.status.state = "cycle_already_running"
             return None
         try:
+            # Recheck after acquiring the local execution lock, including
+            # forced ticks. This is admission, not in-flight revocation.
+            if self.runtime_busy():
+                self.status.state = "paused_runtime_busy"
+                return None
             return self._run_cycle(idle_seconds=idle_seconds, now_ns=now_ns)
         finally:
             self._execution_lock.release()

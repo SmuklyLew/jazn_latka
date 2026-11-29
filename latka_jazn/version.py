@@ -349,7 +349,8 @@ from typing import Any
 # v127.30.10.57 Stage 05 F01-D.4: read-only recovery admission, polling and cache.
 # v127.30.10.58 Stage 05 F01-D.4: targeted grant revocation under recovery.
 # v127.30.10.59 Stage 05 F01-D.4: bounded revocation repair and recovery background gate.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.59"
+# v127.30.10.60 Stage 05 F01-D.4: monotonic generation and owner-transfer fencing.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.60"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

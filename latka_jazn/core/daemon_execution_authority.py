@@ -10,6 +10,7 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 import sqlite3
@@ -85,9 +86,12 @@ class DaemonExecutionAuthority:
         except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
             raise DaemonExecutionAuthorityDenied("daemon_execution_ledger_unverified") from exc
 
+        active_generation = payload.get("active_worker_generation")
         if (payload.get("execution_daemon_instance_id") != self.daemon_instance_id
-                or type(payload.get("active_worker_generation")) is not int
-                or payload.get("active_worker_generation") != self.worker_generation):
+                or type(active_generation) is not int
+                or active_generation < 0
+                or type(self.worker_generation) is not int
+                or self.worker_generation < 0):
             raise DaemonExecutionAuthorityDenied("daemon_execution_generation_revoked")
         matching = [row for row in rows if row.get("request_id") == self.request_id]
         if len(matching) != 1:
@@ -101,6 +105,12 @@ class DaemonExecutionAuthority:
             "recovered_after_restart", "host_finalization_expired",
             "host_finalization_rejected", "awaiting_host_finalization",
         )
+        # The execution guard and a repair of a still-running row both
+        # require the current generation. Only a proven non-running row
+        # may be repaired after a later generation within the SAME owner.
+        if (active_generation != self.worker_generation
+                and not (settled and active_generation > self.worker_generation)):
+            raise DaemonExecutionAuthorityDenied("daemon_execution_generation_revoked")
         if ((status != "running" and not settled)
                 or not self.request_fingerprint
                 or row.get("request_fingerprint") != self.request_fingerprint
@@ -140,8 +150,11 @@ class DaemonExecutionAuthority:
 
         Require the same owner, generation, process identity, witness and
         exact lineage even if the earlier uncertain replacement already
-        changed the row to a recognized non-running state.
+        changed the row to a recognized non-running state. A later generation
+        is permitted only for that already non-running row of the same owner.
         """
+        if os.getpid() != self.daemon_pid:
+            raise DaemonExecutionAuthorityDenied("daemon_revocation_repair_caller_unverified")
         with ExitStack() as stack:
             try:
                 stack.enter_context(self.serialization_guard())

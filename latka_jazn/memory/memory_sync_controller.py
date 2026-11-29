@@ -80,12 +80,14 @@ class MemorySyncController:
         config: JaznConfig,
         *,
         runtime_busy: RuntimeBusy | None = None,
+        recovery_blocked: RuntimeBusy | None = None,
         sync_runtime: MemorySyncRuntimeLike | None = None,
         utc_now: Callable[[], str] = utc_now_iso,
         monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
         self.config = config
         self.runtime_busy = runtime_busy or (lambda: False)
+        self.recovery_blocked = recovery_blocked or (lambda: False)
         self.sync_runtime = sync_runtime or MemorySyncRuntime(config)
         self._utc_now = utc_now
         self._monotonic = monotonic
@@ -154,7 +156,8 @@ class MemorySyncController:
     def tick(self, *, force: bool = False) -> MemorySyncWorkerResult | None:
         if not self.status.enabled:
             return None
-        if not force and self.runtime_busy():
+        # Force may bypass ordinary scheduling/busy policy, never recovery.
+        if self.recovery_blocked() or (not force and self.runtime_busy()):
             self.status.state = "paused_runtime_busy"
             self.status.skipped_busy_count += 1
             return None
@@ -162,6 +165,10 @@ class MemorySyncController:
             self.status.state = "cycle_already_running"
             return None
         try:
+            if self.recovery_blocked():
+                self.status.state = "paused_runtime_busy"
+                self.status.skipped_busy_count += 1
+                return None
             self.status.state = "syncing"
             self.status.last_cycle_started_at_utc = self._utc_now()
             self.status.cycle_count += 1

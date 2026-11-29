@@ -1227,10 +1227,15 @@ class JaznDaemonServer(ThreadingHTTPServer):
             self.memory_sync_controller = MemorySyncController(
                 config,
                 runtime_busy=self._rest_runtime_busy,
+                recovery_blocked=self._background_recovery_blocked,
             )
         except (OSError, RuntimeError, TypeError, ValueError) as exc:
             # Cloud durability must never block construction of the dialogue daemon.
             self._memory_sync_init_error = f"{type(exc).__name__}: {exc}"
+
+    def _background_recovery_blocked(self) -> bool:
+        with self._chat_jobs_lock:
+            return self.shutdown_requested.is_set() or self._chat_execution_recovery_required
 
     def _rest_runtime_busy(self) -> bool:
         if self.shutdown_requested.is_set():
@@ -1633,6 +1638,22 @@ class JaznDaemonServer(ThreadingHTTPServer):
             row.get("request_fingerprint"), row.get("admission_owner_sha256")
         ) for row in previous or []):
             raise _ChatAdmissionLedgerError("daemon_chat_ledger_unresolved_record")
+        # A terminal transition must never lower the generation of this
+        # instance. In particular the direct/synthetic pickup path may bind
+        # a generation before a worker thread has been started. The previous
+        # durable header is the lower bound, even when no row remains running.
+        active_generation = self._chat_worker_generation or max(
+            (int(row["worker_generation"] or 0) for row in recoverable
+             if row["status"] == "running"), default=0,
+        )
+        if self._chat_authority_claimed:
+            previous_payload = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
+            previous_generation = previous_payload.get("active_worker_generation")
+            if (previous_payload.get("execution_daemon_instance_id") != self.daemon_instance_id
+                    or type(previous_generation) is not int or previous_generation < 0):
+                self._chat_execution_recovery_required = True
+                raise _ChatAdmissionLedgerError("daemon_execution_generation_unverified")
+            active_generation = max(active_generation, previous_generation)
         witness = self._chat_admission_identity_witness(recoverable)
         if self._read_chat_admission_witness_locked() != witness:
             write_json_atomic(self._chat_ledger_guard_path, witness, durable=True)
@@ -1644,10 +1665,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 "contains_user_text": False,
                 "admission_identity_witness_required": True,
                 "execution_daemon_instance_id": self.daemon_instance_id,
-                "active_worker_generation": self._chat_worker_generation or max(
-                    (int(row["worker_generation"] or 0) for row in recoverable
-                     if row["status"] == "running"), default=0,
-                ),
+                "active_worker_generation": active_generation,
                 "jobs": recoverable,
             },
             durable=True,
@@ -1749,15 +1767,28 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 return True
         return False
 
+    def _phase2_owner_fence_path(self) -> Path:
+        # Distinct from the worker publication/ledger fence. Owner transfer
+        # and public phase-2 serialize here without holding the ledger lock
+        # while phase-2 acquires a semantic SQLite writer lock.
+        return self._chat_state_path.with_name("daemon_chat_jobs.phase2-owner")
+
     def _persist_chat_jobs_locked(self, *, stage: str = "runtime") -> bool:
         # Only the explicit single-row revocation and proven ACK repair
         # may change this ledger after recovery has been latched.
         if getattr(self, "_chat_execution_recovery_required", False):
             return False
         try:
-            with runtime_sqlite_write_guard(
-                self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
-            ):
+            with ExitStack() as locks:
+                # A first claim may transfer ownership. Existing-owner
+                # metadata writes retain the original ledger lock order.
+                if not self._chat_authority_claimed:
+                    locks.enter_context(runtime_sqlite_write_guard(
+                        self._phase2_owner_fence_path(), timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+                    ))
+                locks.enter_context(runtime_sqlite_write_guard(
+                    self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+                ))
                 if self._chat_authority_claimed:
                     previous = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
                     if (not isinstance(previous, dict)
@@ -1891,7 +1922,11 @@ class JaznDaemonServer(ThreadingHTTPServer):
         # used by the durable writer and worker publication. Never quarantine
         # a file that a concurrent writer has already replaced.
         try:
+            # Always acquire the owner-transfer fence BEFORE the ledger
+            # fence; the nested first claim is re-entrant on this thread.
             with runtime_sqlite_write_guard(
+                self._phase2_owner_fence_path(), timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+            ), runtime_sqlite_write_guard(
                 self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
             ):
                 self._recover_chat_jobs_locked()
@@ -3522,6 +3557,39 @@ class JaznDaemonServer(ThreadingHTTPServer):
             return True
         return changed
 
+    def _phase2_durable_owner_verified_locked(self, job: DaemonChatJob) -> bool:
+        """Check exact pending admission under the ledger fence.
+
+        Caller holds both the local job lock and owner-transfer fence.
+        Release the ledger fence before acquiring any semantic SQLite lock.
+        """
+        if not self._chat_authority_claimed:
+            return False
+        with runtime_sqlite_write_guard(
+            self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
+        ):
+            rows = self._read_chat_admission_ledger_locked()
+            payload = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
+            if (rows is None or not isinstance(payload, dict)
+                    or payload.get("jobs") != rows
+                    or payload.get("persistence_contract") != "daemon_chat_recovery_metadata/v2"
+                    or payload.get("admission_identity_witness_required") is not True
+                    or payload.get("execution_daemon_instance_id") != self.daemon_instance_id):
+                return False
+            row = next((item for item in rows if item["request_id"] == job.request_id), None)
+            return bool(
+                row is not None
+                and row.get("status") == DAEMON_CHAT_JOB_HOST_PENDING_STATE
+                and row.get("execution_daemon_instance_id") == self.daemon_instance_id
+                and row.get("request_fingerprint") == job.request_fingerprint
+                and row.get("admission_owner_sha256") == job.admission_owner_sha256
+                and row.get("user_text_sha256") == job.user_text_sha256
+                and row.get("session_id") == job.session_id
+                and row.get("host_turn_id") == job.host_turn_id
+                and row.get("host_trace_id") == job.host_trace_id
+                and row.get("host_request_contract_hash") == job.host_request_contract_hash
+            )
+
     def finalize_public_host_candidate(
         self, *, authority: dict[str, Any], candidate: dict[str, Any],
         chat_bridge_meta: dict[str, Any], contract: dict[str, Any],
@@ -3582,77 +3650,85 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     or job.host_request_contract_hash != digest):
                 return deny("phase2_daemon_job_not_verified")
             try:
-                lifecycle = host_request_lifecycle_state(self.config.root, turn_id=turn_id)
-                binding = lifecycle.get("binding")
-                if not (
-                    lifecycle.get("found") is True and lifecycle.get("state") == "pending"
-                    and lifecycle.get("request_contract_hash") == digest
-                    and isinstance(binding, dict)
-                    and binding.get("daemon_request_id") == request_id
-                    and binding.get("daemon_instance_id") == self.daemon_instance_id
-                    and binding.get("turn_id") == turn_id and binding.get("trace_id") == trace_id
-                    and binding.get("runtime_version") == PACKAGE_VERSION_FULL
+                # Serialize the complete candidate commit + lifecycle ACK
+                # with cooperating first claim/recovery ownership transfer.
+                with runtime_sqlite_write_guard(
+                    self._phase2_owner_fence_path(), timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
                 ):
-                    return deny("phase2_durable_binding_not_verified")
-                with host_action_evidence_scope(
-                    host_action_evidence, expected_turn_id=turn_id,
-                    expected_trace_id=trace_id, expected_request_contract_hash=digest,
-                ):
-                    persisted, errors = persist_chatgpt_host_visible_reply(
-                        config=self.config, payload=candidate,
-                        chat_bridge_meta=chat_bridge_meta, contract=contract,
-                    )
-                if errors or not isinstance(persisted, dict):
-                    # The durable store, not the caller, determines whether the
-                    # failed attempt is pending, expired or indeterminate.
+                    if not self._phase2_durable_owner_verified_locked(job):
+                        self._chat_execution_recovery_required = True
+                        return deny("phase2_durable_owner_unverified", uncertain=True)
                     lifecycle = host_request_lifecycle_state(self.config.root, turn_id=turn_id)
-                    state = lifecycle.get("state")
-                    if state in {"claimed", "indeterminate", "consumed"}:
-                        return deny("phase2_persistence_recovery_required", uncertain=True)
-                    expired = state == "expired"
-                    _, notification_error = self.note_host_finalization(
+                    binding = lifecycle.get("binding")
+                    if not (
+                        lifecycle.get("found") is True and lifecycle.get("state") == "pending"
+                        and lifecycle.get("request_contract_hash") == digest
+                        and isinstance(binding, dict)
+                        and binding.get("daemon_request_id") == request_id
+                        and binding.get("daemon_instance_id") == self.daemon_instance_id
+                        and binding.get("turn_id") == turn_id and binding.get("trace_id") == trace_id
+                        and binding.get("runtime_version") == PACKAGE_VERSION_FULL
+                    ):
+                        return deny("phase2_durable_binding_not_verified")
+                    with host_action_evidence_scope(
+                        host_action_evidence, expected_turn_id=turn_id,
+                        expected_trace_id=trace_id, expected_request_contract_hash=digest,
+                    ):
+                        persisted, errors = persist_chatgpt_host_visible_reply(
+                            config=self.config, payload=candidate,
+                            chat_bridge_meta=chat_bridge_meta, contract=contract,
+                        )
+                    if errors or not isinstance(persisted, dict):
+                        # The durable store, not the caller, determines whether the
+                        # failed attempt is pending, expired or indeterminate.
+                        lifecycle = host_request_lifecycle_state(self.config.root, turn_id=turn_id)
+                        state = lifecycle.get("state")
+                        if state in {"claimed", "indeterminate", "consumed"}:
+                            return deny("phase2_persistence_recovery_required", uncertain=True)
+                        expired = state == "expired"
+                        _, notification_error = self.note_host_finalization(
+                            request_id=request_id, turn_id=turn_id, trace_id=trace_id,
+                            request_contract_hash=digest, outcome="expired" if expired else "rejected",
+                            reason="runtime_finalization_rejected",
+                            terminal=expired or any("regeneration_budget_exhausted" in x for x in errors),
+                        )
+                        if notification_error is not None:
+                            return deny("phase2_persistence_recovery_required", uncertain=True)
+                        return deny("runtime_finalization_rejected")
+                    presentation = build_chatgpt_host_presentation_packet(persisted)
+                    action = presentation.get("action")
+                    if action == "generate_then_finalize":
+                        _, error = self.note_host_finalization(
+                            request_id=request_id, turn_id=turn_id, trace_id=trace_id,
+                            request_contract_hash=digest, outcome="regeneration_requested",
+                            reason="host_candidate_regeneration_requested",
+                        )
+                        if error is not None:
+                            return deny("phase2_regeneration_lifecycle_unverified", uncertain=True)
+                        persisted["daemon_job_lifecycle"] = {"ok": True, "request_id": request_id}
+                        return response(persisted)
+                    if action != "display_exact":
+                        return deny("phase2_final_not_displayable", uncertain=True)
+                    _, error = self.note_public_host_finalization(
                         request_id=request_id, turn_id=turn_id, trace_id=trace_id,
-                        request_contract_hash=digest, outcome="expired" if expired else "rejected",
-                        reason="runtime_finalization_rejected",
-                        terminal=expired or any("regeneration_budget_exhausted" in x for x in errors),
-                    )
-                    if notification_error is not None:
-                        return deny("phase2_persistence_recovery_required", uncertain=True)
-                    return deny("runtime_finalization_rejected")
-                presentation = build_chatgpt_host_presentation_packet(persisted)
-                action = presentation.get("action")
-                if action == "generate_then_finalize":
-                    _, error = self.note_host_finalization(
-                        request_id=request_id, turn_id=turn_id, trace_id=trace_id,
-                        request_contract_hash=digest, outcome="regeneration_requested",
-                        reason="host_candidate_regeneration_requested",
+                        request_contract_hash=digest, outcome="accepted",
+                        reason="host_visible_reply_finalized", terminal=True,
+                        admission_owner_sha256=admission_owner_sha256,
                     )
                     if error is not None:
-                        return deny("phase2_regeneration_lifecycle_unverified", uncertain=True)
-                    persisted["daemon_job_lifecycle"] = {"ok": True, "request_id": request_id}
+                        return deny("host_finalization_lifecycle_incomplete", uncertain=True)
+                    settlement = mark_daemon_finalization_notification(
+                        self.config.root, turn_id=turn_id, request_contract_hash=digest,
+                        delivered=True, error=None,
+                    )
+                    persisted.update(
+                        accepted=True, host_finalization_lifecycle_complete=True,
+                        daemon_job_lifecycle={"ok": True, "request_id": request_id,
+                                              "daemon_instance_id": self.daemon_instance_id},
+                        turn_settlement=settlement,
+                    )
                     return response(persisted)
-                if action != "display_exact":
-                    return deny("phase2_final_not_displayable", uncertain=True)
-                _, error = self.note_public_host_finalization(
-                    request_id=request_id, turn_id=turn_id, trace_id=trace_id,
-                    request_contract_hash=digest, outcome="accepted",
-                    reason="host_visible_reply_finalized", terminal=True,
-                    admission_owner_sha256=admission_owner_sha256,
-                )
-                if error is not None:
-                    return deny("host_finalization_lifecycle_incomplete", uncertain=True)
-                settlement = mark_daemon_finalization_notification(
-                    self.config.root, turn_id=turn_id, request_contract_hash=digest,
-                    delivered=True, error=None,
-                )
-                persisted.update(
-                    accepted=True, host_finalization_lifecycle_complete=True,
-                    daemon_job_lifecycle={"ok": True, "request_id": request_id,
-                                          "daemon_instance_id": self.daemon_instance_id},
-                    turn_settlement=settlement,
-                )
-                return response(persisted)
-            except (HostRequestStoreError, OSError, ValueError, TypeError, RuntimeError):
+            except (HostRequestStoreError, OSError, ValueError, TypeError, RuntimeError, sqlite3.Error):
                 return deny("phase2_persistence_recovery_required", uncertain=True)
 
     def note_public_host_finalization(
