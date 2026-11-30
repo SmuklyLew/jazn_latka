@@ -154,13 +154,13 @@ class InMemoryMemorySyncBackend(MemorySyncBackend, MemorySnapshotBackend):
     ) -> dict[str, Any]:
         if not stream_id.strip() or not device_id.strip() or len(lease_token.strip()) < 32:
             raise MemorySyncContractError("writer lease requires stream, device and a token with at least 32 characters")
-        now = datetime.now(timezone.utc)
         ttl = max(10, min(int(ttl_seconds), 3600))
         with self._lock:
+            now = datetime.now(timezone.utc)
             current = self._leases.get(stream_id)
             if renew:
-                if current is None or current[0] != device_id or current[1] != lease_token:
-                    raise MemorySyncBackendError("writer lease cannot be renewed by a different owner")
+                if current is None or current[0] != device_id or current[1] != lease_token or current[2] <= now:
+                    raise MemorySyncBackendError("writer lease cannot be renewed by a different owner or after expiry")
             elif current is not None and current[2] > now and (current[0], current[1]) != (device_id, lease_token):
                 raise MemorySyncBackendError("memory stream already has an active writer lease")
             expires = now + timedelta(seconds=ttl)
@@ -246,6 +246,7 @@ class HttpMemorySyncBackend(MemorySyncBackend, MemorySnapshotBackend):
         max_json_response_bytes: int = 4 * 1024 * 1024,
         max_object_bytes: int = 32 * 1024 * 1024,
         writer_lease_token: str | None = None,
+        require_writer_lease_generation: bool = False,
     ) -> None:
         self.endpoint = endpoint.rstrip("/")
         parsed = urlparse.urlparse(self.endpoint)
@@ -262,6 +263,8 @@ class HttpMemorySyncBackend(MemorySyncBackend, MemorySnapshotBackend):
         self.max_json_response_bytes = max(64 * 1024, min(int(max_json_response_bytes), 64 * 1024 * 1024))
         self.max_object_bytes = max(64 * 1024, min(int(max_object_bytes), 128 * 1024 * 1024))
         self.writer_lease_token = writer_lease_token.strip() if writer_lease_token else None
+        self.require_writer_lease_generation = require_writer_lease_generation
+        self._writer_lease_binding: tuple[str, str, int] | None = None
 
     def status(self, *, stream_id: str) -> MemorySyncBackendStatus:
         try:
@@ -278,9 +281,16 @@ class HttpMemorySyncBackend(MemorySyncBackend, MemorySnapshotBackend):
             return MemorySyncBackendStatus(False, self.backend_id, endpoint=self.endpoint, error=f"{type(exc).__name__}: {exc}")
 
     def push_events(self, batch: MemorySyncBatch) -> Sequence[MemorySyncReceipt]:
+        headers: dict[str, str] = {}
+        if self.writer_lease_token:
+            headers["X-Jazn-Writer-Lease"] = self.writer_lease_token
+        if self.require_writer_lease_generation:
+            binding = self._writer_lease_binding
+            if binding is None or binding[0] != batch.stream_id or {event.device_id for event in batch.events} != {binding[1]}:
+                raise MemorySyncBackendError("writer lease generation binding is unavailable")
+            headers["X-Jazn-Writer-Lease-Generation"] = str(binding[2])
         payload = self._request(
-            "POST", "/v1/memory/events:batch", body=batch.to_dict(),
-            extra_headers={"X-Jazn-Writer-Lease": self.writer_lease_token} if self.writer_lease_token else None,
+            "POST", "/v1/memory/events:batch", body=batch.to_dict(), extra_headers=headers or None,
         )
         raw = payload.get("receipts")
         if not isinstance(raw, list):
@@ -318,24 +328,51 @@ class HttpMemorySyncBackend(MemorySyncBackend, MemorySnapshotBackend):
     def acquire_writer_lease(
         self, *, stream_id: str, device_id: str, lease_token: str, ttl_seconds: int = 120
     ) -> dict[str, Any]:
-        return self._request(
-            "POST", "/v1/memory/writer-lease:acquire",
-            body={"stream_id": stream_id, "device_id": device_id, "lease_token": lease_token, "ttl_seconds": ttl_seconds},
-        )
+        body: dict[str, Any] = {"stream_id": stream_id, "device_id": device_id, "lease_token": lease_token, "ttl_seconds": ttl_seconds}
+        if self.require_writer_lease_generation:
+            self._writer_lease_binding = None
+            if lease_token != self.writer_lease_token:
+                raise MemorySyncBackendError("writer lease token binding mismatch")
+            body["generation_fencing"] = True
+        result = self._request("POST", "/v1/memory/writer-lease:acquire", body=body)
+        if self.require_writer_lease_generation:
+            generation = result.get("generation")
+            if (result.get("generation_required") is not True or result.get("active") is not True
+                    or result.get("stream_id") != stream_id or result.get("device_id") != device_id
+                    or type(generation) is not int or not 1 <= generation <= 2**63 - 1):
+                raise MemorySyncBackendError("gateway did not confirm writer lease generation")
+            self._writer_lease_binding = (stream_id, device_id, generation)
+        return result
 
     def renew_writer_lease(
         self, *, stream_id: str, device_id: str, lease_token: str, ttl_seconds: int = 120
     ) -> dict[str, Any]:
-        return self._request(
-            "POST", "/v1/memory/writer-lease:renew",
-            body={"stream_id": stream_id, "device_id": device_id, "lease_token": lease_token, "ttl_seconds": ttl_seconds},
-        )
+        body: dict[str, Any] = {"stream_id": stream_id, "device_id": device_id, "lease_token": lease_token, "ttl_seconds": ttl_seconds}
+        if self.require_writer_lease_generation:
+            body["expected_generation"] = self._bound_generation(stream_id, device_id, lease_token)
+        result = self._request("POST", "/v1/memory/writer-lease:renew", body=body)
+        if self.require_writer_lease_generation and (
+            type(result.get("generation")) is not int or result.get("generation") != body["expected_generation"]
+            or result.get("generation_required") is not True
+            or result.get("active") is not True or result.get("stream_id") != stream_id or result.get("device_id") != device_id
+        ):
+            self._writer_lease_binding = None
+            raise MemorySyncBackendError("gateway did not confirm writer lease renewal generation")
+        return result
 
     def release_writer_lease(self, *, stream_id: str, device_id: str, lease_token: str) -> dict[str, Any]:
-        return self._request(
-            "POST", "/v1/memory/writer-lease:release",
-            body={"stream_id": stream_id, "device_id": device_id, "lease_token": lease_token},
-        )
+        body: dict[str, Any] = {"stream_id": stream_id, "device_id": device_id, "lease_token": lease_token}
+        if self.require_writer_lease_generation:
+            body["expected_generation"] = self._bound_generation(stream_id, device_id, lease_token)
+            # Even an ambiguous release must not authorize further local sends.
+            self._writer_lease_binding = None
+        return self._request("POST", "/v1/memory/writer-lease:release", body=body)
+
+    def _bound_generation(self, stream_id: str, device_id: str, lease_token: str) -> int:
+        binding = self._writer_lease_binding
+        if binding is None or binding[:2] != (stream_id, device_id) or lease_token != self.writer_lease_token:
+            raise MemorySyncBackendError("writer lease generation binding is unavailable")
+        return binding[2]
 
     def put_object(self, *, object_id: str, data: bytes) -> None:
         if len(data) > self.max_object_bytes:

@@ -329,6 +329,7 @@ class MemorySyncRuntime:
             timeout_seconds=self.runtime.timeout_seconds,
             allow_insecure_loopback=self.runtime.allow_loopback_http,
             writer_lease_token=self.runtime.writer_lease_token(),
+            require_writer_lease_generation=self.runtime.writer_lease_required,
         )
 
 

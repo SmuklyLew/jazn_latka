@@ -57,7 +57,44 @@ jobs:
         run: >-
           python -X utf8 -m pytest -q -ra --tb=short
           tests/test_memory_cloud_gateway.py
+          tests/test_stage05_f01_remote_lease_generation.py
           tests/test_memory_cloud_server.py
           tests/test_memory_cloud_snapshot_controller.py
           tests/test_memory_cloud_sync.py
           tests/test_memory_snapshot_runtime.py
+
+  postgres-lease:
+    name: PostgreSQL real writer-generation concurrency
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: jazn_test
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: jazn_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U jazn_test -d jazn_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PYTHONUTF8: "1"
+      JAZN_ALLOW_NETWORK: "0"
+      JAZN_MODEL_ADAPTER: "null"
+    steps:
+      - name: Checkout Jaźń
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Install existing server profile
+        run: python -m pip install -e ".[memory-cloud-server]" pytest
+      - name: Real PostgreSQL writer authority
+        env:
+          JAZN_TEST_POSTGRES_DSN: "postgresql://jazn_test:local_ci_only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/jazn_test"
+        run: python -X utf8 -m pytest -q -ra --tb=short tests/test_stage05_f01_remote_lease_generation.py -k real_postgres
