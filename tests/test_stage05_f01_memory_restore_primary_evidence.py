@@ -12,6 +12,7 @@ import pytest
 from latka_jazn.memory.memory_tier_store import MemoryTierStore
 from latka_jazn.memory.source_archive_gateway import SourceArchiveGateway
 from latka_jazn.tools.chat_export_importer import ChatExportImporter
+from latka_jazn.tools.chat_export_reader import build_conversation_graph
 from latka_jazn.tools.memory_restore_primary_evidence import (
     PrimarySourceEvidenceError, ReviewedChatSource, audit_reviewed_chat_source,
 )
@@ -64,10 +65,51 @@ def test_original_review_cannot_be_substituted(source_bundle):
         audit_reviewed_chat_source(*source_bundle, review=review)
 
 
+def _remove_archive_node_for_test(con: sqlite3.Connection, original: Path, *,
+                                  conversation_id: str, node_id: str) -> None:
+    """Remove a synthetic node, leaving the original source commitments intact."""
+    assert con.execute("PRAGMA foreign_keys").fetchone() == (1,)
+    source = json.loads(original.read_text(encoding="utf-8-sig"))
+    graphs = [build_conversation_graph(item) for item in source if item.get("id") == conversation_id]
+    assert len(graphs) == 1
+    node = graphs[0].node_index()[node_id]
+    assert node.text
+    key = (conversation_id, node_id)
+    indexed = con.execute(
+        "SELECT rowid,text_sha256 FROM fts_docs WHERE conversation_id=? AND node_id=?", key,
+    ).fetchall()
+    assert len(indexed) == 1
+    rowid, text_sha256 = indexed[0]
+    assert text_sha256 == node.text_sha256
+    # FTS5 contentless tables require the exact original indexed text.
+    phrase = '"' + node.text.replace('"', '""') + '"'
+    assert con.execute(
+        "SELECT rowid FROM message_fts WHERE message_fts MATCH ? AND rowid=?", (phrase, rowid),
+    ).fetchall() == [(rowid,)]
+    con.execute("INSERT INTO message_fts(message_fts,rowid,text) VALUES('delete',?,?)",
+                (rowid, node.text))
+    assert con.execute("DELETE FROM fts_docs WHERE conversation_id=? AND node_id=?", key).rowcount == 1
+    con.execute("DELETE FROM message_assets WHERE conversation_id=? AND node_id=?", key)
+    assert con.execute("DELETE FROM nodes WHERE conversation_id=? AND node_id=?", key).rowcount == 1
+    assert con.execute("SELECT rowid FROM message_fts WHERE message_fts MATCH ? AND rowid=?",
+                       (phrase, rowid)).fetchall() == []
+    assert con.execute("SELECT rowid FROM fts_docs WHERE conversation_id=? AND node_id=?", key).fetchall() == []
+    assert con.execute("SELECT asset_pointer FROM message_assets WHERE conversation_id=? AND node_id=?",
+                       key).fetchall() == []
+    assert con.execute("SELECT node_id FROM nodes WHERE conversation_id=? AND node_id=?", key).fetchall() == []
+    con.execute("INSERT INTO message_fts(message_fts) VALUES('integrity-check')")
+    assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+
+
 @pytest.mark.parametrize("damage", ["payload", "node_hash", "branch", "missing_node", "import"])
 def test_even_reviewed_database_bytes_need_actual_cross_store_content(source_bundle, damage):
-    _, archive, _ = source_bundle
+    original, archive, tier = source_bundle
+    source_before, tier_before = original.read_bytes(), tier.read_bytes()
     with closing(sqlite3.connect(archive)) as con:
+        con.execute("PRAGMA foreign_keys=ON")
+        assert con.execute("PRAGMA foreign_keys").fetchone() == (1,)
+        assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
         if damage == "payload":
             payload = conversation()
             payload["mapping"]["assistant-a"]["message"]["content"]["parts"] = ["Tampered"]
@@ -85,11 +127,41 @@ def test_even_reviewed_database_bytes_need_actual_cross_store_content(source_bun
             elif damage == "branch":
                 con.execute("UPDATE nodes SET parent_node_id='assistant-b' WHERE node_id='assistant-a'")
             else:
-                con.execute("DELETE FROM nodes WHERE node_id='assistant-a'")
+                _remove_archive_node_for_test(con, original, conversation_id="conv-1", node_id="assistant-a")
+                assert con.execute("SELECT node_id FROM nodes WHERE conversation_id=? AND node_id=?",
+                                   ("conv-1", "assistant-b")).fetchone() == ("assistant-b",)
             expected = "archive_node_conflict"
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
         con.commit()
+        assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+    assert original.read_bytes() == source_before
+    assert tier.read_bytes() == tier_before
+    before = tuple(path.read_bytes() for path in source_bundle)
     with pytest.raises(PrimarySourceEvidenceError, match=expected):
         _audit(source_bundle)
+    assert tuple(path.read_bytes() for path in source_bundle) == before
+
+
+def test_primary_evidence_rejects_orphaned_fts_document(source_bundle):
+    _, archive, _ = source_bundle
+    with closing(sqlite3.connect(archive)) as con:
+        # Deliberately corrupt only this isolated synthetic fixture.
+        con.execute("PRAGMA foreign_keys=OFF")
+        assert con.execute("PRAGMA foreign_keys").fetchone() == (0,)
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+        key = ("conv-1", "assistant-a")
+        assert con.execute("SELECT rowid FROM fts_docs WHERE conversation_id=? AND node_id=?",
+                           key).fetchone() is not None
+        assert con.execute("DELETE FROM nodes WHERE conversation_id=? AND node_id=?", key).rowcount == 1
+        con.commit()
+        assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        violations = con.execute("PRAGMA foreign_key_check").fetchall()
+        assert any(row[0] == "fts_docs" and row[2] == "nodes" for row in violations)
+    before = tuple(path.read_bytes() for path in source_bundle)
+    with pytest.raises(PrimarySourceEvidenceError, match=r"^primary_source_database_integrity$"):
+        _audit(source_bundle)
+    assert tuple(path.read_bytes() for path in source_bundle) == before
 
 
 def test_source_index_is_not_a_substitute_for_original(source_bundle):

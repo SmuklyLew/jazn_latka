@@ -55,9 +55,19 @@ def test_authenticated_records_compare_actual_full_records_and_base_position(sem
 def test_unsettled_or_different_effects_never_authorize_replay(semantic, damage):
     tier, _, _, memory_id = semantic
     with closing(sqlite3.connect(tier)) as con:
+        # A missing historical record must not leave a broken relational fixture.
+        con.execute("PRAGMA foreign_keys=ON")
+        assert con.execute("PRAGMA foreign_keys").fetchone() == (1,)
+        assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
         if damage == "missing":
-            con.execute("DELETE FROM memory_evidence WHERE memory_id=?", (memory_id,))
-            con.execute("DELETE FROM memory_records WHERE memory_id=?", (memory_id,))
+            assert con.execute("SELECT memory_id FROM short_term_memory_index WHERE memory_id=?",
+                               (memory_id,)).fetchone() == (memory_id,)
+            assert con.execute("DELETE FROM memory_records WHERE memory_id=?", (memory_id,)).rowcount == 1
+            assert con.execute("SELECT memory_id FROM memory_evidence WHERE memory_id=?",
+                               (memory_id,)).fetchone() is None
+            assert con.execute("SELECT memory_id FROM short_term_memory_index WHERE memory_id=?",
+                               (memory_id,)).fetchone() is None
             expected = "historical_record_missing"
         elif damage == "inactive":
             con.execute("UPDATE memory_records SET active=0 WHERE memory_id=?", (memory_id,))
@@ -69,11 +79,40 @@ def test_unsettled_or_different_effects_never_authorize_replay(semantic, damage)
             con.execute("UPDATE memory_records SET confidence=?,record_json=? WHERE memory_id=?",
                         (0.1, json.dumps(record), memory_id))
             expected = "historical_record_differs"
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
         con.commit()
+        assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+    before = tier.read_bytes()
     result = _audit(semantic)
     assert result["counts"][expected] == 1
     assert result["replay_policy"] == "never_replay_during_restore"
+    assert result["event_payloads_authenticated"] is True
+    assert not result["causal_materialization_verified"]
+    assert not result["history_continuity_verified"]
+    assert not result["publication_allowed"]
     assert not result["reconciliation_complete"]
+    assert tier.read_bytes() == before
+
+
+def test_semantic_evidence_rejects_orphaned_tier_index(semantic):
+    tier, _, _, memory_id = semantic
+    with closing(sqlite3.connect(tier)) as con:
+        # Deliberately corrupt only this isolated synthetic fixture.
+        con.execute("PRAGMA foreign_keys=OFF")
+        assert con.execute("PRAGMA foreign_keys").fetchone() == (0,)
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+        con.execute("DELETE FROM memory_evidence WHERE memory_id=?", (memory_id,))
+        assert con.execute("DELETE FROM memory_records WHERE memory_id=?", (memory_id,)).rowcount == 1
+        con.commit()
+        assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        violations = con.execute("PRAGMA foreign_key_check").fetchall()
+        assert any(row[0] == "short_term_memory_index" and row[2] == "memory_records"
+                   for row in violations)
+    before = tier.read_bytes()
+    with pytest.raises(RemoteHistoryContractError, match=r"^semantic_evidence_database_integrity$"):
+        _audit(semantic)
+    assert tier.read_bytes() == before
 
 
 def test_wrong_independent_remote_commitment_rejected(semantic):
