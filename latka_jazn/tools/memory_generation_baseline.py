@@ -61,36 +61,98 @@ _WITNESS_NAME = "daemon_chat_jobs.admission-established"
 _SQLITE_SIDECARS = ("-wal", "-shm", "-journal")
 
 
-def _stamp(info: os.stat_result) -> tuple[int, ...]:
-    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
-            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+# CPython on Windows can expose creation time for a path observation and
+# change time for a handle observation. Compare each source with itself;
+# never treat these different clocks as a cross-source identity proof.
+_WINDOWS_STAT = os.name == "nt"
+
+
+@dataclass(frozen=True, slots=True)
+class _FileStamp:
+    st_dev: int
+    st_ino: int
+    st_mode: int
+    st_nlink: int
+    st_size: int
+    st_mtime_ns: int
+    st_ctime_ns: int
+
+
+_STAMP_FIELDS = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size",
+                 "st_mtime_ns", "st_ctime_ns")
+
+
+def _stamp(info: os.stat_result) -> _FileStamp:
+    reparse = getattr(info, "st_file_attributes", 0) & getattr(
+        stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0
+    )
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or reparse:
+        raise MemoryBaselineError("memory_baseline_unsafe_file")
+    if info.st_ino <= 0:
+        raise MemoryBaselineError("memory_baseline_file_identity_unavailable")
+    return _FileStamp(info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
+                      info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _require_same_stamp(before: _FileStamp, after: _FileStamp, *,
+                        stage: str, cross_source: bool = False) -> None:
+    differences = tuple(field for field in _STAMP_FIELDS
+                        if getattr(before, field) != getattr(after, field))
+    rejected = tuple(field for field in differences
+                     if not (_WINDOWS_STAT and cross_source and field == "st_ctime_ns"))
+    if rejected:
+        # Field names and observation stages are enough to diagnose the
+        # discrepancy; do not expose private paths, contents or identifiers.
+        raise MemoryBaselineError(
+            "memory_baseline_file_changed:"
+            f" stage={stage}; differing_fields={','.join(differences)};"
+            f" rejected_fields={','.join(rejected)}"
+        )
 
 
 def _regular_file(base: Path, path: Path) -> os.stat_result:
     private_child(base, path)
     info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-        raise MemoryBaselineError("memory_baseline_unsafe_file")
+    _stamp(info)
     return info
 
 
+def _handle_stamp(fd: int) -> _FileStamp:
+    return _stamp(os.fstat(fd))
+
+
 def _read_file(base: Path, path: Path, *, include_bytes: bool = False) -> tuple[MemoryBaselineFile, bytes]:
-    before = _regular_file(base, path)
+    before = _stamp(_regular_file(base, path))
     digest = hashlib.sha256()
     data = bytearray()
     count = 0
     with path.open("rb") as stream:
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
-            raise MemoryBaselineError("memory_baseline_file_changed")
+        handle_before = _handle_stamp(stream.fileno())
+        _require_same_stamp(before, handle_before, stage="path_to_open_handle",
+                            cross_source=True)
         while chunk := stream.read(1024 * 1024):
             digest.update(chunk)
             count += len(chunk)
             if include_bytes:
                 data.extend(chunk)
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
-            raise MemoryBaselineError("memory_baseline_file_changed")
-    if _stamp(_regular_file(base, path)) != _stamp(before) or count != before.st_size:
-        raise MemoryBaselineError("memory_baseline_file_changed")
+        handle_after = _handle_stamp(stream.fileno())
+        _require_same_stamp(handle_before, handle_after, stage="handle_before_after_read")
+        # Observe the pathname again while the original file is still open.
+        path_after = _stamp(_regular_file(base, path))
+        _require_same_stamp(before, path_after, stage="path_before_after_read")
+        _require_same_stamp(path_after, handle_after, stage="path_to_read_handle",
+                            cross_source=True)
+        # Reopen the current path: compare two handle observations using the
+        # same clock/identity semantics, including change time on Windows.
+        with path.open("rb") as check:
+            _require_same_stamp(handle_after, _handle_stamp(check.fileno()),
+                                stage="read_handle_to_reopened_handle")
+        _require_same_stamp(handle_before, _handle_stamp(stream.fileno()),
+                            stage="original_handle_after_reopen")
+    _require_same_stamp(before, _stamp(_regular_file(base, path)),
+                        stage="path_after_close")
+    if count != before.st_size:
+        raise MemoryBaselineError("memory_baseline_file_changed: stage=read_size; differing_fields=st_size")
     return MemoryBaselineFile(path.relative_to(base).as_posix(), count, digest.hexdigest()), bytes(data)
 
 
@@ -164,9 +226,20 @@ def _capture(root: Path, memory: Path, workspace: Path) -> LegacyMemoryBaseline:
             missing.append(name)
         else:
             authority_files.append(_read_file(workspace, path)[0])
-    if (_inventory(memory) != initial
-            or tuple(_stamp(_regular_file(memory, path)) for path in initial) != stamps):
+    if _inventory(memory) != initial:
         raise MemoryBaselineError("memory_baseline_inventory_changed")
+    for path, stamp in zip(initial, stamps, strict=True):
+        _require_same_stamp(stamp, _stamp(_regular_file(memory, path)),
+                            stage="inventory_before_recheck")
+    # Re-read the complete MEMORY byte inventory, not just metadata.
+    # This also detects stable-size edits with restored mtime between scans.
+    if tuple(_read_file(memory, path)[0] for path in initial) != memory_files:
+        raise MemoryBaselineError("memory_baseline_content_changed")
+    if _inventory(memory) != initial:
+        raise MemoryBaselineError("memory_baseline_inventory_changed")
+    for path, stamp in zip(initial, stamps, strict=True):
+        _require_same_stamp(stamp, _stamp(_regular_file(memory, path)),
+                            stage="inventory_after_recheck")
     # Re-observe exact admission/background bytes, not timestamps alone.
     if any(_read_file(workspace, workspace / item.logical_path)[0] != item
            for item in authority_files) or any(
