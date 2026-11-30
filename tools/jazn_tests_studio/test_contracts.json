@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 4058,
+  "active_definition_count": 4071,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -74388,6 +74388,335 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 168
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_claim_advances_external_floor_and_preserves_local_fence": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_claim_advances_external_floor_and_preserves_local_fence",
+      "purpose": "Claim advances external floor and preserves local fence",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "MemoryRestoreWriteBlocked"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 98
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_changed_current_memory_does_not_consume_checkpoint": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_changed_current_memory_does_not_consume_checkpoint",
+      "purpose": "Changed current memory does not consume checkpoint",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 114
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_equal_epoch_different_reservation_history_is_refused": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_equal_epoch_different_reservation_history_is_refused",
+      "purpose": "Equal epoch different reservation history is refused",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 122
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_external_checkpoint_conflict_fails_closed": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_external_checkpoint_conflict_fails_closed",
+      "purpose": "External checkpoint conflict fails closed",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 140
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_claimed_floor_refuses_rollback_of_prior_reservation": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_claimed_floor_refuses_rollback_of_prior_reservation",
+      "purpose": "Claimed floor refuses rollback of prior reservation",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 152
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_missing_or_internal_anchor_never_created": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_missing_or_internal_anchor_never_created",
+      "purpose": "Missing or internal anchor never created",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 163
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_changed_admission_metadata_denies_claim": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_changed_admission_metadata_denies_claim",
+      "purpose": "Changed admission metadata denies claim",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 175
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_candidate_is_not_approval_and_pending_intent_blocks_new_candidate": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_candidate_is_not_approval_and_pending_intent_blocks_new_candidate",
+      "purpose": "Candidate is not approval and pending intent blocks new candidate",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 187
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_external_floor_transaction_process_exit": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_external_floor_transaction_process_exit",
+      "purpose": "External floor transaction process exit",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "MemoryRestoreWriteBlocked"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 195
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_restored_quiesced_registry_cannot_rebind_claimed_floor": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_restored_quiesced_registry_cannot_rebind_claimed_floor",
+      "purpose": "Restored quiesced registry cannot rebind claimed floor",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 244
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_current_reviewed_bytes_alone_do_not_override_changed_fence": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_current_reviewed_bytes_alone_do_not_override_changed_fence",
+      "purpose": "Current reviewed bytes alone do not override changed fence",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 264
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_corrupt_external_checkpoint_refuses_claim": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_corrupt_external_checkpoint_refuses_claim",
+      "purpose": "Corrupt external checkpoint refuses claim",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 285
+    },
+    "tests/test_stage05_f01_memory_restore_history.py::test_external_checkpoint_with_trigger_is_not_used": {
+      "path": "tests/test_stage05_f01_memory_restore_history.py",
+      "name": "test_external_checkpoint_with_trigger_is_not_used",
+      "purpose": "External checkpoint with trigger is not used",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreHistoryError"
+      ],
+      "targets": [
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 294
     },
     "tests/test_stage05_f01_memory_restore_intent.py::test_atomic_prepared_intent_and_exact_repeat": {
       "path": "tests/test_stage05_f01_memory_restore_intent.py",
