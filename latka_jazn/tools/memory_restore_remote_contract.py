@@ -17,7 +17,7 @@ from typing import Any, Iterable
 from latka_jazn.memory.memory_sync_contracts import MemorySyncEvent, canonical_json_bytes
 from latka_jazn.memory.memory_sync_crypto import MemoryKeyProvider, PyNaClXChaCha20Poly1305Provider
 from latka_jazn.memory.memory_tier_support import record_from_dict
-from latka_jazn.memory.memory_tiers import MemoryTier
+from latka_jazn.memory.memory_tiers import MemoryRecord, MemoryTier
 
 REVIEW_TABLE = "memory_restore_remote_review"
 REVIEW_COLUMNS = ("singleton", "review_json", "review_sha256", "proof_json", "proof_sha256")
@@ -42,6 +42,14 @@ def _valid_seq(value: object) -> bool:
 
 
 @dataclass(frozen=True, slots=True)
+class RemoteRecordBinding:
+    remote_seq: int
+    memory_id: str
+    event_type: str
+    record_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
 class RemotePrefix:
     stream_id: str
     base_seq: int
@@ -51,6 +59,7 @@ class RemotePrefix:
     payload_records_checked: int
     # Compact identities only. No raw payload, key, or ciphertext retained.
     events: tuple[tuple[int, str, str], ...]
+    record_bindings: tuple[RemoteRecordBinding, ...] = ()
 
 
 def observe_remote_prefix(
@@ -77,6 +86,7 @@ def observe_remote_prefix(
     compact: list[tuple[int, str, str]] = []
     total_bytes = 0
     record_count = 0
+    record_bindings: list[RemoteRecordBinding] = []
     provider = PyNaClXChaCha20Poly1305Provider() if key_provider is not None else None
     for seq, supplied in events:
         if type(seq) is not int or seq != len(compact) + 1 or seq > tip_seq:
@@ -101,7 +111,13 @@ def observe_remote_prefix(
                 raise RemoteHistoryContractError("remote_history_nonce_reuse")
             nonces.add(nonce)
             payload = provider.decrypt_event(event, key_provider=key_provider)
-            record_count += _check_record_payload(event, payload)
+            records = _check_record_payload(event, payload)
+            record_count += len(records)
+            record_bindings.extend(
+                RemoteRecordBinding(seq, record.memory_id, event.event_type,
+                                    _sha(canonical_json_bytes(record.to_dict())))
+                for record in records
+            )
         digest = _sha(wire)
         devices[event.device_id] = (event.device_seq, digest)
         ids.add(event.event_id)
@@ -112,10 +128,10 @@ def observe_remote_prefix(
             base = head
     if len(compact) != tip_seq or base is None:
         raise RemoteHistoryContractError("remote_history_incomplete")
-    return RemotePrefix(stream_id, base_seq, tip_seq, base, head, record_count, tuple(compact))
+    return RemotePrefix(stream_id, base_seq, tip_seq, base, head, record_count, tuple(compact), tuple(record_bindings))
 
 
-def _check_record_payload(event: MemorySyncEvent, payload: dict[str, object]) -> int:
+def _check_record_payload(event: MemorySyncEvent, payload: dict[str, object]) -> tuple[MemoryRecord, ...]:
     """Parse actual plaintext through the canonical record contract.
 
     Promotion approval/decision/materialization and source originals are
@@ -130,22 +146,27 @@ def _check_record_payload(event: MemorySyncEvent, payload: dict[str, object]) ->
         parsed = [record_from_dict(item) for item in records]
         if ({item.tier for item in parsed} != {MemoryTier.WORKING, MemoryTier.SHORT_TERM}
                 or len({item.memory_id for item in parsed}) != 2
-                or {item.memory_id for item in parsed} != {payload.get("working_memory_id"), payload.get("short_term_memory_id")}
+                or any(item.memory_id != payload.get("working_memory_id" if item.tier is MemoryTier.WORKING
+                                                    else "short_term_memory_id") for item in parsed)
                 or event.aggregate_id != payload.get("short_term_memory_id")):
             raise RemoteHistoryContractError("remote_history_record_binding")
-        return len(parsed)
+        return tuple(parsed)
     if event.event_type == "memory.promotion":
         source, target = payload.get("source_record"), payload.get("long_term_record")
         if (not isinstance(source, dict) or not isinstance(payload.get("request"), dict)
                 or not isinstance(payload.get("decision"), dict)):
             raise RemoteHistoryContractError("remote_history_promotion_payload")
-        if record_from_dict(source).tier != MemoryTier.SHORT_TERM:
+        source_record = record_from_dict(source)
+        if source_record.tier != MemoryTier.SHORT_TERM:
             raise RemoteHistoryContractError("remote_history_promotion_source")
         if target is not None:
-            if not isinstance(target, dict) or record_from_dict(target).tier != MemoryTier.LONG_TERM:
+            if not isinstance(target, dict):
                 raise RemoteHistoryContractError("remote_history_promotion_target")
-            return 2
-        return 1
+            target_record = record_from_dict(target)
+            if target_record.tier != MemoryTier.LONG_TERM:
+                raise RemoteHistoryContractError("remote_history_promotion_target")
+            return source_record, target_record
+        return (source_record,)
     raise RemoteHistoryContractError("remote_history_event_unsupported")
 
 

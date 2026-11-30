@@ -63,6 +63,7 @@ jobs:
           tests/test_memory_cloud_sync.py
           tests/test_memory_snapshot_runtime.py
           tests/test_stage05_f01_memory_restore_remote_evidence.py
+          tests/test_stage05_f01_memory_restore_semantic_evidence.py
 
   postgres-lease:
     name: PostgreSQL real writer-generation concurrency
