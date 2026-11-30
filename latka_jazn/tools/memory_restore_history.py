@@ -128,9 +128,11 @@ def _anchor_path(registry: MemoryGenerationRegistry, anchor: RestoreHistoryAncho
 
 def _read_anchor(con: sqlite3.Connection) -> tuple[object, ...]:
     version = con.execute("PRAGMA user_version").fetchone()[0]
-    columns = (*_COLUMNS, _SOURCE_PROOF_COLUMN) if version == 2 else _COLUMNS
+    columns = (*_COLUMNS, _SOURCE_PROOF_COLUMN) if version in (2, 3) else _COLUMNS
+    if version == 3:
+        columns = (*columns, "remote_proof_sha256")
     if (str(con.execute("PRAGMA journal_mode").fetchone()[0]).upper() != "DELETE"
-            or version not in (1, 2)
+            or version not in (1, 2, 3)
             or [row[0] for row in con.execute("PRAGMA integrity_check")] != ["ok"]
             or [row[1] for row in con.execute("PRAGMA table_info(" + _TABLE + ")")] != list(columns)
             or con.execute("SELECT 1 FROM sqlite_schema WHERE type='trigger'").fetchone() is not None):
@@ -148,8 +150,14 @@ def _read_anchor(con: sqlite3.Connection) -> tuple[object, ...]:
         raise RestoreHistoryError("memory_restore_history_anchor_unverified")
     if any(value is not None and not isinstance(value, str) for value in row[14:]):
         raise RestoreHistoryError("memory_restore_history_anchor_unverified")
-    if version == 2:
+    if version in (2, 3):
         _require_snapshot_proof(con, row)
+    if version == 3:
+        from latka_jazn.tools.memory_restore_remote_contract import require_remote_proof
+        try:
+            require_remote_proof(con, row)
+        except (ValueError, TypeError, sqlite3.Error) as exc:
+            raise RestoreHistoryError("memory_restore_remote_proof_conflict") from exc
     return row
 
 

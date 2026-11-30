@@ -44,6 +44,8 @@ on:
       - "latka_jazn/tools/memory_restore_sync_evidence.py"
       - "latka_jazn/tools/memory_restore_rest_evidence.py"
       - "latka_jazn/tools/memory_restore_provenance_evidence.py"
+      - "latka_jazn/tools/memory_restore_remote_contract.py"
+      - "latka_jazn/tools/memory_restore_remote_evidence.py"
       - "latka_jazn/memory/rest_cycle_store.py"
       - "latka_jazn/tools/memory_generation_baseline.py"
       - "tests/test_stage05_f01_memory_generation_baseline.py"
@@ -191,6 +193,8 @@ on:
       - "latka_jazn/tools/memory_restore_sync_evidence.py"
       - "latka_jazn/tools/memory_restore_rest_evidence.py"
       - "latka_jazn/tools/memory_restore_provenance_evidence.py"
+      - "latka_jazn/tools/memory_restore_remote_contract.py"
+      - "latka_jazn/tools/memory_restore_remote_evidence.py"
       - "latka_jazn/memory/rest_cycle_store.py"
       - "latka_jazn/tools/memory_generation_baseline.py"
       - "tests/test_stage05_f01_memory_generation_baseline.py"
@@ -465,6 +469,7 @@ jobs:
           tests/test_stage05_f01_memory_restore_sync_evidence.py
           tests/test_stage05_f01_memory_restore_rest_evidence.py
           tests/test_stage05_f01_memory_restore_provenance_evidence.py
+          tests/test_stage05_f01_memory_restore_remote_evidence.py
           tests/test_memory_snapshot_runtime.py
           tests/test_rest_reflection_consolidation.py
 
