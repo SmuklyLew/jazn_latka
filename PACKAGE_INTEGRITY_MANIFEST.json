@@ -1,13 +1,13 @@
 {
   "schema_version": "package_integrity_manifest/v2",
-  "version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
-  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
-  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-11-30T23:35:30+00:00",
-  "updated_at_utc": "2026-11-30T23:35:30+00:00",
+  "version": "16.3.25.5.116.0.34.94.6.127.30.10.65-jss-v104-v80-convergence",
+  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.65-jss-v104-v80-convergence",
+  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.65-jss-v104-v80-convergence",
+  "generated_at_utc": "2026-11-30T23:50:58+00:00",
+  "updated_at_utc": "2026-11-30T23:50:58+00:00",
   "start_file": "run.py",
-  "file_count": 4177,
-  "static_file_count": 4177,
+  "file_count": 4178,
+  "static_file_count": 4178,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -463,8 +463,8 @@
     },
     {
       "path": "AGENTS.codex.md",
-      "size_bytes": 9139,
-      "sha256": "692a8604ee401640630d2d49a841ae1a7922809b187866991288c6e23d668e02",
+      "size_bytes": 9617,
+      "sha256": "de50993159e266c6e54aebedcc9337a3fc78c4398e3e9f302ed050f0f74700ce",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -527,7 +527,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3008,
-      "sha256": "4d131e59734ec63d469c89ead8b2a7242671f748c9d0ef4c0a6ab55e4a121bf4",
+      "sha256": "8d4bbb3ef99489a82aa5b634ffa8cbdb48cf35ca52e0574255542f717e37dcba",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -563,7 +563,7 @@
     {
       "path": "deploy/chatgpt_mcp/deployment.contract.json",
       "size_bytes": 1954,
-      "sha256": "d59468b1a3e25bb3e3a7413152c08aa1ce27ba2df70f713ab9a8ab91d58dc860",
+      "sha256": "0c1baf68a1acf562355de3b2e269bc103645e55717c8ea7071565cc683f412b7",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -10544,7 +10544,7 @@
     {
       "path": "latka_jazn/resources/startup_contract.json",
       "size_bytes": 8705,
-      "sha256": "bb674d13dfcbf3571baf62864478ffc00468eb077ea354db1d4358fdfec7a62f",
+      "sha256": "d11ab28f773e827321d38882a8944be917e57348936e99a3118760c50ffca1b7",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -12163,8 +12163,8 @@
     },
     {
       "path": "latka_jazn/tools/version_consistency_audit.py",
-      "size_bytes": 15939,
-      "sha256": "176cb10ed304eaf68a0947c20feaffb610c1f51bfcaee10d20dfb09b6fb27655",
+      "size_bytes": 19249,
+      "sha256": "003279b10d7de7fa272802a51fa1f4b8dee31e6666f45d8154df6d7b6d24c25b",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -12172,8 +12172,8 @@
     },
     {
       "path": "latka_jazn/version.py",
-      "size_bytes": 38928,
-      "sha256": "3bdef7f97270d7c2601d1f544b18476164e40b037f8e98d79070d5946c154b37",
+      "size_bytes": 39026,
+      "sha256": "7f564597fd4f5263663af5191d196d7dea09a7ef656d8711751f7798e074e1b6",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34419,6 +34419,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_source_version_contract_sync.py",
+      "size_bytes": 3946,
+      "sha256": "074b0e03b3a75855cf3381cdeb0a0d4f70a8d2a527d3ebe1f42e590ec74f39ea",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_speech_adapter_route_resolution.py",
       "size_bytes": 2625,
       "sha256": "093d4e131b919c8a891158e6c2ca97d88541814063ecc1214b93fa83338e01ab",
@@ -37390,8 +37399,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3676275,
-      "sha256": "bd3ce626bc05566fb50e1cc029883fd62281482c0af2567ef98c9c3c88d79566",
+      "size_bytes": 3678538,
+      "sha256": "a674b48dba9c25e59b6f9469e935ab17390fa31fed19fb18008dfbc76341389d",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -38048,11 +38057,11 @@
       "migration_target": "package_integrity_manifest/v2"
     }
   },
-  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
+  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.65-jss-v104-v80-convergence",
   "artifact_identity": {
-    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
-    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
-    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence"
+    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.65-jss-v104-v80-convergence",
+    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.65-jss-v104-v80-convergence",
+    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.65-jss-v104-v80-convergence"
   },
   "legacy_aliases": {
     "version": "release_version"
