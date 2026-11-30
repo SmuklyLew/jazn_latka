@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 3984,
+  "active_definition_count": 3989,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -73928,6 +73928,116 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 142
+    },
+    "tests/test_stage05_f01_remote_lease_generation.py::test_strict_generation_is_sticky_and_stale_mutations_fail": {
+      "path": "tests/test_stage05_f01_remote_lease_generation.py",
+      "name": "test_strict_generation_is_sticky_and_stale_mutations_fail",
+      "purpose": "Strict generation is sticky and stale mutations fail",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 10,
+      "expected_exceptions": [
+        "MemoryCloudRepositoryError"
+      ],
+      "targets": [
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 22
+    },
+    "tests/test_stage05_f01_remote_lease_generation.py::test_expired_lease_cannot_be_renewed": {
+      "path": "tests/test_stage05_f01_remote_lease_generation.py",
+      "name": "test_expired_lease_cannot_be_renewed",
+      "purpose": "Expired lease cannot be renewed",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "MemoryCloudRepositoryError"
+      ],
+      "targets": [
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 52
+    },
+    "tests/test_stage05_f01_remote_lease_generation.py::test_strict_http_client_rejects_stale_epoch_even_with_same_token": {
+      "path": "tests/test_stage05_f01_remote_lease_generation.py",
+      "name": "test_strict_http_client_rejects_stale_epoch_even_with_same_token",
+      "purpose": "Strict http client rejects stale epoch even with same token",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "MemorySyncBackendError"
+      ],
+      "targets": [
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 72
+    },
+    "tests/test_stage05_f01_remote_lease_generation.py::test_strict_client_does_not_fall_back_to_legacy_gateway": {
+      "path": "tests/test_stage05_f01_remote_lease_generation.py",
+      "name": "test_strict_client_does_not_fall_back_to_legacy_gateway",
+      "purpose": "Strict client does not fall back to legacy gateway",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "security",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "MemorySyncBackendError"
+      ],
+      "targets": [
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 103
+    },
+    "tests/test_stage05_f01_remote_lease_generation.py::test_real_postgres_generation_and_contending_writers": {
+      "path": "tests/test_stage05_f01_remote_lease_generation.py",
+      "name": "test_real_postgres_generation_and_contending_writers",
+      "purpose": "Real postgres generation and contending writers",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 10,
+      "expected_exceptions": [
+        "MemoryCloudRepositoryError"
+      ],
+      "targets": [
+        "latka_jazn.memory",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 118
     },
     "tests/test_stage05_f01_rest_l2_settlement.py::test_reopen_after_l2_commit_projects_same_decision_without_rewriting": {
       "path": "tests/test_stage05_f01_rest_l2_settlement.py",
