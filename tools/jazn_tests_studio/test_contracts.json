@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 4029,
+  "active_definition_count": 4038,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -74164,6 +74164,230 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 140
+    },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_reviewed_history_binding_persists_and_requires_independent_approval": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_reviewed_history_binding_persists_and_requires_independent_approval",
+      "purpose": "Reviewed history binding persists and requires independent approval",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 74
+    },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_changed_history_does_not_consume_approval": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_changed_history_does_not_consume_approval",
+      "purpose": "Changed history does not consume approval",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "MemoryBaselineError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 94
+    },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_consumed_approval_cannot_recreate_deleted_registry": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_consumed_approval_cannot_recreate_deleted_registry",
+      "purpose": "Consumed approval cannot recreate deleted registry",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 103
+    },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_failure_between_independent_claim_and_local_creation_is_not_replayed": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_failure_between_independent_claim_and_local_creation_is_not_replayed",
+      "purpose": "Failure between independent claim and local creation is not replayed",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError",
+        "OSError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 113
+    },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_missing_external_approval_blocks_existing_binding": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_missing_external_approval_blocks_existing_binding",
+      "purpose": "Missing external approval blocks existing binding",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 128
+    },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_wrong_approval_identity_refused_without_claim": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_wrong_approval_identity_refused_without_claim",
+      "purpose": "Wrong approval identity refused without claim",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 141
+    },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_approval_inside_system_is_not_independent": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_approval_inside_system_is_not_independent",
+      "purpose": "Approval inside system is not independent",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 149
+    },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_transition_lock_covers_review_through_claim_and_creation": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_transition_lock_covers_review_through_claim_and_creation",
+      "purpose": "Transition lock covers review through claim and creation",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "RuntimeWorkspaceBusyError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 159
+    },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_local_binding_conflict_is_refused": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_local_binding_conflict_is_refused",
+      "purpose": "Local binding conflict is refused",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 168
     },
     "tests/test_stage05_f01_offline_admission_authority.py::test_offline_owner_proof_is_read_only_and_fails_closed": {
       "path": "tests/test_stage05_f01_offline_admission_authority.py",
