@@ -7,6 +7,7 @@ workspace, historical authority or semantic correctness of memories.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
 import json
@@ -14,14 +15,16 @@ import os
 from pathlib import Path
 import re
 import stat
-from typing import Any
+from typing import Any, Iterator
 
 from latka_jazn.core.daemon_execution_authority import admission_identity_witness
 from latka_jazn.core.dedicated_private_context import private_child
 from latka_jazn.core.runtime_root import (
     active_runtime_marker_path, runtime_memory_transition_lock, workspace_runtime_path,
 )
-from latka_jazn.memory.memory_generation_registry import MemoryGenerationRegistry
+from latka_jazn.memory.memory_generation_registry import (
+    LegacyEnrollmentApproval, MemoryGenerationRegistry, MemoryGenerationState,
+)
 from latka_jazn.memory.memory_root import resolve_memory_root
 from latka_jazn.tools.verified_memory_restore import _require_quiescent_runtime
 
@@ -264,14 +267,9 @@ def _capture(root: Path, memory: Path, workspace: Path) -> LegacyMemoryBaseline:
                                 identity_sha, generation, digest)
 
 
-def observe_legacy_memory_baseline(root: Path) -> LegacyMemoryBaseline:
-    """Candidate evidence only; no registry creation or MEMORY writes.
-
-    Existing canonical stopped-state checks run inside the same transition
-    lock used by startup. Scope includes all regular MEMORY files and the
-    named admission/background records, not all other workspace state.
-    Missing legacy authority needs explicit review, never inferred permission.
-    """
+@contextmanager
+def _review_scope(root: Path) -> Iterator[tuple[MemoryGenerationRegistry, LegacyMemoryBaseline]]:
+    """Hold canonical maintenance lock through fresh review and optional binding."""
     root = Path(root).expanduser().resolve(strict=True)
     registry = MemoryGenerationRegistry(root)
     memory, workspace = registry.memory_root, registry.workspace
@@ -294,9 +292,15 @@ def observe_legacy_memory_baseline(root: Path) -> LegacyMemoryBaseline:
             if (resolve_memory_root(root) != memory or workspace_runtime_path(root) != workspace
                     or registry.directory.exists() or registry.directory.is_symlink()):
                 raise MemoryBaselineError("memory_baseline_roots_changed")
-            return result
         except (OSError, ValueError, TypeError, RecursionError) as exc:
             raise MemoryBaselineError("memory_baseline_observation_unverified") from exc
+        yield registry, result
+
+
+def observe_legacy_memory_baseline(root: Path) -> LegacyMemoryBaseline:
+    """Candidate evidence only; no registry creation or MEMORY writes."""
+    with _review_scope(root) as (_, observed):
+        return observed
 
 
 def verify_reviewed_legacy_baseline(root: Path, *, expected_baseline_sha256: str) -> LegacyMemoryBaseline:
@@ -312,3 +316,22 @@ def verify_reviewed_legacy_baseline(root: Path, *, expected_baseline_sha256: str
     if observed.baseline_sha256 != expected_baseline_sha256:
         raise MemoryBaselineError("memory_baseline_review_conflict")
     return observed
+
+
+def enroll_reviewed_legacy_baseline(
+    root: Path, *, lineage_id: str, approval: LegacyEnrollmentApproval,
+) -> MemoryGenerationState:
+    """Explicit offline first enrollment, never restore, activation or a grant.
+
+    The external approval must have been provisioned and reviewed independently
+    by an authorized operator who excluded other writers. It must not be derived
+    automatically from this observation. Missing authority records remain review
+    evidence, not proof of reconciliation. No runtime entrypoint calls this yet.
+    """
+    with _review_scope(root) as (registry, observed):
+        if observed.baseline_sha256 != approval.baseline_sha256:
+            raise MemoryBaselineError("memory_baseline_review_conflict")
+        return registry._enroll_reviewed_legacy_locked(
+            lineage_id=lineage_id, approval=approval,
+            observed_baseline_sha256=observed.baseline_sha256,
+        )

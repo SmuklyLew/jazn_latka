@@ -37,6 +37,7 @@ on:
       - "latka_jazn/memory/memory_generation_registry.py"
       - "latka_jazn/tools/memory_generation_baseline.py"
       - "tests/test_stage05_f01_memory_generation_baseline.py"
+      - "tests/test_stage05_f01_memory_legacy_enrollment.py"
       - "tests/test_memory_snapshot_runtime.py"
       - "latka_jazn/memory/memory_cloud_*.py"
       - "tests/test_stage05_f01_*.py"
@@ -172,6 +173,7 @@ on:
       - "latka_jazn/memory/memory_generation_registry.py"
       - "latka_jazn/tools/memory_generation_baseline.py"
       - "tests/test_stage05_f01_memory_generation_baseline.py"
+      - "tests/test_stage05_f01_memory_legacy_enrollment.py"
       - "tests/test_memory_snapshot_runtime.py"
       - "latka_jazn/memory/memory_cloud_*.py"
       - "tests/test_stage05_f01_*.py"
@@ -433,6 +435,7 @@ jobs:
           tests/test_stage05_f01_remote_lease_generation.py
           tests/test_stage05_f01_memory_generation_registry.py
           tests/test_stage05_f01_memory_generation_baseline.py
+          tests/test_stage05_f01_memory_legacy_enrollment.py
           tests/test_memory_snapshot_runtime.py
           tests/test_rest_reflection_consolidation.py
 

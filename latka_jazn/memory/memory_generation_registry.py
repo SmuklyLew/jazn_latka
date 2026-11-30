@@ -1,8 +1,8 @@
 """Local generation reservations; not MEMORY activation or execution authority.
 
-The registry is outside the selected MEMORY tree. Only explicit new-lineage
-enrollment is supported here; existing installations need a separately verified
-migration. A restored registry/workspace is outside this local trust boundary.
+The registry is outside the selected MEMORY tree. Legacy enrollment requires
+an independently provisioned, one-time approval and reviewed baseline. A restored
+registry and approval store together are outside this local trust boundary.
 No production startup, restore promotion or grant issuer is enabled by this API.
 """
 from __future__ import annotations
@@ -30,6 +30,7 @@ class MemoryGenerationRegistryError(RuntimeError):
 
 _MAX_EPOCH = (1 << 63) - 1
 _SCHEMA_VERSION = 1
+_LEGACY_SCHEMA_VERSION = 2
 
 
 def _identifier(value: str) -> str:
@@ -54,6 +55,7 @@ def _epoch(value: int) -> int:
 class MemoryGenerationState:
     lineage_id: str
     reserved_epoch: int
+    legacy_baseline_sha256: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +64,18 @@ class MemoryGenerationReservation:
     epoch: int
     operation_id: str
     snapshot_manifest_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class LegacyEnrollmentApproval:
+    """Reference to a separately provisioned, operator-controlled approval DB.
+
+    This is comparison data, not a credential. The operator must protect and
+    retain the single authoritative approval store outside all restore scopes.
+    """
+    path: Path
+    approval_id: str
+    baseline_sha256: str
 
 
 class MemoryGenerationRegistry:
@@ -117,27 +131,120 @@ class MemoryGenerationRegistry:
         with runtime_memory_transition_lock(self.root):
             self._validate_location()
             self._require_empty_enrollment()
-            # Never delete a partially created registry on failure. Its
-            # existence is evidence requiring explicit recovery, not retry.
-            self.directory.mkdir(mode=0o700, exist_ok=False)
-            with closing(connect_new_portable_sqlite(self.path)) as con:
+            return self._initialize_locked(lineage_id)
+
+    def _approval_path(self, approval: LegacyEnrollmentApproval) -> Path:
+        path = Path(approval.path).expanduser().absolute()
+        if path != path.resolve(strict=True):
+            raise MemoryGenerationRegistryError("memory_generation_approval_alias")
+        for root in (self.root, self.workspace, *self._memory_roots()):
+            if path.is_relative_to(root):
+                raise MemoryGenerationRegistryError("memory_generation_approval_not_independent")
+        private_database_path(Path(path.anchor), path)
+        if not path.is_file():
+            raise MemoryGenerationRegistryError("memory_generation_approval_missing")
+        return path
+
+    def _approval_values(self, lineage_id: str, approval: LegacyEnrollmentApproval) -> tuple[str, ...]:
+        return (_identifier(approval.approval_id), lineage_id, str(self.root),
+                str(self.memory_root), str(self.workspace), _digest(approval.baseline_sha256))
+
+    def _check_approval(self, con: sqlite3.Connection, lineage_id: str,
+                        approval: LegacyEnrollmentApproval, *, state: str) -> None:
+        if (str(con.execute("PRAGMA journal_mode").fetchone()[0]).upper() != "DELETE"
+                or [row[0] for row in con.execute("PRAGMA integrity_check")] != ["ok"]):
+            raise MemoryGenerationRegistryError("memory_generation_approval_unverified")
+        rows = con.execute(
+            "SELECT singleton,approval_id,lineage_id,root,memory_root,workspace,"
+            "baseline_sha256,state FROM memory_enrollment_approval"
+        ).fetchall()
+        if len(rows) != 1 or tuple(rows[0]) != (1, *self._approval_values(lineage_id, approval), state):
+            raise MemoryGenerationRegistryError("memory_generation_approval_conflict_or_consumed")
+
+    def _verify_claimed_approval(self, lineage_id: str, approval: LegacyEnrollmentApproval) -> Path:
+        path = self._approval_path(approval)
+        try:
+            with closing(connect_runtime_readonly(path)) as con:
+                con.execute("BEGIN")
+                self._check_approval(con, lineage_id, approval, state="claimed")
+        except sqlite3.Error as exc:
+            raise MemoryGenerationRegistryError("memory_generation_approval_unreadable") from exc
+        return path
+
+    def _claim_approval_locked(self, lineage_id: str, approval: LegacyEnrollmentApproval) -> None:
+        # Never provision, reset or repair the independent store here.
+        path = self._approval_path(approval)
+        try:
+            require_safe_sqlite_write(path)
+            uri = writable_sqlite_uri(path).removesuffix("?mode=rwc") + "?mode=rw"
+            with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as con:
+                con.execute("PRAGMA synchronous=FULL")
                 con.execute("BEGIN IMMEDIATE")
-                con.execute(
-                    "CREATE TABLE registry (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
-                    "lineage_id TEXT NOT NULL, root TEXT NOT NULL, memory_root TEXT NOT NULL, "
-                    "reserved_epoch INTEGER NOT NULL CHECK(reserved_epoch>=0))"
-                )
-                con.execute(
-                    "CREATE TABLE reservations (epoch INTEGER PRIMARY KEY CHECK(epoch>0), "
-                    "operation_id TEXT NOT NULL UNIQUE, manifest_sha256 TEXT NOT NULL)"
-                )
-                con.execute(
-                    "INSERT INTO registry VALUES (1, ?, ?, ?, 0)",
-                    (lineage_id, str(self.root), str(self.memory_root)),
-                )
-                con.execute(f"PRAGMA user_version={_SCHEMA_VERSION}")
+                self._check_approval(con, lineage_id, approval, state="approved")
+                if con.execute(
+                    "UPDATE memory_enrollment_approval SET state='claimed' "
+                    "WHERE singleton=1 AND state='approved'"
+                ).rowcount != 1:
+                    raise MemoryGenerationRegistryError("memory_generation_approval_conflict_or_consumed")
+                self._check_approval(con, lineage_id, approval, state="claimed")
                 con.commit()
-            return self.read(expected_lineage_id=lineage_id, minimum_epoch=0)
+        except sqlite3.Error as exc:
+            raise MemoryGenerationRegistryError("memory_generation_approval_claim_unverified") from exc
+
+    def _enroll_reviewed_legacy_locked(
+        self, *, lineage_id: str, approval: LegacyEnrollmentApproval,
+        observed_baseline_sha256: str,
+    ) -> MemoryGenerationState:
+        """Internal maintenance primitive; caller holds canonical transition lock.
+
+        Only the baseline owner calls this after fresh review and quiescence.
+        An external claim precedes local creation. A crash or ambiguous commit
+        after claim consumes approval; explicit recovery is required, not replay.
+        """
+        lineage_id = _identifier(lineage_id)
+        self._validate_location()
+        if self.directory.exists() or self.directory.is_symlink():
+            raise MemoryGenerationRegistryError("memory_generation_registry_already_exists")
+        if _digest(observed_baseline_sha256) != _digest(approval.baseline_sha256):
+            raise MemoryGenerationRegistryError("memory_generation_approval_baseline_conflict")
+        self._claim_approval_locked(lineage_id, approval)
+        return self._initialize_locked(lineage_id, approval=approval)
+
+    def _initialize_locked(
+        self, lineage_id: str, *, approval: LegacyEnrollmentApproval | None = None,
+    ) -> MemoryGenerationState:
+        # Never delete partially created state. Legacy claims are independent
+        # of the local transaction and cannot be consumed a second time.
+        self._validate_location()
+        approval_path = self._verify_claimed_approval(lineage_id, approval) if approval else None
+        self.directory.mkdir(mode=0o700, exist_ok=False)
+        with closing(connect_new_portable_sqlite(self.path)) as con:
+            con.execute("BEGIN IMMEDIATE")
+            con.execute(
+                "CREATE TABLE registry (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
+                "lineage_id TEXT NOT NULL, root TEXT NOT NULL, memory_root TEXT NOT NULL, "
+                "reserved_epoch INTEGER NOT NULL CHECK(reserved_epoch>=0))"
+            )
+            con.execute(
+                "CREATE TABLE reservations (epoch INTEGER PRIMARY KEY CHECK(epoch>0), "
+                "operation_id TEXT NOT NULL UNIQUE, manifest_sha256 TEXT NOT NULL)"
+            )
+            con.execute(
+                "INSERT INTO registry VALUES (1, ?, ?, ?, 0)",
+                (lineage_id, str(self.root), str(self.memory_root)),
+            )
+            version = _SCHEMA_VERSION
+            if approval is not None and approval_path is not None:
+                con.execute(
+                    "CREATE TABLE legacy_binding (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
+                    "approval_path TEXT NOT NULL, approval_id TEXT NOT NULL, baseline_sha256 TEXT NOT NULL)"
+                )
+                con.execute("INSERT INTO legacy_binding VALUES (1, ?, ?, ?)",
+                            (str(approval_path), approval.approval_id, approval.baseline_sha256))
+                version = _LEGACY_SCHEMA_VERSION
+            con.execute(f"PRAGMA user_version={version}")
+            con.commit()
+        return self.read(expected_lineage_id=lineage_id, minimum_epoch=0, legacy_approval=approval)
 
     def _require_file(self) -> None:
         self._validate_location()
@@ -145,8 +252,10 @@ class MemoryGenerationRegistry:
             raise MemoryGenerationRegistryError("memory_generation_registry_missing")
 
     def _state(self, con: sqlite3.Connection, *, lineage_id: str,
-               minimum_epoch: int) -> MemoryGenerationState:
-        if (con.execute("PRAGMA user_version").fetchone()[0] != _SCHEMA_VERSION
+               minimum_epoch: int,
+               legacy_approval: LegacyEnrollmentApproval | None = None) -> MemoryGenerationState:
+        version = con.execute("PRAGMA user_version").fetchone()[0]
+        if (version not in (_SCHEMA_VERSION, _LEGACY_SCHEMA_VERSION)
                 or str(con.execute("PRAGMA journal_mode").fetchone()[0]).upper() != "DELETE"
                 or [row[0] for row in con.execute("PRAGMA integrity_check")] != ["ok"]):
             raise MemoryGenerationRegistryError("memory_generation_registry_unverified")
@@ -169,9 +278,28 @@ class MemoryGenerationRegistry:
         for item in con.execute("SELECT operation_id,manifest_sha256 FROM reservations"):
             _identifier(item[0])
             _digest(item[1])
-        return MemoryGenerationState(lineage_id, epoch)
+        baseline_sha: str | None = None
+        binding_exists = con.execute(
+            "SELECT 1 FROM sqlite_schema WHERE name='legacy_binding'"
+        ).fetchone() is not None
+        if version == _LEGACY_SCHEMA_VERSION:
+            if legacy_approval is None or not binding_exists:
+                raise MemoryGenerationRegistryError("memory_generation_legacy_approval_required")
+            path = self._verify_claimed_approval(lineage_id, legacy_approval)
+            binding = con.execute(
+                "SELECT singleton,approval_path,approval_id,baseline_sha256 FROM legacy_binding"
+            ).fetchall()
+            if len(binding) != 1 or tuple(binding[0]) != (
+                1, str(path), legacy_approval.approval_id, legacy_approval.baseline_sha256
+            ):
+                raise MemoryGenerationRegistryError("memory_generation_legacy_binding_conflict")
+            baseline_sha = _digest(legacy_approval.baseline_sha256)
+        elif binding_exists or legacy_approval is not None:
+            raise MemoryGenerationRegistryError("memory_generation_legacy_binding_conflict")
+        return MemoryGenerationState(lineage_id, epoch, baseline_sha)
 
-    def read(self, *, expected_lineage_id: str, minimum_epoch: int) -> MemoryGenerationState:
+    def read(self, *, expected_lineage_id: str, minimum_epoch: int,
+             legacy_approval: LegacyEnrollmentApproval | None = None) -> MemoryGenerationState:
         """Read a consistent local view without creating or migrating files."""
         lineage_id = _identifier(expected_lineage_id)
         floor = _epoch(minimum_epoch)
@@ -179,12 +307,14 @@ class MemoryGenerationRegistry:
         try:
             with closing(connect_runtime_readonly(self.path)) as con:
                 con.execute("BEGIN")
-                return self._state(con, lineage_id=lineage_id, minimum_epoch=floor)
+                return self._state(con, lineage_id=lineage_id, minimum_epoch=floor,
+                                   legacy_approval=legacy_approval)
         except sqlite3.Error as exc:
             raise MemoryGenerationRegistryError("memory_generation_registry_unreadable") from exc
 
     def reserve(self, *, expected_lineage_id: str, expected_epoch: int,
-                operation_id: str, snapshot_manifest_sha256: str) -> MemoryGenerationReservation:
+                operation_id: str, snapshot_manifest_sha256: str,
+                legacy_approval: LegacyEnrollmentApproval | None = None) -> MemoryGenerationReservation:
         """Append a reservation, or return an exact historical reservation.
 
         A reservation consumes a number even if restore never completes. It is
@@ -206,7 +336,8 @@ class MemoryGenerationRegistry:
                         raise MemoryGenerationRegistryError("memory_generation_registry_unverified")
                     con.execute("PRAGMA synchronous=FULL")
                     con.execute("BEGIN IMMEDIATE")
-                    state = self._state(con, lineage_id=lineage_id, minimum_epoch=expected)
+                    state = self._state(con, lineage_id=lineage_id, minimum_epoch=expected,
+                                        legacy_approval=legacy_approval)
                     prior = con.execute(
                         "SELECT epoch,manifest_sha256 FROM reservations WHERE operation_id=?",
                         (operation_id,),
