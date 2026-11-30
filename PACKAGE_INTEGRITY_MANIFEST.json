@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-11-30T19:35:13+00:00",
-  "updated_at_utc": "2026-11-30T19:35:13+00:00",
+  "generated_at_utc": "2026-11-30T20:08:37+00:00",
+  "updated_at_utc": "2026-11-30T20:08:37+00:00",
   "start_file": "run.py",
-  "file_count": 4151,
-  "static_file_count": 4151,
+  "file_count": 4154,
+  "static_file_count": 4154,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -292,8 +292,8 @@
     },
     {
       "path": ".github/workflows/persistent-runtime-e2e.yml",
-      "size_bytes": 20737,
-      "sha256": "91bbe9a46f7364c463a3ac2ddf9b28568dd3b654e2a14bc4a7394a2b8a7dc3ea",
+      "size_bytes": 21059,
+      "sha256": "1951ec74dc94e96da91dd70724469bfd406a8192d2a2d2729ae87d04eeb806c3",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -527,7 +527,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3008,
-      "sha256": "6b212f26ce79e2cfdb25481c086ca9f5ebf704562aec28d034b5215aac7a086f",
+      "sha256": "e22ee95c1aaf7c77e4002119163a2900c15d33515b751586861e4e59d45a6e56",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2767,8 +2767,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
-      "size_bytes": 69542,
-      "sha256": "d5f9fe262b197e635c1e404394a6e6a221f50dc1e0e8ea1ef18136e3e1878c92",
+      "size_bytes": 73987,
+      "sha256": "2ac22eda8a8ac57611699573fba62b006e4a31c06319ea01596ce4279c6ecb8b",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2785,8 +2785,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.10/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 281029,
-      "sha256": "5c306c09ece8ac67ea9dc4aeeecdc2d021821fa9f82d9688db0ac1d5511818aa",
+      "size_bytes": 285474,
+      "sha256": "52910c3802030231dda5341a96b12711c0d3e359dbc8b5a0b8044d7a8a2cd09b",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -5413,8 +5413,8 @@
     },
     {
       "path": "latka_jazn/core/background_execution_authority.py",
-      "size_bytes": 13998,
-      "sha256": "599c7b6c8ad1c8a8e417ec836564aece72f26a9b3dfc4b449bdffa3148adee6f",
+      "size_bytes": 14296,
+      "sha256": "fcc43d84a548b68033ec737eb40ca6492b3d94aea7f7d5df1353405bf0318af4",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -5998,8 +5998,8 @@
     },
     {
       "path": "latka_jazn/core/daemon_execution_authority.py",
-      "size_bytes": 8030,
-      "sha256": "95e705da4b85c46d50bdb2c754c874b71181500b93eda81eccaf6b7815a39421",
+      "size_bytes": 8333,
+      "sha256": "c31317899fda1657e507e5326738981a4b446fd352d2d80f94204f99cdb6d0ac",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -6789,6 +6789,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "latka_jazn/core/memory_restore_fence.py",
+      "size_bytes": 5332,
+      "sha256": "e7acdcfa9d1db0aeab8c97bc669ca838ce1b703a7ad0734a0fe99c2c516322c6",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "latka_jazn/core/memory_search_planner.py",
       "size_bytes": 34176,
       "sha256": "7292d8e44c6de744798f2512838143a18a831459aaf61e7023a3f239b1f94a8a",
@@ -7303,8 +7312,8 @@
     },
     {
       "path": "latka_jazn/core/runtime_daemon.py",
-      "size_bytes": 374853,
-      "sha256": "a5239c33dc32a4b8278a4546189e419dd5fa481c59b740e6261aa0b50fd59425",
+      "size_bytes": 376110,
+      "sha256": "854be50ac53117b25875c68d325dbfa499933b33884dba26beb42d72cb5f3d61",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -8725,8 +8734,8 @@
     },
     {
       "path": "latka_jazn/memory/memory_generation_registry.py",
-      "size_bytes": 27506,
-      "sha256": "5b99f080f530f7158b24db617bb92032736b18bbb23edf98fc05ae922d509602",
+      "size_bytes": 41919,
+      "sha256": "a7e8339b90d1ec8120628eb58a085b089354ed28d87cfaa3fa75049c343d6fa6",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -11820,6 +11829,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "latka_jazn/tools/memory_restore_authority.py",
+      "size_bytes": 6815,
+      "sha256": "e7f8fd9fcb22a48c71055622eb3de5bf93324d63f919607367f85da651c37514",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "latka_jazn/tools/memory_restore_runner.py",
       "size_bytes": 26388,
       "sha256": "b5988cc33250c623b5712b503a2583394d0001e82a6ff0298173b0589811d501",
@@ -12325,8 +12343,8 @@
     },
     {
       "path": "tests/archive/README.md",
-      "size_bytes": 16584,
-      "sha256": "dd00b4de0a43332585da95bb01521a9d7ec4b5b8c2182b6af4d297303e4f904d",
+      "size_bytes": 16889,
+      "sha256": "d04b85fc90e6a3a1c9038e36954886105a95d5340a3d1783e85f9e252df6464d",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -20454,6 +20472,15 @@
       "path": "tests/archive/test_stage05_f01_memory_generation_baseline_v16_3_25_5_116_0_34_94_6_127_30_10_63_checkpoint9_baseline.py",
       "size_bytes": 6370,
       "sha256": "9eff6cd42f55c0f923c827f1fd57103f0fd919b26c6d3e256acef1652c6a1d68",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/test_stage05_f01_memory_restore_intent_v127_30_10_63_pre_authority_ba70b76.py",
+      "size_bytes": 7239,
+      "sha256": "42b0d456111ace01fe8cbf4b7e94b58afa2ad84730c9c0096ad043245e646801",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34555,8 +34582,8 @@
     },
     {
       "path": "tests/test_stage05_f01_memory_restore_intent.py",
-      "size_bytes": 7239,
-      "sha256": "42b0d456111ace01fe8cbf4b7e94b58afa2ad84730c9c0096ad043245e646801",
+      "size_bytes": 22491,
+      "sha256": "4bb779d31d2b585b8c46fc0abcded4aed7119ba52f9cd22c47aa35b0dec545a4",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -37156,8 +37183,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3594045,
-      "sha256": "522e10ca157c3f1467c8bf5f4f0969e40a11337e83263d193289e4ca24658b8a",
+      "size_bytes": 3611575,
+      "sha256": "c8f69eb7fbb69c1c46a241befd77f6b76b63edd7f4efa28c92168b13d33e6908",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
