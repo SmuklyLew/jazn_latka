@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 4038,
+  "active_definition_count": 4046,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -74388,6 +74388,194 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 168
+    },
+    "tests/test_stage05_f01_memory_restore_intent.py::test_atomic_prepared_intent_and_exact_repeat": {
+      "path": "tests/test_stage05_f01_memory_restore_intent.py",
+      "name": "test_atomic_prepared_intent_and_exact_repeat",
+      "purpose": "Atomic prepared intent and exact repeat",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 41
+    },
+    "tests/test_stage05_f01_memory_restore_intent.py::test_unresolved_intent_refuses_conflicting_prepare": {
+      "path": "tests/test_stage05_f01_memory_restore_intent.py",
+      "name": "test_unresolved_intent_refuses_conflicting_prepare",
+      "purpose": "Unresolved intent refuses conflicting prepare",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 56
+    },
+    "tests/test_stage05_f01_memory_restore_intent.py::test_unresolved_intent_blocks_ordinary_reservations": {
+      "path": "tests/test_stage05_f01_memory_restore_intent.py",
+      "name": "test_unresolved_intent_blocks_ordinary_reservations",
+      "purpose": "Unresolved intent blocks ordinary reservations",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 63
+    },
+    "tests/test_stage05_f01_memory_restore_intent.py::test_recovery_required_transition_is_exact_and_monotonic": {
+      "path": "tests/test_stage05_f01_memory_restore_intent.py",
+      "name": "test_recovery_required_transition_is_exact_and_monotonic",
+      "purpose": "Recovery required transition is exact and monotonic",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 71
+    },
+    "tests/test_stage05_f01_memory_restore_intent.py::test_prepare_refuses_historical_plain_reservation_reuse": {
+      "path": "tests/test_stage05_f01_memory_restore_intent.py",
+      "name": "test_prepare_refuses_historical_plain_reservation_reuse",
+      "purpose": "Prepare refuses historical plain reservation reuse",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 89
+    },
+    "tests/test_stage05_f01_memory_restore_intent.py::test_inconsistent_intent_is_not_recreated": {
+      "path": "tests/test_stage05_f01_memory_restore_intent.py",
+      "name": "test_inconsistent_intent_is_not_recreated",
+      "purpose": "Inconsistent intent is not recreated",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError"
+      ],
+      "targets": [
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 104
+    },
+    "tests/test_stage05_f01_memory_restore_intent.py::test_transition_lock_excludes_prepare": {
+      "path": "tests/test_stage05_f01_memory_restore_intent.py",
+      "name": "test_transition_lock_excludes_prepare",
+      "purpose": "Transition lock excludes prepare",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RuntimeWorkspaceBusyError"
+      ],
+      "targets": [
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 115
+    },
+    "tests/test_stage05_f01_memory_restore_intent.py::test_process_exit_at_prepare_commit_boundary": {
+      "path": "tests/test_stage05_f01_memory_restore_intent.py",
+      "name": "test_process_exit_at_prepare_commit_boundary",
+      "purpose": "Process exit at prepare commit boundary",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "RuntimeWorkspaceBusyError"
+      ],
+      "targets": [
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 123
     },
     "tests/test_stage05_f01_offline_admission_authority.py::test_offline_owner_proof_is_read_only_and_fails_closed": {
       "path": "tests/test_stage05_f01_offline_admission_authority.py",
