@@ -8,7 +8,6 @@ from typing import Any, Mapping
 import base64
 import hashlib
 import json
-import os
 import shutil
 import sqlite3
 import tempfile
@@ -80,7 +79,7 @@ class SQLiteMemorySnapshotManager:
     Active databases are copied with SQLite's Online Backup API into a temporary
     staging root. Only closed, integrity-checked backup files are chunked, compressed,
     authenticated, encrypted, and uploaded as immutable objects. Restore always
-    targets a fresh staging root and never overwrites the active memory root in place.
+    targets a fresh staging root. Verified data is not activation authority.
     """
 
     def __init__(
@@ -261,15 +260,26 @@ class SQLiteMemorySnapshotManager:
 
     @staticmethod
     def promote_verified_restore(result: MemorySnapshotRestoreResult, *, active_memory_root: str | Path) -> Path:
+        """Refuse direct activation until canonical recovery authority exists.
+
+        SQLite integrity and authenticated chunks establish a historical data
+        copy, not current admission, owner, lease or settlement history.
+        Destination absence is not first-install evidence: a caller may have
+        moved the current MEMORY elsewhere. A trusted non-restored lineage
+        witness and reconciliation of affected stores are required before
+        publication. Preserve staging for inspection. No force or fallback.
+        """
         if not result.verified:
             raise MemorySyncContractError("unverified restore cannot be promoted")
         active = Path(active_memory_root).expanduser().resolve()
         if active.exists():
             raise FileExistsError(
-                "active memory root already exists; caller must explicitly move it to a backup generation before promotion"
+                "active memory root already exists; direct snapshot promotion is disabled"
             )
-        os.replace(result.staging_root, active)
-        return active
+        raise MemorySyncContractError(
+            "snapshot_restore_activation_authority_required: "
+            "verified snapshot is staging-only until canonical lineage reconciliation"
+        )
 
     @staticmethod
     def _online_backup(source: Path, destination: Path) -> None:

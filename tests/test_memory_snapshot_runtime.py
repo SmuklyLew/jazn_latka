@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from contextlib import closing
+from dataclasses import replace
 import hashlib
 import sqlite3
 
@@ -146,9 +148,64 @@ def test_promote_requires_verified_restore_and_empty_target(tmp_path) -> None:
     with pytest.raises(FileExistsError, match="active memory root already exists"):
         manager.promote_verified_restore(restored, active_memory_root=existing)
     empty_target = tmp_path / "new-active-memory"
-    promoted = manager.promote_verified_restore(restored, active_memory_root=empty_target)
-    assert promoted == empty_target.resolve()
-    assert (promoted / "runtime.sqlite3").is_file()
+    staged_before = restored.restored_paths[0].read_bytes()
+    with pytest.raises(MemorySyncContractError, match="unverified restore cannot be promoted"):
+        manager.promote_verified_restore(replace(restored, verified=False), active_memory_root=empty_target)
+    with pytest.raises(MemorySyncContractError, match="snapshot_restore_activation_authority_required"):
+        manager.promote_verified_restore(restored, active_memory_root=empty_target)
+    assert not empty_target.exists()
+    assert existing.is_dir()
+    assert restored.staging_root.is_dir()
+    assert restored.restored_paths[0].read_bytes() == staged_before
+    with closing(sqlite3.connect(restored.restored_paths[0])) as con:
+        assert con.execute("SELECT COUNT(*) FROM items").fetchone()[0] == 100
+
+
+def test_old_verified_snapshot_cannot_replace_moved_current_generation(tmp_path) -> None:
+    active = tmp_path / "active-memory"
+    active.mkdir()
+    source = active / "runtime.sqlite3"
+    _create_db(source, rows=100)
+    backend = InMemoryMemorySyncBackend()
+    manager = _manager(backend)
+    with closing(sqlite3.connect(source)) as con:
+        con.execute("CREATE TABLE authority_history(generation INTEGER NOT NULL, state TEXT NOT NULL)")
+        con.execute("INSERT INTO authority_history VALUES(7, 'active')")
+        con.commit()
+    created = manager.create_snapshot(
+        stream_id="stream-1",
+        sources=(SQLiteSnapshotSource("runtime.sqlite3", source),),
+        source_memory_generation="generation-7",
+        base_remote_seq=42,
+        event_chain_head_sha256="a" * 64,
+    )
+    restored = manager.restore_snapshot(created.manifest, destination_parent=tmp_path / "restore")
+    assert restored.verified is True
+    with closing(sqlite3.connect(source)) as con:
+        con.execute("UPDATE authority_history SET state='revoked' WHERE generation=7")
+        con.execute("INSERT INTO authority_history VALUES(8, 'active')")
+        con.execute("INSERT INTO items(payload) VALUES('newer-memory')")
+        con.commit()
+
+    # Real SQLite data and a synthetic authority table model the rollback hazard.
+    backup = tmp_path / "current-backup"
+    active.rename(backup)
+    current_before = (backup / "runtime.sqlite3").read_bytes()
+    staged_before = restored.restored_paths[0].read_bytes()
+    for candidate in (manager, _manager(backend)):
+        with pytest.raises(MemorySyncContractError, match="snapshot_restore_activation_authority_required"):
+            candidate.promote_verified_restore(restored, active_memory_root=active)
+        assert not active.exists()
+        assert (backup / "runtime.sqlite3").read_bytes() == current_before
+        assert restored.restored_paths[0].read_bytes() == staged_before
+    with closing(sqlite3.connect(backup / "runtime.sqlite3")) as con:
+        assert con.execute("SELECT * FROM authority_history ORDER BY generation").fetchall() == [
+            (7, "revoked"), (8, "active"),
+        ]
+        assert con.execute("SELECT COUNT(*) FROM items").fetchone()[0] == 101
+    with closing(sqlite3.connect(restored.restored_paths[0])) as con:
+        assert con.execute("SELECT * FROM authority_history").fetchall() == [(7, "active")]
+        assert con.execute("SELECT COUNT(*) FROM items").fetchone()[0] == 100
 
 
 def test_production_snapshot_crypto_round_trip_when_dependency_available(tmp_path) -> None:

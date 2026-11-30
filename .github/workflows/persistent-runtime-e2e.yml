@@ -33,6 +33,8 @@ on:
       - "latka_jazn/memory/rest_*.py"
       - "latka_jazn/memory/memory_tier_*.py"
       - "latka_jazn/memory/memory_sync_*.py"
+      - "latka_jazn/memory/memory_snapshot_runtime.py"
+      - "tests/test_memory_snapshot_runtime.py"
       - "latka_jazn/memory/memory_cloud_*.py"
       - "tests/test_stage05_f01_*.py"
       - "tests/test_rest_reflection_consolidation.py"
@@ -163,6 +165,8 @@ on:
       - "latka_jazn/memory/rest_*.py"
       - "latka_jazn/memory/memory_tier_*.py"
       - "latka_jazn/memory/memory_sync_*.py"
+      - "latka_jazn/memory/memory_snapshot_runtime.py"
+      - "tests/test_memory_snapshot_runtime.py"
       - "latka_jazn/memory/memory_cloud_*.py"
       - "tests/test_stage05_f01_*.py"
       - "tests/test_rest_reflection_consolidation.py"
@@ -420,6 +424,7 @@ jobs:
           tests/test_stage05_f01_rest_terminal_crash_recovery.py
           tests/test_stage05_f01_daemon_remote_incarnation.py
           tests/test_stage05_f01_remote_lease_generation.py
+          tests/test_memory_snapshot_runtime.py
           tests/test_rest_reflection_consolidation.py
 
       - name: Clean checkout guard
