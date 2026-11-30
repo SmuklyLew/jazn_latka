@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 4003,
+  "active_definition_count": 4004,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -49386,6 +49386,31 @@
       "description_source": "source_identity",
       "line": 100
     },
+    "tests/test_memory_snapshot_runtime.py::test_create_db_closes_connection_even_when_reference_is_retained": {
+      "path": "tests/test_memory_snapshot_runtime.py",
+      "name": "test_create_db_closes_connection_even_when_reference_is_retained",
+      "purpose": "Create db closes connection even when reference is retained",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "memory",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "ProgrammingError"
+      ],
+      "targets": [
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_crypto"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 64
+    },
     "tests/test_memory_snapshot_runtime.py::test_online_backup_snapshot_restore_is_chunked_verified_and_exact": {
       "path": "tests/test_memory_snapshot_runtime.py",
       "name": "test_online_backup_snapshot_restore_is_chunked_verified_and_exact",
@@ -49407,7 +49432,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 72
+      "line": 90
     },
     "tests/test_memory_snapshot_runtime.py::test_restore_rejects_corrupt_cloud_object_before_sqlite_promotion": {
       "path": "tests/test_memory_snapshot_runtime.py",
@@ -49432,7 +49457,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 100
+      "line": 118
     },
     "tests/test_memory_snapshot_runtime.py::test_restore_with_wrong_key_fails_authentication": {
       "path": "tests/test_memory_snapshot_runtime.py",
@@ -49457,7 +49482,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 118
+      "line": 136
     },
     "tests/test_memory_snapshot_runtime.py::test_promote_requires_verified_restore_and_empty_target": {
       "path": "tests/test_memory_snapshot_runtime.py",
@@ -49483,7 +49508,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 134
+      "line": 152
     },
     "tests/test_memory_snapshot_runtime.py::test_old_verified_snapshot_cannot_replace_moved_current_generation": {
       "path": "tests/test_memory_snapshot_runtime.py",
@@ -49508,7 +49533,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 164
+      "line": 182
     },
     "tests/test_memory_snapshot_runtime.py::test_production_snapshot_crypto_round_trip_when_dependency_available": {
       "path": "tests/test_memory_snapshot_runtime.py",
@@ -49531,7 +49556,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 211
+      "line": 229
     },
     "tests/test_memory_sqlite_ingest_policy.py::test_unified_memory_new_database_uses_central_rollback_mode": {
       "path": "tests/test_memory_sqlite_ingest_policy.py",
@@ -64935,13 +64960,13 @@
       "path": "tests/test_runtime_stability_daemon_status.py",
       "name": "test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker",
       "purpose": "A stall before RuntimeSessionWorker._call must not poison the daemon queue.",
-      "expected": "Pytest completes this contract cleanly and all 14 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 15 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
         "runtime"
       ],
       "markers": [],
-      "assertion_count": 14,
+      "assertion_count": 15,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
@@ -64969,7 +64994,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 879
+      "line": 943
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_start_command_propagates_execution_timeout": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64989,7 +65014,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 900
+      "line": 964
     },
     "tests/test_runtime_stability_daemon_status.py::test_sqlite_database_error_fails_only_one_job_and_worker_recovers": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65009,7 +65034,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 935
+      "line": 999
     },
     "tests/test_runtime_stability_package_smoke.py::test_package_smoke_does_not_reference_missing_external_script": {
       "path": "tests/test_runtime_stability_package_smoke.py",
