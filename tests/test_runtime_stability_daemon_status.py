@@ -5,6 +5,8 @@ from pathlib import Path
 from types import SimpleNamespace
 import os
 import threading
+import time
+from typing import Any
 import pytest
 
 from latka_jazn.config import JaznConfig
@@ -372,13 +374,71 @@ def test_lazy_worker_state_is_explicit_before_first_job(tmp_path: Path) -> None:
         server.server_close()
 
 
-def test_client_wait_timeout_then_poll_completes_once_with_same_request_id(tmp_path: Path) -> None:
+def _timeout_job_evidence(job: runtime_daemon.DaemonChatJob | None) -> dict[str, Any] | None:
+    """Observe synthetic job state on failure only; never submit or repair it."""
+    if job is None:
+        return None
+    result = job.result or {}
+    context = job.turn_context
+    snapshot = context.snapshot() if context is not None else {}
+    return {
+        "request_id": job.request_id,
+        "status": job.status,
+        "error": job.error,
+        "error_code": result.get("error_code"),
+        "timeout_owner": result.get("timeout_owner"),
+        "timeout_profile": job.timeout_profile,
+        "execution_timeout_seconds": job.execution_timeout_seconds,
+        "worker_generation": job.worker_generation,
+        "watchdog_terminalized": job.watchdog_terminalized,
+        "execution_settlement_pending": job.execution_settlement_pending,
+        "durable_revocation_verified": result.get("durable_revocation_verified"),
+        "recovery_disposition": job.recovery_disposition,
+        "started_at_utc": job.started_at_utc,
+        "completed_at_utc": job.completed_at_utc,
+        "session_worker_attached": job.active_session_worker is not None,
+        "cancellation": snapshot.get("cancellation"),
+        "canonical_persistence": snapshot.get("canonical_persistence"),
+        "stages": snapshot.get("stages"),
+    }
+
+
+def test_client_wait_timeout_then_poll_completes_once_with_same_request_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     _FakeSession.reset()
     server = _test_server(tmp_path)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     port = int(server.server_address[1])
     request_id = "isolated-client-timeout"
+    http_observations: list[dict[str, Any]] = []
+    original_http_json = runtime_daemon.http_json
+
+    def observed_http_json(
+        method: str, url: str, payload: dict[str, Any] | None = None, *,
+        timeout: float = runtime_daemon.DEFAULT_HTTP_TIMEOUT_SECONDS,
+        token: str | None = None,
+    ) -> dict[str, Any]:
+        started = time.monotonic()
+        observation: dict[str, Any] = {
+            "method": method, "endpoint": url.split("/", 3)[-1], "timeout": timeout,
+        }
+        try:
+            response = original_http_json(method, url, payload, timeout=timeout, token=token)
+            observation.update(
+                accepted=response.get("accepted"), done=response.get("done"),
+                job_status=response.get("job_status"), error_code=response.get("error_code"),
+            )
+            return response
+        except Exception as exc:
+            observation["exception_type"] = type(exc).__name__
+            raise
+        finally:
+            observation["elapsed_ms"] = round((time.monotonic() - started) * 1000, 3)
+            http_observations.append(observation)
+
+    monkeypatch.setattr(runtime_daemon, "http_json", observed_http_json)
     try:
         pending = runtime_daemon.chat_daemon(
             server.config,
@@ -389,7 +449,20 @@ def test_client_wait_timeout_then_poll_completes_once_with_same_request_id(tmp_p
             timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
             poll_interval=_TEST_CLIENT_POLL_INTERVAL_SECONDS,
         )
-        assert pending["error_code"] == "daemon_chat_pending"
+        assert pending["error_code"] == "daemon_chat_pending", {
+            "client": {
+                key: pending.get(key) for key in (
+                    "error_code", "error", "accepted", "request_id", "client_wait_status",
+                    "execution_failed", "submit_acknowledged", "request_acceptance",
+                )
+            },
+            "http_observations": http_observations,
+            # The cache is observational here, not evidence of durable acceptance.
+            "cached_job": _timeout_job_evidence(server.chat_jobs.get(request_id)),
+            "server_thread_alive": thread.is_alive(),
+            "slow_started": _FakeSession.slow_started.is_set(),
+            "execution_count": _FakeSession.execution_count,
+        }
         assert pending["client_wait_status"] == "client_wait_timeout"
         assert pending["execution_failed"] is False
         assert pending["request_id"] == request_id
@@ -494,7 +567,13 @@ def test_execution_timeout_replaces_poisoned_session_worker_for_same_session(tmp
         )
         assert created is True and error is None and fast is not None
         _await_event(fast.done_event, label="replacement session completion")
-        assert fast.status == "completed"
+        assert fast.status == "completed", {
+            "slow": _timeout_job_evidence(slow),
+            "fast": _timeout_job_evidence(fast),
+            "instance_count": _BlockingSession.instance_count,
+            "old_worker_finished": _BlockingSession.slow_finished.is_set(),
+            "old_worker_write_count": len(_BlockingSession.writes),
+        }
         assert fast.result is not None
         assert fast.result["instance_id"] >= 2
 

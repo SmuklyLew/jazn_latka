@@ -355,6 +355,7 @@ jobs:
           tests/test_host_finalization_notification_idempotency.py
 
       - name: Daemon identity, security, atomicity, and timeout matrix
+        id: daemon_timeout_matrix
         run: >-
           python -X utf8 -m pytest
           -q -ra --tb=short --durations=20
@@ -362,6 +363,25 @@ jobs:
           tests/test_runtime_stability_daemon_status.py
           tests/test_memory_recall_timeout_hardening.py
           tests/test_live_voice_readiness.py
+
+      - name: CP9 timeout stability samples (five independent pytest processes)
+        if: ${{ !cancelled() && (steps.daemon_timeout_matrix.outcome == 'success' || steps.daemon_timeout_matrix.outcome == 'failure') }}
+        shell: bash
+        run: |
+          failed=0
+          for sample in 1 2 3 4 5; do
+            echo "CP9 timeout sample $sample/5"
+            if python -X utf8 -m pytest -vv -ra --tb=long --durations=2 \
+              tests/test_runtime_stability_daemon_status.py::test_client_wait_timeout_then_poll_completes_once_with_same_request_id \
+              tests/test_runtime_stability_daemon_status.py::test_execution_timeout_replaces_poisoned_session_worker_for_same_session; then
+              echo "CP9 sample $sample PASS"
+            else
+              code=$?
+              echo "CP9 sample $sample FAIL (pytest exit $code)"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
       - name: Presentation and finalization fail-closed matrix
         run: >-
