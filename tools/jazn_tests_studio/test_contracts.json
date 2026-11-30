@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.64",
-  "active_definition_count": 4119,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.65",
+  "active_definition_count": 4122,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -70638,6 +70638,59 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 105
+    },
+    "tests/test_source_version_contract_sync.py::test_source_contract_sync_is_explicit_scoped_and_idempotent": {
+      "path": "tests/test_source_version_contract_sync.py",
+      "name": "test_source_contract_sync_is_explicit_scoped_and_idempotent",
+      "purpose": "Source contract sync is explicit scoped and idempotent",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "contract",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 10,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.tools.version_consistency_audit"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 39
+    },
+    "tests/test_source_version_contract_sync.py::test_source_contract_sync_prevalidates_all_files": {
+      "path": "tests/test_source_version_contract_sync.py",
+      "name": "test_source_contract_sync_prevalidates_all_files",
+      "purpose": "Source contract sync prevalidates all files",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "contract",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.tools.version_consistency_audit"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 73
+    },
+    "tests/test_source_version_contract_sync.py::test_source_contract_sync_cli_checks_and_repairs": {
+      "path": "tests/test_source_version_contract_sync.py",
+      "name": "test_source_contract_sync_cli_checks_and_repairs",
+      "purpose": "Source contract sync cli checks and repairs",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "contract",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.tools.version_consistency_audit"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 87
     },
     "tests/test_speech_adapter_route_resolution.py::test_no_probe_contract_reaches_adapter_construction": {
       "path": "tests/test_speech_adapter_route_resolution.py",
