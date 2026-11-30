@@ -73949,7 +73949,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 22
+      "line": 35
     },
     "tests/test_stage05_f01_remote_lease_generation.py::test_expired_lease_cannot_be_renewed": {
       "path": "tests/test_stage05_f01_remote_lease_generation.py",
@@ -73971,7 +73971,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 52
+      "line": 65
     },
     "tests/test_stage05_f01_remote_lease_generation.py::test_strict_http_client_rejects_stale_epoch_even_with_same_token": {
       "path": "tests/test_stage05_f01_remote_lease_generation.py",
@@ -73993,7 +73993,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 72
+      "line": 85
     },
     "tests/test_stage05_f01_remote_lease_generation.py::test_strict_client_does_not_fall_back_to_legacy_gateway": {
       "path": "tests/test_stage05_f01_remote_lease_generation.py",
@@ -74015,7 +74015,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 103
+      "line": 116
     },
     "tests/test_stage05_f01_remote_lease_generation.py::test_real_postgres_generation_and_contending_writers": {
       "path": "tests/test_stage05_f01_remote_lease_generation.py",
@@ -74037,7 +74037,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 118
+      "line": 131
     },
     "tests/test_stage05_f01_rest_l2_settlement.py::test_reopen_after_l2_commit_projects_same_decision_without_rewriting": {
       "path": "tests/test_stage05_f01_rest_l2_settlement.py",
