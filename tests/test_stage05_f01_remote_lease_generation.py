@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from threading import Barrier
+from typing import TypedDict
 import hashlib
 import os
 import uuid
@@ -19,11 +20,23 @@ from latka_jazn.memory.memory_sync_contracts import MemorySyncBatch, MemorySyncR
 from test_memory_cloud_gateway import TOKEN, running_gateway, wire_event
 
 
+class _RepositoryLeaseOwner(TypedDict):
+    stream_id: str
+    device_id: str
+    lease_token_sha256: str
+
+
+class _HttpLeaseOwner(TypedDict):
+    stream_id: str
+    device_id: str
+    lease_token: str
+
+
 def test_strict_generation_is_sticky_and_stale_mutations_fail() -> None:
     repo = InMemoryMemoryCloudRepository()
     event = wire_event()
     batch = MemorySyncBatch((event,))
-    owner = dict(stream_id=event.stream_id, device_id=event.device_id, lease_token_sha256="a"*64)
+    owner = _RepositoryLeaseOwner(stream_id=event.stream_id, device_id=event.device_id, lease_token_sha256="a"*64)
     legacy = repo.acquire_writer_lease(**owner, ttl_seconds=60)
     assert legacy.generation == 1 and not legacy.generation_required
     assert repo.ingest(batch, writer_lease_token_sha256="a"*64)[0].status is MemorySyncReceiptStatus.ACCEPTED
@@ -51,7 +64,7 @@ def test_strict_generation_is_sticky_and_stale_mutations_fail() -> None:
 
 def test_expired_lease_cannot_be_renewed(monkeypatch: pytest.MonkeyPatch) -> None:
     repo = InMemoryMemoryCloudRepository()
-    owner = dict(stream_id="test-stream", device_id="test-device", lease_token_sha256="a"*64)
+    owner = _RepositoryLeaseOwner(stream_id="test-stream", device_id="test-device", lease_token_sha256="a"*64)
 
     class Clock(datetime):
         instant = datetime(2026, 11, 30, tzinfo=timezone.utc)
@@ -80,7 +93,7 @@ def test_strict_http_client_rejects_stale_epoch_even_with_same_token() -> None:
         old, successor = client(), client()
         event = wire_event()
         batch = MemorySyncBatch((event,))
-        owner = dict(stream_id=event.stream_id, device_id=event.device_id, lease_token=token)
+        owner = _HttpLeaseOwner(stream_id=event.stream_id, device_id=event.device_id, lease_token=token)
         with pytest.raises(MemorySyncBackendError, match="binding"):
             old.push_events(batch)
         first = old.acquire_writer_lease(**owner)
@@ -144,7 +157,7 @@ def test_real_postgres_generation_and_contending_writers() -> None:
     assert len(winners) == 1
     first = winners[0]
     assert first.generation == 1 and first.generation_required
-    owner = dict(stream_id=stream, device_id=first.device_id, lease_token_sha256=first.device_id*64)
+    owner = _RepositoryLeaseOwner(stream_id=stream, device_id=first.device_id, lease_token_sha256=first.device_id*64)
     prototype = wire_event(device_id=first.device_id)
     aad = prototype.aad_dict()
     aad["stream_id"] = stream
