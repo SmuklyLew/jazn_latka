@@ -172,6 +172,17 @@ CREATE TABLE IF NOT EXISTS memory_sync_envelopes(
 );
 CREATE INDEX IF NOT EXISTS idx_memory_sync_envelopes_seq
   ON memory_sync_envelopes(stream_id,device_id,device_seq);
+CREATE TABLE IF NOT EXISTS memory_sync_dispatch(
+  event_id TEXT PRIMARY KEY REFERENCES memory_sync_envelopes(event_id),
+  envelope_sha256 TEXT NOT NULL,
+  state TEXT NOT NULL CHECK(state IN ('delivery_indeterminate','settled')),
+  attempt_count INTEGER NOT NULL CHECK(attempt_count>=1),
+  first_dispatch_at_utc TEXT NOT NULL,
+  last_dispatch_at_utc TEXT NOT NULL,
+  settled_remote_seq INTEGER CHECK(settled_remote_seq>=1),
+  CHECK((state='settled' AND settled_remote_seq IS NOT NULL)
+     OR (state='delivery_indeterminate' AND settled_remote_seq IS NULL))
+);
 CREATE TABLE IF NOT EXISTS memory_sync_receipts(
   event_id TEXT PRIMARY KEY,
   stream_id TEXT NOT NULL,

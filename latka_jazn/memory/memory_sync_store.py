@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable
+from typing import Any, Callable, Sequence
 import hashlib
 import json
 
@@ -156,21 +156,83 @@ class MemorySyncStoreMixin(MemoryTierStoreMixinHost):
 
     def get_sync_envelope(self, event_id: str) -> MemorySyncEvent | None:
         row = self.con.execute(
-            "SELECT envelope_json FROM memory_sync_envelopes WHERE event_id=?", (event_id,)
+            """SELECT envelope_json,envelope_sha256,stream_id,device_id,device_seq,
+                      idempotency_key,ciphertext_sha256
+               FROM memory_sync_envelopes WHERE event_id=?""", (event_id,)
         ).fetchone()
         if row is None:
             return None
-        value = json.loads(str(row["envelope_json"]))
+        raw = str(row["envelope_json"])
+        if hashlib.sha256(raw.encode("utf-8")).hexdigest() != str(row["envelope_sha256"]):
+            raise MemorySyncContractError("stored sync envelope hash mismatch")
+        value = json.loads(raw)
         if not isinstance(value, dict):
             raise MemorySyncContractError("stored sync envelope is not an object")
-        return MemorySyncEvent.from_dict(value)
+        event = MemorySyncEvent.from_dict(value)
+        if (event.event_id != event_id or event.stream_id != row["stream_id"]
+                or event.device_id != row["device_id"] or event.device_seq != row["device_seq"]
+                or event.idempotency_key != row["idempotency_key"]
+                or event.ciphertext_sha256 != row["ciphertext_sha256"]):
+            raise MemorySyncContractError("stored sync envelope event identity mismatch")
+        return event
+
+    def begin_sync_dispatch(self, events: Sequence[MemorySyncEvent]) -> None:
+        """Persist a conservative send intent before any network call.
+
+        A crash before transmission is indistinguishable from a lost ACK.
+        Retrying is permitted only with the same immutable encrypted envelope
+        under the backend's idempotent event contract, never a new event.
+        """
+        if not events or len({event.event_id for event in events}) != len(events):
+            raise MemorySyncContractError("dispatch requires unique events")
+        with self.transaction():
+            now = utc_iso(datetime.now(timezone.utc))
+            for event in events:
+                stored = self.get_sync_envelope(event.event_id)
+                if stored is None or stored.to_dict() != event.to_dict():
+                    raise MemorySyncContractError("dispatch envelope identity mismatch")
+                row = self.con.execute(
+                    """SELECT o.status,o.idempotency_key,e.envelope_sha256
+                       FROM memory_outbox o JOIN memory_sync_envelopes e USING(event_id)
+                       WHERE o.event_id=?""", (event.event_id,),
+                ).fetchone()
+                if (row is None or row["status"] != "processing"
+                        or row["idempotency_key"] != event.idempotency_key):
+                    raise MemorySyncContractError("dispatch requires claimed matching outbox")
+                digest = str(row["envelope_sha256"])
+                previous = self.sync_dispatch_state(event.event_id)
+                if previous is not None and (
+                    previous["state"] != "delivery_indeterminate"
+                    or previous["envelope_sha256"] != digest
+                ):
+                    raise MemorySyncContractError("dispatch cannot replace settled or different intent")
+                if self.con.execute(
+                    "SELECT 1 FROM memory_sync_receipts WHERE event_id=?", (event.event_id,)
+                ).fetchone() is not None:
+                    raise MemorySyncContractError("dispatch cannot resend acknowledged event")
+                self.con.execute(
+                    """INSERT INTO memory_sync_dispatch(
+                       event_id,envelope_sha256,state,attempt_count,first_dispatch_at_utc,last_dispatch_at_utc)
+                       VALUES(?,?,'delivery_indeterminate',1,?,?)
+                       ON CONFLICT(event_id) DO UPDATE SET
+                         attempt_count=memory_sync_dispatch.attempt_count+1,
+                         last_dispatch_at_utc=excluded.last_dispatch_at_utc""",
+                    (event.event_id, digest, now, now),
+                )
+
+    def sync_dispatch_state(self, event_id: str) -> dict[str, Any] | None:
+        """Read durable send/settlement evidence without mutating it."""
+        row = self.con.execute(
+            "SELECT * FROM memory_sync_dispatch WHERE event_id=?", (event_id,)
+        ).fetchone()
+        return dict(row) if row is not None else None
 
     def complete_outbox_with_receipt(self, receipt: MemorySyncReceipt) -> None:
         if receipt.status not in {MemorySyncReceiptStatus.ACCEPTED, MemorySyncReceiptStatus.ALREADY_EXISTS}:
             raise MemorySyncContractError("rejected receipt cannot complete an outbox event")
         with self.transaction():
             envelope = self.con.execute(
-                """SELECT stream_id,idempotency_key,ciphertext_sha256 FROM memory_sync_envelopes
+                """SELECT stream_id,idempotency_key,ciphertext_sha256,envelope_sha256 FROM memory_sync_envelopes
                    WHERE event_id=?""", (receipt.event_id,),
             ).fetchone()
             if envelope is None:
@@ -186,6 +248,16 @@ class MemorySyncStoreMixin(MemoryTierStoreMixinHost):
                 raise MemorySyncContractError("receipt idempotency_key does not match local envelope")
             if str(envelope["ciphertext_sha256"]) != receipt.ciphertext_sha256:
                 raise MemorySyncContractError("receipt ciphertext hash does not match local envelope")
+            # Verify the full stored envelope before acknowledging its receipt.
+            if self.get_sync_envelope(receipt.event_id) is None:
+                raise MemorySyncContractError("receipt envelope missing")
+            dispatch = self.sync_dispatch_state(receipt.event_id)
+            if dispatch is not None and (
+                dispatch["envelope_sha256"] != envelope["envelope_sha256"]
+                or (dispatch["state"] == "settled"
+                    and dispatch["settled_remote_seq"] != receipt.remote_seq)
+            ):
+                raise MemorySyncContractError("receipt dispatch binding mismatch")
             self.con.execute(
                 """INSERT INTO memory_sync_receipts(
                    event_id,stream_id,idempotency_key,status,remote_seq,ciphertext_sha256,
@@ -215,6 +287,12 @@ class MemorySyncStoreMixin(MemoryTierStoreMixinHost):
                     raise MemorySyncContractError("receipt did not match an outbox event")
                 if str(existing["status"]) != "processed":
                     raise MemorySyncContractError("receipt could not complete the outbox event")
+            if dispatch is not None:
+                self.con.execute(
+                    """UPDATE memory_sync_dispatch
+                       SET state='settled',settled_remote_seq=? WHERE event_id=?""",
+                    (receipt.remote_seq, receipt.event_id),
+                )
             self.con.execute(
                 """UPDATE memory_sync_state SET last_push_at_utc=?,last_error=NULL,updated_at_utc=?
                    WHERE state_id=1""",

@@ -184,19 +184,33 @@ class CloudMemorySyncWorker:
                 max_wire_bytes=self.config.max_batch_wire_bytes,
             )
             check_background_authority()
-            sent = True  # Once the call begins, absence of an ACK proves nothing.
-            receipts = self.backend.push_events(batch)
+            store.begin_sync_dispatch(batch.events)
+            sent = True  # Durable intent is conservative even before transmission.
             check_background_authority()
+            receipts = tuple(self.backend.push_events(batch))
+            check_background_authority()
+            receipt_ids = [receipt.event_id for receipt in receipts]
+            if (len(receipt_ids) != len(set(receipt_ids))
+                    or not set(receipt_ids).issubset(row_by_event_id)):
+                raise MemorySyncBackendError("gateway returned duplicate or unexpected receipt identities")
         except BackgroundAuthorityDenied:
             # Do not settle claims or invent a remote failure as a stale owner.
             raise
         except Exception as exc:
-            outcome = "delivery_indeterminate" if sent else "not_sent"
+            # A pre-send failure in this attempt does not erase uncertainty
+            # from an earlier dispatch of the same immutable event.
+            prior_intent = {
+                str(row["event_id"]): store.sync_dispatch_state(str(row["event_id"]))
+                for row in rows
+            }
+            outcome = "delivery_indeterminate" if sent or any(prior_intent.values()) else "not_sent"
             message = f"{outcome}:{type(exc).__name__}: {exc}"
             for row in rows:
+                event_id = str(row["event_id"])
+                event_outcome = "delivery_indeterminate" if sent or prior_intent[event_id] else "not_sent"
                 store.fail_outbox_with_backoff(
-                    str(row["event_id"]),
-                    error=message,
+                    event_id,
+                    error=f"{event_outcome}:{type(exc).__name__}: {exc}",
                     delay_seconds=self._retry_delay(int(row.get("attempts") or 1)),
                 )
             store.record_sync_error(message)

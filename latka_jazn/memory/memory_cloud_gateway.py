@@ -213,18 +213,20 @@ class PostgresMemoryCloudRepository:
                 next_seq = int(stream_row[0])
                 for event in batch.events:
                     existing = con.execute(
-                        """SELECT remote_seq,event_id,idempotency_key,ciphertext_sha256
+                        """SELECT remote_seq,event_id,idempotency_key,ciphertext_sha256,event_json
                            FROM jazn_memory_events
                            WHERE stream_id=%s AND (event_id=%s OR idempotency_key=%s)
                            ORDER BY remote_seq LIMIT 1""",
                         (event.stream_id, event.event_id, event.idempotency_key),
                     ).fetchone()
                     if existing is not None:
-                        remote_seq, event_id, idem, cipher_hash = existing
+                        remote_seq, event_id, idem, cipher_hash, raw_event = existing
+                        stored_event = raw_event if isinstance(raw_event, Mapping) else json.loads(str(raw_event))
                         if (
                             str(event_id) == event.event_id
                             and str(idem) == event.idempotency_key
                             and str(cipher_hash) == event.ciphertext_sha256
+                            and stored_event == event.to_dict()
                         ):
                             receipts.append(self._receipt(event, MemorySyncReceiptStatus.ALREADY_EXISTS, int(remote_seq), now))
                         else:
@@ -493,7 +495,7 @@ class InMemoryMemoryCloudRepository:
                     if (
                         stored.event_id == event.event_id
                         and stored.idempotency_key == event.idempotency_key
-                        and stored.ciphertext_sha256 == event.ciphertext_sha256
+                        and stored.to_dict() == event.to_dict()
                     ):
                         receipts.append(PostgresMemoryCloudRepository._receipt(
                             event, MemorySyncReceiptStatus.ALREADY_EXISTS, seq, now

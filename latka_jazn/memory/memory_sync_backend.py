@@ -107,7 +107,7 @@ class InMemoryMemorySyncBackend(MemorySyncBackend, MemorySnapshotBackend):
                     if (
                         stored.event_id != event.event_id
                         or stored.idempotency_key != event.idempotency_key
-                        or stored.ciphertext_sha256 != event.ciphertext_sha256
+                        or stored.to_dict() != event.to_dict()
                     ):
                         receipts.append(self._receipt(event, MemorySyncReceiptStatus.REJECTED, None, "identity_hash_conflict"))
                         continue
