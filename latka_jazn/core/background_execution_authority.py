@@ -288,3 +288,12 @@ def check_rest_execution_scope() -> None:
     grant = _current.get()
     if grant is not None and grant.kind != "rest":
         raise BackgroundAuthorityDenied("background_rest_execution_required")
+
+
+
+def require_memory_sync_owner(instance_id: str) -> None:
+    """Verify a bound daemon's current execution grant, not its device secret."""
+    grant = _current.get()
+    if grant is None or grant.kind != "memory_sync" or grant.issuer.instance_id != instance_id:
+        raise BackgroundAuthorityDenied("background_memory_sync_instance_required")
+    check_background_authority()

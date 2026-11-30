@@ -113,32 +113,40 @@ class RestCycleController:
 
     def recover_startup(self) -> None:
         """Canonical daemon calls this outside its broad initialization grant."""
-        self._startup_recovery_pending = True
-        self._recover_startup(maintenance_already_held=False)
+        if self._thread is not None and self._thread.is_alive():
+            raise RuntimeError("rest_startup_recovery_scheduler_running")
+        if not self._execution_lock.acquire(blocking=False):
+            raise RuntimeError("rest_startup_recovery_execution_busy")
+        try:
+            self._startup_recovery_pending = True
+            self._recover_startup(maintenance_already_held=False)
+        finally:
+            self._execution_lock.release()
 
     def _recover_startup(self, *, maintenance_already_held: bool) -> None:
         try:
             if not maintenance_already_held:
-                self._recover_l2_for_active_episode()
+                self._recover_l2_pending(include_terminal=True)
             with (nullcontext() if maintenance_already_held else self._maintenance_scope()):
-                recovered = self.store.recover_open_episode(
+                self.store.recover_open_episode(
                     ended_at_utc=self._utc_now(),
                     ended_monotonic_ns=self._monotonic_ns(),
                 )
-                if recovered:
-                    self.wake_reports.build_and_persist(recovered)
+                for episode_id in self.store.pending_wake_report_repairs():
+                    self.wake_reports.build_and_persist(episode_id)
             self._startup_recovery_pending = False
         except Exception as exc:  # rest is non-blocking for main daemon readiness
             self.status.last_error = f"recovery:{type(exc).__name__}:{exc}"
             self.status.state = "degraded"
 
-    def _recover_l2_for_active_episode(self) -> None:
+    def _recover_l2_pending(self, *, include_terminal: bool = False) -> None:
         if self._recovery_scope is None:
             return
         active = self.store.active_episode()
-        if active is None:
+        if not include_terminal and active is None:
             return
-        for scene_id in self.store.pending_l2_scene_ids(str(active["episode_id"])):
+        episode_id = None if include_terminal else str(active["episode_id"]) if active else None
+        for scene_id in self.store.pending_l2_scene_ids(episode_id):
             try:
                 with self._recovery_scope(scene_id):
                     if not self.store.recover_l2_projection(self.config, scene_id):
@@ -293,7 +301,7 @@ class RestCycleController:
                 # owner maintenance scope may settle already persisted rows.
                 if started:
                     try:
-                        self._recover_l2_for_active_episode()
+                        self._recover_l2_pending()
                         with self._maintenance_scope():
                             recovered = self.store.recover_open_episode(
                                 ended_at_utc=self._utc_now(),

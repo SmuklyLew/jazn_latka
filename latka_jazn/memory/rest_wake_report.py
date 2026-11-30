@@ -20,6 +20,7 @@ class RestWakeReportBuilder:
         self.store = store
 
     def build_and_persist(self, episode_id: str, *, generated_at_utc: str | None = None) -> dict[str, Any]:
+        repair_id = self.store.wake_report_repair_id(episode_id)
         bundle = self.store.episode_bundle(episode_id)
         if not bundle:
             return self._empty(RestContinuityStatus.REST_NONE, "episode_not_found")
@@ -79,6 +80,7 @@ class RestWakeReportBuilder:
             generated_at_utc=generated,
             report=report,
             validation_status="valid" if continuity is not RestContinuityStatus.REST_INTEGRITY_FAILED else "invalid",
+            expected_repair_id=repair_id,
         )
         return {**report, "report_id": report_id, "report_sha256": digest, "generated_at_utc": generated}
 
@@ -86,6 +88,8 @@ class RestWakeReportBuilder:
         row = self.store.latest_wake_report_row()
         if not row:
             return self._empty(RestContinuityStatus.REST_NONE, "report_missing")
+        if row.get("repair_id") is not None:
+            return self._empty(RestContinuityStatus.REST_PARTIAL, "report_repair_pending")
         try:
             report = json.loads(str(row["report_json"]))
         except (TypeError, ValueError, json.JSONDecodeError):
@@ -138,7 +142,19 @@ def load_latest_rest_wake_report(path: str | Path) -> dict[str, Any]:
             integrity = str(con.execute("PRAGMA quick_check").fetchone()[0])
             if integrity != "ok":
                 return RestWakeReportBuilder._empty(RestContinuityStatus.REST_INTEGRITY_FAILED, f"rest_store_integrity={integrity}")
-            row = con.execute("SELECT * FROM rest_wake_reports ORDER BY generated_at_utc DESC,rowid DESC LIMIT 1").fetchone()
+            if "rest_wake_report_repairs" in tables:
+                row = con.execute(
+                    """SELECT r.*,q.repair_id FROM rest_episodes e
+                       LEFT JOIN rest_wake_reports r ON r.episode_id=e.episode_id
+                       LEFT JOIN rest_wake_report_repairs q ON q.episode_id=e.episode_id
+                       WHERE r.episode_id IS NOT NULL OR q.episode_id IS NOT NULL
+                       ORDER BY e.rowid DESC LIMIT 1""",
+                ).fetchone()
+                if row is not None and row["repair_id"] is not None:
+                    return RestWakeReportBuilder._empty(RestContinuityStatus.REST_PARTIAL, "report_repair_pending")
+            else:
+                # Read-only compatibility: older stores have no repair table.
+                row = con.execute("SELECT * FROM rest_wake_reports ORDER BY generated_at_utc DESC,rowid DESC LIMIT 1").fetchone()
         finally:
             con.close()
     except (sqlite3.DatabaseError, OSError) as exc:

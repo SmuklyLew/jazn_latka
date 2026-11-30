@@ -1275,6 +1275,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
             # starts no thread/network activity when JAZN_MEMORY_SYNC_MODE=off.
             self.memory_sync_controller = MemorySyncController(
                 config,
+                daemon_instance_id=self.daemon_instance_id,
                 runtime_busy=self._rest_runtime_busy,
                 recovery_blocked=self._background_recovery_blocked,
                 execution_scope=lambda: self._background_authority.scope(

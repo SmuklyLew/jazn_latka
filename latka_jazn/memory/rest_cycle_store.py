@@ -138,6 +138,12 @@ CREATE TABLE IF NOT EXISTS rest_l2_intents(
   planned_decision_json TEXT NOT NULL,
   intent_sha256 TEXT NOT NULL UNIQUE CHECK(length(intent_sha256)=64)
 );
+-- Durable obligation: a historical decision or terminalization may have
+-- committed even if the derived report has not yet been published.
+CREATE TABLE IF NOT EXISTS rest_wake_report_repairs(
+  episode_id TEXT PRIMARY KEY REFERENCES rest_episodes(episode_id) ON DELETE CASCADE,
+  repair_id TEXT NOT NULL UNIQUE
+);
 CREATE TABLE IF NOT EXISTS rest_wake_reports(
   report_id TEXT PRIMARY KEY,
   episode_id TEXT NOT NULL UNIQUE,
@@ -245,11 +251,13 @@ class RestCycleStore:
         if status not in {"completed", "interrupted", "failed"}:
             raise ValueError("invalid terminal rest episode status")
         with self.transaction():
-            self.con.execute(
+            cursor = self.con.execute(
                 """UPDATE rest_episodes SET status=?,ended_at_utc=?,ended_monotonic_ns=?,last_error=?
                    WHERE episode_id=? AND status='active'""",
                 (status, ended_at_utc, int(ended_monotonic_ns), error, episode_id),
             )
+            if cursor.rowcount == 1:
+                self._require_wake_report_repair(episode_id)
 
     def recover_open_episode(
         self, *, ended_at_utc: str, ended_monotonic_ns: int,
@@ -273,6 +281,7 @@ class RestCycleStore:
                    WHERE episode_id=? AND status='active'""",
                 (ended_at_utc, int(ended_monotonic_ns), reason, episode_id, episode_id),
             )
+            self._require_wake_report_repair(episode_id)
             return episode_id
 
     def next_cycle_ordinal(self, episode_id: str) -> int:
@@ -409,7 +418,7 @@ class RestCycleStore:
                 ),
             )
 
-    def _l2_projection(self, scene_id: str) -> dict[str, Any]:
+    def _l2_projection(self, scene_id: str, *, allow_terminal: bool = False) -> dict[str, Any]:
         scene = self.con.execute("SELECT * FROM dream_scenes WHERE scene_id=?", (scene_id,)).fetchone()
         evaluation = self.con.execute("SELECT * FROM dream_evaluations WHERE scene_id=?", (scene_id,)).fetchone()
         if scene is None or evaluation is None:
@@ -419,7 +428,11 @@ class RestCycleStore:
                FROM rest_cycles c JOIN rest_episodes e ON e.episode_id=c.episode_id
                WHERE c.cycle_id=?""", (scene["cycle_id"],),
         ).fetchone()
-        if cycle is None or cycle[3] != "active" or cycle[4] != 0:
+        if cycle is None or cycle[4] != 0:
+            raise ValueError("rest_l2_projection_episode_not_eligible")
+        if cycle[3] != "active" and not (
+            allow_terminal and cycle[3] in {"completed", "interrupted", "failed"}
+        ):
             raise ValueError("rest_l2_projection_episode_not_active")
         replay = [dict(row) for row in self.con.execute(
             "SELECT * FROM rest_replay_items WHERE cycle_id=? ORDER BY source_memory_id", (scene["cycle_id"],),
@@ -511,17 +524,19 @@ class RestCycleStore:
             )
             return decision, digest, True
 
-    def pending_l2_scene_ids(self, episode_id: str) -> list[str]:
+    def pending_l2_scene_ids(self, episode_id: str | None = None) -> list[str]:
         return [str(row[0]) for row in self.con.execute(
             """SELECT i.scene_id FROM rest_l2_intents i
                JOIN dream_scenes s ON s.scene_id=i.scene_id
                JOIN rest_cycles c ON c.cycle_id=s.cycle_id
+               JOIN rest_episodes e ON e.episode_id=c.episode_id
                LEFT JOIN rest_consolidation_decisions d ON d.scene_id=i.scene_id
-               WHERE c.episode_id=? AND d.scene_id IS NULL ORDER BY c.ordinal""", (episode_id,),
+               WHERE (? IS NULL OR c.episode_id=?) AND d.scene_id IS NULL
+               ORDER BY e.rowid,c.ordinal""", (episode_id, episode_id),
         )]
 
     def _verified_l2_receipt(
-        self, config: JaznConfig, scene_id: str,
+        self, config: JaznConfig, scene_id: str, *, allow_terminal: bool = False,
     ) -> RestConsolidationDecision | None:
         if not self.con.in_transaction:
             raise RuntimeError("rest_l2_projection_requires_transaction")
@@ -529,7 +544,7 @@ class RestCycleStore:
             raise ValueError("rest_l2_recovery_store_path_mismatch")
         if dedicated_context_enabled() and not config.memory_availability.persistent_memory_enabled:
             raise PermissionError("persistent_memory_disabled_no_materialization")
-        projection = self._l2_projection(scene_id)
+        projection = self._l2_projection(scene_id, allow_terminal=allow_terminal)
         intent = self.con.execute(
             "SELECT * FROM rest_l2_intents WHERE scene_id=?", (scene_id,),
         ).fetchone()
@@ -593,10 +608,26 @@ class RestCycleStore:
         """Project one proven historical COMMIT, never invoke the materializer."""
         check_rest_record_scope(scene_id)
         with self.transaction(recovery_scene_id=scene_id):
-            settled = self._verified_l2_receipt(config, scene_id)
+            settled = self._verified_l2_receipt(config, scene_id, allow_terminal=True)
             if settled is None:
                 return False
+            exists = self.con.execute(
+                "SELECT 1 FROM rest_consolidation_decisions WHERE scene_id=?", (scene_id,),
+            ).fetchone()
             self._insert_consolidation_decision(settled)
+            # Do not change historical episode/cycle terminal metadata. Only
+            # invalidate the associated derived report on a new projection.
+            if exists is None:
+                episode = self.con.execute(
+                    """SELECT e.episode_id,e.status FROM dream_scenes s
+                       JOIN rest_cycles c ON c.cycle_id=s.cycle_id
+                       JOIN rest_episodes e ON e.episode_id=c.episode_id
+                       WHERE s.scene_id=?""", (scene_id,),
+                ).fetchone()
+                if episode is None:
+                    raise ValueError("rest_l2_recovery_episode_missing")
+                if episode["status"] != "active":
+                    self._require_wake_report_repair(str(episode["episode_id"]))
             return True
 
     def project_l2_decision(self, config: JaznConfig, decision: RestConsolidationDecision) -> None:
@@ -681,6 +712,27 @@ class RestCycleStore:
             "decisions": decisions,
         }
 
+    def _require_wake_report_repair(self, episode_id: str) -> None:
+        if not self.con.in_transaction:
+            raise RuntimeError("rest_report_repair_requires_transaction")
+        self.con.execute(
+            """INSERT INTO rest_wake_report_repairs(episode_id,repair_id) VALUES(?,?)
+               ON CONFLICT(episode_id) DO UPDATE SET repair_id=excluded.repair_id""",
+            (episode_id, uuid.uuid4().hex),
+        )
+
+    def wake_report_repair_id(self, episode_id: str) -> str | None:
+        row = self.con.execute(
+            "SELECT repair_id FROM rest_wake_report_repairs WHERE episode_id=?", (episode_id,),
+        ).fetchone()
+        return str(row[0]) if row is not None else None
+
+    def pending_wake_report_repairs(self) -> list[str]:
+        return [str(row[0]) for row in self.con.execute(
+            """SELECT e.episode_id FROM rest_episodes e JOIN rest_wake_report_repairs r
+               ON r.episode_id=e.episode_id WHERE e.status<>'active' ORDER BY e.rowid""",
+        )]
+
     def save_wake_report(
         self,
         *,
@@ -689,20 +741,34 @@ class RestCycleStore:
         generated_at_utc: str,
         report: dict[str, Any],
         validation_status: str,
+        expected_repair_id: str | None = None,
     ) -> str:
         raw = canonical_json(report)
         digest = sha256_text(raw)
         with self.transaction():
+            if self.wake_report_repair_id(episode_id) != expected_repair_id:
+                raise ValueError("rest_wake_report_repair_changed")
             self.con.execute(
                 """INSERT OR REPLACE INTO rest_wake_reports(
                    report_id,episode_id,generated_at_utc,report_json,report_sha256,validation_status)
                    VALUES(?,?,?,?,?,?)""",
                 (report_id, episode_id, generated_at_utc, raw, digest, validation_status),
             )
+            if expected_repair_id is not None and validation_status == "valid":
+                self.con.execute(
+                    "DELETE FROM rest_wake_report_repairs WHERE episode_id=? AND repair_id=?",
+                    (episode_id, expected_repair_id),
+                )
         return digest
 
     def latest_wake_report_row(self) -> dict[str, Any] | None:
-        row = self.con.execute("SELECT * FROM rest_wake_reports ORDER BY generated_at_utc DESC,rowid DESC LIMIT 1").fetchone()
+        row = self.con.execute(
+            """SELECT r.*,q.repair_id FROM rest_episodes e
+               LEFT JOIN rest_wake_reports r ON r.episode_id=e.episode_id
+               LEFT JOIN rest_wake_report_repairs q ON q.episode_id=e.episode_id
+               WHERE r.episode_id IS NOT NULL OR q.episode_id IS NOT NULL
+               ORDER BY e.rowid DESC LIMIT 1""",
+        ).fetchone()
         return dict(row) if row else None
 
     def validate(self) -> dict[str, Any]:

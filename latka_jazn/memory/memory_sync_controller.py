@@ -86,6 +86,7 @@ class MemorySyncController:
         execution_scope: Callable[[], ContextManager[None]] | None = None,
         revoke_execution: Callable[[], None] | None = None,
         sync_runtime: MemorySyncRuntimeLike | None = None,
+        daemon_instance_id: str | None = None,
         utc_now: Callable[[], str] = utc_now_iso,
         monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -94,7 +95,7 @@ class MemorySyncController:
         self.recovery_blocked = recovery_blocked or (lambda: False)
         self._execution_scope = execution_scope or nullcontext
         self._revoke_execution = revoke_execution
-        self.sync_runtime = sync_runtime or MemorySyncRuntime(config)
+        self.sync_runtime = sync_runtime or MemorySyncRuntime(config, daemon_instance_id=daemon_instance_id)
         self._utc_now = utc_now
         self._monotonic = monotonic
         raw_mode = getattr(self.sync_runtime.runtime, "mode", MemorySyncMode.OFF)

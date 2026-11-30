@@ -3,13 +3,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+import hashlib
+import hmac
 import os
+import secrets
 import sqlite3
 
 from latka_jazn.config import JaznConfig
-from latka_jazn.core.background_execution_authority import check_background_authority
+from latka_jazn.core.background_execution_authority import check_background_authority, require_memory_sync_owner
 from latka_jazn.memory.memory_sync_backend import HttpMemorySyncBackend, MemorySyncBackendStatus
-from latka_jazn.memory.memory_sync_contracts import MemorySyncContractError, MemorySyncMode
+from latka_jazn.memory.memory_sync_contracts import MemorySyncContractError, MemorySyncMode, canonical_json_bytes
 from latka_jazn.memory.memory_sync_crypto import (
     EnvironmentMemoryKeyProvider,
     MemoryCryptoUnavailable,
@@ -147,10 +150,38 @@ class MemorySyncRuntime:
     wait on this runtime.
     """
 
-    def __init__(self, cfg: JaznConfig) -> None:
+    def __init__(self, cfg: JaznConfig, *, daemon_instance_id: str | None = None) -> None:
         self.cfg = cfg
         self.runtime = MemorySyncRuntimeConfig.from_jazn_config(cfg)
         self.store_path = Path(cfg.memory_tier_db_path)
+        if daemon_instance_id is not None and not daemon_instance_id.strip():
+            raise ValueError("daemon memory sync requires nonempty instance identity")
+        self.daemon_instance_id = daemon_instance_id
+        # Volatile and never serialized. Even an accidentally reused instance
+        # identifier must not share the previous process's remote credential.
+        self._lease_incarnation_nonce = secrets.token_hex(32) if daemon_instance_id is not None else None
+
+    def _effective_writer_lease_token(self) -> str | None:
+        secret = self.runtime.writer_lease_token()
+        if secret is None or self.daemon_instance_id is None:
+            return secret
+        return hmac.new(
+            secret.encode("utf-8"),
+            canonical_json_bytes({
+                "contract": "jazn/daemon-writer-lease/v1",
+                "stream_id": self.runtime.stream_id,
+                "device_id": self.runtime.device_id,
+                "daemon_instance_id": self.daemon_instance_id,
+                "incarnation_nonce": self._lease_incarnation_nonce,
+            }),
+            hashlib.sha256,
+        ).hexdigest()
+
+    def _check_execution_authority(self) -> None:
+        if self.daemon_instance_id is not None:
+            require_memory_sync_owner(self.daemon_instance_id)
+        else:
+            check_background_authority()
 
     def status(self, *, probe_remote: bool = False) -> dict[str, Any]:
         crypto = PyNaClXChaCha20Poly1305Provider()
@@ -258,6 +289,7 @@ class MemorySyncRuntime:
     def sync_once(self) -> MemorySyncWorkerResult:
         if not self.runtime.enabled:
             return MemorySyncWorkerResult()
+        self._check_execution_authority()
         missing = self.runtime.missing_requirements()
         if missing:
             raise MemorySyncContractError(
@@ -272,17 +304,17 @@ class MemorySyncRuntime:
             raise MemoryCryptoUnavailable("PyNaCl/libsodium memory crypto provider is unavailable")
         backend = self.build_backend()
         if self.runtime.writer_lease_required:
-            lease_token = self.runtime.writer_lease_token()
+            lease_token = self._effective_writer_lease_token()
             if lease_token is None:
                 raise MemorySyncContractError("writer lease is required but its secret is unavailable")
-            check_background_authority()
+            self._check_execution_authority()
             backend.acquire_writer_lease(
                 stream_id=self.runtime.stream_id,
                 device_id=self.runtime.device_id,
                 lease_token=lease_token,
                 ttl_seconds=self.runtime.writer_lease_ttl_seconds,
             )
-            check_background_authority()
+            self._check_execution_authority()
         worker = CloudMemorySyncWorker(
             store_path=str(self.store_path),
             backend=backend,
@@ -328,7 +360,7 @@ class MemorySyncRuntime:
             bearer_token=token,
             timeout_seconds=self.runtime.timeout_seconds,
             allow_insecure_loopback=self.runtime.allow_loopback_http,
-            writer_lease_token=self.runtime.writer_lease_token(),
+            writer_lease_token=self._effective_writer_lease_token(),
             require_writer_lease_generation=self.runtime.writer_lease_required,
         )
 

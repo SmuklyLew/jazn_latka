@@ -525,6 +525,8 @@ jobs:
           tests/test_stage05_f01_sync_dispatch_settlement.py
           tests/test_stage05_f01_rest_l2_settlement.py
           tests/test_stage05_f01_rest_l2_intent_recovery.py
+          tests/test_stage05_f01_rest_terminal_crash_recovery.py
+          tests/test_stage05_f01_daemon_remote_incarnation.py
           tests/test_stage05_f01_remote_lease_generation.py
           tests/test_stage05_f01_host_expiry_authority.py
           tests/test_stage05_f01_background_commit_authority.py
