@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 4071,
+  "active_definition_count": 4080,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -75325,6 +75325,269 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 438
+    },
+    "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_source_bytes_verified_and_bound_to_existing_floor": {
+      "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
+      "name": "test_source_bytes_verified_and_bound_to_existing_floor",
+      "purpose": "Source bytes verified and bound to existing floor",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [
+        "MemoryRestoreWriteBlocked"
+      ],
+      "targets": [
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history",
+        "latka_jazn.tools.memory_restore_snapshot_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 88
+    },
+    "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_unclaimed_anchor_is_not_implicitly_claimed": {
+      "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
+      "name": "test_unclaimed_anchor_is_not_implicitly_claimed",
+      "purpose": "Unclaimed anchor is not implicitly claimed",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "RestoreSnapshotEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history",
+        "latka_jazn.tools.memory_restore_snapshot_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 109
+    },
+    "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_staging_damage_refused": {
+      "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
+      "name": "test_staging_damage_refused",
+      "purpose": "Staging damage refused",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "RestoreSnapshotEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history",
+        "latka_jazn.tools.memory_restore_snapshot_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 118
+    },
+    "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_valid_but_different_manifest_refused": {
+      "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
+      "name": "test_valid_but_different_manifest_refused",
+      "purpose": "Valid but different manifest refused",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "contract",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "RestoreSnapshotEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history",
+        "latka_jazn.tools.memory_restore_snapshot_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 140
+    },
+    "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_changed_proof_is_not_rewritten": {
+      "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
+      "name": "test_changed_proof_is_not_rewritten",
+      "purpose": "Changed proof is not rewritten",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RestoreSnapshotEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history",
+        "latka_jazn.tools.memory_restore_snapshot_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 147
+    },
+    "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_phase2_changes_cannot_silently_replace_evidence": {
+      "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
+      "name": "test_phase2_changes_cannot_silently_replace_evidence",
+      "purpose": "Phase2 changes cannot silently replace evidence",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "RestoreSnapshotEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history",
+        "latka_jazn.tools.memory_restore_snapshot_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 159
+    },
+    "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_staging_cannot_be_active_memory_or_contain_anchor": {
+      "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
+      "name": "test_staging_cannot_be_active_memory_or_contain_anchor",
+      "purpose": "Staging cannot be active memory or contain anchor",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "RestoreSnapshotEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history",
+        "latka_jazn.tools.memory_restore_snapshot_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 176
+    },
+    "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_phase2_binding_observation_uses_canonical_store": {
+      "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
+      "name": "test_phase2_binding_observation_uses_canonical_store",
+      "purpose": "Phase2 binding observation uses canonical store",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history",
+        "latka_jazn.tools.memory_restore_snapshot_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 184
+    },
+    "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_source_proof_transaction_process_exit": {
+      "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
+      "name": "test_source_proof_transaction_process_exit",
+      "purpose": "Source proof transaction process exit",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "MemoryRestoreWriteBlocked"
+      ],
+      "targets": [
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.tools.memory_restore_authority",
+        "latka_jazn.tools.memory_restore_history",
+        "latka_jazn.tools.memory_restore_snapshot_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 202
     },
     "tests/test_stage05_f01_offline_admission_authority.py::test_offline_owner_proof_is_read_only_and_fails_closed": {
       "path": "tests/test_stage05_f01_offline_admission_authority.py",
