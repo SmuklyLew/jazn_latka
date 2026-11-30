@@ -38,6 +38,7 @@ on:
       - "latka_jazn/core/memory_restore_fence.py"
       - "latka_jazn/core/daemon_execution_authority.py"
       - "latka_jazn/tools/memory_restore_authority.py"
+      - "latka_jazn/tools/memory_restore_history.py"
       - "latka_jazn/tools/memory_generation_baseline.py"
       - "tests/test_stage05_f01_memory_generation_baseline.py"
       - "tests/test_stage05_f01_memory_legacy_enrollment.py"
@@ -178,6 +179,7 @@ on:
       - "latka_jazn/core/memory_restore_fence.py"
       - "latka_jazn/core/daemon_execution_authority.py"
       - "latka_jazn/tools/memory_restore_authority.py"
+      - "latka_jazn/tools/memory_restore_history.py"
       - "latka_jazn/tools/memory_generation_baseline.py"
       - "tests/test_stage05_f01_memory_generation_baseline.py"
       - "tests/test_stage05_f01_memory_legacy_enrollment.py"
@@ -445,6 +447,7 @@ jobs:
           tests/test_stage05_f01_memory_generation_baseline.py
           tests/test_stage05_f01_memory_legacy_enrollment.py
           tests/test_stage05_f01_memory_restore_intent.py
+          tests/test_stage05_f01_memory_restore_history.py
           tests/test_memory_snapshot_runtime.py
           tests/test_rest_reflection_consolidation.py
 
