@@ -7,11 +7,12 @@ No production startup, restore promotion or grant issuer is enabled by this API.
 """
 from __future__ import annotations
 
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 import re
 import sqlite3
+from typing import Iterator
 
 from latka_jazn.core.dedicated_private_context import private_child, private_database_path
 from latka_jazn.core.runtime_root import runtime_memory_transition_lock, workspace_runtime_path
@@ -31,6 +32,8 @@ class MemoryGenerationRegistryError(RuntimeError):
 _MAX_EPOCH = (1 << 63) - 1
 _SCHEMA_VERSION = 1
 _LEGACY_SCHEMA_VERSION = 2
+_RESTORE_SCHEMA_VERSION = 3
+_LEGACY_RESTORE_SCHEMA_VERSION = 4
 
 
 def _identifier(value: str) -> str:
@@ -52,10 +55,30 @@ def _epoch(value: int) -> int:
 
 
 @dataclass(frozen=True, slots=True)
+class MemoryRestoreIntent:
+    """Durable request metadata, not verified snapshot data or write authority."""
+    lineage_id: str
+    epoch: int
+    operation_id: str
+    snapshot_manifest_sha256: str
+    source_snapshot_id: str
+    history_checkpoint_sha256: str
+    stage: str
+    recovery_reason: str | None = None
+
+    @property
+    def recovery_required(self) -> bool:
+        # Even PREPARED is unresolved. There is deliberately no success path
+        # until domain reconciliation and publication authority are integrated.
+        return True
+
+
+@dataclass(frozen=True, slots=True)
 class MemoryGenerationState:
     lineage_id: str
     reserved_epoch: int
     legacy_baseline_sha256: str | None = None
+    restore_intent: MemoryRestoreIntent | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -255,7 +278,8 @@ class MemoryGenerationRegistry:
                minimum_epoch: int,
                legacy_approval: LegacyEnrollmentApproval | None = None) -> MemoryGenerationState:
         version = con.execute("PRAGMA user_version").fetchone()[0]
-        if (version not in (_SCHEMA_VERSION, _LEGACY_SCHEMA_VERSION)
+        if (version not in (_SCHEMA_VERSION, _LEGACY_SCHEMA_VERSION,
+                            _RESTORE_SCHEMA_VERSION, _LEGACY_RESTORE_SCHEMA_VERSION)
                 or str(con.execute("PRAGMA journal_mode").fetchone()[0]).upper() != "DELETE"
                 or [row[0] for row in con.execute("PRAGMA integrity_check")] != ["ok"]):
             raise MemoryGenerationRegistryError("memory_generation_registry_unverified")
@@ -282,7 +306,7 @@ class MemoryGenerationRegistry:
         binding_exists = con.execute(
             "SELECT 1 FROM sqlite_schema WHERE name='legacy_binding'"
         ).fetchone() is not None
-        if version == _LEGACY_SCHEMA_VERSION:
+        if version in (_LEGACY_SCHEMA_VERSION, _LEGACY_RESTORE_SCHEMA_VERSION):
             if legacy_approval is None or not binding_exists:
                 raise MemoryGenerationRegistryError("memory_generation_legacy_approval_required")
             path = self._verify_claimed_approval(lineage_id, legacy_approval)
@@ -296,7 +320,41 @@ class MemoryGenerationRegistry:
             baseline_sha = _digest(legacy_approval.baseline_sha256)
         elif binding_exists or legacy_approval is not None:
             raise MemoryGenerationRegistryError("memory_generation_legacy_binding_conflict")
-        return MemoryGenerationState(lineage_id, epoch, baseline_sha)
+        intent = self._restore_intent(con, version=version, lineage_id=lineage_id, epoch=epoch)
+        return MemoryGenerationState(lineage_id, epoch, baseline_sha, intent)
+
+    def _restore_intent(self, con: sqlite3.Connection, *, version: int,
+                        lineage_id: str, epoch: int) -> MemoryRestoreIntent | None:
+        exists = con.execute(
+            "SELECT 1 FROM sqlite_schema WHERE name='restore_intent' AND type='table'"
+        ).fetchone() is not None
+        required = version in (_RESTORE_SCHEMA_VERSION, _LEGACY_RESTORE_SCHEMA_VERSION)
+        if exists != required:
+            raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
+        if not required:
+            return None
+        rows = con.execute(
+            "SELECT singleton,epoch,operation_id,manifest_sha256,source_snapshot_id,"
+            "history_checkpoint_sha256,stage,recovery_reason FROM restore_intent"
+        ).fetchall()
+        if len(rows) != 1:
+            raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
+        row = rows[0]
+        if row[0] != 1 or _epoch(row[1]) != epoch or epoch == 0:
+            raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
+        op, manifest = _identifier(row[2]), _digest(row[3])
+        source, history = _identifier(row[4]), _digest(row[5])
+        stage, reason = row[6], row[7]
+        if not ((stage == "PREPARED" and reason is None) or (
+            stage == "RECOVERY_REQUIRED" and reason in ("interrupted", "settlement_unverified")
+        )):
+            raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
+        reservation = con.execute(
+            "SELECT operation_id,manifest_sha256 FROM reservations WHERE epoch=?", (epoch,)
+        ).fetchone()
+        if reservation is None or tuple(reservation) != (op, manifest):
+            raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
+        return MemoryRestoreIntent(lineage_id, epoch, op, manifest, source, history, stage, reason)
 
     def read(self, *, expected_lineage_id: str, minimum_epoch: int,
              legacy_approval: LegacyEnrollmentApproval | None = None) -> MemoryGenerationState:
@@ -312,19 +370,8 @@ class MemoryGenerationRegistry:
         except sqlite3.Error as exc:
             raise MemoryGenerationRegistryError("memory_generation_registry_unreadable") from exc
 
-    def reserve(self, *, expected_lineage_id: str, expected_epoch: int,
-                operation_id: str, snapshot_manifest_sha256: str,
-                legacy_approval: LegacyEnrollmentApproval | None = None) -> MemoryGenerationReservation:
-        """Append a reservation, or return an exact historical reservation.
-
-        A reservation consumes a number even if restore never completes. It is
-        not an active epoch, a lease, permission to promote, or recovery proof.
-        Different operations must compare against the current high-water mark.
-        """
-        lineage_id = _identifier(expected_lineage_id)
-        expected = _epoch(expected_epoch)
-        operation_id = _identifier(operation_id)
-        digest = _digest(snapshot_manifest_sha256)
+    @contextmanager
+    def _write_transaction(self) -> Iterator[sqlite3.Connection]:
         self._require_file()
         with runtime_memory_transition_lock(self.root):
             self._require_file()
@@ -336,30 +383,137 @@ class MemoryGenerationRegistry:
                         raise MemoryGenerationRegistryError("memory_generation_registry_unverified")
                     con.execute("PRAGMA synchronous=FULL")
                     con.execute("BEGIN IMMEDIATE")
-                    state = self._state(con, lineage_id=lineage_id, minimum_epoch=expected,
-                                        legacy_approval=legacy_approval)
-                    prior = con.execute(
-                        "SELECT epoch,manifest_sha256 FROM reservations WHERE operation_id=?",
-                        (operation_id,),
-                    ).fetchone()
-                    if prior is not None:
-                        if prior[0] != expected + 1 or prior[1] != digest:
-                            raise MemoryGenerationRegistryError("memory_generation_operation_conflict")
-                        return MemoryGenerationReservation(lineage_id, prior[0], operation_id, digest)
-                    if state.reserved_epoch != expected or expected == _MAX_EPOCH:
-                        raise MemoryGenerationRegistryError("memory_generation_epoch_conflict")
-                    next_epoch = expected + 1
-                    con.execute("INSERT INTO reservations VALUES (?, ?, ?)",
-                                (next_epoch, operation_id, digest))
-                    updated = con.execute(
-                        "UPDATE registry SET reserved_epoch=? WHERE singleton=1 AND reserved_epoch=?",
-                        (next_epoch, expected),
-                    )
-                    if updated.rowcount != 1:
-                        raise MemoryGenerationRegistryError("memory_generation_epoch_conflict")
-                    con.commit()
-                    return MemoryGenerationReservation(lineage_id, next_epoch, operation_id, digest)
+                    yield con
             except sqlite3.Error as exc:
                 # A failed COMMIT may be ambiguous. No replacement operation
                 # or implicit retry: inspect the same operation on recovery.
                 raise MemoryGenerationRegistryError("memory_generation_reservation_unverified") from exc
+
+    @staticmethod
+    def _append_reservation(con: sqlite3.Connection, *, state: MemoryGenerationState,
+                            expected: int, operation_id: str, digest: str) -> int:
+        if state.reserved_epoch != expected or expected == _MAX_EPOCH:
+            raise MemoryGenerationRegistryError("memory_generation_epoch_conflict")
+        next_epoch = expected + 1
+        con.execute("INSERT INTO reservations VALUES (?, ?, ?)",
+                    (next_epoch, operation_id, digest))
+        updated = con.execute(
+            "UPDATE registry SET reserved_epoch=? WHERE singleton=1 AND reserved_epoch=?",
+            (next_epoch, expected),
+        )
+        if updated.rowcount != 1:
+            raise MemoryGenerationRegistryError("memory_generation_epoch_conflict")
+        return next_epoch
+
+    def reserve(self, *, expected_lineage_id: str, expected_epoch: int,
+                operation_id: str, snapshot_manifest_sha256: str,
+                legacy_approval: LegacyEnrollmentApproval | None = None) -> MemoryGenerationReservation:
+        """Reserve without activation; an unresolved restore blocks new reservations."""
+        lineage_id = _identifier(expected_lineage_id)
+        expected = _epoch(expected_epoch)
+        operation_id = _identifier(operation_id)
+        digest = _digest(snapshot_manifest_sha256)
+        with self._write_transaction() as con:
+            state = self._state(con, lineage_id=lineage_id, minimum_epoch=expected,
+                                legacy_approval=legacy_approval)
+            if state.restore_intent is not None:
+                raise MemoryGenerationRegistryError("memory_restore_recovery_required")
+            prior = con.execute(
+                "SELECT epoch,manifest_sha256 FROM reservations WHERE operation_id=?",
+                (operation_id,),
+            ).fetchone()
+            if prior is not None:
+                if prior[0] != expected + 1 or prior[1] != digest:
+                    raise MemoryGenerationRegistryError("memory_generation_operation_conflict")
+                return MemoryGenerationReservation(lineage_id, prior[0], operation_id, digest)
+            next_epoch = self._append_reservation(con, state=state, expected=expected,
+                                                  operation_id=operation_id, digest=digest)
+            con.commit()
+            return MemoryGenerationReservation(lineage_id, next_epoch, operation_id, digest)
+
+    def prepare_restore(
+        self, *, expected_lineage_id: str, expected_epoch: int, operation_id: str,
+        source_snapshot_id: str, snapshot_manifest_sha256: str,
+        history_checkpoint_sha256: str,
+        legacy_approval: LegacyEnrollmentApproval | None = None,
+    ) -> MemoryRestoreIntent:
+        """Atomically reserve an epoch and record the exact offline restore intent.
+
+        Inputs are comparison metadata supplied by the future recovery owner,
+        not evidence of snapshot verification, quiescence, or authorization.
+        A repeat of the exact request returns the durable record, never replays
+        work. No completion or cancellation API is provided in this increment.
+        """
+        lineage = _identifier(expected_lineage_id)
+        expected = _epoch(expected_epoch)
+        op = _identifier(operation_id)
+        source = _identifier(source_snapshot_id)
+        digest = _digest(snapshot_manifest_sha256)
+        history = _digest(history_checkpoint_sha256)
+        with self._write_transaction() as con:
+            state = self._state(con, lineage_id=lineage, minimum_epoch=expected,
+                                legacy_approval=legacy_approval)
+            pending = state.restore_intent
+            if pending is not None:
+                if (pending.epoch, pending.operation_id, pending.snapshot_manifest_sha256,
+                        pending.source_snapshot_id, pending.history_checkpoint_sha256) != (
+                    expected + 1, op, digest, source, history
+                ):
+                    raise MemoryGenerationRegistryError("memory_restore_recovery_required")
+                return pending
+            if con.execute("SELECT 1 FROM reservations WHERE operation_id=?", (op,)).fetchone():
+                raise MemoryGenerationRegistryError("memory_generation_operation_conflict")
+            epoch = self._append_reservation(con, state=state, expected=expected,
+                                             operation_id=op, digest=digest)
+            # Schema and intent are committed in the same transaction as the
+            # reservation. No writable schema migration on ordinary read/reserve.
+            con.execute(
+                "CREATE TABLE restore_intent (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
+                "epoch INTEGER NOT NULL, operation_id TEXT NOT NULL, manifest_sha256 TEXT NOT NULL, "
+                "source_snapshot_id TEXT NOT NULL, history_checkpoint_sha256 TEXT NOT NULL, "
+                "stage TEXT NOT NULL CHECK(stage IN ('PREPARED','RECOVERY_REQUIRED')), recovery_reason TEXT)"
+            )
+            con.execute("INSERT INTO restore_intent VALUES (1,?,?,?,?,?,'PREPARED',NULL)",
+                        (epoch, op, digest, source, history))
+            version = (_LEGACY_RESTORE_SCHEMA_VERSION if state.legacy_baseline_sha256 is not None
+                       else _RESTORE_SCHEMA_VERSION)
+            con.execute(f"PRAGMA user_version={version}")
+            verified = self._state(con, lineage_id=lineage, minimum_epoch=epoch,
+                                   legacy_approval=legacy_approval).restore_intent
+            if verified is None:
+                raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
+            con.commit()
+            return verified
+
+    def mark_restore_recovery_required(
+        self, *, expected_lineage_id: str, expected_epoch: int, operation_id: str,
+        reason: str, legacy_approval: LegacyEnrollmentApproval | None = None,
+    ) -> MemoryRestoreIntent:
+        """Durably classify a known unresolved request without granting authority."""
+        lineage = _identifier(expected_lineage_id)
+        epoch = _epoch(expected_epoch)
+        op = _identifier(operation_id)
+        if reason not in ("interrupted", "settlement_unverified"):
+            raise MemoryGenerationRegistryError("memory_restore_reason_invalid")
+        with self._write_transaction() as con:
+            pending = self._state(con, lineage_id=lineage, minimum_epoch=epoch,
+                                  legacy_approval=legacy_approval).restore_intent
+            if pending is None or pending.epoch != epoch or pending.operation_id != op:
+                raise MemoryGenerationRegistryError("memory_restore_intent_conflict")
+            if pending.stage == "RECOVERY_REQUIRED":
+                if pending.recovery_reason != reason:
+                    raise MemoryGenerationRegistryError("memory_restore_intent_conflict")
+                return pending
+            updated = con.execute(
+                "UPDATE restore_intent SET stage='RECOVERY_REQUIRED',recovery_reason=? "
+                "WHERE singleton=1 AND epoch=? AND operation_id=? AND stage='PREPARED'",
+                (reason, epoch, op),
+            )
+            if updated.rowcount != 1:
+                raise MemoryGenerationRegistryError("memory_restore_intent_conflict")
+            verified = self._state(con, lineage_id=lineage, minimum_epoch=epoch,
+                                   legacy_approval=legacy_approval).restore_intent
+            if verified is None:
+                raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
+            con.commit()
+            return verified

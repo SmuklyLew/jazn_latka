@@ -531,6 +531,7 @@ jobs:
           tests/test_stage05_f01_memory_generation_registry.py
           tests/test_stage05_f01_memory_generation_baseline.py
           tests/test_stage05_f01_memory_legacy_enrollment.py
+          tests/test_stage05_f01_memory_restore_intent.py
           tests/test_stage05_f01_host_expiry_authority.py
           tests/test_stage05_f01_background_commit_authority.py
           tests/test_stage05_f01_background_owner_bootstrap.py
