@@ -821,6 +821,70 @@ def test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker(tmp
     stalled = threading.Event()
     release = threading.Event()
     stalled_finished = threading.Event()
+    started = time.monotonic()
+    persist_observations: list[dict[str, Any]] = []
+    original_persist = server._persist_chat_jobs_locked
+
+    def observed_persist(*, stage: str = "runtime") -> bool:
+        began = time.monotonic()
+        outcome: bool | None = None
+        try:
+            outcome = original_persist(stage=stage)
+            return outcome
+        finally:
+            persist_observations.append({
+                "stage": stage,
+                "elapsed_ms": round((time.monotonic() - began) * 1000, 3),
+                "ok": outcome,
+            })
+
+    def evidence(job: runtime_daemon.DaemonChatJob) -> dict[str, Any]:
+        # Failure-only, best-effort observation of synthetic state. Do not
+        # acquire daemon/turn locks, perform recovery or poll a mutating API.
+        context = job.turn_context
+        result = job.result or {}
+        worker = server._chat_worker_thread
+        watchdog = server._chat_watchdog_thread
+        return {
+            "request_id": job.request_id,
+            "elapsed_ms": round((time.monotonic() - started) * 1000, 3),
+            "status": job.status,
+            "error": job.error,
+            "error_code": result.get("error_code"),
+            "timeout_owner": result.get("timeout_owner"),
+            "execution_started": result.get("execution_started"),
+            "durable_revocation_verified": result.get("durable_revocation_verified"),
+            "recovery_disposition": job.recovery_disposition,
+            "started_at_utc": job.started_at_utc,
+            "completed_at_utc": job.completed_at_utc,
+            "job_generation": job.worker_generation,
+            "worker_generation": server._chat_worker_generation,
+            "worker_alive": worker is not None and worker.is_alive(),
+            "watchdog_alive": watchdog is not None and watchdog.is_alive(),
+            "watchdog_terminalized": job.watchdog_terminalized,
+            "execution_settlement_pending": job.execution_settlement_pending,
+            "execution_recovery_required": server._chat_execution_recovery_required,
+            "last_recovery_persist_error": server.state.last_recovery_persist_error,
+            "deadline_remaining_seconds": (
+                round(context.deadline_monotonic - time.monotonic(), 6)
+                if context is not None else None
+            ),
+            "session_worker_attached": job.active_session_worker is not None,
+            "stall_entered": stalled.is_set(),
+            "stall_released": release.is_set(),
+            "stall_finished": stalled_finished.is_set(),
+            "done_event": job.done_event.is_set(),
+            "execution_count": _FakeSession.execution_count,
+            "persist_observations": list(persist_observations),
+        }
+
+    def await_observed(event: threading.Event, *, label: str, job: runtime_daemon.DaemonChatJob) -> None:
+        assert event.wait(_TEST_SYNC_GUARD_SECONDS), {
+            "message": f"timed out waiting for {label}",
+            "evidence": evidence(job),
+        }
+
+    server._persist_chat_jobs_locked = observed_persist  # type: ignore[method-assign]
 
     def blocking_get_session(session_id, *, no_carryover=False, client="daemon_http"):
         if session_id == "orchestration-stall":
@@ -841,9 +905,9 @@ def test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker(tmp
             request_id="orchestration-stall-request",
         )
         assert created is True and error is None and slow is not None
-        _await_event(stalled, label="orchestration stall start")
-        _await_event(slow.done_event, label="orchestration watchdog timeout")
-        assert slow.status == "execution_timeout"
+        await_observed(stalled, label="orchestration stall start", job=slow)
+        await_observed(slow.done_event, label="orchestration watchdog timeout", job=slow)
+        assert slow.status == "execution_timeout", evidence(slow)
         assert slow.result is not None
         assert slow.result["error_code"] == "execution_timeout"
         assert slow.recovery_disposition == "watchdog_terminalized_without_replay"
@@ -857,12 +921,12 @@ def test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker(tmp
             request_id="after-orchestration-stall-request",
         )
         assert created is True and error is None and fast is not None
-        _await_event(fast.done_event, label="post-watchdog fast job completion")
-        assert fast.status == "completed"
+        await_observed(fast.done_event, label="post-watchdog fast job completion", job=fast)
+        assert fast.status == "completed", {"slow": evidence(slow), "fast": evidence(fast)}
 
         release.set()
-        _await_event(stalled_finished, label="stalled orchestration release")
-        assert slow.status == "execution_timeout"
+        await_observed(stalled_finished, label="stalled orchestration release", job=slow)
+        assert slow.status == "execution_timeout", evidence(slow)
         assert slow.result is not None
         assert slow.result["error_code"] == "execution_timeout"
         summary = server.chat_job_summary()

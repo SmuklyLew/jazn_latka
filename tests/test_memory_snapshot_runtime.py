@@ -50,7 +50,8 @@ class DeterministicSnapshotCrypto:
 
 
 def _create_db(path, *, rows: int = 2500) -> None:
-    with sqlite3.connect(path) as con:
+    # A Connection context manages transactions but does not close its handle.
+    with closing(sqlite3.connect(path)) as con, con:
         con.execute("PRAGMA foreign_keys=ON")
         con.execute("CREATE TABLE items(id INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
         con.executemany(
@@ -58,6 +59,23 @@ def _create_db(path, *, rows: int = 2500) -> None:
             [(f"row-{idx}-" + ("x" * 120),) for idx in range(rows)],
         )
         con.commit()
+
+
+def test_create_db_closes_connection_even_when_reference_is_retained(tmp_path, monkeypatch) -> None:
+    original_connect = sqlite3.connect
+    connections: list[sqlite3.Connection] = []
+
+    def tracked_connect(*args, **kwargs):
+        connection = original_connect(*args, **kwargs)
+        connections.append(connection)
+        return connection
+
+    monkeypatch.setattr(sqlite3, "connect", tracked_connect)
+    _create_db(tmp_path / "fixture.sqlite3", rows=3)
+    assert len(connections) == 1
+    # Keep a strong reference: garbage collection must not be required for close.
+    with pytest.raises(sqlite3.ProgrammingError, match="closed database"):
+        connections[0].execute("SELECT 1")
 
 
 def _manager(backend, *, key: bytes = b"s" * 32):
@@ -91,7 +109,7 @@ def test_online_backup_snapshot_restore_is_chunked_verified_and_exact(tmp_path) 
     restored = manager.restore_snapshot(created.manifest, destination_parent=tmp_path / "restore")
     assert restored.verified is True
     assert len(restored.restored_paths) == 1
-    with sqlite3.connect(restored.restored_paths[0]) as con:
+    with closing(sqlite3.connect(restored.restored_paths[0])) as con, con:
         assert int(con.execute("SELECT COUNT(*) FROM items").fetchone()[0]) == 2500
     expected_identity = created.manifest.database_identity["sqlite/runtime_memory.sqlite3"]
     assert expected_identity["sha256"] == hashlib.sha256(restored.restored_paths[0].read_bytes()).hexdigest()
