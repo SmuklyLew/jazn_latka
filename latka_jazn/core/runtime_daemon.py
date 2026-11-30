@@ -48,6 +48,7 @@ from latka_jazn.core.runtime_root import (
 )
 from latka_jazn.core.rest_cycle_controller import RestCycleController
 from latka_jazn.core.background_execution_authority import BackgroundAuthorityIssuer
+from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked, require_restore_write_allowed
 from latka_jazn.memory.memory_sync_controller import MemorySyncController
 from latka_jazn.core.clock import (
     resolve_timezone,
@@ -1941,6 +1942,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     with runtime_sqlite_write_guard(
                         self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
                     ):
+                        require_restore_write_allowed(workspace_runtime_path(self.config.root))
                         rows = self._read_chat_admission_ledger_locked()
                         payload = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
                         if (rows is not None and isinstance(payload, dict)
@@ -1978,6 +1980,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 locks.enter_context(runtime_sqlite_write_guard(
                     self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
                 ))
+                require_restore_write_allowed(workspace_runtime_path(self.config.root))
                 if self._chat_authority_claimed:
                     previous = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
                     if (not isinstance(previous, dict)
@@ -2119,6 +2122,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 with runtime_sqlite_write_guard(
                     self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
                 ):
+                    require_restore_write_allowed(workspace_runtime_path(self.config.root))
                     reconcile = self._recover_chat_jobs_locked()
                     # Reentrant owner/ledger locks preserve the original
                     # recovery snapshot until bootstrap and readback finish.
@@ -3798,6 +3802,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
         with runtime_sqlite_write_guard(
             self._chat_state_path, timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
         ):
+            require_restore_write_allowed(workspace_runtime_path(self.config.root))
             rows = self._read_chat_admission_ledger_locked()
             payload = json.loads(self._chat_state_path.read_text(encoding="utf-8"))
             if (rows is None or not isinstance(payload, dict)
@@ -5950,6 +5955,7 @@ def run_daemon(
             return 4
         try:
             with runtime_memory_transition_lock(config.root):
+                require_restore_write_allowed(workspace_runtime_path(config.root))
                 # Every phase is an operator-owned local JSONL diagnostic, not an alternate
                 # readiness decision. Keep the original identity and integrity gates intact.
                 append_daemon_process_event(config.root, "boot_phase", phase="release_verified", daemon_pid=os.getpid())
@@ -5983,6 +5989,9 @@ def run_daemon(
                         server.rest_cycle_controller.start()
                     if server.memory_sync_controller is not None:
                         server.memory_sync_controller.start()
+        except MemoryRestoreWriteBlocked as exc:
+            print(json.dumps({"ok": False, "started": False, "error_code": str(exc)}), file=sys.stderr)
+            return 4
         except RuntimeWorkspaceBusyError:
             print(json.dumps({"ok": False, "started": False,
                               "error_code": "runtime_memory_transition_busy"}), file=sys.stderr)
@@ -6250,6 +6259,12 @@ def start_daemon(
     startup_path = "resume_daemon" if subject_resolution.marker_found else "cold_daemon_start"
 
     try:
+        require_restore_write_allowed(workspace_runtime_path(subject_root))
+    except MemoryRestoreWriteBlocked as exc:
+        return {"ok": False, "started": False, "error_code": str(exc),
+                "marker_path": str(marker_path), **subject_context}
+
+    try:
         warm_existing, _warm_error, warm_endpoint = _probe_daemon_status(host, int(port))
         if isinstance(warm_existing, dict):
             warm_pid = _daemon_pid_from_status(warm_existing)
@@ -6444,11 +6459,15 @@ def start_daemon(
         }
     try:
         with runtime_memory_transition_lock(subject_root):
+            require_restore_write_allowed(workspace_runtime_path(subject_root))
             runtime_write_status = build_runtime_write_access_status(
                 subject_config,
                 initialize=True,
                 writes_enabled=True,
             ).to_dict()
+    except MemoryRestoreWriteBlocked as exc:
+        return {"ok": False, "started": False, "error_code": str(exc),
+                "marker_path": str(marker_path), **subject_context}
     except RuntimeWorkspaceBusyError:
         return {
             "ok": False, "started": False,

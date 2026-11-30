@@ -7,18 +7,25 @@ No production startup, restore promotion or grant issuer is enabled by this API.
 """
 from __future__ import annotations
 
-from contextlib import closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from pathlib import Path
+import hashlib
+import json
 import re
 import sqlite3
 from typing import Iterator
 
 from latka_jazn.core.dedicated_private_context import private_child, private_database_path
 from latka_jazn.core.runtime_root import runtime_memory_transition_lock, workspace_runtime_path
+from latka_jazn.core.memory_restore_fence import (
+    REGISTRY_DIRECTORY_NAME, MemoryRestoreWriteBlocked, establish_pending_witness,
+    pending_witness_path, read_pending_witness,
+)
 from latka_jazn.db.runtime_sqlite import (
     connect_new_portable_sqlite, connect_runtime_readonly, require_safe_sqlite_write,
-    writable_sqlite_uri,
+    runtime_sqlite_write_guard, writable_sqlite_uri,
 )
 from latka_jazn.memory.memory_root import (
     default_memory_root, previous_host_memory_root, resolve_memory_root,
@@ -34,6 +41,10 @@ _SCHEMA_VERSION = 1
 _LEGACY_SCHEMA_VERSION = 2
 _RESTORE_SCHEMA_VERSION = 3
 _LEGACY_RESTORE_SCHEMA_VERSION = 4
+_AUTHORITY_RESTORE_SCHEMA_VERSION = 5
+_LEGACY_AUTHORITY_RESTORE_SCHEMA_VERSION = 6
+_AUTHORITY_RESTORE_VERSIONS = (5, 6)
+_RESTORE_VERSIONS = (3, 4, *_AUTHORITY_RESTORE_VERSIONS)
 
 
 def _identifier(value: str) -> str:
@@ -65,6 +76,8 @@ class MemoryRestoreIntent:
     history_checkpoint_sha256: str
     stage: str
     recovery_reason: str | None = None
+    quiescence_sha256: str | None = None
+    fence_sha256: str | None = None
 
     @property
     def recovery_required(self) -> bool:
@@ -114,7 +127,7 @@ class MemoryGenerationRegistry:
         self.root = Path(root).expanduser().resolve(strict=True)
         self.workspace = workspace_runtime_path(self.root)
         self.memory_root = resolve_memory_root(self.root)
-        self.directory = self.workspace / "memory-generation-authority"
+        self.directory = self.workspace / REGISTRY_DIRECTORY_NAME
         self.path = self.directory / "registry.sqlite3"
 
     def _memory_roots(self) -> tuple[Path, ...]:
@@ -128,7 +141,8 @@ class MemoryGenerationRegistry:
         for memory in self._memory_roots():
             if (self.workspace.is_relative_to(memory)
                     or self.directory.is_relative_to(memory)
-                    or memory.is_relative_to(self.directory)):
+                    or memory.is_relative_to(self.directory)
+                    or memory.is_relative_to(pending_witness_path(self.workspace))):
                 raise MemoryGenerationRegistryError("memory_generation_registry_overlaps_memory")
         private_child(self.workspace, self.directory, directory=True)
         private_database_path(self.workspace, self.path)
@@ -230,6 +244,8 @@ class MemoryGenerationRegistry:
             raise MemoryGenerationRegistryError("memory_generation_registry_already_exists")
         if _digest(observed_baseline_sha256) != _digest(approval.baseline_sha256):
             raise MemoryGenerationRegistryError("memory_generation_approval_baseline_conflict")
+        if self._read_witness() is not None:
+            raise MemoryGenerationRegistryError("memory_restore_recovery_required")
         self._claim_approval_locked(lineage_id, approval)
         return self._initialize_locked(lineage_id, approval=approval)
 
@@ -276,10 +292,11 @@ class MemoryGenerationRegistry:
 
     def _state(self, con: sqlite3.Connection, *, lineage_id: str,
                minimum_epoch: int,
-               legacy_approval: LegacyEnrollmentApproval | None = None) -> MemoryGenerationState:
+               legacy_approval: LegacyEnrollmentApproval | None = None,
+               allow_missing_witness: bool = False) -> MemoryGenerationState:
         version = con.execute("PRAGMA user_version").fetchone()[0]
         if (version not in (_SCHEMA_VERSION, _LEGACY_SCHEMA_VERSION,
-                            _RESTORE_SCHEMA_VERSION, _LEGACY_RESTORE_SCHEMA_VERSION)
+                            *_RESTORE_VERSIONS)
                 or str(con.execute("PRAGMA journal_mode").fetchone()[0]).upper() != "DELETE"
                 or [row[0] for row in con.execute("PRAGMA integrity_check")] != ["ok"]):
             raise MemoryGenerationRegistryError("memory_generation_registry_unverified")
@@ -306,7 +323,8 @@ class MemoryGenerationRegistry:
         binding_exists = con.execute(
             "SELECT 1 FROM sqlite_schema WHERE name='legacy_binding'"
         ).fetchone() is not None
-        if version in (_LEGACY_SCHEMA_VERSION, _LEGACY_RESTORE_SCHEMA_VERSION):
+        if version in (_LEGACY_SCHEMA_VERSION, _LEGACY_RESTORE_SCHEMA_VERSION,
+                       _LEGACY_AUTHORITY_RESTORE_SCHEMA_VERSION):
             if legacy_approval is None or not binding_exists:
                 raise MemoryGenerationRegistryError("memory_generation_legacy_approval_required")
             path = self._verify_claimed_approval(lineage_id, legacy_approval)
@@ -321,21 +339,169 @@ class MemoryGenerationRegistry:
         elif binding_exists or legacy_approval is not None:
             raise MemoryGenerationRegistryError("memory_generation_legacy_binding_conflict")
         intent = self._restore_intent(con, version=version, lineage_id=lineage_id, epoch=epoch)
+        witness = self._read_witness()
+        if intent is None:
+            if witness is not None:
+                raise MemoryGenerationRegistryError("memory_restore_witness_without_intent")
+        elif witness is None:
+            if version in _AUTHORITY_RESTORE_VERSIONS and not (
+                allow_missing_witness and intent.stage == "PREPARED"
+            ):
+                raise MemoryGenerationRegistryError("memory_restore_witness_missing")
+        elif self._canonical_json(witness) != self._canonical_json(self._witness_binding(intent)):
+            raise MemoryGenerationRegistryError("memory_restore_witness_conflict")
         return MemoryGenerationState(lineage_id, epoch, baseline_sha, intent)
+
+    def _read_witness(self) -> dict[str, object] | None:
+        try:
+            return read_pending_witness(self.workspace)
+        except MemoryRestoreWriteBlocked as exc:
+            raise MemoryGenerationRegistryError(str(exc)) from exc
+
+    def _witness_binding(self, intent: MemoryRestoreIntent) -> dict[str, object]:
+        return {
+            "schema": "jazn_memory_restore_pending/v1", "root": str(self.root),
+            "workspace": str(self.workspace), "memory_root": str(self.memory_root),
+            "lineage_id": intent.lineage_id, "epoch": intent.epoch,
+            "operation_id": intent.operation_id, "source_snapshot_id": intent.source_snapshot_id,
+            "snapshot_manifest_sha256": intent.snapshot_manifest_sha256,
+            "history_checkpoint_sha256": intent.history_checkpoint_sha256,
+        }
+
+    def _establish_witness(self, intent: MemoryRestoreIntent) -> None:
+        try:
+            establish_pending_witness(self.workspace, self._witness_binding(intent))
+        except MemoryRestoreWriteBlocked as exc:
+            raise MemoryGenerationRegistryError(str(exc)) from exc
+
+    @staticmethod
+    def _canonical_json(value: object) -> str:
+        return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+    def _proof(self, intent: MemoryRestoreIntent, kind: str,
+               observation: dict[str, object]) -> tuple[str, str]:
+        body = self._canonical_json({
+            "schema": "jazn_memory_restore_" + kind + "/v1",
+            "binding": self._witness_binding(intent), "observation": observation,
+        })
+        return body, hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+    def _verify_proof(self, intent: MemoryRestoreIntent, kind: str, raw: object,
+                      digest: object) -> dict[str, object] | None:
+        if raw is None and digest is None:
+            return None
+        if not isinstance(raw, str) or not isinstance(digest, str):
+            raise MemoryGenerationRegistryError("memory_restore_evidence_unverified")
+        try:
+            value = json.loads(raw)
+            if (not isinstance(value, dict) or set(value) != {"schema", "binding", "observation"}
+                    or value["schema"] != "jazn_memory_restore_" + kind + "/v1"
+                    or self._canonical_json(value["binding"]) != self._canonical_json(self._witness_binding(intent))
+                    or not isinstance(value["observation"], dict)
+                    or self._canonical_json(value) != raw
+                    or hashlib.sha256(raw.encode("utf-8")).hexdigest() != _digest(digest)):
+                raise ValueError("invalid proof")
+            return value["observation"]
+        except (ValueError, TypeError, RecursionError) as exc:
+            raise MemoryGenerationRegistryError("memory_restore_evidence_unverified") from exc
+
+
+    def _proof_root_matches(self, value: object) -> bool:
+        if not isinstance(value, str) or not value:
+            return False
+        try:
+            return Path(value).expanduser().resolve() == self.root
+        except (OSError, ValueError, RuntimeError):
+            return False
+
+    @staticmethod
+    def _proof_time_valid(value: object) -> bool:
+        if not isinstance(value, str):
+            return False
+        try:
+            return datetime.fromisoformat(value).utcoffset() == timedelta(0)
+        except ValueError:
+            return False
+
+    def _validate_quiescence_proof(self, observation: object) -> None:
+        if not isinstance(observation, dict):
+            raise MemoryGenerationRegistryError("memory_restore_evidence_unverified")
+        daemon, supervisor = observation.get("daemon"), observation.get("supervisor")
+        if not (
+            observation.get("scope") == "canonical_offline_lifecycle"
+            and self._proof_time_valid(observation.get("observed_at_utc"))
+            and self._proof_root_matches(observation.get("daemon_report_root"))
+            and observation.get("daemon_status_scope") == "live_endpoint"
+            and type(observation.get("daemon_exit_code")) is int
+            and observation.get("daemon_exit_code") == 1
+            and observation.get("locks") == ["daemon-lifecycle", "memory-maintenance",
+                                              "phase2-owner", "admission-ledger"]
+            and isinstance(daemon, dict)
+            and self._proof_root_matches(daemon.get("active_root"))
+            and daemon.get("active_state") == "inactive"
+            and daemon.get("stopped_confirmed") is True
+            and daemon.get("pid_alive_os_probe") is False
+            and daemon.get("endpoint_probe_performed") is True
+            and daemon.get("endpoint_reachable") is False
+            and isinstance(supervisor, dict)
+            and self._proof_root_matches(supervisor.get("root"))
+            and type(supervisor.get("_exit_code")) is int
+            and supervisor.get("_exit_code") == 1
+            and supervisor.get("supervisor_active") is False
+            and supervisor.get("supervisor_pid_alive") is False
+            and supervisor.get("supervisor_identity_state") == "not_alive"
+            and (supervisor.get("supervisor_pid") is not None
+                 or supervisor.get("supervisor_owner_record_present") is False)
+        ):
+            raise MemoryGenerationRegistryError("memory_restore_evidence_unverified")
+
+    def _validate_fence_proof(self, intent: MemoryRestoreIntent, observation: dict[str, object],
+                              quiescence_sha: str) -> None:
+        background = observation.get("background_record_sha256")
+        instance = observation.get("observed_daemon_instance_id")
+        expected_witness = hashlib.sha256(
+            self._canonical_json(self._witness_binding(intent)).encode("utf-8")
+        ).hexdigest()
+        if not (
+            observation.get("scope") == "canonical_daemon_admission_phase2_background"
+            and self._proof_time_valid(observation.get("observed_at_utc"))
+            and observation.get("quiescence_sha256") == quiescence_sha
+            and observation.get("pending_witness_sha256") == expected_witness
+            and isinstance(instance, str) and bool(instance)
+            and isinstance(background, dict)
+            and set(background) == {"rest", "rest_maintenance", "memory_sync"}
+        ):
+            raise MemoryGenerationRegistryError("memory_restore_evidence_unverified")
+        for key in ("admission_identity_count", "observed_worker_generation"):
+            value = observation.get(key)
+            if type(value) is not int or value < 0:
+                raise MemoryGenerationRegistryError("memory_restore_evidence_unverified")
+        for value in [observation.get(key) for key in (
+            "admission_ledger_sha256", "admission_witness_sha256", "admission_identity_sha256"
+        )] + [value for value in background.values() if value is not None]:
+            if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+                raise MemoryGenerationRegistryError("memory_restore_evidence_unverified")
+        self._validate_quiescence_proof(observation.get("quiescence_rechecked"))
 
     def _restore_intent(self, con: sqlite3.Connection, *, version: int,
                         lineage_id: str, epoch: int) -> MemoryRestoreIntent | None:
         exists = con.execute(
             "SELECT 1 FROM sqlite_schema WHERE name='restore_intent' AND type='table'"
         ).fetchone() is not None
-        required = version in (_RESTORE_SCHEMA_VERSION, _LEGACY_RESTORE_SCHEMA_VERSION)
+        required = version in _RESTORE_VERSIONS
         if exists != required:
             raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
         if not required:
             return None
+        extended = version in _AUTHORITY_RESTORE_VERSIONS
+        columns = ",quiescence_json,quiescence_sha256,fence_json,fence_sha256" if extended else ""
+        expected_columns = ("singleton,epoch,operation_id,manifest_sha256,source_snapshot_id,"
+                            "history_checkpoint_sha256,stage,recovery_reason" + columns).split(",")
+        if [item[1] for item in con.execute("PRAGMA table_info(restore_intent)")] != expected_columns:
+            raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
         rows = con.execute(
             "SELECT singleton,epoch,operation_id,manifest_sha256,source_snapshot_id,"
-            "history_checkpoint_sha256,stage,recovery_reason FROM restore_intent"
+            "history_checkpoint_sha256,stage,recovery_reason" + columns + " FROM restore_intent"
         ).fetchall()
         if len(rows) != 1:
             raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
@@ -345,7 +511,8 @@ class MemoryGenerationRegistry:
         op, manifest = _identifier(row[2]), _digest(row[3])
         source, history = _identifier(row[4]), _digest(row[5])
         stage, reason = row[6], row[7]
-        if not ((stage == "PREPARED" and reason is None) or (
+        stages = ("PREPARED", "QUIESCED", "FENCED") if extended else ("PREPARED",)
+        if not ((stage in stages and reason is None) or (
             stage == "RECOVERY_REQUIRED" and reason in ("interrupted", "settlement_unverified")
         )):
             raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
@@ -354,7 +521,22 @@ class MemoryGenerationRegistry:
         ).fetchone()
         if reservation is None or tuple(reservation) != (op, manifest):
             raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
-        return MemoryRestoreIntent(lineage_id, epoch, op, manifest, source, history, stage, reason)
+        intent = MemoryRestoreIntent(lineage_id, epoch, op, manifest, source, history, stage, reason)
+        if not extended:
+            return intent
+        quiescence = self._verify_proof(intent, "quiescence", row[8], row[9])
+        fence = self._verify_proof(intent, "fence", row[10], row[11])
+        if ((fence is not None and quiescence is None)
+                or (stage == "PREPARED" and quiescence is not None)
+                or (stage == "QUIESCED" and (quiescence is None or fence is not None))
+                or (stage == "FENCED" and fence is None)):
+            raise MemoryGenerationRegistryError("memory_restore_evidence_unverified")
+        if quiescence is not None:
+            self._validate_quiescence_proof(quiescence)
+        if fence is not None:
+            self._validate_fence_proof(intent, fence, row[9])
+        return MemoryRestoreIntent(lineage_id, epoch, op, manifest, source, history,
+                                   stage, reason, row[9], row[11])
 
     def read(self, *, expected_lineage_id: str, minimum_epoch: int,
              legacy_approval: LegacyEnrollmentApproval | None = None) -> MemoryGenerationState:
@@ -371,11 +553,20 @@ class MemoryGenerationRegistry:
             raise MemoryGenerationRegistryError("memory_generation_registry_unreadable") from exc
 
     @contextmanager
-    def _write_transaction(self) -> Iterator[sqlite3.Connection]:
+    def _write_transaction(self, *, restore_fence: bool = False) -> Iterator[sqlite3.Connection]:
         self._require_file()
-        with runtime_memory_transition_lock(self.root):
+        with runtime_memory_transition_lock(self.root), ExitStack() as locks:
             self._require_file()
             try:
+                if restore_fence:
+                    # Same order as canonical owner transfer; no semantic DB
+                    # lock is acquired while holding these authority fences.
+                    locks.enter_context(runtime_sqlite_write_guard(
+                        self.workspace / "daemon_chat_jobs.phase2-owner", timeout_ms=5000,
+                    ))
+                    locks.enter_context(runtime_sqlite_write_guard(
+                        self.workspace / "daemon_chat_jobs.json", timeout_ms=5000,
+                    ))
                 require_safe_sqlite_write(self.path)
                 uri = writable_sqlite_uri(self.path).removesuffix("?mode=rwc") + "?mode=rw"
                 with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as con:
@@ -388,6 +579,73 @@ class MemoryGenerationRegistry:
                 # A failed COMMIT may be ambiguous. No replacement operation
                 # or implicit retry: inspect the same operation on recovery.
                 raise MemoryGenerationRegistryError("memory_generation_reservation_unverified") from exc
+
+    @contextmanager
+    def _restore_transaction(self) -> Iterator[sqlite3.Connection]:
+        # run_daemon owns this OS-held lock for its whole lifetime and takes
+        # memory-maintenance after it. Use the same order, never stop it here.
+        self._require_file()
+        with ExitStack() as locks:
+            try:
+                locks.enter_context(runtime_sqlite_write_guard(
+                    self.workspace / ".locks" / "daemon-lifecycle", timeout_ms=5000,
+                ))
+            except (OSError, sqlite3.Error) as exc:
+                raise MemoryGenerationRegistryError("memory_restore_daemon_lifecycle_busy") from exc
+            with self._write_transaction(restore_fence=True) as con:
+                yield con
+
+    @staticmethod
+    def _create_authority_restore_table(con: sqlite3.Connection) -> None:
+        con.execute(
+            "CREATE TABLE restore_intent (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
+            "epoch INTEGER NOT NULL, operation_id TEXT NOT NULL, manifest_sha256 TEXT NOT NULL, "
+            "source_snapshot_id TEXT NOT NULL, history_checkpoint_sha256 TEXT NOT NULL, "
+            "stage TEXT NOT NULL CHECK(stage IN ('PREPARED','QUIESCED','FENCED','RECOVERY_REQUIRED')), "
+            "recovery_reason TEXT, quiescence_json TEXT, quiescence_sha256 TEXT, "
+            "fence_json TEXT, fence_sha256 TEXT)"
+        )
+
+    def _upgrade_authority_restore_schema(self, con: sqlite3.Connection) -> None:
+        version = con.execute("PRAGMA user_version").fetchone()[0]
+        if version in _AUTHORITY_RESTORE_VERSIONS:
+            return
+        if version not in (_RESTORE_SCHEMA_VERSION, _LEGACY_RESTORE_SCHEMA_VERSION):
+            raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
+        con.execute("ALTER TABLE restore_intent RENAME TO restore_intent_v1")
+        self._create_authority_restore_table(con)
+        con.execute("INSERT INTO restore_intent SELECT *,NULL,NULL,NULL,NULL FROM restore_intent_v1")
+        con.execute("DROP TABLE restore_intent_v1")
+        target = (_LEGACY_AUTHORITY_RESTORE_SCHEMA_VERSION if version == _LEGACY_RESTORE_SCHEMA_VERSION
+                  else _AUTHORITY_RESTORE_SCHEMA_VERSION)
+        con.execute(f"PRAGMA user_version={target}")
+
+    def _record_authority_stage_locked(
+        self, con: sqlite3.Connection, *, pending: MemoryRestoreIntent, stage: str,
+        observation: dict[str, object], legacy_approval: LegacyEnrollmentApproval | None,
+    ) -> MemoryRestoreIntent:
+        """Internal primitive: only the offline observation owner supplies proofs."""
+        if (pending.stage, stage) not in (("PREPARED", "QUIESCED"), ("QUIESCED", "FENCED")):
+            raise MemoryGenerationRegistryError("memory_restore_intent_conflict")
+        self._establish_witness(pending)
+        self._upgrade_authority_restore_schema(con)
+        kind = "quiescence" if stage == "QUIESCED" else "fence"
+        body, digest = self._proof(pending, kind, observation)
+        updated = con.execute(
+            f"UPDATE restore_intent SET stage=?,{kind}_json=?,{kind}_sha256=? "
+            "WHERE singleton=1 AND epoch=? AND operation_id=? AND stage=?",
+            (stage, body, digest, pending.epoch, pending.operation_id, pending.stage),
+        )
+        if updated.rowcount != 1:
+            raise MemoryGenerationRegistryError("memory_restore_intent_conflict")
+        verified = self._state(
+            con, lineage_id=pending.lineage_id, minimum_epoch=pending.epoch,
+            legacy_approval=legacy_approval,
+        ).restore_intent
+        if verified is None or verified.stage != stage:
+            raise MemoryGenerationRegistryError("memory_restore_evidence_unverified")
+        con.commit()
+        return verified
 
     @staticmethod
     def _append_reservation(con: sqlite3.Connection, *, state: MemoryGenerationState,
@@ -450,7 +708,7 @@ class MemoryGenerationRegistry:
         source = _identifier(source_snapshot_id)
         digest = _digest(snapshot_manifest_sha256)
         history = _digest(history_checkpoint_sha256)
-        with self._write_transaction() as con:
+        with self._restore_transaction() as con:
             state = self._state(con, lineage_id=lineage, minimum_epoch=expected,
                                 legacy_approval=legacy_approval)
             pending = state.restore_intent
@@ -467,21 +725,19 @@ class MemoryGenerationRegistry:
                                              operation_id=op, digest=digest)
             # Schema and intent are committed in the same transaction as the
             # reservation. No writable schema migration on ordinary read/reserve.
-            con.execute(
-                "CREATE TABLE restore_intent (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
-                "epoch INTEGER NOT NULL, operation_id TEXT NOT NULL, manifest_sha256 TEXT NOT NULL, "
-                "source_snapshot_id TEXT NOT NULL, history_checkpoint_sha256 TEXT NOT NULL, "
-                "stage TEXT NOT NULL CHECK(stage IN ('PREPARED','RECOVERY_REQUIRED')), recovery_reason TEXT)"
-            )
-            con.execute("INSERT INTO restore_intent VALUES (1,?,?,?,?,?,'PREPARED',NULL)",
+            self._create_authority_restore_table(con)
+            con.execute("INSERT INTO restore_intent VALUES (1,?,?,?,?,?,'PREPARED',NULL,NULL,NULL,NULL,NULL)",
                         (epoch, op, digest, source, history))
-            version = (_LEGACY_RESTORE_SCHEMA_VERSION if state.legacy_baseline_sha256 is not None
-                       else _RESTORE_SCHEMA_VERSION)
+            version = (_LEGACY_AUTHORITY_RESTORE_SCHEMA_VERSION if state.legacy_baseline_sha256 is not None
+                       else _AUTHORITY_RESTORE_SCHEMA_VERSION)
             con.execute(f"PRAGMA user_version={version}")
             verified = self._state(con, lineage_id=lineage, minimum_epoch=epoch,
-                                   legacy_approval=legacy_approval).restore_intent
+                                   legacy_approval=legacy_approval, allow_missing_witness=True).restore_intent
             if verified is None:
                 raise MemoryGenerationRegistryError("memory_restore_intent_unverified")
+            # Independent negative witness FIRST. A crash before the SQLite
+            # commit leaves a deny latch, never a new executable operation.
+            self._establish_witness(verified)
             con.commit()
             return verified
 
@@ -495,7 +751,7 @@ class MemoryGenerationRegistry:
         op = _identifier(operation_id)
         if reason not in ("interrupted", "settlement_unverified"):
             raise MemoryGenerationRegistryError("memory_restore_reason_invalid")
-        with self._write_transaction() as con:
+        with self._restore_transaction() as con:
             pending = self._state(con, lineage_id=lineage, minimum_epoch=epoch,
                                   legacy_approval=legacy_approval).restore_intent
             if pending is None or pending.epoch != epoch or pending.operation_id != op:
@@ -504,10 +760,11 @@ class MemoryGenerationRegistry:
                 if pending.recovery_reason != reason:
                     raise MemoryGenerationRegistryError("memory_restore_intent_conflict")
                 return pending
+            self._establish_witness(pending)
             updated = con.execute(
                 "UPDATE restore_intent SET stage='RECOVERY_REQUIRED',recovery_reason=? "
-                "WHERE singleton=1 AND epoch=? AND operation_id=? AND stage='PREPARED'",
-                (reason, epoch, op),
+                "WHERE singleton=1 AND epoch=? AND operation_id=? AND stage=?",
+                (reason, epoch, op, pending.stage),
             )
             if updated.rowcount != 1:
                 raise MemoryGenerationRegistryError("memory_restore_intent_conflict")

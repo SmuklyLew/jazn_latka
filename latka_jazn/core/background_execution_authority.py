@@ -22,6 +22,7 @@ import uuid
 from latka_jazn.core.daemon_execution_authority import (
     EXECUTION_FENCE_TIMEOUT_MS, admission_identity_witness,
 )
+from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked, require_restore_write_allowed
 from latka_jazn.core.process_identity import process_fingerprint, process_fingerprint_matches
 from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
 
@@ -98,6 +99,10 @@ class BackgroundAuthorityIssuer:
             yield
 
     def _owner_locked(self) -> list[dict[str, Any]]:
+        try:
+            require_restore_write_allowed(self.ledger_path.parent)
+        except MemoryRestoreWriteBlocked as exc:
+            raise BackgroundAuthorityDenied(str(exc)) from exc
         try:
             payload = json.loads(self.ledger_path.read_text(encoding="utf-8"))
             witness = json.loads(self.witness_path.read_text(encoding="utf-8"))

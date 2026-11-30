@@ -16,6 +16,7 @@ from pathlib import Path
 import sqlite3
 from typing import Any, ContextManager, Iterator
 
+from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked, require_restore_write_allowed
 from latka_jazn.core.process_identity import process_fingerprint, process_fingerprint_matches
 from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
 
@@ -63,6 +64,10 @@ class DaemonExecutionAuthority:
     daemon_identity_token: str
 
     def _validate_locked(self, *, allow_settled_for_revocation: bool = False) -> None:
+        try:
+            require_restore_write_allowed(self.ledger_path.parent)
+        except MemoryRestoreWriteBlocked as exc:
+            raise DaemonExecutionAuthorityDenied(str(exc)) from exc
         try:
             payload = json.loads(self.ledger_path.read_text(encoding="utf-8"))
             witness = json.loads(self.witness_path.read_text(encoding="utf-8"))
