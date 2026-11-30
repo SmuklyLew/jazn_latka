@@ -64460,7 +64460,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 178
+      "line": 180
     },
     "tests/test_runtime_stability_daemon_status.py::test_live_endpoint_is_not_trusted_when_current_package_hashes_fail": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64481,7 +64481,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 187
+      "line": 189
     },
     "tests/test_runtime_stability_daemon_status.py::test_live_endpoint_is_not_trusted_when_source_provenance_is_invalid": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64501,7 +64501,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 211
+      "line": 213
     },
     "tests/test_runtime_stability_daemon_status.py::test_snapshot_does_not_probe_or_claim_live_verification": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64521,7 +64521,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 234
+      "line": 236
     },
     "tests/test_runtime_stability_daemon_status.py::test_pid_and_root_mismatches_fail_closed": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64541,7 +64541,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 246
+      "line": 248
     },
     "tests/test_runtime_stability_daemon_status.py::test_stale_heartbeat_is_degraded": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64561,7 +64561,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 257
+      "line": 259
     },
     "tests/test_runtime_stability_daemon_status.py::test_endpoint_timeout_with_fresh_marker_is_degraded": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64581,7 +64581,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 265
+      "line": 267
     },
     "tests/test_runtime_stability_daemon_status.py::test_dead_pid_is_inactive": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64601,7 +64601,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 273
+      "line": 275
     },
     "tests/test_runtime_stability_daemon_status.py::test_probe_retries_and_third_attempt_can_succeed": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64621,7 +64621,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 281
+      "line": 283
     },
     "tests/test_runtime_stability_daemon_status.py::test_chat_result_retries_same_request_id_without_resubmitting": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64641,7 +64641,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 300
+      "line": 302
     },
     "tests/test_runtime_stability_daemon_status.py::test_liveness_payload_does_not_touch_readiness_dependencies": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64661,7 +64661,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 330
+      "line": 332
     },
     "tests/test_runtime_stability_daemon_status.py::test_windows_pid_probe_distinguishes_live_and_missing_process": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64682,7 +64682,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 359
+      "line": 361
     },
     "tests/test_runtime_stability_daemon_status.py::test_lazy_worker_state_is_explicit_before_first_job": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64702,7 +64702,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 364
+      "line": 366
     },
     "tests/test_runtime_stability_daemon_status.py::test_client_wait_timeout_then_poll_completes_once_with_same_request_id": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64722,7 +64722,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 375
+      "line": 406
     },
     "tests/test_runtime_stability_daemon_status.py::test_execution_timeout_is_terminal_and_worker_accepts_next_job": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64742,7 +64742,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 435
+      "line": 508
     },
     "tests/test_runtime_stability_daemon_status.py::test_execution_timeout_replaces_poisoned_session_worker_for_same_session": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64762,7 +64762,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 464
+      "line": 537
     },
     "tests/test_runtime_stability_daemon_status.py::test_restart_recovers_nonterminal_job_without_double_execution": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64782,7 +64782,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 514
+      "line": 593
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_job_snapshot_carries_transient_exact_user_text_binding": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64802,7 +64802,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 548
+      "line": 627
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_rejects_invalid_source_provenance_before_side_effects": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64822,7 +64822,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 566
+      "line": 645
     },
     "tests/test_runtime_stability_daemon_status.py::test_low_level_daemon_entrypoint_cannot_bypass_provenance_gate": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64842,7 +64842,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 598
+      "line": 677
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_reports_unwritable_runtime_workspace_without_traceback": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64862,7 +64862,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 631
+      "line": 710
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_reports_log_open_permission_failure_without_traceback": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64882,7 +64882,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 660
+      "line": 739
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_reports_unwritable_memory_root_before_spawning": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64903,7 +64903,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 700
+      "line": 779
     },
     "tests/test_runtime_stability_daemon_status.py::test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64923,7 +64923,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 730
+      "line": 809
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_default_execution_budget_is_distinct_from_one_shot_runtime": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64943,7 +64943,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 800
+      "line": 879
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_start_command_propagates_execution_timeout": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64963,7 +64963,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 821
+      "line": 900
     },
     "tests/test_runtime_stability_daemon_status.py::test_sqlite_database_error_fails_only_one_job_and_worker_recovers": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -64983,7 +64983,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 856
+      "line": 935
     },
     "tests/test_runtime_stability_package_smoke.py::test_package_smoke_does_not_reference_missing_external_script": {
       "path": "tests/test_runtime_stability_package_smoke.py",
