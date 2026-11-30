@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 4002,
+  "active_definition_count": 4003,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -49407,7 +49407,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 70
+      "line": 72
     },
     "tests/test_memory_snapshot_runtime.py::test_restore_rejects_corrupt_cloud_object_before_sqlite_promotion": {
       "path": "tests/test_memory_snapshot_runtime.py",
@@ -49432,7 +49432,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 98
+      "line": 100
     },
     "tests/test_memory_snapshot_runtime.py::test_restore_with_wrong_key_fails_authentication": {
       "path": "tests/test_memory_snapshot_runtime.py",
@@ -49457,22 +49457,23 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 116
+      "line": 118
     },
     "tests/test_memory_snapshot_runtime.py::test_promote_requires_verified_restore_and_empty_target": {
       "path": "tests/test_memory_snapshot_runtime.py",
       "name": "test_promote_requires_verified_restore_and_empty_target",
       "purpose": "Promote requires verified restore and empty target",
-      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
         "memory",
         "runtime"
       ],
       "markers": [],
-      "assertion_count": 2,
+      "assertion_count": 5,
       "expected_exceptions": [
-        "FileExistsError"
+        "FileExistsError",
+        "MemorySyncContractError"
       ],
       "targets": [
         "latka_jazn.memory.memory_snapshot_runtime",
@@ -49482,7 +49483,32 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 132
+      "line": 134
+    },
+    "tests/test_memory_snapshot_runtime.py::test_old_verified_snapshot_cannot_replace_moved_current_generation": {
+      "path": "tests/test_memory_snapshot_runtime.py",
+      "name": "test_old_verified_snapshot_cannot_replace_moved_current_generation",
+      "purpose": "Old verified snapshot cannot replace moved current generation",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "memory",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "MemorySyncContractError"
+      ],
+      "targets": [
+        "latka_jazn.memory.memory_snapshot_runtime",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_crypto"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 164
     },
     "tests/test_memory_snapshot_runtime.py::test_production_snapshot_crypto_round_trip_when_dependency_available": {
       "path": "tests/test_memory_snapshot_runtime.py",
@@ -49505,7 +49531,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 154
+      "line": 211
     },
     "tests/test_memory_sqlite_ingest_policy.py::test_unified_memory_new_database_uses_central_rollback_mode": {
       "path": "tests/test_memory_sqlite_ingest_policy.py",
