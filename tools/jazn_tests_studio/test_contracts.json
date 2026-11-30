@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 4107,
+  "active_definition_count": 4117,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -75326,6 +75326,176 @@
       "description_source": "source_identity",
       "line": 438
     },
+    "tests/test_stage05_f01_memory_restore_primary_evidence.py::test_original_actual_payload_and_alternate_branch_verified": {
+      "path": "tests/test_stage05_f01_memory_restore_primary_evidence.py",
+      "name": "test_original_actual_payload_and_alternate_branch_verified",
+      "purpose": "Original actual payload and alternate branch verified",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.source_archive_gateway",
+        "latka_jazn.tools.chat_export_importer",
+        "latka_jazn.tools.memory_restore_primary_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 48
+    },
+    "tests/test_stage05_f01_memory_restore_primary_evidence.py::test_original_review_cannot_be_substituted": {
+      "path": "tests/test_stage05_f01_memory_restore_primary_evidence.py",
+      "name": "test_original_review_cannot_be_substituted",
+      "purpose": "Original review cannot be substituted",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "PrimarySourceEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.source_archive_gateway",
+        "latka_jazn.tools.chat_export_importer",
+        "latka_jazn.tools.memory_restore_primary_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 60
+    },
+    "tests/test_stage05_f01_memory_restore_primary_evidence.py::test_even_reviewed_database_bytes_need_actual_cross_store_content": {
+      "path": "tests/test_stage05_f01_memory_restore_primary_evidence.py",
+      "name": "test_even_reviewed_database_bytes_need_actual_cross_store_content",
+      "purpose": "Even reviewed database bytes need actual cross store content",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "PrimarySourceEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.source_archive_gateway",
+        "latka_jazn.tools.chat_export_importer",
+        "latka_jazn.tools.memory_restore_primary_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 68
+    },
+    "tests/test_stage05_f01_memory_restore_primary_evidence.py::test_source_index_is_not_a_substitute_for_original": {
+      "path": "tests/test_stage05_f01_memory_restore_primary_evidence.py",
+      "name": "test_source_index_is_not_a_substitute_for_original",
+      "purpose": "Source index is not a substitute for original",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "PrimarySourceEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.source_archive_gateway",
+        "latka_jazn.tools.chat_export_importer",
+        "latka_jazn.tools.memory_restore_primary_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 95
+    },
+    "tests/test_stage05_f01_memory_restore_primary_evidence.py::test_primary_evidence_rejects_sidecar": {
+      "path": "tests/test_stage05_f01_memory_restore_primary_evidence.py",
+      "name": "test_primary_evidence_rejects_sidecar",
+      "purpose": "Primary evidence rejects sidecar",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "PrimarySourceEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.source_archive_gateway",
+        "latka_jazn.tools.chat_export_importer",
+        "latka_jazn.tools.memory_restore_primary_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 104
+    },
+    "tests/test_stage05_f01_memory_restore_primary_evidence.py::test_duplicate_json_keys_are_rejected": {
+      "path": "tests/test_stage05_f01_memory_restore_primary_evidence.py",
+      "name": "test_duplicate_json_keys_are_rejected",
+      "purpose": "Duplicate json keys are rejected",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "PrimarySourceEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.source_archive_gateway",
+        "latka_jazn.tools.chat_export_importer",
+        "latka_jazn.tools.memory_restore_primary_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 111
+    },
+    "tests/test_stage05_f01_memory_restore_primary_evidence.py::test_well_formed_record_with_false_source_link_is_rejected": {
+      "path": "tests/test_stage05_f01_memory_restore_primary_evidence.py",
+      "name": "test_well_formed_record_with_false_source_link_is_rejected",
+      "purpose": "Well formed record with false source link is rejected",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "PrimarySourceEvidenceError"
+      ],
+      "targets": [
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.source_archive_gateway",
+        "latka_jazn.tools.chat_export_importer",
+        "latka_jazn.tools.memory_restore_primary_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 119
+    },
     "tests/test_stage05_f01_memory_restore_proof_latch.py::test_previously_committed_snapshot_proof_cannot_be_rebuilt": {
       "path": "tests/test_stage05_f01_memory_restore_proof_latch.py",
       "name": "test_previously_committed_snapshot_proof_cannot_be_rebuilt",
@@ -75927,6 +76097,76 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 62
+    },
+    "tests/test_stage05_f01_memory_restore_semantic_evidence.py::test_authenticated_records_compare_actual_full_records_and_base_position": {
+      "path": "tests/test_stage05_f01_memory_restore_semantic_evidence.py",
+      "name": "test_authenticated_records_compare_actual_full_records_and_base_position",
+      "purpose": "Authenticated records compare actual full records and base position",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.memory.memory_sync_crypto",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.tools.memory_restore_remote_contract",
+        "latka_jazn.tools.memory_restore_semantic_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 44
+    },
+    "tests/test_stage05_f01_memory_restore_semantic_evidence.py::test_unsettled_or_different_effects_never_authorize_replay": {
+      "path": "tests/test_stage05_f01_memory_restore_semantic_evidence.py",
+      "name": "test_unsettled_or_different_effects_never_authorize_replay",
+      "purpose": "Unsettled or different effects never authorize replay",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.memory.memory_sync_crypto",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.tools.memory_restore_remote_contract",
+        "latka_jazn.tools.memory_restore_semantic_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 55
+    },
+    "tests/test_stage05_f01_memory_restore_semantic_evidence.py::test_wrong_independent_remote_commitment_rejected": {
+      "path": "tests/test_stage05_f01_memory_restore_semantic_evidence.py",
+      "name": "test_wrong_independent_remote_commitment_rejected",
+      "purpose": "Wrong independent remote commitment rejected",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "RemoteHistoryContractError"
+      ],
+      "targets": [
+        "latka_jazn.memory.memory_sync_crypto",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.tools.memory_restore_remote_contract",
+        "latka_jazn.tools.memory_restore_semantic_evidence"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 79
     },
     "tests/test_stage05_f01_memory_restore_snapshot_evidence.py::test_source_bytes_verified_and_bound_to_existing_floor": {
       "path": "tests/test_stage05_f01_memory_restore_snapshot_evidence.py",
