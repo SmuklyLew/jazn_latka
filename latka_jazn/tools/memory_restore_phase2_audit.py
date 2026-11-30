@@ -15,6 +15,7 @@ from typing import Any
 
 from latka_jazn.core.chatgpt_host_pending_store import calculate_host_request_contract_hash
 from latka_jazn.core.dedicated_private_context import private_child
+from latka_jazn.core.runtime_root import workspace_runtime_path
 from latka_jazn.core.turn_settlement import resolve_durable_turn_settlement
 from latka_jazn.tools.memory_generation_baseline import _read_file
 
@@ -30,6 +31,11 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
     host records without daemon binding are retained as unresolved, not
     asserted to be corrupt or safe to remove.
     """
+    # Never audit a marker-relative alternate directory against the canonical
+    # settlement resolver: a missing record in the wrong workspace is not
+    # evidence of a missing finalization.
+    if workspace != workspace_runtime_path(root):
+        raise ValueError("memory_restore_phase2_workspace_mismatch")
     by_id = {row["request_id"]: row for row in rows}
     if len(by_id) != len(rows):
         raise ValueError("memory_restore_duplicate_admission")
@@ -73,6 +79,8 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
                 contract = record.get("request_contract_hash")
                 if not isinstance(request_id, str) or not request_id:
                     outcome = "unbound_host_record"
+                elif not isinstance(turn_id, str) or not turn_id:
+                    outcome = "malformed_host_record"
                 elif seen[request_id] != 1 or turns[turn_id] != 1:
                     outcome = "duplicate_host_binding"
                 elif request_id not in by_id:

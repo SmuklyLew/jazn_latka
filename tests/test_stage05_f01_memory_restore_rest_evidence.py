@@ -12,7 +12,7 @@ from test_stage05_f01_rest_l2_intent_recovery import _prepare
 
 
 @pytest.fixture
-def materialized(tmp_path, monkeypatch):
+def materialized(tmp_path, monkeypatch, request):
     with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
         config = server.config
         issuer = server._background_authority
@@ -25,6 +25,11 @@ def materialized(tmp_path, monkeypatch):
                 )
                 assert decision.materialized_memory_id
                 assert rest.pending_l2_scene_ids() == [scene.scene_id]
+                if getattr(request, "param", False):
+                    # Normal projection belongs to the active episode and
+                    # authorized Rest scope, before daemon shutdown.
+                    rest.project_l2_decision(config, decision)
+                    assert rest.pending_l2_scene_ids() == []
     return config, scene, decision
 
 
@@ -43,21 +48,26 @@ def test_committed_l2_without_projection_is_not_replayed(materialized):
     assert result["effects"][0]["replay_policy"] == "never_replay_during_restore"
 
 
+@pytest.mark.parametrize("materialized", [True], indirect=True)
 def test_projected_l2_checks_canonical_decision_and_actual_record(materialized):
-    config, _, decision = materialized
-    with RestCycleStore(config.rest_cycle_db_path) as rest:
-        rest.project_l2_decision(config, decision)
+    config, _, _ = materialized
     assert _audit(config)["counts"]["rest_l2_commit_and_projection_verified"] == 1
 
 
-@pytest.mark.parametrize("damage", ["receipt", "witness", "record", "projection", "orphan"])
+@pytest.mark.parametrize(
+    ("damage", "materialized"),
+    [("receipt", False), ("witness", False), ("record", False), ("projection", True), ("orphan", False)],
+    indirect=["materialized"],
+)
 def test_rest_conflicts_preserve_history_and_do_not_replay(materialized, damage):
     config, scene, decision = materialized
     if damage == "projection":
-        with RestCycleStore(config.rest_cycle_db_path) as rest:
-            rest.project_l2_decision(config, decision)
         with closing(sqlite3.connect(config.rest_cycle_db_path)) as con:
-            con.execute("UPDATE rest_consolidation_decisions SET reasons_json='[]' WHERE scene_id=?", (scene.scene_id,))
+            updated = con.execute(
+                "UPDATE rest_consolidation_decisions SET reasons_json=? WHERE scene_id=?",
+                ('["synthetic corrupted projection"]', scene.scene_id),
+            )
+            assert updated.rowcount == 1
             con.commit()
         expected = "rest_l2_projection_conflict"
     elif damage == "orphan":

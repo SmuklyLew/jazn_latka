@@ -133,8 +133,13 @@ def test_consumed_without_valid_capture_never_becomes_accepted(tmp_path):
 
 def test_real_accepted_capture_without_delivered_ack_remains_unresolved(tmp_path, monkeypatch):
     from test_stage05_f01_phase2_settlement_fence import _committed_job
+    # The helper uses ROOT/workspace_runtime as its marker location. The
+    # autouse fixture normally redirects the canonical workspace elsewhere.
+    # Align both paths explicitly inside this isolated synthetic ROOT.
+    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", "$ROOT/workspace_runtime")
     with _committed_job(tmp_path, monkeypatch) as (server, job):
-        workspace = server._chat_state_path.parent
+        workspace = workspace_runtime_path(tmp_path)
+        assert server._chat_state_path.parent == workspace
         ledger = json.loads(server._chat_state_path.read_text(encoding="utf-8"))
         result = audit_phase2_bindings(tmp_path, workspace, ledger["jobs"])
         # Canonical committed capture is verified. Notification can be
@@ -142,6 +147,16 @@ def test_real_accepted_capture_without_delivered_ack_remains_unresolved(tmp_path
         counts = result["counts"]
         assert sum(counts.get(key, 0) for key in (
             "accepted_capture_acknowledged", "accepted_capture_projection_unresolved",
-        )) == 1
+        )) == 1, counts
         assert not result["reconciliation_complete"]
         assert all(record["replay_policy"] == "never_replay_during_restore" for record in result["records"])
+
+
+def test_audit_refuses_alternate_workspace(tmp_path):
+    row = _pending(tmp_path)
+    canonical = workspace_runtime_path(tmp_path)
+    alternate = tmp_path / "alternate"
+    alternate.mkdir()
+    assert alternate != canonical
+    with pytest.raises(ValueError, match="phase2_workspace_mismatch"):
+        audit_phase2_bindings(tmp_path, alternate, [row])
