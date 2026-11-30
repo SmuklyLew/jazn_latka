@@ -55,6 +55,7 @@ Oszczędność tokenów jest celem pomocniczym, nigdy ważniejszym od integralno
 ## 6. Wersja, metadane, Git
 
 - Każdy patch SYSTEM wymaga podniesienia wersji w `latka_jazn/version.py` w tej samej zmianie wydaniowej; sama aktualizacja runbooka nie oznacza wdrożenia runtime.
+- Po zmianie `version.py`, przed commitem, uruchom `python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts`, następnie `python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts`. Katalog Test Studio synchronizuj osobno przez `python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write`. Zatwierdź wersję i kontrakty źródłowe razem; nie zmieniaj identyfikatorów schematów ani aktywnego runtime.
 - Nie edytuj ręcznie `PACKAGE_INTEGRITY_MANIFEST.json` ani `SOURCE_PROVENANCE.json`. Synchronizuj metadane kanonicznym poleceniem: `python -X utf8 -m latka_jazn.tools.release_metadata_sync --root . --base-branch master --write --json`. Przed release sprawdź idempotencję, wymagane CI i stan gałęzi.
 - Commit/push wykonuj po zleceniu zapisu do repozytorium. Nie wykonuj merge, force-push ani wdrożenia bez osobnej zgody.
 

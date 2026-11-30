@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import stat
+import tempfile
 from typing import Any, Callable, Iterable
 
 from latka_jazn.tools.console_progress import TerminalProgress, add_progress_arguments
@@ -99,6 +101,11 @@ VERSION_BOUND_CONTRACTS = {
     # The rest of the catalog remains subject to the ordinary literal scan.
     "tools/jazn_tests_studio/test_contracts.json": ("system_version", "package_version"),
 }
+# The catalog has its own AST generator. Never stamp it independently.
+STATIC_VERSION_CONTRACTS = tuple(
+    relative for relative in VERSION_BOUND_CONTRACTS
+    if relative != "tools/jazn_tests_studio/test_contracts.json"
+)
 VERSION_PATTERN = re.compile(r"v\d+\.\d+(?:\.\d+)*(?:[-_][A-Za-z0-9_.-]+)?|\d+\.\d+(?:\.\d+)+")
 
 
@@ -116,6 +123,60 @@ def _version_bound_contract(text: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise ValueError("Contract must be a JSON object")
     return value
+
+
+def synchronize_source_contracts(root: Path, *, apply: bool = False) -> dict[str, Any]:
+    """Prepare tracked release contracts before committing source changes.
+
+    Never modify generated manifests, provenance, Test Studio catalog,
+    schema identifiers, or runtime/MEMORY state. The catalog must be
+    regenerated using its existing canonical generator.
+    """
+    root = Path(root).resolve()
+    metadata = read_version_metadata_from_version_py(root)
+    planned: list[tuple[Path, bytes]] = []
+    changes: list[dict[str, str]] = []
+    # Validate all inputs before the first write.
+    for relative in STATIC_VERSION_CONTRACTS:
+        field, attribute = VERSION_BOUND_CONTRACTS[relative]
+        path = root / relative
+        if path.resolve(strict=True) != path or not path.is_file():
+            raise ValueError(f"Unverified source contract: {relative}")
+        contract = _version_bound_contract(path.read_text(encoding="utf-8-sig"))
+        current = contract.get(field)
+        if not isinstance(current, str) or not current:
+            raise ValueError(f"Invalid source contract version field: {relative}:{field}")
+        expected = getattr(metadata, attribute)
+        if current == expected:
+            continue
+        changes.append({"path": relative, "field": field, "old": current, "new": expected})
+        contract[field] = expected
+        planned.append((path, (json.dumps(contract, ensure_ascii=False, indent=2) + "\n").encode("utf-8")))
+
+    if apply:
+        for path, raw in planned:
+            mode = stat.S_IMODE(path.stat().st_mode)
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+                temp = Path(stream.name)
+                try:
+                    stream.write(raw)
+                except BaseException:
+                    stream.close()
+                    temp.unlink(missing_ok=True)
+                    raise
+            try:
+                temp.chmod(mode)
+                temp.replace(path)
+            finally:
+                temp.unlink(missing_ok=True)
+
+    return {
+        "ok": apply or not changes,
+        "applied": apply,
+        "runtime_version": metadata.package_version_full,
+        "changes": changes,
+        "catalog_generator": "tools/jazn_tests_studio/sync_contract_catalog.py",
+    }
 
 
 def classify_version_mention(
@@ -400,8 +461,20 @@ def build_audit(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit single-source version and generated metadata consistency.")
     parser.add_argument("--root", type=Path, default=ROOT)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sync-contracts", action="store_true",
+                      help="Prepare static source contracts before committing a version change.")
+    mode.add_argument("--check-contracts", action="store_true",
+                      help="Check static source contracts without changing any files.")
     add_progress_arguments(parser)
     args = parser.parse_args(argv)
+    if args.sync_contracts or args.check_contracts:
+        try:
+            report = synchronize_source_contracts(args.root, apply=args.sync_contracts)
+        except (OSError, ValueError, SyntaxError) as exc:
+            report = {"ok": False, "error": str(exc)}
+        print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
+        return 0 if report["ok"] else 1
     display = TerminalProgress.from_namespace(args, "version-consistency", style="dots")
     try:
         payload = build_audit(args.root, progress=display.callback(symbol="lock"))
