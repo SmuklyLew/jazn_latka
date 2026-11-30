@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 3996,
+  "active_definition_count": 4002,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72269,6 +72269,55 @@
       "description_source": "source_identity",
       "line": 261
     },
+    "tests/test_stage05_f01_daemon_remote_incarnation.py::test_daemon_factory_binds_runtime_and_refuses_unscoped_sync": {
+      "path": "tests/test_stage05_f01_daemon_remote_incarnation.py",
+      "name": "test_daemon_factory_binds_runtime_and_refuses_unscoped_sync",
+      "purpose": "Daemon factory binds runtime and refuses unscoped sync",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_runtime"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 27
+    },
+    "tests/test_stage05_f01_daemon_remote_incarnation.py::test_distinct_daemon_incarnations_cannot_share_live_remote_lease": {
+      "path": "tests/test_stage05_f01_daemon_remote_incarnation.py",
+      "name": "test_distinct_daemon_incarnations_cannot_share_live_remote_lease",
+      "purpose": "Distinct daemon incarnations cannot share live remote lease",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied",
+        "MemorySyncBackendError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_sync_runtime"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 42
+    },
     "tests/test_stage05_f01_dedicated_private_context.py::test_two_dedicated_roots_keep_real_writes_retrieval_and_context_separate": {
       "path": "tests/test_stage05_f01_dedicated_private_context.py",
       "name": "test_two_dedicated_roots_keep_real_writes_retrieval_and_context_separate",
@@ -74313,6 +74362,108 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 104
+    },
+    "tests/test_stage05_f01_rest_terminal_crash_recovery.py::test_terminal_projection_and_report_repair_preserve_episode_order": {
+      "path": "tests/test_stage05_f01_rest_terminal_crash_recovery.py",
+      "name": "test_terminal_projection_and_report_repair_preserve_episode_order",
+      "purpose": "Terminal projection and report repair preserve episode order",
+      "expected": "Pytest completes this contract cleanly and all 16 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 16,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 29
+    },
+    "tests/test_stage05_f01_rest_terminal_crash_recovery.py::test_pending_latest_report_is_not_exposed_and_stale_repair_cannot_clear": {
+      "path": "tests/test_stage05_f01_rest_terminal_crash_recovery.py",
+      "name": "test_pending_latest_report_is_not_exposed_and_stale_repair_cannot_clear",
+      "purpose": "Pending latest report is not exposed and stale repair cannot clear",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 76
+    },
+    "tests/test_stage05_f01_rest_terminal_crash_recovery.py::test_abrupt_process_exit_and_canonical_successor_recovery": {
+      "path": "tests/test_stage05_f01_rest_terminal_crash_recovery.py",
+      "name": "test_abrupt_process_exit_and_canonical_successor_recovery",
+      "purpose": "Abrupt process exit and canonical successor recovery",
+      "expected": "Pytest completes this contract cleanly and all 21 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 21,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 171
+    },
+    "tests/test_stage05_f01_rest_terminal_crash_recovery.py::test_startup_recovery_cannot_run_over_live_scheduler": {
+      "path": "tests/test_stage05_f01_rest_terminal_crash_recovery.py",
+      "name": "test_startup_recovery_cannot_run_over_live_scheduler",
+      "purpose": "Startup recovery cannot run over live scheduler",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "RuntimeError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 226
     },
     "tests/test_stage05_f01_rest_worker_scope.py::test_two_spawned_workers_reopen_only_their_own_persisted_replay": {
       "path": "tests/test_stage05_f01_rest_worker_scope.py",
