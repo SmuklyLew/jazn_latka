@@ -1,13 +1,13 @@
 {
   "schema_version": "package_integrity_manifest/v2",
-  "version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
-  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
-  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-11-30T23:07:39+00:00",
-  "updated_at_utc": "2026-11-30T23:07:39+00:00",
+  "version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
+  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
+  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
+  "generated_at_utc": "2026-11-30T23:35:30+00:00",
+  "updated_at_utc": "2026-11-30T23:35:30+00:00",
   "start_file": "run.py",
-  "file_count": 4175,
-  "static_file_count": 4175,
+  "file_count": 4177,
+  "static_file_count": 4177,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -527,7 +527,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3008,
-      "sha256": "4c89b0697b40ce5ccee0e941c3fe3c95b62909b31dbbb14c97982e81e7fa6679",
+      "sha256": "4d131e59734ec63d469c89ead8b2a7242671f748c9d0ef4c0a6ab55e4a121bf4",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -12172,8 +12172,8 @@
     },
     {
       "path": "latka_jazn/version.py",
-      "size_bytes": 38838,
-      "sha256": "dfd262756141b73a5c8d1f56b9cc1fd46e66e2b86bd6b4da56eb9601878ca678",
+      "size_bytes": 38928,
+      "sha256": "3bdef7f97270d7c2601d1f544b18476164e40b037f8e98d79070d5946c154b37",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -12433,8 +12433,8 @@
     },
     {
       "path": "tests/archive/README.md",
-      "size_bytes": 17559,
-      "sha256": "53893ea16ebff9f5be6a86ba3f1111339c6b7292507465920c6635c747fda7b0",
+      "size_bytes": 18185,
+      "sha256": "4168ab61f0aaad2c474aaecd8cf90f508c8088bffdd88c962d6a0f735909bb0e",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -20577,6 +20577,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/archive/test_stage05_f01_memory_restore_primary_evidence_v127_30_10_63_pre_integrity_7536994.py",
+      "size_bytes": 6208,
+      "sha256": "69dfbe932a099c0b78800ba05be3f20464fdb4551572cc78a73ec1dbf0b3ecdf",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/archive/test_stage05_f01_memory_restore_proof_latch_v127_30_10_63_cp9_pre_ci_repair_ffb3c18.py",
       "size_bytes": 7069,
       "sha256": "a91dd32b43ad7206d266977e86ee42edc1a2a90daec0424508d5dee41c116eca",
@@ -20589,6 +20598,15 @@
       "path": "tests/archive/test_stage05_f01_memory_restore_rest_evidence_v127_30_10_63_cp9_pre_ci_repair_ffb3c18.py",
       "size_bytes": 3866,
       "sha256": "cf14db8e83fa3fcf76c776aee55b917d9f8d399c3acb516eabc16fe9878d99eb",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/test_stage05_f01_memory_restore_semantic_evidence_v127_30_10_63_pre_integrity_7536994.py",
+      "size_bytes": 3719,
+      "sha256": "9c3eb6ff43c1f96621cb35750fc4322cdf0974c74ac5e22e0aafcc9a78a5ce77",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34708,8 +34726,8 @@
     },
     {
       "path": "tests/test_stage05_f01_memory_restore_primary_evidence.py",
-      "size_bytes": 6208,
-      "sha256": "69dfbe932a099c0b78800ba05be3f20464fdb4551572cc78a73ec1dbf0b3ecdf",
+      "size_bytes": 10757,
+      "sha256": "cab2cb8a4f99da86323c993c5083cb8ae53a2b18619148a670d3ee7909c8b9dd",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34753,8 +34771,8 @@
     },
     {
       "path": "tests/test_stage05_f01_memory_restore_semantic_evidence.py",
-      "size_bytes": 3719,
-      "sha256": "9c3eb6ff43c1f96621cb35750fc4322cdf0974c74ac5e22e0aafcc9a78a5ce77",
+      "size_bytes": 6079,
+      "sha256": "b25f12cdbcee5150a0424f5d14b9ee8d498a8a2cdc8a2c65c9ba362496027e93",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -37372,8 +37390,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3673905,
-      "sha256": "40b116bc60d3aeaaed990d6c91366bab884c1414dfc422753c9c1613788360bb",
+      "size_bytes": 3676275,
+      "sha256": "bd3ce626bc05566fb50e1cc029883fd62281482c0af2567ef98c9c3c88d79566",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -38030,11 +38048,11 @@
       "migration_target": "package_integrity_manifest/v2"
     }
   },
-  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
+  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
   "artifact_identity": {
-    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
-    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
-    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence"
+    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
+    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence",
+    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.64-jss-v104-v80-convergence"
   },
   "legacy_aliases": {
     "version": "release_version"
