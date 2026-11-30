@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 3975,
+  "active_definition_count": 3981,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -75273,6 +75273,140 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 96
+    },
+    "tests/test_stage05_f01_sync_dispatch_settlement.py::test_lost_ack_keeps_dispatch_evidence_and_settles_exact_retry": {
+      "path": "tests/test_stage05_f01_sync_dispatch_settlement.py",
+      "name": "test_lost_ack_keeps_dispatch_evidence_and_settles_exact_retry",
+      "purpose": "Lost ack keeps dispatch evidence and settles exact retry",
+      "expected": "Pytest completes this contract cleanly and all 14 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 14,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_tier_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 19
+    },
+    "tests/test_stage05_f01_sync_dispatch_settlement.py::test_crash_before_send_keeps_intent_and_reuses_envelope": {
+      "path": "tests/test_stage05_f01_sync_dispatch_settlement.py",
+      "name": "test_crash_before_send_keeps_intent_and_reuses_envelope",
+      "purpose": "Crash before send keeps intent and reuses envelope",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "SystemExit"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_tier_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 47
+    },
+    "tests/test_stage05_f01_sync_dispatch_settlement.py::test_duplicate_receipts_do_not_settle_dispatch": {
+      "path": "tests/test_stage05_f01_sync_dispatch_settlement.py",
+      "name": "test_duplicate_receipts_do_not_settle_dispatch",
+      "purpose": "Duplicate receipts do not settle dispatch",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_tier_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 77
+    },
+    "tests/test_stage05_f01_sync_dispatch_settlement.py::test_same_ciphertext_different_nonce_is_not_idempotent_replay": {
+      "path": "tests/test_stage05_f01_sync_dispatch_settlement.py",
+      "name": "test_same_ciphertext_different_nonce_is_not_idempotent_replay",
+      "purpose": "Same ciphertext different nonce is not idempotent replay",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_tier_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 98
+    },
+    "tests/test_stage05_f01_sync_dispatch_settlement.py::test_corrupt_envelope_hash_denies_retry_before_dispatch": {
+      "path": "tests/test_stage05_f01_sync_dispatch_settlement.py",
+      "name": "test_corrupt_envelope_hash_denies_retry_before_dispatch",
+      "purpose": "Corrupt envelope hash denies retry before dispatch",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "MemorySyncContractError"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_tier_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 112
+    },
+    "tests/test_stage05_f01_sync_dispatch_settlement.py::test_revocation_after_remote_commit_preserves_dispatch_for_successor": {
+      "path": "tests/test_stage05_f01_sync_dispatch_settlement.py",
+      "name": "test_revocation_after_remote_commit_preserves_dispatch_for_successor",
+      "purpose": "Revocation after remote commit preserves dispatch for successor",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 10,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.memory.memory_cloud_gateway",
+        "latka_jazn.memory.memory_sync_backend",
+        "latka_jazn.memory.memory_sync_contracts",
+        "latka_jazn.memory.memory_tier_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 135
     },
     "tests/test_stage05_f01_terminal_request_retention.py::test_terminal_identity_survives_restart_eviction_and_snapshot_merge": {
       "path": "tests/test_stage05_f01_terminal_request_retention.py",
