@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.63-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-11-30T22:46:41+00:00",
-  "updated_at_utc": "2026-11-30T22:46:41+00:00",
+  "generated_at_utc": "2026-11-30T23:07:39+00:00",
+  "updated_at_utc": "2026-11-30T23:07:39+00:00",
   "start_file": "run.py",
-  "file_count": 4171,
-  "static_file_count": 4171,
+  "file_count": 4175,
+  "static_file_count": 4175,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -265,8 +265,8 @@
     },
     {
       "path": ".github/workflows/memory-cloud-capabilities.yml",
-      "size_bytes": 3490,
-      "sha256": "5307b3c1684a092d6571f5bc9f71236b80899a18cdf30e503db3fc6c3de40774",
+      "size_bytes": 3559,
+      "sha256": "0d93975c87cca2d3500490673d8d6d53260334f0f720f916d071664328432d42",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -292,8 +292,8 @@
     },
     {
       "path": ".github/workflows/persistent-runtime-e2e.yml",
-      "size_bytes": 22572,
-      "sha256": "50ac2509b2d6b4385fa30e53b13ef165772882d920f2cd1ad51cc264486b8788",
+      "size_bytes": 22959,
+      "sha256": "c49f7bc66f745afc961d0c9aba80728da9e9c864bb0336d73a25985d6bd65fb6",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -337,8 +337,8 @@
     },
     {
       "path": ".github/workflows/release-hardening.yml",
-      "size_bytes": 35171,
-      "sha256": "0bfeea0b466160798074bbb54c509d15cec598cf32a6572ae40bf56bebd73765",
+      "size_bytes": 35308,
+      "sha256": "c8f24ccbeff1a42c6e7cf456b011917dc49da5969849a5956f4a0bda18b49b0d",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -527,7 +527,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3008,
-      "sha256": "4b16361c0153ed2e413249115474d2f97a59b9978808f1e0a157ae7d4d6ea1ab",
+      "sha256": "4c89b0697b40ce5ccee0e941c3fe3c95b62909b31dbbb14c97982e81e7fa6679",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2767,8 +2767,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
-      "size_bytes": 95996,
-      "sha256": "9d8ff7fe5235f6123ff012400d2ed6484f378d4edb5d301523cb6b4076e263da",
+      "size_bytes": 100511,
+      "sha256": "6b0c8bbe6732aa5fa366190875e1132594d0256cdd937575102e72b972654f25",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2785,8 +2785,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.10/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 307483,
-      "sha256": "00a8e2ac82cb0f1bd0a4bee2d720c36416352591eb40bd83fd32b21b2750e5c2",
+      "size_bytes": 311998,
+      "sha256": "9bfd3ef880ac245f9a035dfd9bb26ff70406449db0ab7a51f3a1c93960582942",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -11856,6 +11856,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "latka_jazn/tools/memory_restore_primary_evidence.py",
+      "size_bytes": 14806,
+      "sha256": "efc3fcf313a143ae6261bde1727a67284520c028a36e0ca269785312b036c48c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "latka_jazn/tools/memory_restore_provenance_evidence.py",
       "size_bytes": 5650,
       "sha256": "cd2021da1dd6f675f1f7f0a3b06d9be734c5d105a3529afa493adc5c02cf7784",
@@ -11866,8 +11875,8 @@
     },
     {
       "path": "latka_jazn/tools/memory_restore_remote_contract.py",
-      "size_bytes": 11202,
-      "sha256": "cd33a11e25f90192c95a80b2b9c298a9d2b15f684b75120ae6628c671f853a5e",
+      "size_bytes": 12100,
+      "sha256": "e23d5f5bc3565064eee698183eee1ee1ed920fa5cc7777a3a3d2cb593f80fb3a",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -11895,6 +11904,15 @@
       "path": "latka_jazn/tools/memory_restore_runner.py",
       "size_bytes": 26388,
       "sha256": "b5988cc33250c623b5712b503a2583394d0001e82a6ff0298173b0589811d501",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_semantic_evidence.py",
+      "size_bytes": 6612,
+      "sha256": "45b4328df643631929e4783c9e2aa4f51860ff500f0aa455ed4e7f21894b9e98",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34689,6 +34707,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_stage05_f01_memory_restore_primary_evidence.py",
+      "size_bytes": 6208,
+      "sha256": "69dfbe932a099c0b78800ba05be3f20464fdb4551572cc78a73ec1dbf0b3ecdf",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_stage05_f01_memory_restore_proof_latch.py",
       "size_bytes": 7796,
       "sha256": "0f00379825e05f226e2da9d02f8b21388fbd5402368042de165f5bc6eea2bfd7",
@@ -34719,6 +34746,15 @@
       "path": "tests/test_stage05_f01_memory_restore_rest_evidence.py",
       "size_bytes": 4258,
       "sha256": "90f838299a90e3c28763747f14f23392470eac509b7de867247a5cb7cbffddca",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_stage05_f01_memory_restore_semantic_evidence.py",
+      "size_bytes": 3719,
+      "sha256": "9c3eb6ff43c1f96621cb35750fc4322cdf0974c74ac5e22e0aafcc9a78a5ce77",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -37336,8 +37372,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3663972,
-      "sha256": "114cb3fce827a20e4e362b5689b3908cb7862464ee146273db2cec571fb701b5",
+      "size_bytes": 3673905,
+      "sha256": "40b116bc60d3aeaaed990d6c91366bab884c1414dfc422753c9c1613788360bb",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
