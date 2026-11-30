@@ -3,7 +3,7 @@ from __future__ import annotations
 from contextlib import closing, contextmanager
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Iterator, TYPE_CHECKING
+from typing import Any, Callable, Iterator, TYPE_CHECKING
 import json
 import sqlite3
 
@@ -419,11 +419,15 @@ class RestCycleStore:
             )
 
     def _l2_projection(self, scene_id: str, *, allow_terminal: bool = False) -> dict[str, Any]:
-        scene = self.con.execute("SELECT * FROM dream_scenes WHERE scene_id=?", (scene_id,)).fetchone()
-        evaluation = self.con.execute("SELECT * FROM dream_evaluations WHERE scene_id=?", (scene_id,)).fetchone()
+        return self._l2_projection_from_connection(self.con, scene_id, allow_terminal=allow_terminal)
+
+    @staticmethod
+    def _l2_projection_from_connection(con: sqlite3.Connection, scene_id: str, *, allow_terminal: bool = False) -> dict[str, Any]:
+        scene = con.execute("SELECT * FROM dream_scenes WHERE scene_id=?", (scene_id,)).fetchone()
+        evaluation = con.execute("SELECT * FROM dream_evaluations WHERE scene_id=?", (scene_id,)).fetchone()
         if scene is None or evaluation is None:
             raise ValueError("rest_l2_projection_missing")
-        cycle = self.con.execute(
+        cycle = con.execute(
             """SELECT c.cycle_id,c.episode_id,c.status,e.status,e.shadow_mode
                FROM rest_cycles c JOIN rest_episodes e ON e.episode_id=c.episode_id
                WHERE c.cycle_id=?""", (scene["cycle_id"],),
@@ -434,10 +438,10 @@ class RestCycleStore:
             allow_terminal and cycle[3] in {"completed", "interrupted", "failed"}
         ):
             raise ValueError("rest_l2_projection_episode_not_active")
-        replay = [dict(row) for row in self.con.execute(
+        replay = [dict(row) for row in con.execute(
             "SELECT * FROM rest_replay_items WHERE cycle_id=? ORDER BY source_memory_id", (scene["cycle_id"],),
         )]
-        links = [dict(row) for row in self.con.execute(
+        links = [dict(row) for row in con.execute(
             "SELECT * FROM dream_source_links WHERE scene_id=? ORDER BY source_memory_id", (scene_id,),
         )]
         # Cycle status may move from running to failed before recovery; bind its
@@ -538,14 +542,25 @@ class RestCycleStore:
     def _verified_l2_receipt(
         self, config: JaznConfig, scene_id: str, *, allow_terminal: bool = False,
     ) -> RestConsolidationDecision | None:
-        if not self.con.in_transaction:
+        return self._verified_l2_receipt_from_connection(
+            self.con, self.path, config, scene_id, allow_terminal=allow_terminal,
+        )
+
+    @classmethod
+    def _verified_l2_receipt_from_connection(
+        cls, con: sqlite3.Connection, path: Path, config: JaznConfig, scene_id: str, *,
+        allow_terminal: bool = False,
+        memory_reader: Callable[[Path], sqlite3.Connection] | None = None,
+    ) -> RestConsolidationDecision | None:
+        """Shared canonical read evidence; caller owns a consistent transaction."""
+        if not con.in_transaction:
             raise RuntimeError("rest_l2_projection_requires_transaction")
-        if self.path != config.rest_cycle_db_path.resolve():
+        if path != config.rest_cycle_db_path.resolve():
             raise ValueError("rest_l2_recovery_store_path_mismatch")
         if dedicated_context_enabled() and not config.memory_availability.persistent_memory_enabled:
             raise PermissionError("persistent_memory_disabled_no_materialization")
-        projection = self._l2_projection(scene_id, allow_terminal=allow_terminal)
-        intent = self.con.execute(
+        projection = cls._l2_projection_from_connection(con, scene_id, allow_terminal=allow_terminal)
+        intent = con.execute(
             "SELECT * FROM rest_l2_intents WHERE scene_id=?", (scene_id,),
         ).fetchone()
         if intent is None:
@@ -553,18 +568,18 @@ class RestCycleStore:
         binding = str(intent["binding_sha256"])
         projection_digest = sha256_text(canonical_json(projection))
         raw = str(intent["planned_decision_json"])
-        digest = self._intent_digest(scene_id, binding, projection_digest, raw)
+        digest = cls._intent_digest(scene_id, binding, projection_digest, raw)
         planned = decode_rest_l2_decision(raw)
         if (intent["projection_sha256"] != projection_digest or intent["intent_sha256"] != digest
                 or planned.scene_id != scene_id or planned.materialized_memory_id is not None):
             raise ValueError("rest_l2_recovery_intent_invalid")
         # No writable open or schema bootstrap of MEMORY in recovery.
         memory_path = config.memory_tier_db_path
-        if memory_path.resolve() == self.path:
+        if memory_path.resolve() == path:
             raise ValueError("rest_l2_recovery_memory_path_mismatch")
         if not memory_path.is_file():
             return None
-        with closing(connect_runtime_readonly(memory_path)) as memory:
+        with closing((memory_reader or connect_runtime_readonly)(memory_path)) as memory:
             memory.execute("BEGIN")
             tables = {str(row[0]) for row in memory.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
             if "rest_l2_materializations" not in tables:

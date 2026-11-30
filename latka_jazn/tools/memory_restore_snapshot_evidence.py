@@ -22,6 +22,10 @@ from typing import Any
 
 from latka_jazn.core.dedicated_private_context import private_child, windows_path_component_reserved
 from latka_jazn.core.turn_settlement import resolve_durable_turn_settlement
+from latka_jazn.tools.memory_restore_phase2_audit import audit_phase2_bindings
+from latka_jazn.tools.memory_restore_sync_evidence import audit_closed_sync_database
+from latka_jazn.tools.memory_restore_rest_evidence import audit_closed_rest_effects
+from latka_jazn.tools.memory_restore_provenance_evidence import audit_closed_record_provenance
 from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri, require_safe_sqlite_write, writable_sqlite_uri
 from latka_jazn.memory.memory_generation_registry import (
     LegacyEnrollmentApproval, MemoryGenerationRegistry, _digest, _epoch, _identifier,
@@ -152,7 +156,9 @@ def _source_observation(staging: Path, manifest: MemorySnapshotManifest) -> dict
                        for key, value in identity.items())
                 or _read_file(staging, path)[0] != before):
             raise RestoreSnapshotEvidenceError("memory_restore_snapshot_identity_conflict")
-        files.append({"logical_path": logical, **identity})
+        files.append({"logical_path": logical, **identity,
+                      "local_sync_evidence": audit_closed_sync_database(path),
+                      "local_record_provenance": audit_closed_record_provenance(path)})
     if _inventory(staging) != inventory or any(
         _read_file(staging, staging / item["logical_path"])[0].sha256 != item["sha256"]
         for item in files
@@ -256,9 +262,27 @@ def _authority_inventory(registry: MemoryGenerationRegistry) -> dict[str, Any]:
             raise RestoreSnapshotEvidenceError("memory_restore_background_inventory_unverified")
         background[kind] = {"observed_state": value["state"], "generation": value["generation"],
                             "sha256": entry.sha256}
+    from latka_jazn.config import JaznConfig
+    config = JaznConfig(root=registry.root)
+    memory_db = private_child(registry.memory_root, config.memory_tier_db_path)
+    sync = (audit_closed_sync_database(memory_db) if memory_db.is_file()
+            else {"scope": "local_sync_effects", "state": "missing", "remote_verified": False})
     return {"admission_status_counts": dict(statuses), "phase2_record_inventory": phase2,
             "phase2_binding_counts": _phase2_binding_observation(registry.root, ledger["jobs"]),
-            "background_records": background, "settlement_verified": False}
+            "background_records": background, "local_sync_evidence": sync,
+            "local_record_provenance": (audit_closed_record_provenance(memory_db) if memory_db.is_file()
+                                        else {"state": "missing", "external_source_bytes_verified": False}),
+            "local_rest_evidence": audit_closed_rest_effects(config, memory_root=registry.memory_root,
+                                                              workspace=workspace),
+            "phase2_bidirectional": audit_phase2_bindings(registry.root, workspace, ledger["jobs"]),
+            "settlement_verified": False}
+
+
+def _read_snapshot_anchor(con: sqlite3.Connection) -> tuple[object, ...]:
+    try:
+        return _read_anchor(con)
+    except RestoreHistoryError as exc:
+        raise RestoreSnapshotEvidenceError(str(exc)) from exc
 
 
 def _persist_proof(path: Path, expected_claim: tuple[object, ...], raw: str, digest: str) -> None:
@@ -268,12 +292,15 @@ def _persist_proof(path: Path, expected_claim: tuple[object, ...], raw: str, dig
         with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as con:
             con.execute("PRAGMA synchronous=FULL")
             con.execute("BEGIN IMMEDIATE")
-            if _read_anchor(con) != expected_claim:
+            if _read_snapshot_anchor(con) != expected_claim:
                 raise RestoreSnapshotEvidenceError("memory_restore_snapshot_anchor_conflict")
             existing = con.execute(
                 "SELECT type FROM sqlite_schema WHERE name=?", (_TABLE,),
             ).fetchone()
+            version = con.execute("PRAGMA user_version").fetchone()[0]
             if existing is None:
+                if version != 1:
+                    raise RestoreSnapshotEvidenceError("memory_restore_snapshot_proof_conflict")
                 con.execute(
                     "CREATE TABLE " + _TABLE + " (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
                     "proof_json TEXT NOT NULL, proof_sha256 TEXT NOT NULL)"
@@ -284,6 +311,17 @@ def _persist_proof(path: Path, expected_claim: tuple[object, ...], raw: str, dig
             if ([row[1] for row in con.execute("PRAGMA table_info(" + _TABLE + ")")] != list(_COLUMNS)
                     or con.execute("SELECT singleton,proof_json,proof_sha256 FROM " + _TABLE).fetchall()
                     != [(1, raw, digest)]):
+                raise RestoreSnapshotEvidenceError("memory_restore_snapshot_proof_conflict")
+            if version == 1:
+                con.execute("ALTER TABLE memory_restore_history_anchor ADD COLUMN snapshot_proof_sha256 TEXT")
+                updated = con.execute(
+                    "UPDATE memory_restore_history_anchor SET snapshot_proof_sha256=? WHERE singleton=1",
+                    (digest,),
+                )
+                if updated.rowcount != 1:
+                    raise RestoreSnapshotEvidenceError("memory_restore_snapshot_proof_conflict")
+                con.execute("PRAGMA user_version=2")
+            if _read_snapshot_anchor(con) != expected_claim:
                 raise RestoreSnapshotEvidenceError("memory_restore_snapshot_proof_conflict")
             con.commit()
     except sqlite3.Error as exc:
@@ -333,7 +371,7 @@ def verify_staged_restore_snapshot(
         # Reject unclaimed/stale anchors before any potentially expensive scan.
         with closing(sqlite3.connect(readonly_sqlite_uri(path), uri=True, timeout=5.0)) as external:
             external.execute("BEGIN")
-            if _read_anchor(external) != expected:
+            if _read_snapshot_anchor(external) != expected:
                 raise RestoreSnapshotEvidenceError("memory_restore_snapshot_anchor_conflict")
         authority = _authority_inventory(registry)
         source = _verify_source_observation(staging, manifest)

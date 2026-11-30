@@ -534,6 +534,10 @@ jobs:
           tests/test_stage05_f01_memory_restore_intent.py
           tests/test_stage05_f01_memory_restore_history.py
           tests/test_stage05_f01_memory_restore_snapshot_evidence.py
+          tests/test_stage05_f01_memory_restore_proof_latch.py
+          tests/test_stage05_f01_memory_restore_sync_evidence.py
+          tests/test_stage05_f01_memory_restore_rest_evidence.py
+          tests/test_stage05_f01_memory_restore_provenance_evidence.py
           tests/test_stage05_f01_host_expiry_authority.py
           tests/test_stage05_f01_background_commit_authority.py
           tests/test_stage05_f01_background_owner_bootstrap.py
