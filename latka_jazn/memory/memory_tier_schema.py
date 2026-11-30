@@ -172,6 +172,14 @@ CREATE TABLE IF NOT EXISTS memory_sync_envelopes(
 );
 CREATE INDEX IF NOT EXISTS idx_memory_sync_envelopes_seq
   ON memory_sync_envelopes(stream_id,device_id,device_seq);
+-- Durable scene settlement survives normal L2 expiry/deletion. No FK to
+-- memory_records: the receipt is not a claim that the record still exists.
+CREATE TABLE IF NOT EXISTS rest_l2_materializations(
+  scene_id TEXT PRIMARY KEY,
+  binding_sha256 TEXT NOT NULL CHECK(length(binding_sha256)=64),
+  decision_json TEXT NOT NULL,
+  decision_sha256 TEXT NOT NULL CHECK(length(decision_sha256)=64)
+);
 CREATE TABLE IF NOT EXISTS memory_sync_dispatch(
   event_id TEXT PRIMARY KEY REFERENCES memory_sync_envelopes(event_id),
   envelope_sha256 TEXT NOT NULL,

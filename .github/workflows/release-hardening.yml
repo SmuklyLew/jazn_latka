@@ -523,6 +523,7 @@ jobs:
           tests/test_stage05_terminal_failure_recheck_concurrency.py
           tests/test_stage05_f01_sync_atomic_boundaries.py
           tests/test_stage05_f01_sync_dispatch_settlement.py
+          tests/test_stage05_f01_rest_l2_settlement.py
           tests/test_stage05_f01_host_expiry_authority.py
           tests/test_stage05_f01_background_commit_authority.py
           tests/test_stage05_f01_background_owner_bootstrap.py

@@ -390,21 +390,30 @@ class RestCycleStore:
             )
 
     def add_consolidation_decision(self, decision: Any) -> None:
+        if decision.automatic_l3_allowed or decision.target_tier == "long_term":
+            raise ValueError("rest_consolidation_l3_forbidden")
+        values = (
+            decision.decision_id, decision.scene_id, decision.disposition.value,
+            decision.target_tier, 0, int(decision.real_source_anchor_count),
+            decision.materialized_memory_id, canonical_json(decision.reasons),
+            decision.decided_at_utc,
+        )
         with self.transaction():
+            existing = self.con.execute(
+                """SELECT decision_id,scene_id,disposition,target_tier,automatic_l3_allowed,
+                   real_source_anchor_count,materialized_memory_id,reasons_json,decided_at_utc
+                   FROM rest_consolidation_decisions WHERE scene_id=?""",
+                (decision.scene_id,),
+            ).fetchone()
+            if existing is not None:
+                if tuple(existing) != values:
+                    raise ValueError("rest_consolidation_decision_conflict")
+                return
             self.con.execute(
                 """INSERT INTO rest_consolidation_decisions(
                    decision_id,scene_id,disposition,target_tier,automatic_l3_allowed,real_source_anchor_count,
-                   materialized_memory_id,reasons_json,decided_at_utc) VALUES(?,?,?,?,0,?,?,?,?)""",
-                (
-                    decision.decision_id,
-                    decision.scene_id,
-                    decision.disposition.value,
-                    decision.target_tier,
-                    int(decision.real_source_anchor_count),
-                    decision.materialized_memory_id,
-                    canonical_json(decision.reasons),
-                    decision.decided_at_utc,
-                ),
+                   materialized_memory_id,reasons_json,decided_at_utc) VALUES(?,?,?,?,?,?,?,?,?)""",
+                values,
             )
 
     def episode_bundle(self, episode_id: str) -> dict[str, Any] | None:
