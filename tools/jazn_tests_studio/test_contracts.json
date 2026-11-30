@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 3989,
+  "active_definition_count": 3996,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -74038,6 +74038,204 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 131
+    },
+    "tests/test_stage05_f01_rest_l2_intent_recovery.py::test_startup_projects_exact_receipt_before_terminal_report": {
+      "path": "tests/test_stage05_f01_rest_l2_intent_recovery.py",
+      "name": "test_startup_projects_exact_receipt_before_terminal_report",
+      "purpose": "Startup projects exact receipt before terminal report",
+      "expected": "Pytest completes this contract cleanly and all 15 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 15,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.rest_cycle_controller",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_reflection",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 44
+    },
+    "tests/test_stage05_f01_rest_l2_intent_recovery.py::test_row_recovery_refuses_conflicting_evidence": {
+      "path": "tests/test_stage05_f01_rest_l2_intent_recovery.py",
+      "name": "test_row_recovery_refuses_conflicting_evidence",
+      "purpose": "Row recovery refuses conflicting evidence",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.rest_cycle_controller",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_reflection",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 96
+    },
+    "tests/test_stage05_f01_rest_l2_intent_recovery.py::test_precommit_intent_is_not_permission_to_repeat_materialization": {
+      "path": "tests/test_stage05_f01_rest_l2_intent_recovery.py",
+      "name": "test_precommit_intent_is_not_permission_to_repeat_materialization",
+      "purpose": "Precommit intent is not permission to repeat materialization",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [
+        "OSError",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.rest_cycle_controller",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_reflection",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 128
+    },
+    "tests/test_stage05_f01_rest_l2_intent_recovery.py::test_row_scope_rejects_other_mutators_and_revocation_rolls_back_projection": {
+      "path": "tests/test_stage05_f01_rest_l2_intent_recovery.py",
+      "name": "test_row_scope_rejects_other_mutators_and_revocation_rolls_back_projection",
+      "purpose": "Row scope rejects other mutators and revocation rolls back projection",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.rest_cycle_controller",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_reflection",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 163
+    },
+    "tests/test_stage05_f01_rest_l2_intent_recovery.py::test_normal_projection_requires_exact_committed_receipt": {
+      "path": "tests/test_stage05_f01_rest_l2_intent_recovery.py",
+      "name": "test_normal_projection_requires_exact_committed_receipt",
+      "purpose": "Normal projection requires exact committed receipt",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.rest_cycle_controller",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_reflection",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 207
+    },
+    "tests/test_stage05_f01_rest_l2_intent_recovery.py::test_legacy_receipt_cannot_gain_recovery_witness_after_commit": {
+      "path": "tests/test_stage05_f01_rest_l2_intent_recovery.py",
+      "name": "test_legacy_receipt_cannot_gain_recovery_witness_after_commit",
+      "purpose": "Legacy receipt cannot gain recovery witness after commit",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.rest_cycle_controller",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_reflection",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 223
+    },
+    "tests/test_stage05_f01_rest_l2_intent_recovery.py::test_revocation_after_witness_insert_preserves_intent_not_domain_effects": {
+      "path": "tests/test_stage05_f01_rest_l2_intent_recovery.py",
+      "name": "test_revocation_after_witness_insert_preserves_intent_not_domain_effects",
+      "purpose": "Revocation after witness insert preserves intent not domain effects",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [
+        "BackgroundAuthorityDenied",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.background_execution_authority",
+        "latka_jazn.core.rest_cycle_controller",
+        "latka_jazn.memory.memory_tier_core_store",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.rest_consolidation",
+        "latka_jazn.memory.rest_contracts",
+        "latka_jazn.memory.rest_cycle_store",
+        "latka_jazn.memory.rest_reflection",
+        "latka_jazn.memory.rest_wake_report"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 242
     },
     "tests/test_stage05_f01_rest_l2_settlement.py::test_reopen_after_l2_commit_projects_same_decision_without_rewriting": {
       "path": "tests/test_stage05_f01_rest_l2_settlement.py",
