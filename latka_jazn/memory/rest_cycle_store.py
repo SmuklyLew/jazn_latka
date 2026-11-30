@@ -1,18 +1,27 @@
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+from dataclasses import replace
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterator, TYPE_CHECKING
 import json
 import sqlite3
 
+from latka_jazn.core.background_execution_authority import check_rest_execution_scope, check_rest_record_scope
+from latka_jazn.core.dedicated_private_context import dedicated_context_enabled
 from latka_jazn.db.semantic_sqlite import semantic_sqlite_transaction
-from latka_jazn.db.runtime_sqlite import connect_runtime_writable, runtime_sqlite_write_guard
+from latka_jazn.db.runtime_sqlite import connect_runtime_readonly, connect_runtime_writable, runtime_sqlite_write_guard
 import threading
 import uuid
 
-from latka_jazn.memory.rest_contracts import canonical_json, sha256_text
+from latka_jazn.memory.rest_contracts import (
+    DreamScene, DreamEvaluation, RestReplayItem, RestConsolidationDecision,
+    canonical_json, sha256_text, decode_rest_l2_decision,
+)
 from latka_jazn.version import PACKAGE_VERSION_FULL, schema_version
+
+if TYPE_CHECKING:
+    from latka_jazn.config import JaznConfig
 
 SCHEMA_VERSION = schema_version("rest_cycle_store")
 
@@ -120,6 +129,15 @@ CREATE TABLE IF NOT EXISTS rest_consolidation_decisions(
   decided_at_utc TEXT NOT NULL,
   FOREIGN KEY(scene_id) REFERENCES dream_scenes(scene_id) ON DELETE CASCADE
 );
+-- Intent is committed before the independent memory-tier transaction.
+-- Do not duplicate source text or reconstruct missing replay fields.
+CREATE TABLE IF NOT EXISTS rest_l2_intents(
+  scene_id TEXT PRIMARY KEY REFERENCES dream_scenes(scene_id) ON DELETE CASCADE,
+  binding_sha256 TEXT NOT NULL CHECK(length(binding_sha256)=64),
+  projection_sha256 TEXT NOT NULL CHECK(length(projection_sha256)=64),
+  planned_decision_json TEXT NOT NULL,
+  intent_sha256 TEXT NOT NULL UNIQUE CHECK(length(intent_sha256)=64)
+);
 CREATE TABLE IF NOT EXISTS rest_wake_reports(
   report_id TEXT PRIMARY KEY,
   episode_id TEXT NOT NULL UNIQUE,
@@ -134,6 +152,7 @@ CREATE TABLE IF NOT EXISTS rest_wake_reports(
 
 class RestCycleStore:
     def __init__(self, path: str | Path, *, busy_timeout_ms: int = 30_000, synchronous: str = "FULL") -> None:
+        check_rest_record_scope()
         self.path = Path(path).expanduser().resolve()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
@@ -159,7 +178,8 @@ class RestCycleStore:
             raise
 
     @contextmanager
-    def transaction(self) -> Iterator[None]:
+    def transaction(self, *, recovery_scene_id: str | None = None) -> Iterator[None]:
+        check_rest_record_scope(recovery_scene_id)
         with self._lock, runtime_sqlite_write_guard(self.path, timeout_ms=self.busy_timeout_ms):
             if self.con.in_transaction:
                 raise RuntimeError("nested rest-cycle transactions are forbidden")
@@ -389,7 +409,214 @@ class RestCycleStore:
                 ),
             )
 
+    def _l2_projection(self, scene_id: str) -> dict[str, Any]:
+        scene = self.con.execute("SELECT * FROM dream_scenes WHERE scene_id=?", (scene_id,)).fetchone()
+        evaluation = self.con.execute("SELECT * FROM dream_evaluations WHERE scene_id=?", (scene_id,)).fetchone()
+        if scene is None or evaluation is None:
+            raise ValueError("rest_l2_projection_missing")
+        cycle = self.con.execute(
+            """SELECT c.cycle_id,c.episode_id,c.status,e.status,e.shadow_mode
+               FROM rest_cycles c JOIN rest_episodes e ON e.episode_id=c.episode_id
+               WHERE c.cycle_id=?""", (scene["cycle_id"],),
+        ).fetchone()
+        if cycle is None or cycle[3] != "active" or cycle[4] != 0:
+            raise ValueError("rest_l2_projection_episode_not_active")
+        replay = [dict(row) for row in self.con.execute(
+            "SELECT * FROM rest_replay_items WHERE cycle_id=? ORDER BY source_memory_id", (scene["cycle_id"],),
+        )]
+        links = [dict(row) for row in self.con.execute(
+            "SELECT * FROM dream_source_links WHERE scene_id=? ORDER BY source_memory_id", (scene_id,),
+        )]
+        # Cycle status may move from running to failed before recovery; bind its
+        # identity, not mutable lifecycle metadata.
+        return {"episode_id": str(cycle[1]), "scene": dict(scene),
+                "evaluation": dict(evaluation), "replay": replay, "links": links}
+
+    @staticmethod
+    def _intent_digest(scene_id: str, binding: str, projection: str, planned: str) -> str:
+        return sha256_text(canonical_json({
+            "contract": "rest_l2_intent/v1", "scene_id": scene_id,
+            "binding_sha256": binding, "projection_sha256": projection,
+            "planned_decision_json": planned,
+        }))
+
+    def prepare_l2_intent(
+        self, scene: DreamScene, evaluation: DreamEvaluation, replay_items: list[RestReplayItem],
+        decision: RestConsolidationDecision, binding: str,
+    ) -> tuple[RestConsolidationDecision, str, bool]:
+        check_rest_execution_scope()
+        if (scene.scene_id != evaluation.scene_id or scene.scene_id != decision.scene_id
+                or tuple(item.source_memory_id for item in replay_items) != scene.source_memory_ids
+                or len(set(scene.source_memory_ids)) != len(replay_items)
+                or decision.materialized_memory_id is not None):
+            raise ValueError("rest_l2_intent_inputs_mismatch")
+        raw = canonical_json(decision.to_dict())
+        decode_rest_l2_decision(raw)
+        with self.transaction():
+            projection = self._l2_projection(scene.scene_id)
+            if self.con.execute(
+                "SELECT status FROM rest_cycles WHERE cycle_id=?", (scene.cycle_id,),
+            ).fetchone()[0] != "running":
+                raise ValueError("rest_l2_intent_cycle_not_running")
+            expected_scene = scene.to_dict()
+            for field in ("schema_version", "truth_boundary", "source_memory_ids"):
+                expected_scene.pop(field)
+            expected_scene["factual_claim_allowed"] = 0
+            expected_evaluation = evaluation.to_dict()
+            for field in ("schema_version", "truth_boundary"):
+                expected_evaluation.pop(field)
+            expected_evaluation["reasons_json"] = canonical_json(expected_evaluation.pop("reasons"))
+            for field in ("groundedness", "source_consistency", "novelty", "utility", "uncertainty", "self_reference_risk"):
+                expected_evaluation[field] = float(expected_evaluation[field])
+            ordered = sorted(replay_items, key=lambda item: item.source_memory_id)
+            expected_replay = [{
+                "cycle_id": scene.cycle_id, "source_memory_id": item.source_memory_id,
+                "source_tier": item.source_tier, "kind": item.kind, "truth_status": item.truth_status,
+                "content_sha256": item.content_sha256, "domain": item.domain, "score": float(item.score),
+                "provenance_json": canonical_json(item.provenance),
+            } for item in ordered]
+            expected_links = [{
+                "scene_id": scene.scene_id, "source_memory_id": item.source_memory_id,
+                "source_content_sha256": item.content_sha256, "relation": "replay_source",
+            } for item in ordered]
+            if (projection["scene"] != expected_scene or projection["evaluation"] != expected_evaluation
+                    or [{k: v for k, v in row.items() if k != "selected_at_utc"}
+                        for row in projection["replay"]] != expected_replay
+                    or projection["links"] != expected_links):
+                raise ValueError("rest_l2_intent_projection_mismatch")
+            projection_digest = sha256_text(canonical_json(projection))
+            old = self.con.execute(
+                "SELECT * FROM rest_l2_intents WHERE scene_id=?", (scene.scene_id,),
+            ).fetchone()
+            if old is not None:
+                previous_raw = str(old["planned_decision_json"])
+                previous = decode_rest_l2_decision(previous_raw)
+                digest = self._intent_digest(scene.scene_id, binding, projection_digest, previous_raw)
+                if (old["binding_sha256"] != binding or old["projection_sha256"] != projection_digest
+                        or old["intent_sha256"] != digest or previous.materialized_memory_id is not None
+                        or replace(decision, decision_id=previous.decision_id,
+                                   decided_at_utc=previous.decided_at_utc,
+                                   schema_version=previous.schema_version) != previous):
+                    raise ValueError("rest_l2_intent_conflict")
+                return previous, digest, False
+            if self.con.execute(
+                "SELECT 1 FROM rest_consolidation_decisions WHERE scene_id=?", (scene.scene_id,),
+            ).fetchone() is not None:
+                raise ValueError("rest_l2_intent_already_projected")
+            digest = self._intent_digest(scene.scene_id, binding, projection_digest, raw)
+            self.con.execute(
+                """INSERT INTO rest_l2_intents(scene_id,binding_sha256,projection_sha256,
+                   planned_decision_json,intent_sha256) VALUES(?,?,?,?,?)""",
+                (scene.scene_id, binding, projection_digest, raw, digest),
+            )
+            return decision, digest, True
+
+    def pending_l2_scene_ids(self, episode_id: str) -> list[str]:
+        return [str(row[0]) for row in self.con.execute(
+            """SELECT i.scene_id FROM rest_l2_intents i
+               JOIN dream_scenes s ON s.scene_id=i.scene_id
+               JOIN rest_cycles c ON c.cycle_id=s.cycle_id
+               LEFT JOIN rest_consolidation_decisions d ON d.scene_id=i.scene_id
+               WHERE c.episode_id=? AND d.scene_id IS NULL ORDER BY c.ordinal""", (episode_id,),
+        )]
+
+    def _verified_l2_receipt(
+        self, config: JaznConfig, scene_id: str,
+    ) -> RestConsolidationDecision | None:
+        if not self.con.in_transaction:
+            raise RuntimeError("rest_l2_projection_requires_transaction")
+        if self.path != config.rest_cycle_db_path.resolve():
+            raise ValueError("rest_l2_recovery_store_path_mismatch")
+        if dedicated_context_enabled() and not config.memory_availability.persistent_memory_enabled:
+            raise PermissionError("persistent_memory_disabled_no_materialization")
+        projection = self._l2_projection(scene_id)
+        intent = self.con.execute(
+            "SELECT * FROM rest_l2_intents WHERE scene_id=?", (scene_id,),
+        ).fetchone()
+        if intent is None:
+            raise ValueError("rest_l2_recovery_intent_missing")
+        binding = str(intent["binding_sha256"])
+        projection_digest = sha256_text(canonical_json(projection))
+        raw = str(intent["planned_decision_json"])
+        digest = self._intent_digest(scene_id, binding, projection_digest, raw)
+        planned = decode_rest_l2_decision(raw)
+        if (intent["projection_sha256"] != projection_digest or intent["intent_sha256"] != digest
+                or planned.scene_id != scene_id or planned.materialized_memory_id is not None):
+            raise ValueError("rest_l2_recovery_intent_invalid")
+        # No writable open or schema bootstrap of MEMORY in recovery.
+        memory_path = config.memory_tier_db_path
+        if memory_path.resolve() == self.path:
+            raise ValueError("rest_l2_recovery_memory_path_mismatch")
+        if not memory_path.is_file():
+            return None
+        with closing(connect_runtime_readonly(memory_path)) as memory:
+            memory.execute("BEGIN")
+            tables = {str(row[0]) for row in memory.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
+            if "rest_l2_materializations" not in tables:
+                return None
+            receipt = memory.execute(
+                "SELECT * FROM rest_l2_materializations WHERE scene_id=?", (scene_id,),
+            ).fetchone()
+            if receipt is None:
+                return None
+            if "rest_l2_intent_bindings" not in tables:
+                raise ValueError("rest_l2_recovery_witness_missing")
+            witness = memory.execute(
+                "SELECT intent_sha256 FROM rest_l2_intent_bindings WHERE scene_id=?", (scene_id,),
+            ).fetchone()
+            if witness is None or witness[0] != digest or receipt["binding_sha256"] != binding:
+                raise ValueError("rest_l2_recovery_witness_mismatch")
+            settled_raw = str(receipt["decision_json"])
+            if sha256_text(settled_raw) != receipt["decision_sha256"]:
+                raise ValueError("rest_l2_recovery_receipt_invalid")
+            settled = decode_rest_l2_decision(settled_raw)
+            if (not settled.materialized_memory_id
+                    or replace(planned, materialized_memory_id=settled.materialized_memory_id) != settled):
+                raise ValueError("rest_l2_recovery_receipt_invalid")
+            # Conservative: absence/changes of the target record require
+            # operator reconciliation; never recreate expired/deleted L2.
+            persisted = memory.execute(
+                """SELECT tier,truth_status,domain,mode,content,content_sha256,active
+                   FROM memory_records WHERE memory_id=?""", (settled.materialized_memory_id,),
+            ).fetchone()
+            if (persisted is None or tuple(persisted) != (
+                "short_term", "inferred", "rest_reflection", "rest_internal_simulation",
+                projection["scene"]["content"], projection["scene"]["content_sha256"], 1,
+            )):
+                raise ValueError("rest_l2_recovery_record_unverified")
+        # The read snapshot is closed before the fenced Rest COMMIT.
+        # The receipt is immutable in normal execution; snapshot/restore
+        # coordination is a distinct, still-open acceptance obligation.
+        return settled
+
+    def recover_l2_projection(self, config: JaznConfig, scene_id: str) -> bool:
+        """Project one proven historical COMMIT, never invoke the materializer."""
+        check_rest_record_scope(scene_id)
+        with self.transaction(recovery_scene_id=scene_id):
+            settled = self._verified_l2_receipt(config, scene_id)
+            if settled is None:
+                return False
+            self._insert_consolidation_decision(settled)
+            return True
+
+    def project_l2_decision(self, config: JaznConfig, decision: RestConsolidationDecision) -> None:
+        """Normal execution uses the same durable proof as recovery."""
+        check_rest_execution_scope()
+        with self.transaction():
+            settled = self._verified_l2_receipt(config, decision.scene_id)
+            if settled is None or settled != decision:
+                raise ValueError("rest_l2_projection_receipt_mismatch")
+            self._insert_consolidation_decision(settled)
+
     def add_consolidation_decision(self, decision: Any) -> None:
+        with self.transaction():
+            if self.con.execute(
+                "SELECT 1 FROM rest_l2_intents WHERE scene_id=?", (decision.scene_id,),
+            ).fetchone() is not None:
+                raise ValueError("rest_l2_intent_requires_verified_projection")
+            self._insert_consolidation_decision(decision)
+
+    def _insert_consolidation_decision(self, decision: Any) -> None:
         if decision.automatic_l3_allowed or decision.target_tier == "long_term":
             raise ValueError("rest_consolidation_l3_forbidden")
         values = (
@@ -398,23 +625,22 @@ class RestCycleStore:
             decision.materialized_memory_id, canonical_json(decision.reasons),
             decision.decided_at_utc,
         )
-        with self.transaction():
-            existing = self.con.execute(
-                """SELECT decision_id,scene_id,disposition,target_tier,automatic_l3_allowed,
-                   real_source_anchor_count,materialized_memory_id,reasons_json,decided_at_utc
-                   FROM rest_consolidation_decisions WHERE scene_id=?""",
-                (decision.scene_id,),
-            ).fetchone()
-            if existing is not None:
-                if tuple(existing) != values:
-                    raise ValueError("rest_consolidation_decision_conflict")
-                return
-            self.con.execute(
-                """INSERT INTO rest_consolidation_decisions(
-                   decision_id,scene_id,disposition,target_tier,automatic_l3_allowed,real_source_anchor_count,
-                   materialized_memory_id,reasons_json,decided_at_utc) VALUES(?,?,?,?,?,?,?,?,?)""",
-                values,
-            )
+        existing = self.con.execute(
+            """SELECT decision_id,scene_id,disposition,target_tier,automatic_l3_allowed,
+               real_source_anchor_count,materialized_memory_id,reasons_json,decided_at_utc
+               FROM rest_consolidation_decisions WHERE scene_id=?""",
+            (decision.scene_id,),
+        ).fetchone()
+        if existing is not None:
+            if tuple(existing) != values:
+                raise ValueError("rest_consolidation_decision_conflict")
+            return
+        self.con.execute(
+            """INSERT INTO rest_consolidation_decisions(
+               decision_id,scene_id,disposition,target_tier,automatic_l3_allowed,real_source_anchor_count,
+               materialized_memory_id,reasons_json,decided_at_utc) VALUES(?,?,?,?,?,?,?,?,?)""",
+            values,
+        )
 
     def episode_bundle(self, episode_id: str) -> dict[str, Any] | None:
         episode = self.con.execute("SELECT * FROM rest_episodes WHERE episode_id=?", (episode_id,)).fetchone()

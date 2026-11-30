@@ -182,3 +182,41 @@ class RestConsolidationDecision:
         data = asdict(self)
         data["disposition"] = self.disposition.value
         return data
+
+
+
+def decode_rest_l2_decision(raw: str) -> RestConsolidationDecision:
+    """Decode only a canonical historical L2 decision, never run promotion."""
+    payload = json.loads(raw)
+    if not isinstance(payload, dict):
+        raise ValueError("rest_l2_decision_invalid")
+    if (payload.get("target_tier") != "short_term"
+            or payload.get("automatic_l3_allowed") is not False
+            or type(payload.get("real_source_anchor_count")) is not int
+            or payload["real_source_anchor_count"] <= 0
+            or not isinstance(payload.get("reasons"), list)
+            or not all(isinstance(reason, str) for reason in payload["reasons"])):
+        raise ValueError("rest_l2_decision_invalid")
+    for key in ("scene_id", "decision_id", "decided_at_utc"):
+        if not isinstance(payload.get(key), str) or not payload[key]:
+            raise ValueError("rest_l2_decision_invalid")
+    memory_id = payload.get("materialized_memory_id")
+    if memory_id is not None and (not isinstance(memory_id, str) or not memory_id):
+        raise ValueError("rest_l2_decision_invalid")
+    try:
+        payload["disposition"] = RestConsolidationDisposition(payload["disposition"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("rest_l2_decision_invalid") from exc
+    if payload["disposition"] not in (
+        RestConsolidationDisposition.REFLECTION_CANDIDATE,
+        RestConsolidationDisposition.PROCEDURE_CANDIDATE,
+    ):
+        raise ValueError("rest_l2_decision_invalid")
+    payload["reasons"] = tuple(payload["reasons"])
+    try:
+        result = RestConsolidationDecision(**payload)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("rest_l2_decision_invalid") from exc
+    if canonical_json(result.to_dict()) != raw:
+        raise ValueError("rest_l2_decision_invalid")
+    return result

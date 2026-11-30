@@ -4,6 +4,7 @@ from contextlib import nullcontext
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from typing import Any, Callable, ContextManager
+import sqlite3
 import threading
 import time
 
@@ -64,6 +65,8 @@ class RestCycleController:
         runtime_busy: RuntimeBusy | None = None,
         execution_scope: Callable[[], ContextManager[None]] | None = None,
         maintenance_scope: Callable[[], ContextManager[None]] | None = None,
+        recovery_scope: Callable[[str], ContextManager[None]] | None = None,
+        defer_startup_recovery: bool = False,
         revoke_execution: Callable[[], None] | None = None,
         store: RestCycleStore | None = None,
         replay: RestReplayEngine | None = None,
@@ -78,6 +81,8 @@ class RestCycleController:
         self.runtime_busy = runtime_busy or (lambda: False)
         self._execution_scope = execution_scope or nullcontext
         self._maintenance_scope = maintenance_scope or nullcontext
+        self._recovery_scope = recovery_scope
+        self._startup_recovery_pending = defer_startup_recovery
         self._revoke_execution = revoke_execution
         self._monotonic_ns = monotonic_ns
         self._utc_now = utc_now
@@ -88,7 +93,7 @@ class RestCycleController:
         self.replay = replay or RestReplayEngine(config)
         self.dream = dream or DreamSandbox(config)
         self.evaluator = evaluator or RestReflectionEvaluator()
-        self.consolidation = consolidation or RestConsolidationGate(config)
+        self.consolidation = consolidation or RestConsolidationGate(config, intent_store=self.store)
         self.offline_consolidator = offline_consolidator or OfflineRestConsolidator()
         self.wake_reports = RestWakeReportBuilder(self.store)
         self.shutdown_requested = threading.Event()
@@ -102,16 +107,46 @@ class RestCycleController:
             state="initialized",
             last_user_activity_monotonic_ns=self._last_user_activity_ns,
         )
+        if not defer_startup_recovery:
+            # Existing local constructors retain their original contract.
+            self._recover_startup(maintenance_already_held=True)
+
+    def recover_startup(self) -> None:
+        """Canonical daemon calls this outside its broad initialization grant."""
+        self._startup_recovery_pending = True
+        self._recover_startup(maintenance_already_held=False)
+
+    def _recover_startup(self, *, maintenance_already_held: bool) -> None:
         try:
-            recovered = self.store.recover_open_episode(
-                ended_at_utc=self._utc_now(),
-                ended_monotonic_ns=self._monotonic_ns(),
-            )
-            if recovered:
-                self.wake_reports.build_and_persist(recovered)
+            if not maintenance_already_held:
+                self._recover_l2_for_active_episode()
+            with (nullcontext() if maintenance_already_held else self._maintenance_scope()):
+                recovered = self.store.recover_open_episode(
+                    ended_at_utc=self._utc_now(),
+                    ended_monotonic_ns=self._monotonic_ns(),
+                )
+                if recovered:
+                    self.wake_reports.build_and_persist(recovered)
+            self._startup_recovery_pending = False
         except Exception as exc:  # rest is non-blocking for main daemon readiness
             self.status.last_error = f"recovery:{type(exc).__name__}:{exc}"
             self.status.state = "degraded"
+
+    def _recover_l2_for_active_episode(self) -> None:
+        if self._recovery_scope is None:
+            return
+        active = self.store.active_episode()
+        if active is None:
+            return
+        for scene_id in self.store.pending_l2_scene_ids(str(active["episode_id"])):
+            try:
+                with self._recovery_scope(scene_id):
+                    if not self.store.recover_l2_projection(self.config, scene_id):
+                        self.status.last_error = "rest_l2_recovery_unsettled"
+            except (ValueError, OSError, sqlite3.DatabaseError) as exc:
+                # Missing/conflicting evidence is not a license to replay.
+                # Continue terminal metadata recovery; retain diagnostics.
+                self.status.last_error = f"rest_l2_recovery_unverified:{type(exc).__name__}"
 
     def note_user_activity(self) -> None:
         now = self._monotonic_ns()
@@ -152,6 +187,9 @@ class RestCycleController:
         self.status.state = "active_dialogue"
 
     def start(self) -> None:
+        if self._startup_recovery_pending:
+            self.status.state = "degraded"
+            return
         if not self.status.enabled or (self._thread is not None and self._thread.is_alive()):
             return
         self.shutdown_requested.clear()
@@ -211,7 +249,7 @@ class RestCycleController:
                 self._execution_lock.release()
 
     def tick(self, *, force: bool = False) -> dict[str, Any] | None:
-        if not self.status.enabled:
+        if not self.status.enabled or self._startup_recovery_pending:
             return None
         if dedicated_context_enabled() and self.store.path != self.config.rest_cycle_db_path:
             raise ValueError("dedicated_rest_store_path_mismatch")
@@ -255,6 +293,7 @@ class RestCycleController:
                 # owner maintenance scope may settle already persisted rows.
                 if started:
                     try:
+                        self._recover_l2_for_active_episode()
                         with self._maintenance_scope():
                             recovered = self.store.recover_open_episode(
                                 ended_at_utc=self._utc_now(),
@@ -385,7 +424,10 @@ class RestCycleController:
             phase = 4
             decision = self.consolidation.decide(scene, evaluation, replay_items, decided_at_utc=self._utc_now())
             payload["flow"].append("promotion_gate")
-            self.store.add_consolidation_decision(decision)
+            if decision.materialized_memory_id is not None:
+                self.store.project_l2_decision(self.config, decision)
+            else:
+                self.store.add_consolidation_decision(decision)
             phase = 5
             payload.update({
                 "scene_id": scene.scene_id,

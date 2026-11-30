@@ -29,9 +29,11 @@ class RestWakeReportBuilder:
         scenes = bundle["scenes"]
         evaluations = bundle["evaluations"]
         decisions = bundle["decisions"]
+        unsettled_l2_intent_count = len(self.store.pending_l2_scene_ids(episode_id))
         if not integrity.get("ok"):
             continuity = RestContinuityStatus.REST_INTEGRITY_FAILED
-        elif episode.get("status") == "completed" and all(c.get("status") in {"completed", "skipped"} for c in cycles):
+        elif (episode.get("status") == "completed" and unsettled_l2_intent_count == 0
+              and all(c.get("status") in {"completed", "skipped"} for c in cycles)):
             continuity = RestContinuityStatus.REST_VERIFIED
         else:
             continuity = RestContinuityStatus.REST_PARTIAL
@@ -59,6 +61,7 @@ class RestWakeReportBuilder:
             "evaluation_count": len(evaluations),
             "consolidation_decision_count": len(decisions),
             "materialized_l2_candidate_count": sum(bool(d.get("materialized_memory_id")) for d in decisions),
+            "unsettled_l2_intent_count": unsettled_l2_intent_count,
             "simulation_kinds": sorted({str(s.get("simulation_kind")) for s in scenes}),
             "source_memory_ids": sorted({str(r.get("source_memory_id")) for r in bundle["replay_items"]}),
             "scene_hashes": [str(s.get("content_sha256")) for s in scenes],
@@ -100,6 +103,8 @@ class RestWakeReportBuilder:
             "cycle_count": int(report.get("cycle_count") or 0),
             "dream_scene_count": int(report.get("dream_scene_count") or 0),
             "materialized_l2_candidate_count": int(report.get("materialized_l2_candidate_count") or 0),
+            # Older reports lack this evidence; do not turn absence into zero.
+            "unsettled_l2_intent_count": report.get("unsettled_l2_intent_count"),
             "verified_process_elapsed_seconds": report.get("verified_process_elapsed_seconds"),
             "verified_idle_window_seconds": report.get("verified_idle_window_seconds"),
             "report_sha256": report.get("report_sha256"),

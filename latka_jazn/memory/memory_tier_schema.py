@@ -180,6 +180,12 @@ CREATE TABLE IF NOT EXISTS rest_l2_materializations(
   decision_json TEXT NOT NULL,
   decision_sha256 TEXT NOT NULL CHECK(length(decision_sha256)=64)
 );
+-- This witness is written with the original materialization, not backfilled
+-- from an old receipt during recovery.
+CREATE TABLE IF NOT EXISTS rest_l2_intent_bindings(
+  scene_id TEXT PRIMARY KEY REFERENCES rest_l2_materializations(scene_id),
+  intent_sha256 TEXT NOT NULL UNIQUE CHECK(length(intent_sha256)=64)
+);
 CREATE TABLE IF NOT EXISTS memory_sync_dispatch(
   event_id TEXT PRIMARY KEY REFERENCES memory_sync_envelopes(event_id),
   envelope_sha256 TEXT NOT NULL,

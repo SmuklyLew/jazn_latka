@@ -42,6 +42,7 @@ class _Grant:
     operation_id: str
     resources: tuple[str, ...]
     thread_id: int
+    record_id: str | None = None
 
     def record(self, state: str) -> dict[str, Any]:
         return {
@@ -51,6 +52,7 @@ class _Grant:
             "daemon_identity_token": self.issuer.identity_token,
             "generation": self.generation, "operation_id": self.operation_id,
             "resources": list(self.resources), "state": state,
+            **({"record_id": self.record_id} if self.record_id is not None else {}),
         }
 
 
@@ -157,7 +159,12 @@ class BackgroundAuthorityIssuer:
                 or not isinstance(value.get("daemon_identity_token"), str)
                 or not value["daemon_identity_token"]
                 or not isinstance(value.get("resources"), list)
-                or not all(isinstance(item, str) and item for item in value["resources"])):
+                or not all(isinstance(item, str) and item for item in value["resources"])
+                or ("record_id" in value and (
+                    kind != "rest_maintenance" or not isinstance(value["record_id"], str)
+                    or not value["record_id"].strip() or len(value["record_id"]) > 256
+                    or len(value["resources"]) != 1
+                ))):
             raise BackgroundAuthorityDenied("background_grant_invalid")
         return value
 
@@ -172,13 +179,20 @@ class BackgroundAuthorityIssuer:
             raise BackgroundAuthorityDenied("background_grant_persistence_unverified") from exc
 
     @contextmanager
-    def scope(self, kind: str, *, resources: tuple[Path, ...]) -> Iterator[None]:
+    def scope(
+        self, kind: str, *, resources: tuple[Path, ...], record_id: str | None = None,
+    ) -> Iterator[None]:
         if _current.get() is not None:
             raise BackgroundAuthorityDenied("nested_background_scope")
         self._path(kind)
         resource_ids = tuple(sorted({str(path.resolve()) for path in resources}))
         if not resource_ids:
             raise BackgroundAuthorityDenied("background_resource_missing")
+        if record_id is not None and (
+            kind != "rest_maintenance" or len(resource_ids) != 1
+            or not isinstance(record_id, str) or not record_id.strip() or len(record_id) > 256
+        ):
+            raise BackgroundAuthorityDenied("background_record_scope_invalid")
         if not set(resource_ids).issubset(self._allowed_resources.get(kind, frozenset())):
             raise BackgroundAuthorityDenied("background_resource_denied")
         with self._fence():
@@ -190,7 +204,7 @@ class BackgroundAuthorityIssuer:
                 raise BackgroundAuthorityDenied("background_grant_already_active")
             generation = 1 if previous is None else int(previous["generation"]) + 1
             grant = _Grant(self, kind, generation, uuid.uuid4().hex,
-                           resource_ids, threading.get_ident())
+                           resource_ids, threading.get_ident(), record_id)
             self._write_locked(kind, grant.record("active"))
         token = _current.set(grant)
         try:
@@ -250,3 +264,27 @@ def background_commit_guard(resource: Path | None = None, *, require_resource: b
 def check_background_authority() -> None:
     with background_commit_guard():
         pass
+
+
+
+def check_rest_record_scope(scene_id: str | None = None) -> None:
+    """Row-scoped recovery is not authority for ordinary Rest mutators.
+
+    This is a trusted-caller boundary; the existing COMMIT guard independently
+    checks durable owner, process, grant generation, scope and resource.
+    """
+    grant = _current.get()
+    if scene_id is None:
+        if grant is not None and grant.record_id is not None:
+            raise BackgroundAuthorityDenied("background_record_scope_requires_recovery")
+    elif (grant is None or grant.kind != "rest_maintenance"
+          or grant.record_id != scene_id):
+        raise BackgroundAuthorityDenied("background_recovery_record_denied")
+
+
+
+def check_rest_execution_scope() -> None:
+    """Managed execution may create intents; maintenance may only reconcile."""
+    grant = _current.get()
+    if grant is not None and grant.kind != "rest":
+        raise BackgroundAuthorityDenied("background_rest_execution_required")

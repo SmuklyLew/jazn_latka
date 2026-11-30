@@ -17,6 +17,7 @@ from latka_jazn.memory.memory_tiers import (
     ShortTermMemoryPolicy,
     SourceEvidence,
 )
+from latka_jazn.memory.rest_cycle_store import RestCycleStore
 from latka_jazn.memory.rest_contracts import (
     DreamEvaluation,
     DreamScene,
@@ -34,8 +35,14 @@ SCHEMA_VERSION = schema_version("rest_consolidation_gate")
 class RestConsolidationGate:
     """Fail-closed bridge from synthetic rest output to, at most, inferred L2."""
 
-    def __init__(self, config: JaznConfig, *, shadow_mode: bool | None = None) -> None:
+    def __init__(
+        self, config: JaznConfig, *, shadow_mode: bool | None = None,
+        intent_store: RestCycleStore | None = None,
+    ) -> None:
         self.config = config
+        self.intent_store = intent_store
+        if intent_store is not None and intent_store.path != config.rest_cycle_db_path.resolve():
+            raise ValueError("rest_l2_intent_store_path_mismatch")
         self.shadow_mode = bool(getattr(config, "rest_shadow_mode", True) if shadow_mode is None else shadow_mode)
         self.promotion_gate = MemoryPromotionGate()
 
@@ -98,7 +105,16 @@ class RestConsolidationGate:
                 "evaluation": logical(evaluation.to_dict()),
                 "replay": [logical(item.to_dict()) for item in replay_items],
             }))
-            return self._materialize_l2(scene, evaluation, anchors, decision, binding)
+            intent_sha: str | None = None
+            fresh_intent = True
+            if self.intent_store is not None:
+                decision, intent_sha, fresh_intent = self.intent_store.prepare_l2_intent(
+                    scene, evaluation, replay_items, decision, binding,
+                )
+            return self._materialize_l2(
+                scene, evaluation, anchors, decision, binding,
+                intent_sha=intent_sha, fresh_intent=fresh_intent,
+            )
         return decision
 
     def _materialize_l2(
@@ -108,6 +124,9 @@ class RestConsolidationGate:
         anchors: list[RestReplayItem],
         decision: RestConsolidationDecision,
         binding: str,
+        *,
+        intent_sha: str | None = None,
+        fresh_intent: bool = True,
     ) -> RestConsolidationDecision:
         if dedicated_context_enabled() and not self.config.memory_availability.persistent_memory_enabled:
             raise PermissionError("persistent_memory_disabled_no_materialization")
@@ -144,6 +163,12 @@ class RestConsolidationGate:
                     (scene.scene_id,),
                 ).fetchone()
                 if receipt is not None:
+                    if intent_sha is not None:
+                        witness = store.con.execute(
+                            "SELECT intent_sha256 FROM rest_l2_intent_bindings WHERE scene_id=?", (scene.scene_id,),
+                        ).fetchone()
+                        if witness is None or witness[0] != intent_sha:
+                            raise ValueError("rest_l2_materialization_intent_witness_mismatch")
                     if receipt["binding_sha256"] != binding:
                         raise ValueError("rest_l2_materialization_binding_mismatch")
                     raw = str(receipt["decision_json"])
@@ -162,12 +187,18 @@ class RestConsolidationGate:
                                        materialized_memory_id=settled.materialized_memory_id,
                                        schema_version=settled.schema_version) != settled):
                         raise ValueError("rest_l2_materialization_receipt_invalid")
+                    if intent_sha is not None and replace(
+                        decision, materialized_memory_id=settled.materialized_memory_id,
+                    ) != settled:
+                        raise ValueError("rest_l2_materialization_intent_decision_mismatch")
                     # An expired/deleted record must not be recreated by
                     # replaying an already settled scene.
                     persisted = store.get_canonical_record(record)
                     if persisted is None or persisted.memory_id != settled.materialized_memory_id:
                         raise ValueError("rest_l2_materialization_record_missing")
                 else:
+                    if intent_sha is not None and not fresh_intent:
+                        raise ValueError("rest_l2_materialization_unsettled_intent")
                     store.write_record(record)
                     persisted = store.get_canonical_record(record)
                     if persisted is None:
@@ -185,6 +216,11 @@ class RestConsolidationGate:
                            VALUES(?,?,?,?)""",
                         (scene.scene_id, binding, raw, sha256_text(raw)),
                     )
+                    if intent_sha is not None:
+                        store.con.execute(
+                            "INSERT INTO rest_l2_intent_bindings(scene_id,intent_sha256) VALUES(?,?)",
+                            (scene.scene_id, intent_sha),
+                        )
         # The receipt and memory mutation share the fenced COMMIT; a repeat
         # returns the original decision without refreshing confidence/TTL.
         return settled

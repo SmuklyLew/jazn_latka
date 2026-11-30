@@ -1258,8 +1258,13 @@ class JaznDaemonServer(ThreadingHTTPServer):
                         maintenance_scope=lambda: self._background_authority.scope(
                             "rest_maintenance", resources=rest_resources,
                         ),
+                        recovery_scope=lambda scene_id: self._background_authority.scope(
+                            "rest_maintenance", resources=rest_resources, record_id=scene_id,
+                        ),
+                        defer_startup_recovery=True,
                         revoke_execution=lambda: self._background_authority.revoke("rest"),
                     )
+                self.rest_cycle_controller.recover_startup()
             except Exception as exc:
                 # Rest is deliberately fail-soft for the primary chat daemon.
                 self._rest_cycle_init_error = f"{type(exc).__name__}: {exc}"
