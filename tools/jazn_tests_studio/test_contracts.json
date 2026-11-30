@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.63",
-  "active_definition_count": 4022,
+  "active_definition_count": 4029,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -73581,7 +73581,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 46
+      "line": 47
     },
     "tests/test_stage05_f01_memory_generation_baseline.py::test_same_size_and_mtime_changed_history_rejected": {
       "path": "tests/test_stage05_f01_memory_generation_baseline.py",
@@ -73606,7 +73606,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 62
+      "line": 63
     },
     "tests/test_stage05_f01_memory_generation_baseline.py::test_added_or_removed_history_changes_review": {
       "path": "tests/test_stage05_f01_memory_generation_baseline.py",
@@ -73631,7 +73631,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 73
+      "line": 74
     },
     "tests/test_stage05_f01_memory_generation_baseline.py::test_admission_witness_conflict_refused": {
       "path": "tests/test_stage05_f01_memory_generation_baseline.py",
@@ -73656,7 +73656,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 84
+      "line": 85
     },
     "tests/test_stage05_f01_memory_generation_baseline.py::test_missing_admission_witness_refused_without_recreation": {
       "path": "tests/test_stage05_f01_memory_generation_baseline.py",
@@ -73681,7 +73681,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 94
+      "line": 95
     },
     "tests/test_stage05_f01_memory_generation_baseline.py::test_sidecar_is_not_ignored_or_removed": {
       "path": "tests/test_stage05_f01_memory_generation_baseline.py",
@@ -73706,7 +73706,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 104
+      "line": 105
     },
     "tests/test_stage05_f01_memory_generation_baseline.py::test_transition_exclusion_and_failed_quiescence": {
       "path": "tests/test_stage05_f01_memory_generation_baseline.py",
@@ -73732,7 +73732,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 113
+      "line": 114
     },
     "tests/test_stage05_f01_memory_generation_baseline.py::test_partial_registry_directory_blocks_legacy_review": {
       "path": "tests/test_stage05_f01_memory_generation_baseline.py",
@@ -73757,7 +73757,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 129
+      "line": 130
     },
     "tests/test_stage05_f01_memory_generation_baseline.py::test_background_record_change_requires_new_review": {
       "path": "tests/test_stage05_f01_memory_generation_baseline.py",
@@ -73782,7 +73782,185 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 138
+      "line": 139
+    },
+    "tests/test_stage05_f01_memory_generation_baseline.py::test_windows_path_handle_clock_difference_preserves_full_review": {
+      "path": "tests/test_stage05_f01_memory_generation_baseline.py",
+      "name": "test_windows_path_handle_clock_difference_preserves_full_review",
+      "purpose": "Windows path handle clock difference preserves full review",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "windows"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools",
+        "latka_jazn.tools.verified_memory_restore"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 147
+    },
+    "tests/test_stage05_f01_memory_generation_baseline.py::test_windows_cross_source_other_mismatches_are_not_ignored": {
+      "path": "tests/test_stage05_f01_memory_generation_baseline.py",
+      "name": "test_windows_cross_source_other_mismatches_are_not_ignored",
+      "purpose": "Windows cross source other mismatches are not ignored",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "windows"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "MemoryBaselineError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools",
+        "latka_jazn.tools.verified_memory_restore"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 166
+    },
+    "tests/test_stage05_f01_memory_generation_baseline.py::test_same_source_change_time_still_rejected_on_windows": {
+      "path": "tests/test_stage05_f01_memory_generation_baseline.py",
+      "name": "test_same_source_change_time_still_rejected_on_windows",
+      "purpose": "Same source change time still rejected on windows",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "windows"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "MemoryBaselineError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools",
+        "latka_jazn.tools.verified_memory_restore"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 180
+    },
+    "tests/test_stage05_f01_memory_generation_baseline.py::test_posix_cross_source_change_time_mismatch_is_rejected": {
+      "path": "tests/test_stage05_f01_memory_generation_baseline.py",
+      "name": "test_posix_cross_source_change_time_mismatch_is_rejected",
+      "purpose": "Posix cross source change time mismatch is rejected",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "MemoryBaselineError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools",
+        "latka_jazn.tools.verified_memory_restore"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 198
+    },
+    "tests/test_stage05_f01_memory_generation_baseline.py::test_reopened_handle_must_match_original": {
+      "path": "tests/test_stage05_f01_memory_generation_baseline.py",
+      "name": "test_reopened_handle_must_match_original",
+      "purpose": "Reopened handle must match original",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "MemoryBaselineError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools",
+        "latka_jazn.tools.verified_memory_restore"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 209
+    },
+    "tests/test_stage05_f01_memory_generation_baseline.py::test_same_metadata_content_change_during_capture_is_rejected": {
+      "path": "tests/test_stage05_f01_memory_generation_baseline.py",
+      "name": "test_same_metadata_content_change_during_capture_is_rejected",
+      "purpose": "Same metadata content change during capture is rejected",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [
+        "MemoryBaselineError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools",
+        "latka_jazn.tools.verified_memory_restore"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 226
+    },
+    "tests/test_stage05_f01_memory_generation_baseline.py::test_hardlink_alias_is_rejected": {
+      "path": "tests/test_stage05_f01_memory_generation_baseline.py",
+      "name": "test_hardlink_alias_is_rejected",
+      "purpose": "Hardlink alias is rejected",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "MemoryBaselineError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools",
+        "latka_jazn.tools.verified_memory_restore"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 259
     },
     "tests/test_stage05_f01_memory_generation_registry.py::test_missing_registry_is_not_created_by_read_or_reserve": {
       "path": "tests/test_stage05_f01_memory_generation_registry.py",
