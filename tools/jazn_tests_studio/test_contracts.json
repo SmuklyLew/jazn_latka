@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.71",
-  "active_definition_count": 4150,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.72",
+  "active_definition_count": 4159,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -16433,6 +16433,91 @@
       "description_source": "source_identity",
       "line": 65
     },
+    "tests/test_cp5_durable_recovery.py::test_artifact_fsync_failure_preserves_previous_bytes": {
+      "path": "tests/test_cp5_durable_recovery.py",
+      "name": "test_artifact_fsync_failure_preserves_previous_bytes",
+      "purpose": "Artifact fsync failure preserves previous bytes",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "OSError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 17
+    },
+    "tests/test_cp5_durable_recovery.py::test_result_artifact_failure_cannot_publish_pass": {
+      "path": "tests/test_cp5_durable_recovery.py",
+      "name": "test_result_artifact_failure_cannot_publish_pass",
+      "purpose": "Result artifact failure cannot publish pass",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 32
+    },
+    "tests/test_cp5_durable_recovery.py::test_unknown_owner_is_not_proof_of_interruption": {
+      "path": "tests/test_cp5_durable_recovery.py",
+      "name": "test_unknown_owner_is_not_proof_of_interruption",
+      "purpose": "Unknown owner is not proof of interruption",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 54
+    },
+    "tests/test_cp5_durable_recovery.py::test_dead_owner_cannot_overwrite_newer_committed_revision": {
+      "path": "tests/test_cp5_durable_recovery.py",
+      "name": "test_dead_owner_cannot_overwrite_newer_committed_revision",
+      "purpose": "Dead owner cannot overwrite newer committed revision",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "OSError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 67
+    },
+    "tests/test_cp5_durable_recovery.py::test_explicit_recovery_refuses_unverified_revision_binding": {
+      "path": "tests/test_cp5_durable_recovery.py",
+      "name": "test_explicit_recovery_refuses_unverified_revision_binding",
+      "purpose": "Explicit recovery refuses unverified revision binding",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 91
+    },
     "tests/test_cp5_evidence_boundaries.py::test_tpa_refuses_hardlinked_evidence_before_export_or_write": {
       "path": "tests/test_cp5_evidence_boundaries.py",
       "name": "test_tpa_refuses_hardlinked_evidence_before_export_or_write",
@@ -16584,6 +16669,110 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 128
+    },
+    "tests/test_cp5_finalization_and_memory_recovery.py::test_missing_event_bytes_cannot_be_certified_by_receipt": {
+      "path": "tests/test_cp5_finalization_and_memory_recovery.py",
+      "name": "test_missing_event_bytes_cannot_be_certified_by_receipt",
+      "purpose": "Missing event bytes cannot be certified by receipt",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.epistemic_decision_ledger",
+        "latka_jazn.core.finalization_projection_recovery",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 22
+    },
+    "tests/test_cp5_finalization_and_memory_recovery.py::test_epistemic_recovery_refuses_trace_conflict_for_existing_turn": {
+      "path": "tests/test_cp5_finalization_and_memory_recovery.py",
+      "name": "test_epistemic_recovery_refuses_trace_conflict_for_existing_turn",
+      "purpose": "Epistemic recovery refuses trace conflict for existing turn",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core.epistemic_decision_ledger",
+        "latka_jazn.core.finalization_projection_recovery",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 49
+    },
+    "tests/test_cp5_finalization_and_memory_recovery.py::test_epistemic_recovery_refuses_lossy_lineage": {
+      "path": "tests/test_cp5_finalization_and_memory_recovery.py",
+      "name": "test_epistemic_recovery_refuses_lossy_lineage",
+      "purpose": "Epistemic recovery refuses lossy lineage",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core.epistemic_decision_ledger",
+        "latka_jazn.core.finalization_projection_recovery",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 64
+    },
+    "tests/test_cp5_finalization_and_memory_recovery.py::test_memory_transaction_recovers_after_real_child_exit": {
+      "path": "tests/test_cp5_finalization_and_memory_recovery.py",
+      "name": "test_memory_transaction_recovers_after_real_child_exit",
+      "purpose": "Memory transaction recovers after real child exit",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 10,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.epistemic_decision_ledger",
+        "latka_jazn.core.finalization_projection_recovery",
+        "latka_jazn.memory.event_ledger",
+        "latka_jazn.memory.memory_tier_store",
+        "latka_jazn.memory.turn_memory_transaction"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 74
     },
     "tests/test_cp5_tpa_environment_qt.py::test_both_tpa_launchers_use_same_isolation_policy": {
       "path": "tests/test_cp5_tpa_environment_qt.py",
