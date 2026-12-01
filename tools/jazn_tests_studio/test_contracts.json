@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.72",
-  "active_definition_count": 4159,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.73",
+  "active_definition_count": 4163,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -16773,6 +16773,90 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 74
+    },
+    "tests/test_cp5_host_settlement_durability.py::test_atomic_record_flush_failure_preserves_prior_record": {
+      "path": "tests/test_cp5_host_settlement_durability.py",
+      "name": "test_atomic_record_flush_failure_preserves_prior_record",
+      "purpose": "Atomic record flush failure preserves prior record",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "OSError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 14
+    },
+    "tests/test_cp5_host_settlement_durability.py::test_claim_refuses_changed_binding_with_original_hash": {
+      "path": "tests/test_cp5_host_settlement_durability.py",
+      "name": "test_claim_refuses_changed_binding_with_original_hash",
+      "purpose": "Claim refuses changed binding with original hash",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 29
+    },
+    "tests/test_cp5_host_settlement_durability.py::test_recovery_refuses_changed_settlement_binding": {
+      "path": "tests/test_cp5_host_settlement_durability.py",
+      "name": "test_recovery_refuses_changed_settlement_binding",
+      "purpose": "Recovery refuses changed settlement binding",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "HostRequestStoreError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 44
+    },
+    "tests/test_cp5_host_settlement_durability.py::test_failure_after_acceptance_rename_does_not_replay_turn": {
+      "path": "tests/test_cp5_host_settlement_durability.py",
+      "name": "test_failure_after_acceptance_rename_does_not_replay_turn",
+      "purpose": "Failure after acceptance rename does not replay turn",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 67
     },
     "tests/test_cp5_tpa_environment_qt.py::test_both_tpa_launchers_use_same_isolation_policy": {
       "path": "tests/test_cp5_tpa_environment_qt.py",
