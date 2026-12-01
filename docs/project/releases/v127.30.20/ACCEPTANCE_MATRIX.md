@@ -1,0 +1,40 @@
+# Macierz bramek odbioru
+
+Wszystkie poniższe bramki na nowej linii początkowo NOT_RUN, z wyjątkiem historycznej bazy CI wskazanej w EVIDENCE_MANIFEST. Przed każdym przebiegiem ustalić manifest testów, platformę, interpreter/SQLite/model, source SHA, target root, izolację i operator consent. Brak wymaganej capability = BLOCKED, a nie PASS. SKIP ma przyczynę, nie jest dowodem realizacji.
+
+| Gate | Dowody wymagane / warunek PASS |
+|---|---|
+| T00 | 10/10 identycznych blobów dziedziczonych, pełny audyt dostępny, wszystkie historyczne ID rozliczone w rejestrze, aktualny ref, brak utraty historii |
+| CP5-A | AUD-004/005/006 repro i regression; 0 unauthorized effect i 0 false ready w zamrożonej negatywnej macierzy; real child exit, PID reuse/unknown, auth i scope z rzeczywistego entrypointu |
+| CP5-B | AUD-001/002/003/014: zero stale/mixed generation i zero niepoprawnego PASS, pełne integrity-check, foreign_key_check, FTS real SQL; proces przed/po commit i publish; F01-D.4 authority, all mutators, independent anchor, primary/source/domain reconciliation i live fence |
+| CP5-C | AUD-007–012, 0 duplicate submission/effect, immutable terminal, poprawny poll tego samego requestu, recovery bez replay, full payload integrity i ścisłe lineage, malformed/foreign evidence odmowa |
+| ST05-CLOSE | F01–08 i F01-D.4 wszystkie obowiązki, historyczny PC OR01–06 powtórzony na aktualnym kandydacie; rzeczywisty model i fault, restart, phase-2/ownership, cleanup; nie przejść do Stage06 przy blokadzie |
+| CP6 | AUD-013/015/016: graf owner/calls, dynamiczne UNKNOWN, benchmarki i integracja; wszystkie odziedziczone etapy 06–14 rozliczone w ich kolejności |
+| CP7 | pełne CI finalnego źródła, manifest/provenance, OR-01–07 i odbiór A–F wg poniżej |
+| A1–A2 | kompletna inwentaryzacja kanonicznych entrypoints, właściciele i dowody reachability; zero nieautoryzowanego usunięcia legacy |
+| A3–A5 | zamrożone zbiory i baseline, metryki MEMORY/NLP/reasoning, ablation i persistence/live dowody, privacy i provenance; progi ustalone przed tuningiem |
+| A6 | wszystkie 12 Studios: 100% obowiązkowych operacji mapped i sprawdzonych, real Windows GUI, brak usunięcia legacy przed parity |
+| A7 | E2E, negative, soak, rollback, pełne gates, końcowy odbiór operatora |
+
+## Macierz integracyjna
+- Windows/Ubuntu, macOS host-spawn, Docker/Compose; Python 3.12/3.13/3.14 zgodnie z aktualną macierzą repo; Node 24, Pyright, stable contracts, dependency, package integrity, performance, memory cloud opcjonalna crypto/remote capability. Zweryfikuj faktyczne workflow i required checks; path-filtered brak uruchomienia nie jest nowym PASS. 
+- Null/deterministyczny, lokalny model real Ollama, jawny zewnętrzny model/ChatGPT live; bez modelu rdzeń pozostaje odrębny. Same synthetic request IDs; pre-submit deny, submit raz, timeout/lost response, reconnect, restart, foreign instance, malformed candidate, finalization/recovery, stop verified. Nigdy nie przerywać produkcji w testach.
+- MEMORY off, optional absent, synthetic valid, wrong root/owner, corrupt source, interrupted commit/restore, cross-principal canaries, corrected facts and source-grounded recall; prywatny Test04 tylko z odrębną zgodą i bez publikacji.
+- Benchmark plan: 1k/10k/100k syntetycznych dokumentów i historii; co najmniej 3 powtórzenia po warm-up, cold/warm, p50/p95/p99, RSS peak, CPU, I/O, recall@k i error count; ten sam sprzęt/model/dane/SQLite. Baseline najpierw, jawnie zatwierdzić budżety wydajności przed optymalizacją (nie arbitralne limity). Soak izolowany z kontrolowanym obciążeniem, monitorować uchwyty/threads/RSS, brak niewyjaśnionego monotonicznego wzrostu; czas i tolerancję ustalić przed przebiegiem. 
+- Rzeczywiste awarie child process i fault injection w każdej granicy trwałości, rollback/commit/reopen, immutable terminal, same request reconciliation, brak replay. Rozdziel test SIGKILL/abrupt exit od dowodu fizycznej utraty zasilania. 
+- JSS TPA 22 przypadki (pełen katalog z aktualnego SHA), evidence status odrębny od regression; actual GUI + offscreen, cancel/recovery, nie zatrzymuj foreign daemon. 
+## OR-01–07 (nowsza procedura operator-acceptance, nie Stage05 OR01–06)
+| Gate | Wynik wymagany |
+|---|---|
+| OR-01 | środowisko/venv, doctor/preflight, bez auto-install |
+| OR-02 | SYSTEM version/provenance/manifest i integralność |
+| OR-03 | Studios/TPA pełna macierz i cleanup, nie same 4 regresje |
+| OR-04 | live daemon lifecycle root/instance/endpoint/heartbeat, kontrolowane fault |
+| OR-05 | realna MEMORY, recall, source/continuity (osobna zgoda i ochrona danych) |
+| OR-06 | rzeczywisty MCP rozmowa i finalizacja, odpowiedź tylko accepted |
+| OR-07 | continuity po restart/model switch, graceful shutdown, trwałe dowody |
+
+## Odbiory A–F starego planu
+A daemon/rdzeń, B rzeczywisty lokalny LLM, C rzeczywisty zewnętrzny ChatGPT/MCP/Cloudflare bez ZIP/executora, D autobiograficzna MEMORY, E dystrybucja/recovery, F narzędzia operatorskie. Nie zastępują się wzajemnie. 
+## Evidence i release
+Każdy wiersz ma case ID, exact SHA i środowisko, execution_status i full_gate_status, artifact path/hash/provenance, started/finished UTC, expected/observed, negative assertion, owner review, limitation. Niezależne odbiory operatora oraz audit readiness, nie tylko 11/11. Dołączyć wymagane JUnit i redacted JSON/TXT; nie kopiować prywatnych surowych logów. acceptance_persistent_runtime i acceptance_monitor wymagają osobnego dowodu. Wszystkie obowiązkowe bramki PASS, żaden P0 open, source/metadata zgodne i rollback potwierdzony; w przeciwnym razie RELEASE_BLOCKED.

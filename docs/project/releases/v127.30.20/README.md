@@ -1,0 +1,22 @@
+# JAŹŃ v127.30.20 — dokumentacja kontynuacji
+
+**Status: PLAN / RELEASE BLOCKED / brak wdrożenia.** Data: 2026-12-01.
+Bazą jest v127.30.10.74, commit 1bde4846a25535b35806568a9fc6ff5d71eec867, tree 5d4be7833c6575048c0e0a70a1a9701784a92ac8. Gałąź robocza: fix/v12730-10-to-v12730-20.
+Wersja docelowa 127.30.20 nie jest deklaracją aktywnego runtime. Niniejsza zmiana jest dokumentacyjna; nie podnosi numeru w version.py. Kod i kontrakty źródłowe pozostają bazowe. Pierwszy patch SYSTEM w nowej linii musi podnieść i zsynchronizować wersję zgodnie z AGENTS.
+
+## Jak rozpocząć pracę
+
+1. Przeczytaj nadrzędny AGENTS.md i AGENTS.codex.md; dla konkretnego zakresu właściwe runbooki oraz kontrakty. Zweryfikuj branch, HEAD, worktree i uprawnienia.
+2. Przeczytaj [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) oraz [INHERITED_REQUIREMENTS.md](INHERITED_REQUIREMENTS.md). Zachowaj wszystkie wcześniejsze zobowiązania; identyczne kopie poprzednich dokumentów znajdują się w [inherited/v127.30.10](inherited/v127.30.10).
+3. Odczytaj [audyt red.1](audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md) i [DEFECT_REGISTER.md](DEFECT_REGISTER.md). Nie traktuj ustaleń statycznych jako dowodu eksploatacji.
+4. Wybierz pierwszy niezaliczony gate zgodnie z zależnościami; zobacz [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md) i [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md). Nie rozpoczynaj Stage 06 przy otwartym Stage 05.
+5. Ustal metody i dowody według [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md), [SECURITY_AND_AUTHORITY.md](SECURITY_AND_AUTHORITY.md), [MEMORY_AND_COGNITION.md](MEMORY_AND_COGNITION.md), [STUDIO_PARITY.md](STUDIO_PARITY.md) i [RESEARCH_SOURCES.md](RESEARCH_SOURCES.md). Zapisuj dowody w istniejących kanonicznych mechanizmach, indeks w [EVIDENCE_MANIFEST.json](EVIDENCE_MANIFEST.json); [FINAL_REPORT.md](FINAL_REPORT.md) nie jest jeszcze raportem odbioru.
+
+## Rozdzielenie historii
+- Etapy 00–14 oryginalnego planu v127.30.10 pozostają wiążącymi zobowiązaniami zakresu. Stage 05, F01-D.4 oraz jego CP1–CP9 nie są tym samym co CP0–CP7 operator-acceptance-hardening.
+- Historyczny PC OR01–06 (2026-11-26, commit 282dc4e...) i późniejszy OR-01–07 (wersja .65) są odrębnymi odbiorami. Nie przenosić PASS między nimi.
+- Odbiór CI .74: 11/11 dla źródłowego 12b58118..., późniejszy HEAD metadanych 1bde4846... zweryfikowany w głównych zadaniach; nie oznacza odbioru nowej gałęzi ani F01-D.4.
+- Wszystkie 16 AUD pozostają do rozliczenia; 13 otwartych, 3 częściowo zabezpieczone (005,009,010). Nie podważa to zaliczonych regresji CP0–CP5 w ich wcześniejszym zakresie.
+- Nie rewiduj archiwalnych dokumentów. Sprzeczne lub nieaktualne informacje rozstrzygaj w nowych wpisach z SHA, datą, dowodem i uzasadnieniem; brak dowodu pozostaje UNKNOWN/NOT_RUN/BLOCKED.
+
+Dokumenty są dla programisty/operatora, nie promptem tożsamości. Wykonanie wymaga kodu, autorytatywnego runtime i dowodów. Nie modyfikuj master, produkcji ani prywatnych danych bez odrębnego zlecenia.

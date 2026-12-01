@@ -1,0 +1,124 @@
+{
+  "schema": "jazn_release_documentation_evidence_index/v1",
+  "date": "2026-12-01",
+  "planned_release": "127.30.20",
+  "status": "RELEASE_BLOCKED",
+  "source_repository": "SmuklyLew/jazn_latka",
+  "source_branch": "fix/v12730-10-66-operator-acceptance-hardening",
+  "source_commit": "1bde4846a25535b35806568a9fc6ff5d71eec867",
+  "source_tree": "5d4be7833c6575048c0e0a70a1a9701784a92ac8",
+  "target_branch": "fix/v12730-10-to-v12730-20",
+  "source_runtime_version": "v127.30.10.74",
+  "source_docs": [
+    {
+      "source_path": "docs/project/releases/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md",
+      "git_blob_sha": "a2b6105120745514d0f002d377f9082c906b627c",
+      "size_bytes": 4729,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+      "git_blob_sha": "8e67088364b2abb0ee3ef7457f64c0214a137877",
+      "size_bytes": 100511,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/IMPLEMENTATION_PLAN.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PLAN.md",
+      "git_blob_sha": "9304b947854af12cef5ab6cb96d8b3c0e76dc1a4",
+      "size_bytes": 24085,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/IMPLEMENTATION_PROGRESS.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md",
+      "git_blob_sha": "6d5f40cf5f1564281b153baa7116cd7ddb586864",
+      "size_bytes": 311998,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md",
+      "git_blob_sha": "0f64fb9475b4300d60641acdd74921a66914e78c",
+      "size_bytes": 3089,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md",
+      "git_blob_sha": "7556eaf308e0fed34ae7452d8a97c49326f2129f",
+      "size_bytes": 36801,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_PC_ACCEPTANCE.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_ACCEPTANCE.md",
+      "git_blob_sha": "692e5c0cc45c7e796cc9caa3fee804d3a7383982",
+      "size_bytes": 8465,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json",
+      "git_blob_sha": "ad9429da60a59eb8adcb1e9f11af9bc255602c85",
+      "size_bytes": 4415,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json",
+      "git_blob_sha": "e3cdceedf52c7413ccd87c81c0929e5bcba668ba",
+      "size_bytes": 7498,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
+      "git_blob_sha": "b5907638a63239d5690bb9417553901cd299a910",
+      "size_bytes": 34941,
+      "copy_method": "reuse_exact_git_blob"
+    }
+  ],
+  "audit": {
+    "source_name": "AUDYT TECHNICZNY I ARCHITEKTONICZNY SYSTEMU JAŹŃ.red.1.md",
+    "source_file_id": "file_00000000e0ec82108cf63ba37d0c2808",
+    "source_lines": 897,
+    "target_path": "docs/project/releases/v127.30.20/audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md",
+    "copy_method": "full indexed text; original raw-byte identity not verified",
+    "audited_commit": "84454d1066788e5ce187594fed83bd23cf8846e2",
+    "status": "PARTIAL_AUDIT"
+  },
+  "historical_ci": {
+    "source_sha": "12b58118c3c3fd82e78f4f34f6f5286b0c1fbc9d",
+    "metadata_head": "1bde4846a25535b35806568a9fc6ff5d71eec867",
+    "success": 11,
+    "total": 11,
+    "release_hardening_run": 46698736530,
+    "persistent_runtime_e2e_run": 46698737101,
+    "pyright_run": 46698736590,
+    "host_spawn_run": 46698736514,
+    "ubuntu_passed": 5753,
+    "ubuntu_skipped": 45,
+    "operational_acceptance_skipped": [
+      "acceptance_persistent_runtime",
+      "acceptance_monitor"
+    ],
+    "new_branch_ci": "NOT_RUN_AT_DOCUMENT_AUTHORING"
+  },
+  "historical_stage05": {
+    "tested_commit": "282dc4e821ef5bf5815b4f4f7860f98c385931db",
+    "source": "operator_supplied_console_output",
+    "original_files_independently_read": false,
+    "release_accepted": false
+  },
+  "limitations": [
+    "No local worktree or execution evidence in documentation change",
+    "No new system tests or release acceptance",
+    "Original audit raw bytes not independently accessible; text copy from Files full read",
+    "This is a documentation source index, not PACKAGE_INTEGRITY_MANIFEST or SOURCE_PROVENANCE",
+    "Historical statuses cannot certify the new commit",
+    "Full line-by-line reconciliation of inherited progress and mutator records remains T00"
+  ]
+}

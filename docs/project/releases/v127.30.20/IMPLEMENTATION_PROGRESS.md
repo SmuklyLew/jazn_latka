@@ -1,0 +1,33 @@
+# v127.30.20 — rejestr implementacji (append-only)
+
+Data otwarcia: 2026-12-01. Baza 1bde4846a25535b35806568a9fc6ff5d71eec867. Branch fix/v12730-10-to-v12730-20. Stan lokalnego worktree: UNKNOWN; usage_unknown. Wersja kodu bazowego .74; dokumentacja nie jest aktualizacją runtime.
+
+## Historyczne checkpointy (nie przenosić PASS na nowy SHA)
+| Rodzina | Stan wejściowy |
+|---|---|
+| Stage 00–14 v127.30.10 | Oryginalny pełny postęp zachowany w inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md. Stage05/F01-D.4 nadal PARTIAL/RELEASE BLOCKED wg ostatnich zapisów .63; dowód zamknięcia nieustalony. |
+| Stage05 PC 2026-11-26 | OR01/02 PASS, OR03/04 PARTIAL, OR05 FAIL, OR06 NOT_RUN, shutdown PASS (raport operatora, oryginały niezależnie nieodczytane). |
+| OR-01–07 .65 | OR-01/02 PASS raportowane, OR-03 przerwany TPA; OR-04–07 NOT_RUN. Nie jest to ten sam odbiór. |
+| CP0–CP4 | Historyczne zaliczenia programistyczne na .69; nie zamykają historycznych F/J. |
+| CP5 | .70–.74: izolacja środowiska TPA, provenance, fsync, recovery, settlement binding, replay, historyczne fixture. .74 11/11 CI; zakres rozszerzony przez audyt. |
+| CP6/CP7 | NOT_STARTED / NOT_RUN. |
+| AUD | 13 OPEN, 3 PARTIAL (005/009/010); pełne odtworzenie i testy NOT_RUN. |
+
+## Nowy plan
+| Gate | Stan | Następna czynność |
+|---|---|---|
+| T00 | PARTIAL | Sprawdzić zapis dokumentacji, aktualny SHA i metadane. Rozliczyć wszystkie stare wpisy z bieżącym kodem. |
+| CP5-A | NOT_STARTED | AUD-006 — odtworzenie i graf wywołujących. |
+| CP5-B | NOT_STARTED | F01-D.4 i atomowa generacja indeksu; P0 najpierw. |
+| CP5-C | NOT_STARTED | MCP, finalizacja, lineage. |
+| ST05-CLOSE | BLOCKED | F01-D.4 i żywy izolowany odbiór. |
+| CP6, CP7 | NOT_STARTED | Zależne od wcześniejszych gate. |
+| A1–A7 | NOT_STARTED | Po stabilizacji i dowodach. |
+
+## Historia CI bazowego .74
+Źródłowy SHA 12b58118c3c3fd82e78f4f34f6f5286b0c1fbc9d; 11/11 workflow SUCCESS. Finalny 1bde4846a25535b35806568a9fc6ff5d71eec867 po synchronizacji metadanych. Ubuntu 5753 PASS/45 SKIP; Windows główne 1009 PASS, celowane 97, GUI 51, atomowość 40, lifecycle E2E 31 na każdym Windows/Ubuntu; Pyright 0/0. acceptance_persistent_runtime i acceptance_monitor SKIPPED. Dowody: https://github.com/SmuklyLew/jazn_latka/actions/runs/46698736530 ; https://github.com/SmuklyLew/jazn_latka/actions/runs/46698737101 ; https://github.com/SmuklyLew/jazn_latka/actions/runs/46698736590 ; https://github.com/SmuklyLew/jazn_latka/actions/runs/46698736514 . Nie sumować różnych przebiegów jako liczby unikalnych testów.
+Audyt .72 zachowuje stan przed ponowieniem macOS; druga próba 46689505307 zakończyła się SUCCESS. 
+Nowych testów w dokumentacyjnej zmianie nie wykonano. Nie ma jeszcze nowego wyniku CI ani live acceptance.
+
+## Format kolejnego checkpointu
+Data UTC, release/branch, base/source/final SHA, clean worktree (lub UNKNOWN), usage (lub usage_unknown), gate/ID, hipoteza/reprodukcja, zmienione pliki i archiwalne blob SHA, wykonane komendy/testy oraz artefakty z hashami, execution_status/full_gate_status, niewykonane/pominięte, blockers, decyzje operatora, rollback, next_safe_action. Nie nadpisywać historii; korekty jako nowy wpis.

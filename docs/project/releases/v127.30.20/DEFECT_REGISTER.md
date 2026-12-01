@@ -1,0 +1,60 @@
+# Rejestr usterek — v127.30.20
+
+Źródło AUD: pełny audyt red.1, SHA .72; porównanie statyczne .74. Priorytety są oceną ryzyka, nie dowodem incydentu. Status OPEN/PARTIAL dotyczy audytu. Reprodukcja/implementacja/test aktualnego SHA: NOT_RUN dla każdego wiersza, dopóki checkpoint nie wykaże inaczej.
+
+| ID | Priorytet | Stan | Moduł / symbol | Gate | Problem | Kryterium zamknięcia i regresja |
+|---|---|---|---|---|---|---|
+| AUD-001 | P1 | OPEN | vector_index.py::rebuild | CP5-B | Provider zwraca za mało/za dużo wektorów, zły wymiar, NaN/Inf, niepoprawne ID | Walidacja przed mutacją, poprzedni indeks zachowany, liczba rzeczywiście zapisanych pozycji zgodna; test każdej klasy błędu i wyjątku w połowie zapisu |
+| AUD-002 | P1 | OPEN | hybrid_retriever.py::rebuild/search | CP5-B | Tekst i wektor różnych generacji; join jedynie po document_id | Wspólny manifest generacji, atomic activation i zgodność generation/model/text_hash, odrzucić stare wektory; kill przed/po aktywacji, równoległy reader i rebuild |
+| AUD-003 | P1 | OPEN | hybrid_retriever.py::rebuild | CP5-B | External-content FTS5: zła kolejność usuwania | Reprodukcja realnego SQL, kanoniczny rebuild z rowid i integrity-check, min. trzy kolejne odbudowy z usunięciem/zmianą dokumentów, FTS5 niedostępne i corrupt |
+| AUD-004 | P1 | OPEN | runtime/capability_matrix.py | CP5-A | Stan running może promować core i finalization, reachable promuje transport | Ścisła macierz jawnych pozytywnych/negatywnych/unknown dowodów, sprzeczne flagi i brak auth nie mogą dać ready; oddzielić capability od admission |
+| AUD-005 | P1 | PARTIAL | core/process_identity.py | CP5-A | Brak obserwacji może być False/dead; częściowe zabezpieczenia cleanup .67/.72 | Tri-state i fingerprint/creation time; PID reuse, access denied, błędny PID, prawdziwy child exit, stale marker; żadnego stop/cleanup obcego lub unknown |
+| AUD-006 | P0 do weryfikacji | OPEN | core/tool_access_gate.py; tool_execution_controller.py | CP5-A | write_action=False może obniżyć inferred, callback niezwiązany z planem; zewnętrzna osiągalność nieudowodniona | Rejestr dozwolonych operacji i parametry/owner/request; denial unknown, fake read, podmiana callback/args, expired/reused consent; test CLI/MCP/Studio przez rzeczywisty gate |
+| AUD-007 | P1 | OPEN | mcp/task_resume.py | CP5-C | Terminalny status ten sam, ale zmieniony payload | Atomowo niezmienne terminalne pole wyniku, idempotentne tylko dokładne powtórzenie, cross-process race i cross-principal denial |
+| AUD-008 | P1 | OPEN | mcp/task_resume.py | CP5-C | Ogólny poll exception zamyka task | Typed retryable/unknown/terminal, bounded retry tego samego requestu, monotonic expiry i odczyt canonical settlement; fault transportu przed/po accept |
+| AUD-009 | P1 | PARTIAL | core/finalization_projection_recovery.py | CP5-C | Odczyt receipt i hash tekstu nie przelicza całego payload; .72–.74 poprawiły receipt/binding | Kanon materialu wg schema, recompute digest i lineage, zgodność autorytatywnego capture, corrupt i duplicate odrzucane, recovery nie zmienia rekordu accepted |
+| AUD-010 | P1 | PARTIAL | core/epistemic_decision_ledger.py | CP5-C | Append obcina ID do 160; recovery .72 waliduje, direct append nie | Jedna ścisła walidacja we wszystkich wejściach; 160/161, identyczny prefix, Unicode i same-turn conflicting trace, żadnego utrwalonego błędnego wiersza |
+| AUD-011 | P1 | OPEN | core/operational_learning_memory.py | CP5-C | bool('false') i coercion confidence | Ścisłe typy, finite confidence i dowód weryfikacji; false/true/string/int/null, zła lekcja nie wpływa na verified_only |
+| AUD-012 | P1 | OPEN | core/voice_e2e_verification.py | CP5-C | Pierwsze dostępne ID maskuje sprzeczne | Porównanie wszystkich źródeł request/session/turn/trace/instance, negatywne mismatches, brak ID nie jest PASS, voice host != native |
+| AUD-013 | P2 | OPEN | memory/vector_index.py::search | CP6 | Pełny fetchall i sort | Benchmark 1k/10k/100k syntetycznych rekordów, RSS i p50/p95/p99, ograniczony top-k/streaming lub ANN tylko po pomiarze jakości; jawne koszty |
+| AUD-014 | P2 | OPEN | memory/hybrid_retriever.py::_fts_hits | CP5-B | LIKE raportowany jako FTS | Rzeczywista mode i fallback_reason, escaped LIKE i jawna semantyka, malformed FTS query != brak FTS; żadnego pozornego confidence |
+| AUD-015 | P2 | OPEN | core/module_responsibility_map.py | CP6 | Path heuristics i skan archiwów/venv | Git tracked active inventory, entrypoints/import graph/call graph; nieznane dynamiczne krawędzie jawne, trace realnych tur, identyfikacja duplikatów |
+| AUD-016 | P2 | OPEN | core/finalization_projection_recovery.py | CP6 | Rosnący koszt skanu JSONL | Benchmark i rebuildable lineage index z provenance, weryfikacja rzeczywistych bajtów, crash i stale index; source remains authoritative |
+
+## Dziedziczone J-001–012 (UNRECONCILED na nowej linii)
+| ID | Problem i gate |
+|---|---|
+| J-001 | limit RecoveryPolicy.resolve; Stage02 |
+| J-002 | finalizacja lokalna vs hostowa; Stage03 |
+| J-003 | session_loaded_from i rzeczywista continuity; Stage04 |
+| J-004 | session_reused i stan sesji; Stage04 |
+| J-005 | błędny podmiot nazwy; Stage06 |
+| J-006 | interpreter/venv, niezależny lifecycle; Stage07 |
+| J-007 | restart i continuity; Stage04 |
+| J-008 | realny ChatGPT/MCP; Stage09 |
+| J-009 | autobiograficzna MEMORY; Stage08 |
+| J-010 | pełny publiczny ingress; Stage11 |
+| J-011 | WAL-reset; Stage08 |
+| J-012 | remote-only vs hybrid loader; Stage09/10 |
+
+F01–F08 zachowują definicje, priorytety, fakty i częściowe poprawki z [STAGE05_PC_FINDINGS_AND_REMEDIATION.md](inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md). F01: trwałe admission i idempotencja, F02: klasyfikacja awarii modelu, F03: projekcja CLI finalizacji, F04: grounding/truncation, F05: response_write_error, F06: WAL-reset, F07: preflight/środowisko, F08: fałszywa naprawa endpointu po stop. F01-D.4 i wszystkie jego podustalenia CP1–CP9 są oddzielnym rejestrem PARTIAL, nie zamkniętym przez CI .74. Wymagana rewalidacja każdego z pełnego źródła (T00/ST05-CLOSE).
+
+## Późniejsze OR-F01–11 (.65, historyczny raport z rozmowy)
+| ID | Problem / stan odziedziczony |
+|---|---|
+| OR-F01 | WAL-reset — mitigacja CI, pełny audyt wszystkich połączeń wymagany |
+| OR-F02 | Git/pip — poprawione raportowanie .68, OR retest NOT_RUN |
+| OR-F03 | wymagania manifestu — poprawiony kontrakt .68, OR retest NOT_RUN |
+| OR-F04 | testy env-isolation — poprawki .66, OR retest NOT_RUN |
+| OR-F05 | czytelność tabel GUI — część wrap/diagnostics .69, real DPI otwarte |
+| OR-F06 | long paths TPA — per-command Git fix .66, real TPA otwarte |
+| OR-F07 | diagnostyka Git source — safe error code .66, real OR otwarte |
+| OR-F08 | Qt fonts — obserwacja .69, fizyczny rendering niepotwierdzony |
+| OR-F09 | operator path conflict — izolowany resolver .66, real OR otwarte |
+| OR-F10 | safe helper error — .67/.69, real OR otwarte |
+| OR-F11 | cleanup ownership — .67/.72, real OR otwarte |
+| OR-B01 | optional MCP/HTTP dependencies — capability BLOCKED jeśli brak; nie instalować bez zgody |
+
+Nie mylić F01 z OR-F01 ani F01-D.4 z nowym CP5. Te wpisy pochodzą z wcześniejszej diagnostyki rozmowy; oryginalne raporty operatora nie zostały niezależnie zweryfikowane w tej zmianie. Dołączyć redacted evidence do kanonicznego repo tylko po potwierdzeniu zakresu i pochodzenia.
+
+Format zamknięcia: ID, wersja/SHA, reprodukcja przed, kod po, test case/komenda, artifact hash, platforma, result, reviewer, ograniczenia i następny gate. Nie zamykać na podstawie samego statycznego patcha.
