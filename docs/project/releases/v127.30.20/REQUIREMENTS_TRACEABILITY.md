@@ -98,3 +98,7 @@ These are source fixtures, not a new execution. Historical CI is separately reco
 
 ## Wymagany zapis szczegółowy przed zamknięciem T00
 Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/source path+section+SHA, scope class, owner symbol/caller, test IDs i pole reverse link test→requirement, fixture/environment, exact expected, actual execution_status/full_gate_status, source/final SHA, artifact/hash, reviewer, limitation, next gate. Wymóg bez testu pozostaje UNRECONCILED; test bez wymogu klasyfikować jako pomocniczy lub powiązać. Rozwinąć wiersze grupowe do poszczególnych obowiązków w F01-D.4 i historycznym progress; nie wpisywać wymyślonych symboli. T00-E nie przechodzi, dopóki ten rejestr pozostaje niekompletny. Używać kanonicznego EVIDENCE_MANIFEST i RunStore, nie ręcznych PASS. 
+
+## T00-A checkpoint 01
+
+[IC-01–IC-12 and inverse test mapping](T00_A_IDENTITY_CONTINUITY_CHECKPOINT_01.md), source 19f2cf32b8af0aa3623916748aebcf015b1c0939: child requirements, current gate PARTIAL, all new execution NOT_RUN, coverage UNRECONCILED. IC-Q01–04 are questions, not confirmed defects. Complete remaining source inventory and reverse mapping before T00-E.
