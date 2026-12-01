@@ -146,5 +146,7 @@ def test_local_attestation_never_uses_environment_proxy(monkeypatch: pytest.Monk
     assert evidence._fetch_attestation("http://127.0.0.1:9/active-memory-evidence", token="synthetic") == {"synthetic": True}
     proxies = [handler for handler in seen if isinstance(handler, urllib.request.ProxyHandler)]
     assert len(proxies) == 1
-    assert proxies[0].proxies == {}
+    # ProxyHandler.proxies exists at runtime but is not declared in typeshed.
+    # Missing or nonempty configuration must still fail this security check.
+    assert getattr(proxies[0], "proxies", None) == {}
     assert any(isinstance(handler, evidence._NoRedirect) for handler in seen)

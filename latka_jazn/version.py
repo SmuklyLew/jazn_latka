@@ -360,7 +360,8 @@ from typing import Any
 # v127.30.10.68: align operator capability reporting, manifest boundary and typed TPA regressions.
 # v127.30.10.69: truthful configuration feedback, read-only Qt font diagnostics and optional MCP guidance.
 # v127.30.10.70: CP5 evidence, TPA environment and frozen MEMORY observation boundaries.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.70"
+# v127.30.10.71: keep CP5 proxy security regression compatible with static typing.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.71"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (
