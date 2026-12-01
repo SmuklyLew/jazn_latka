@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.74-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.74-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.74-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-01T23:15:20+00:00",
-  "updated_at_utc": "2026-12-01T23:15:20+00:00",
+  "generated_at_utc": "2026-12-01T23:47:50+00:00",
+  "updated_at_utc": "2026-12-01T23:47:50+00:00",
   "start_file": "run.py",
-  "file_count": 4230,
-  "static_file_count": 4230,
+  "file_count": 4232,
+  "static_file_count": 4232,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -527,7 +527,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3013,
-      "sha256": "39c017ef109ba3d5369006b264fe58076ab4d1e7b59e251838d2634610cd066b",
+      "sha256": "b727b2745d21e9739535027dd2e870f69c1c15e3ab909b0811b814fed877189d",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2947,8 +2947,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 7068,
-      "sha256": "e50a65691d9b8ec7918f32670c135663dec46aea9e40a82af1a378974360edf1",
+      "size_bytes": 8285,
+      "sha256": "b06294c67684ae1761c2818b082a3a3ef090f4e654417735520bc363a1df34f0",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2992,8 +2992,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
-      "size_bytes": 10605,
-      "sha256": "f26cd8ab47fc974e184b0dc184a8245e41223b17a3e53451ea341f77b66ee8a0",
+      "size_bytes": 11348,
+      "sha256": "c2648a8f3936fa0d87f73ef6041d26047285d2680a46804e53e852bb689cec41",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3027,6 +3027,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/project/releases/v127.30.20/T00_A_CALLER_LOCK_EVIDENCE_CHECKPOINT_04.md",
+      "size_bytes": 33854,
+      "sha256": "e6698e44605d28d40b73fa7b74e159e123cca543cd05ca84a76c772e15ea51c8",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/project/releases/v127.30.20/T00_A_IDENTITY_CONTINUITY_CHECKPOINT_01.md",
       "size_bytes": 13489,
       "sha256": "314660ae5ddc3aca1efcc03dd8e38c1e1c7056df0c869b1b83d6b17ced2264ac",
@@ -3048,6 +3057,15 @@
       "path": "docs/project/releases/v127.30.20/T00_A_MUTATION_BOUNDARIES_CHECKPOINT_03.md",
       "size_bytes": 26803,
       "sha256": "079e364e5a40d5feac91b4309bab8a50e5da877e04be0c65b7fd4531a46560f3",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/T00_A_RECONCILIATION_04.json",
+      "size_bytes": 26402,
+      "sha256": "97a66ce7fde83f5667ec31ceb0688a44fdb4916b838675e4c565262ea64b428d",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
