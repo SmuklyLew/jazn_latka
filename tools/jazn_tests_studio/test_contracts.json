@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.73",
-  "active_definition_count": 4163,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.74",
+  "active_definition_count": 4166,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -16774,6 +16774,75 @@
       "description_source": "source_identity",
       "line": 74
     },
+    "tests/test_cp5_historical_host_settlement.py::test_historical_binding_readable_without_rehashing_or_replay": {
+      "path": "tests/test_cp5_historical_host_settlement.py",
+      "name": "test_historical_binding_readable_without_rehashing_or_replay",
+      "purpose": "Historical binding readable without rehashing or replay",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "HostRequestStoreError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 27
+    },
+    "tests/test_cp5_historical_host_settlement.py::test_malformed_stored_binding_hash_rejected_without_state_change": {
+      "path": "tests/test_cp5_historical_host_settlement.py",
+      "name": "test_malformed_stored_binding_hash_rejected_without_state_change",
+      "purpose": "Malformed stored binding hash rejected without state change",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "HostRequestStoreError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 66
+    },
+    "tests/test_cp5_historical_host_settlement.py::test_missing_or_foreign_projection_hash_cannot_be_repaired_by_replay": {
+      "path": "tests/test_cp5_historical_host_settlement.py",
+      "name": "test_missing_or_foreign_projection_hash_cannot_be_repaired_by_replay",
+      "purpose": "Missing or foreign projection hash cannot be repaired by replay",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "HostRequestStoreError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 84
+    },
     "tests/test_cp5_host_settlement_durability.py::test_atomic_record_flush_failure_preserves_prior_record": {
       "path": "tests/test_cp5_host_settlement_durability.py",
       "name": "test_atomic_record_flush_failure_preserves_prior_record",
@@ -24421,7 +24490,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 286
+      "line": 290
     },
     "tests/test_host_finalization_lifecycle.py::test_host_generation_context_is_bounded_sanitized_and_hash_bound": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -24449,7 +24518,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 311
+      "line": 315
     },
     "tests/test_host_finalization_lifecycle.py::test_host_candidate_rejects_undeclared_memory_claim_and_runtime_template": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -24479,7 +24548,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 338
+      "line": 342
     },
     "tests/test_host_finalization_lifecycle.py::test_chatgpt_synthesizer_produces_host_context_without_runtime_draft": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -24508,7 +24577,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 375
+      "line": 379
     },
     "tests/test_host_finalization_lifecycle.py::test_mcp_phase_two_completes_the_same_daemon_job": {
       "path": "tests/test_host_finalization_lifecycle.py",
@@ -24537,7 +24606,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 391
+      "line": 395
     },
     "tests/test_host_finalization_notification_idempotency.py::test_regeneration_then_acceptance_are_distinct_operations": {
       "path": "tests/test_host_finalization_notification_idempotency.py",
