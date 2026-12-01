@@ -102,3 +102,7 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## T00-A checkpoint 01
 
 [IC-01–IC-12 and inverse test mapping](T00_A_IDENTITY_CONTINUITY_CHECKPOINT_01.md), source 19f2cf32b8af0aa3623916748aebcf015b1c0939: child requirements, current gate PARTIAL, all new execution NOT_RUN, coverage UNRECONCILED. IC-Q01–04 are questions, not confirmed defects. Complete remaining source inventory and reverse mapping before T00-E.
+
+## T00-A checkpoint 02 — MEMORY lineage
+
+[ M01–M28 / B0-01–05 ](T00_A_MEMORY_LINEAGE_CHECKPOINT_02.md) (pinned 74997228763892d94092a8c9590e62bd6c2f3d75) extend F01-D.4 CP1–CP9, SYS-02/03/04/10 and IC obligations. All rows current execution NOT_RUN / coverage UNRECONCILED; F01-D.4 OPEN. Historical CI is retained separately. No inferred permission from reserve, FENCED, hashes or record match. Remaining full sink/call graph and evidence mapping before T00-E.
