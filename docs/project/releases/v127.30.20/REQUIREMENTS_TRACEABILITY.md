@@ -106,3 +106,7 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## T00-A checkpoint 02 — MEMORY lineage
 
 [ M01–M28 / B0-01–05 ](T00_A_MEMORY_LINEAGE_CHECKPOINT_02.md) (pinned 74997228763892d94092a8c9590e62bd6c2f3d75) extend F01-D.4 CP1–CP9, SYS-02/03/04/10 and IC obligations. All rows current execution NOT_RUN / coverage UNRECONCILED; F01-D.4 OPEN. Historical CI is retained separately. No inferred permission from reserve, FENCED, hashes or record match. Remaining full sink/call graph and evidence mapping before T00-E.
+
+## T00-A checkpoint 03 — mutation boundaries and unresolved obligations
+
+[MU-01–22](T00_A_MUTATION_BOUNDARIES_CHECKPOINT_03.md) and [pinned inventory](T00_A_SOURCE_INVENTORY_03.json), source f24661eafc956de0c5adc8b5bfbaaafd779c2c72, extend F01-D.4/SYS-04/06/08/10/J/F/AUD coverage. All new execution NOT_RUN / coverage UNRECONCILED; 781 path inventory entries are not 781 audited modules. Remaining J/F/OR/AUD/SYS/Stage/EV/AUT/ADR/DOC and operator evidence groups explicitly tracked. T00-A remains PARTIAL. No inferred release authority or closure.
