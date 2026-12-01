@@ -232,11 +232,14 @@ class PendingHostRequest:
 def _atomic_write(path: Path, payload: Mapping[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + f".{os.getpid()}.{secrets.token_hex(6)}.tmp")
-    temporary.write_text(
-        json.dumps(dict(payload), ensure_ascii=False, sort_keys=True, indent=2) + "\n",
-        encoding="utf-8",
-    )
     try:
+        # Publish only a complete, flushed record. Atomic replacement alone
+        # does not flush file contents, and an interrupted write must not
+        # truncate the preceding authoritative record.
+        with temporary.open("x", encoding="utf-8") as handle:
+            handle.write(json.dumps(dict(payload), ensure_ascii=False, sort_keys=True, indent=2) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
         _replace_path(temporary, path)
     finally:
         try:
@@ -260,6 +263,39 @@ def _replace_path(source: Path, destination: Path) -> None:
             time.sleep(0.02 * (attempt + 1))
     if last_error is not None:
         raise last_error
+
+
+def _sync_settlement_directories(source: Path, destination: Path) -> None:
+    """Flush the acceptance rename on POSIX; not a Windows power-loss guarantee."""
+    if os.name != "posix":
+        return
+    # The source and target names live in different directories. Also sync
+    # their common parent so a newly created consumed directory is recorded.
+    for directory in dict.fromkeys((destination.parent, source.parent, destination.parent.parent)):
+        fd = os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def _verified_stored_binding(record: Mapping[str, Any], *, turn_id: str) -> dict[str, Any]:
+    """Check the exact phase-1 binding, not merely two copied hash strings.
+
+    Hash the stored mapping itself to preserve its original schema/version and
+    optional legacy fields. Do not normalize or rebuild a historical binding.
+    This checks consistency, not authenticity against a writer who can change
+    both the record and its hash.
+    """
+    binding = record.get("binding")
+    expected = record.get("request_contract_hash")
+    if (not isinstance(binding, dict) or binding.get("turn_id") != turn_id
+            or not isinstance(expected, str)):
+        raise HostRequestStoreError("stored_host_request_binding_invalid")
+    calculated = hashlib.sha256(_canonical_json(binding)).hexdigest()
+    if not hmac.compare_digest(calculated, expected):
+        raise HostRequestStoreError("stored_host_request_binding_hash_mismatch")
+    return binding
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -586,6 +622,7 @@ def claim_pending_host_request(root: Path, *, turn_id: str, request_contract_has
                 raise HostRequestStoreError("host_request_persistence_indeterminate")
             raise HostRequestStoreError("host_request_in_progress")
         record = _read(pending_path)
+        _verified_stored_binding(record, turn_id=turn_id)
         if _is_expired(record):
             raise HostRequestStoreError("host_request_expired")
         expected = str(record.get("request_contract_hash") or "")
@@ -671,8 +708,7 @@ def consume_claimed_host_request(
         record = _read(claimed_path)
         if str(record.get("request_contract_hash") or "") != str(request_contract_hash or "").strip().lower():
             raise HostRequestStoreError("host_request_contract_hash_mismatch")
-        binding_value = record.get("binding")
-        binding = binding_value if isinstance(binding_value, Mapping) else {}
+        binding = _verified_stored_binding(record, turn_id=turn_id)
         daemon_request_id = str(binding.get("daemon_request_id") or "").strip()
         record["state"] = "consumed"
         if final_visible_capture is not None:
@@ -698,6 +734,9 @@ def consume_claimed_host_request(
         _atomic_write(claimed_path, record)
         consumed_path.parent.mkdir(parents=True, exist_ok=True)
         _replace_path(claimed_path, consumed_path)
+        # A failure here is indeterminate, not a rollback. The consumed
+        # record must never be recreated as pending or executed again.
+        _sync_settlement_directories(claimed_path, consumed_path)
         return record
 
 
@@ -710,9 +749,9 @@ def read_committed_host_request(root: Path, *, turn_id: str) -> dict[str, Any]:
     if record.get("state") != "consumed" or record.get("finalization_state") != "commit_accepted":
         raise HostRequestStoreError("committed_host_request_capture_unavailable")
     capture = record.get("final_visible_capture")
-    binding = record.get("binding")
-    if not isinstance(capture, dict) or not isinstance(binding, dict):
+    if not isinstance(capture, dict):
         raise HostRequestStoreError("committed_host_request_capture_invalid")
+    binding = _verified_stored_binding(record, turn_id=turn_id)
     text = str(capture.get("final_visible_text") or "")
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
     expected_prefix = f"{binding.get('timestamp_header') or ''}\n{binding.get('state_emoticon') or ''} {binding.get('author_label') or ''}\n\n"
@@ -739,6 +778,7 @@ def read_committed_host_request(root: Path, *, turn_id: str) -> dict[str, Any]:
         or prepared.get("timestamp_header") != binding.get("timestamp_header")
         or not str(prepared.get("source") or "").strip()
         or not isinstance(prepared.get("client_context"), dict)
+        or prepared["client_context"].get("host_request_contract_hash") != record.get("request_contract_hash")
     ):
         raise HostRequestStoreError("committed_host_request_projection_binding_mismatch")
     return record
