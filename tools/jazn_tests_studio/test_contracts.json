@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.67",
-  "active_definition_count": 4131,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.68",
+  "active_definition_count": 4134,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -54375,6 +54375,68 @@
       "description_source": "source_identity",
       "line": 100
     },
+    "tests/test_operator_status_truth_boundary.py::test_git_discovery_is_distinct_from_repository_probe": {
+      "path": "tests/test_operator_status_truth_boundary.py",
+      "name": "test_git_discovery_is_distinct_from_repository_probe",
+      "purpose": "Git discovery is distinct from repository probe",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.startup_contract"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 17
+    },
+    "tests/test_operator_status_truth_boundary.py::test_pip_status_matches_observed_probe": {
+      "path": "tests/test_operator_status_truth_boundary.py",
+      "name": "test_pip_status_matches_observed_probe",
+      "purpose": "Pip status matches observed probe",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.startup_contract"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 32
+    },
+    "tests/test_operator_status_truth_boundary.py::test_optional_history_does_not_make_package_integrity_optional": {
+      "path": "tests/test_operator_status_truth_boundary.py",
+      "name": "test_optional_history_does_not_make_package_integrity_optional",
+      "purpose": "Optional history does not make package integrity optional",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "package"
+      ],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.startup_contract"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 40
+    },
     "tests/test_optional_memory_attach_convergence.py::test_system_only_runtime_uses_core_state_without_materializing_private_memory": {
       "path": "tests/test_optional_memory_attach_convergence.py",
       "name": "test_system_only_runtime_uses_core_state_without_materializing_private_memory",
@@ -84851,7 +84913,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 53
+      "line": 55
     },
     "tests/test_tpa_cleanup_observation.py::test_cleanup_consumes_status_after_large_log_backlog": {
       "path": "tests/test_tpa_cleanup_observation.py",
@@ -84870,7 +84932,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 61
+      "line": 63
     },
     "tests/test_tpa_cleanup_observation.py::test_cleanup_ignores_foreign_event_and_conflicting_status": {
       "path": "tests/test_tpa_cleanup_observation.py",
@@ -84887,7 +84949,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 91
+      "line": 93
     },
     "tests/test_tpa_cleanup_observation.py::test_helper_error_does_not_retain_traceback_or_private_values": {
       "path": "tests/test_tpa_cleanup_observation.py",
@@ -84904,24 +84966,24 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 101
+      "line": 107
     },
     "tests/test_tpa_cleanup_observation.py::test_terminal_live_report_clears_operator_wait_without_promoting_full_gate": {
       "path": "tests/test_tpa_cleanup_observation.py",
       "name": "test_terminal_live_report_clears_operator_wait_without_promoting_full_gate",
       "purpose": "Terminal live report clears operator wait without promoting full gate",
-      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [],
       "markers": [],
-      "assertion_count": 3,
+      "assertion_count": 6,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.version"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 109
+      "line": 115
     },
     "tests/test_tpa_event_queue_fairness.py::test_continuous_producers_do_not_starve_each_other_or_consumer": {
       "path": "tests/test_tpa_event_queue_fairness.py",
