@@ -110,3 +110,7 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## T00-A checkpoint 03 — mutation boundaries and unresolved obligations
 
 [MU-01–22](T00_A_MUTATION_BOUNDARIES_CHECKPOINT_03.md) and [pinned inventory](T00_A_SOURCE_INVENTORY_03.json), source f24661eafc956de0c5adc8b5bfbaaafd779c2c72, extend F01-D.4/SYS-04/06/08/10/J/F/AUD coverage. All new execution NOT_RUN / coverage UNRECONCILED; 781 path inventory entries are not 781 audited modules. Remaining J/F/OR/AUD/SYS/Stage/EV/AUT/ADR/DOC and operator evidence groups explicitly tracked. T00-A remains PARTIAL. No inferred release authority or closure.
+
+## T00-A checkpoint 04 — actual selected caller/lock and historical evidence mapping
+
+[R04-01–13 / LK04-01–09 and test candidates](T00_A_CALLER_LOCK_EVIDENCE_CHECKPOINT_04.md), [structured source/evidence references](T00_A_RECONCILIATION_04.json), source d41d9d43ab85a62cf9e05d58921049af3a42d23f. These extend, not replace, IC/M/MU and inherited J/F/OR/AUD/SYS obligations; all new execution NOT_RUN, coverage UNRECONCILED except specifically stated source observations. Original PC evidence and three indexed .65 operator sources recorded with distinct historical scope; no private logs published. Full source/lock/call graph and individual historical requirements remain incomplete. T00-A PARTIAL; T00-B–E NOT_RUN; release blocked.
