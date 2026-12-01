@@ -22,3 +22,6 @@ Hierarchia: present → constructible → callable → reachable_from_turn → e
  
 ## Artefakty do wytworzenia
 Graph nodes/edges JSON z wersją schematu, inventory CSV, owner map, unresolved dynamic edges, trace IDs (synthetic), lock/mutation map, test evidence, benchmark. Nie tworzyć osobnego autorytetu runtime. Każdy artifact związany z SHA i środowiskiem. AUD-015 zakończony dopiero gdy canonical entries i faktyczne trace potwierdzają graph, a pozostałe niepewności są jawne. AUD-013/016 wymagają benchmarków z ACCEPTANCE_MATRIX, nie intuicji.
+
+## Rewizja 2 — rozliczenie osiągalności i decyzji
+Każdy node i edge grafu ma stabilny ID, source SHA, symbol, kind, owner, capability, evidence level; runtime trace wiąże case i lineage. Węzły nieosiągalne są kandydatami do przeglądu, nie automatycznego usunięcia. T00-A rejestr wymagań rozlicza źródła, CP6 graf integracyjny, A1 pogłębioną ewaluację dynamiczną, A2 zmiany dopiero po równoważności. Wykorzystać [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) i [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md); nie wprowadzać równoległego rejestru wykonawczego. AUD-006 triage przed zmianami P0; wybór indeksu ADR-002 po CP5-B0. Moduły autonomii wymagają mapy scheduler/goal→authority→effect→settlement, także gdy model niedostępny.

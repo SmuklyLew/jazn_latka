@@ -20,3 +20,11 @@ Wersja docelowa 127.30.20 nie jest deklaracją aktywnego runtime. Niniejsza zmia
 - Nie rewiduj archiwalnych dokumentów. Sprzeczne lub nieaktualne informacje rozstrzygaj w nowych wpisach z SHA, datą, dowodem i uzasadnieniem; brak dowodu pozostaje UNKNOWN/NOT_RUN/BLOCKED.
 
 Dokumenty są dla programisty/operatora, nie promptem tożsamości. Wykonanie wymaga kodu, autorytatywnego runtime i dowodów. Nie modyfikuj master, produkcji ani prywatnych danych bez odrębnego zlecenia.
+
+## Rewizja 2 — dokumenty uzupełniające (2026-12-01)
+- [Zakres i wymagania systemowe](RELEASE_SCOPE.md): M/O/E/D/U, pełne wydanie != stabilizacja.
+- [Zależności gate](GATE_DEPENDENCIES.md): T00-A–E, CP5-B0, Stage14 w CP7, A7 końcowy odbiór.
+- [Traceability](REQUIREMENTS_TRACEABILITY.md): SYS/AUD/J/F/OR, mapowanie do testów i obowiązek rozliczenia atomowych wpisów.
+- [Decyzje architektoniczne](ARCHITECTURE_DECISIONS.md): kontrakty i warunkowe decyzje, nie pozorne wdrożenie.
+- [Ewaluacja](CAPABILITY_EVALUATION.md), [autonomia](AUTONOMY_CONTRACT.md), [migracja](COMPATIBILITY_AND_MIGRATION.md).
+T00 pozostaje PARTIAL; kolejnym zadaniem jest rozliczenie źródłowych wpisów i akceptacja progów oraz zakresu głosu, a nie patch SYSTEM. W razie sprzeczności stosować nadrzędne wymagania operatora i szczegółowy DAG, odnotować konflikt przed pracą. Historyczne kopie i audyt pozostają niezmienione.

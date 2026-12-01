@@ -40,3 +40,6 @@ W ostatnich checkpointach .63 obserwacja niezależnych źródeł i AEAD remote p
 
 ## Rozliczenie przy przejęciu
 Dla każdego odziedziczonego ID i wpisu PARTIAL odczytać pełną sekcję, związać z aktualnym symbolem/wywołującym, źródłowym SHA i obowiązującym testem. Wpisać osobne ID podrzędne dla dodatkowych obowiązków, których nie da się zamknąć jednym testem. Ustalenie statusu na nowym HEAD jest zadaniem T00; brak dowodu pozostaje OPEN/UNRECONCILED. Nie zastępować całego starego rejestru tym indeksem. Priorytety i uzgodnienia operatora mają pierwszeństwo przed roboczymi rekomendacjami.
+
+## Rewizja 2 — rozliczenie
+Weryfikacja exact Git blob wszystkich dziesięciu kopii nie jest dowodem spełnienia ich wymagań. Rejestr [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) jest początkowym indeksem, nie pełnym rozliczeniem wielusetstronicowej historii. T00-A wymaga rozwinięcia F01-D.4 i każdego nierozliczonego wpisu do atomowego ID, właściciela i dowodu. T00-B triage AUD-006 nie uchyla kolejności §9; implementacyjnie CP5-B0 przed CP5-A z wąskim wyjątkiem containment z [GATE_DEPENDENCIES.md](GATE_DEPENDENCIES.md). Stage14 przypisany CP7, nie CP6. Nie edytować inherited i audits.

@@ -14,4 +14,7 @@
 | Realny OR i odbiory A–F | NOT_RUN |
 | Release / deployment / merge | NOT_AUTHORIZED |
 
-Przed finalnym raportem uzupełnić rzeczywiste source SHA i final metadata SHA, wszystkie zmienione pliki, listę problemów z testami, wyniki CI z dowodami i skip reasons, pełną macierz OR, stan prywatnej MEMORY wyłącznie dozwolonymi dowodami, integralność artefaktów, rollback, ograniczenia i akceptację operatora. Nie wstawiać przykładowych hashy ani statusów jako rzeczywistych. Raport nie może zamykać niewykonanych kontroli. 
+Przed finalnym raportem uzupełnić rzeczywiste source SHA i final metadata SHA, wszystkie zmienione pliki, listę problemów z testami, wyniki CI z dowodami i skip reasons, pełną macierz OR, stan prywatnej MEMORY wyłącznie dozwolonymi dowodami, integralność artefaktów, rollback, ograniczenia i akceptację operatora. Nie wstawiać przykładowych hashy ani statusów jako rzeczywistych. Raport nie może zamykać niewykonanych kontroli.
+
+## Rewizja 2
+CP7 zamyka stabilizację, A7 finalny zakres v127.30.20. T00-A–E nadal niezamknięte, CP5-B0/CP5-A/B/C niezaliczone na nowej linii, SYS-14 U, progi jakości wymagają zatwierdzenia. Wymagana traceability wszystkich historycznych atomowych wpisów, EV-01–13 i AUT-01–09, compatibility/rollback, ponowny OR i A–F na finalnym kandydacie. Dokumentacja ani 4/4 wcześniejszych docs workflows nie stanowią odbioru. RELEASE_BLOCKED.

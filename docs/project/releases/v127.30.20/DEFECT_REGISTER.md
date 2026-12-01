@@ -58,3 +58,15 @@ F01–F08 zachowują definicje, priorytety, fakty i częściowe poprawki z [STAG
 Nie mylić F01 z OR-F01 ani F01-D.4 z nowym CP5. Te wpisy pochodzą z wcześniejszej diagnostyki rozmowy; oryginalne raporty operatora nie zostały niezależnie zweryfikowane w tej zmianie. Dołączyć redacted evidence do kanonicznego repo tylko po potwierdzeniu zakresu i pochodzenia.
 
 Format zamknięcia: ID, wersja/SHA, reprodukcja przed, kod po, test case/komenda, artifact hash, platforma, result, reviewer, ograniczenia i następny gate. Nie zamykać na podstawie samego statycznego patcha.
+
+## DOC-001–007 — rewizja dokumentacyjna, bez zamykania AUD
+| ID | Odpowiedź dokumentacyjna | Stan odbioru |
+|---|---|---|
+| DOC-001 | GATE_DEPENDENCIES: read-only triage AUD-006 + CP5-B0 P0 order | SPECIFIED / review pending |
+| DOC-002 | CP6 Stage06–13, CP7 Stage14, A7 finalny odbiór | SPECIFIED / review pending |
+| DOC-003 | REQUIREMENTS_TRACEABILITY: SYS/AUD/J/F/OR mapping, pełna atomowa reconciliacja w T00-A | PARTIAL |
+| DOC-004 | CAPABILITY_EVALUATION: EV-01–13, invariants, baseline/thresholds | SPECIFIED / threshold approval pending |
+| DOC-005 | AUTONOMY_CONTRACT: AUT-01–09 | SPECIFIED / implementation NOT_RUN |
+| DOC-006 | RELEASE_SCOPE: M/O/E/D/U, SYS-14 wymaga decyzji | PARTIAL |
+| DOC-007 | ARCHITECTURE_DECISIONS: conditional generation choice, migration/recovery | SPECIFIED / ADR decisions pending |
+Nie przenosić stanu SPECIFIED na PASS testów, AUD lub pełnego T00. Zmiana dokumentacji nie zamyka usterki wykonawczej.

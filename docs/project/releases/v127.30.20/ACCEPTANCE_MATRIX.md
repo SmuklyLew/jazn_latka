@@ -4,17 +4,18 @@ Wszystkie poniższe bramki na nowej linii początkowo NOT_RUN, z wyjątkiem hist
 
 | Gate | Dowody wymagane / warunek PASS |
 |---|---|
-| T00 | 10/10 identycznych blobów dziedziczonych, pełny audyt dostępny, wszystkie historyczne ID rozliczone w rejestrze, aktualny ref, brak utraty historii |
+| T00 | T00-A–E wg GATE_DEPENDENCIES: 10/10 exact blobs, pełna traceability obowiązków, triage P0, zakres U rozstrzygnięty, zamrożony protokół i review operatora |
+| CP5-B0 | Wszystkie pięć kroków odziedziczonego P0, niezależna authority, rzeczywiste process faults i recovery; nie tylko test registry |
 | CP5-A | AUD-004/005/006 repro i regression; 0 unauthorized effect i 0 false ready w zamrożonej negatywnej macierzy; real child exit, PID reuse/unknown, auth i scope z rzeczywistego entrypointu |
 | CP5-B | AUD-001/002/003/014: zero stale/mixed generation i zero niepoprawnego PASS, pełne integrity-check, foreign_key_check, FTS real SQL; proces przed/po commit i publish; F01-D.4 authority, all mutators, independent anchor, primary/source/domain reconciliation i live fence |
 | CP5-C | AUD-007–012, 0 duplicate submission/effect, immutable terminal, poprawny poll tego samego requestu, recovery bez replay, full payload integrity i ścisłe lineage, malformed/foreign evidence odmowa |
 | ST05-CLOSE | F01–08 i F01-D.4 wszystkie obowiązki, historyczny PC OR01–06 powtórzony na aktualnym kandydacie; rzeczywisty model i fault, restart, phase-2/ownership, cleanup; nie przejść do Stage06 przy blokadzie |
-| CP6 | AUD-013/015/016: graf owner/calls, dynamiczne UNKNOWN, benchmarki i integracja; wszystkie odziedziczone etapy 06–14 rozliczone w ich kolejności |
-| CP7 | pełne CI finalnego źródła, manifest/provenance, OR-01–07 i odbiór A–F wg poniżej |
+| CP6 | AUD-013/015/016: graf owner/calls, dynamiczne UNKNOWN, benchmarki i integracja; odziedziczone etapy 06–13 rozliczone w ich kolejności |
+| CP7 | Stage14: pełne CI kandydata stabilizacji, manifest/provenance, OR-01–07 i odbiór A–F wg poniżej; bez deklaracji końcowego wydania |
 | A1–A2 | kompletna inwentaryzacja kanonicznych entrypoints, właściciele i dowody reachability; zero nieautoryzowanego usunięcia legacy |
-| A3–A5 | zamrożone zbiory i baseline, metryki MEMORY/NLP/reasoning, ablation i persistence/live dowody, privacy i provenance; progi ustalone przed tuningiem |
+| A3–A5 | EV-01–09 wg CAPABILITY_EVALUATION, AUT-01–09; zamrożone zbiory i baseline, progi przed tuningiem, ablation i persistence/live, privacy i provenance |
 | A6 | wszystkie 12 Studios: 100% obowiązkowych operacji mapped i sprawdzonych, real Windows GUI, brak usunięcia legacy przed parity |
-| A7 | E2E, negative, soak, rollback, pełne gates, końcowy odbiór operatora |
+| A7 | ponowny E2E, negative, soak, rollback, pełne gates M i rozstrzygnięte U, finalny SHA, ponowne OR i A–F po modernizacji; osobna zgoda na dystrybucję |
 
 ## Macierz integracyjna
 - Windows/Ubuntu, macOS host-spawn, Docker/Compose; Python 3.12/3.13/3.14 zgodnie z aktualną macierzą repo; Node 24, Pyright, stable contracts, dependency, package integrity, performance, memory cloud opcjonalna crypto/remote capability. Zweryfikuj faktyczne workflow i required checks; path-filtered brak uruchomienia nie jest nowym PASS. 
@@ -38,3 +39,6 @@ Wszystkie poniższe bramki na nowej linii początkowo NOT_RUN, z wyjątkiem hist
 A daemon/rdzeń, B rzeczywisty lokalny LLM, C rzeczywisty zewnętrzny ChatGPT/MCP/Cloudflare bez ZIP/executora, D autobiograficzna MEMORY, E dystrybucja/recovery, F narzędzia operatorskie. Nie zastępują się wzajemnie. 
 ## Evidence i release
 Każdy wiersz ma case ID, exact SHA i środowisko, execution_status i full_gate_status, artifact path/hash/provenance, started/finished UTC, expected/observed, negative assertion, owner review, limitation. Niezależne odbiory operatora oraz audit readiness, nie tylko 11/11. Dołączyć wymagane JUnit i redacted JSON/TXT; nie kopiować prywatnych surowych logów. acceptance_persistent_runtime i acceptance_monitor wymagają osobnego dowodu. Wszystkie obowiązkowe bramki PASS, żaden P0 open, source/metadata zgodne i rollback potwierdzony; w przeciwnym razie RELEASE_BLOCKED.
+
+## Reguła rewizji 2
+Nie mylić liczby workflow z liczbą zaliczonych wymagań. Każdy wymagany test ma TC/EV/AUT/ID, dokładny oracle, środowisko i source/final SHA. Wymagana macierz bezpieczeństwa (zero unauthorized/duplicate i jawne unknown) dotyczy zamrożonego zbioru; nie jest statystyczną gwarancją braku ryzyka. Rozbieżność loadera hosta pozostaje otwarta do odrębnie autoryzowanej zmiany i live testu. Progi i zakres w [CAPABILITY_EVALUATION.md](CAPABILITY_EVALUATION.md), [RELEASE_SCOPE.md](RELEASE_SCOPE.md), [GATE_DEPENDENCIES.md](GATE_DEPENDENCIES.md).

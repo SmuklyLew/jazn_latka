@@ -1,0 +1,100 @@
+# Rejestr identyfikowalności wymagań (DOC-003)
+
+Stan: initial trace map, UNRECONCILED dla pełnego zakresu. Nie jest pełną macierzą zweryfikowanych testów. Źródłowy commit rewizji 353e45d3811f6aa0f8302f314505afb5a65c2f47. Każdy wiersz wskazuje źródło wymagania, przypisany obszar właścicielski do potwierdzenia, gate i dowód docelowy; istniejący test to kandydat dowodu, nie automatyczny PASS. Zasada NASA SWE-052: śledzenie w obie strony. Nie tworzyć drugiego rejestru runtime.
+
+## SYS — powiązanie zakresu z realizacją
+| ID | Źródło nadrzędne | Właściciel / kod do potwierdzenia | Test/odbiór docelowy |
+|---|---|---|---|
+| SYS-01 | plan §1/05 | main.py, cli.py, runtime_daemon/supervisor | ST05-CLOSE/OR04, brak LLM/transportu, restart |
+| SYS-02 | plan §1/09/10, J-008/012 | MCP gateway, host contract, readiness | AUD-004/006, live ChatGPT, no bootstrap |
+| SYS-03 | plan §03/04/11 | pending store, finalization service, task_resume | AUD-007–010/012, OR06–07 |
+| SYS-04 | plan §08/09, F01-D.4 | MEMORY registry, restore, tier, retriever | CP5-B0/B, fault matrix, Test04 |
+| SYS-05 | private context contracts | tool gate/execution, path policy, TPA | AUD-006, cross-owner, OR03 |
+| SYS-06 | audyt §4 | embedding_provider, vector_index, hybrid_retriever, canonical recall | A3, LongMemEval/PL-MTEB, private Test04 |
+| SYS-07 | J-005, audyt §5/7 | NLP adapters, reasoning, truth gate | A4, controlled Polish corpus |
+| SYS-08 | audyt §5 | cognitive coordinator, learning, affect/rest | A5, ablation/persistence/live |
+| SYS-09 | plan §9, autonomiczne acceptance | canonical daemon scheduler/goal execution (symbol UNRESOLVED) | AUTONOMY_CONTRACT, A5/A7 |
+| SYS-10 | J-003/004/007 | conversation state/checkpoint, runtime identity | Stage04, OR07, A5 |
+| SYS-11 | plan §11, migration | Studio services, RunStore/TPA | A6, OR03, 12/12 parity |
+| SYS-12 | plan §01/12–14, AUD-013/015/016 | architecture map, CI, packaging | CP6/7, A1/2/7 |
+| SYS-13 | AUD-012, voice boundary | voice_e2e_verification | CP5-C, host/native separation |
+| SYS-14 | audyt §6 | native voice adapters | scope decision U; actual audio end-to-end if M |
+| SYS-15 | plan §9, cloud contract | memory-cloud/transport capabilities | conditional positive/negative, unavailable truthful |
+| SYS-16 | uzgodniony dalszy research | nieprzypisany do produkcji | separate experiment, no automatic integration |
+
+## AUD — mapowanie usterek na testy
+Pełne kryteria zamknięcia w DEFECT_REGISTER.md; kod poniżej względny do latka_jazn/. Wszystkie planowane testy mają NOT_RUN. Nie zakładać, że istniejący test pokrywa cały AUD.
+| ID | Kod / właściciel | Gate | Case ID / wymagana nowa lub rozszerzona regresja |
+|---|---|---|---|
+| AUD-001 | memory/vector_index.py | CP5-B | TC-AUD-001: cardinality/dimension/finite/rollback |
+| AUD-002 | memory/hybrid_retriever.py | CP5-B | TC-AUD-002: same generation/text hash, crash/read race |
+| AUD-003 | memory/hybrid_retriever.py | CP5-B | TC-AUD-003: actual FTS SQL external-content rebuild |
+| AUD-004 | runtime/capability_matrix.py | CP5-A | TC-AUD-004: explicit readiness/auth/unknown matrix |
+| AUD-005 | core/process_identity.py | CP5-A | TC-AUD-005: access denied, PID reuse, unknown, child exit |
+| AUD-006 | core/tool_access_gate.py; core/tool_execution_controller.py | CP5-A | TC-AUD-006: entrypoint reachability, registered effect, argument binding |
+| AUD-007 | mcp/task_resume.py | CP5-C | TC-AUD-007: same terminal status different payload and race |
+| AUD-008 | mcp/task_resume.py | CP5-C | TC-AUD-008: temporary poll failure/reconcile same request |
+| AUD-009 | core/finalization_projection_recovery.py | CP5-C | TC-AUD-009: canonical payload recompute/tamper/legacy |
+| AUD-010 | core/epistemic_decision_ledger.py | CP5-C | TC-AUD-010: direct append length/Unicode/collision |
+| AUD-011 | core/operational_learning_memory.py | CP5-C | TC-AUD-011: strict verified bool/confidence/provenance |
+| AUD-012 | core/voice_e2e_verification.py | CP5-C | TC-AUD-012: all repeated IDs consistent and missing/foreign fail |
+| AUD-013 | memory/vector_index.py | CP6 | TC-AUD-013: scaling 1k/10k/100k, recall/RSS |
+| AUD-014 | memory/hybrid_retriever.py | CP5-B | TC-AUD-014: LIKE/FTS explicit modes and failure |
+| AUD-015 | core/module_responsibility_map.py | CP6 | TC-AUD-015: tracked graph + actual dynamic trace |
+| AUD-016 | core/finalization_projection_recovery.py | CP6 | TC-AUD-016: long history, stale rebuildable index |
+
+## Dziedziczone rodziny — nie zamykać przez agregację
+| ID | Źródło i gate | Dowód wymagany |
+|---|---|---|
+| J-001 | Stage02 | hotspot <=150 i semantics |
+| J-002 | Stage03 | local/deterministic/host finalize |
+| J-003 | Stage04 | loaded_from semantics |
+| J-004 | Stage04 | session_reused semantics |
+| J-005 | Stage06 | Polish subject/author grounding |
+| J-006 | Stage07 | selected venv process/imports A/B/C |
+| J-007 | Stage04 | daemon restart continuity |
+| J-008 | Stage09 | live remote, real auth |
+| J-009 | Stage08 | private recall with consent, provenance |
+| J-010 | Stage11 | public E2E actual evidence |
+| J-011 | Stage08 | SQLite build/journal matrix |
+| J-012 | Stage09/10 | actual remote-only loader parity |
+| F01 | ST05-CLOSE | admission and idempotent settlement, F01-D.4 |
+| F02 | ST05-CLOSE | actual model fault classification |
+| F03 | ST05-CLOSE | CLI projection of accepted final |
+| F04 | ST05-CLOSE | grounding/truncation |
+| F05 | ST05-CLOSE | response_write_error evidence |
+| F06 | ST05-CLOSE | WAL-reset and real integrity |
+| F07 | ST05-CLOSE | preflight/interpreter |
+| F08 | ST05-CLOSE | no false endpoint repair after stop |
+| F01-D.4/CP1–CP9 | CP5-B0/B, ST05-CLOSE | every source subfinding, authority/mutator/sink/lock/domain and recovery evidence; expand individually, not a single PASS |
+| OR-F01 | OR03/05 | journal mitigation on target |
+| OR-F02 | OR03 | git/pip capability status |
+| OR-F03 | OR02 | manifest contract |
+| OR-F04 | OR03 | env isolation |
+| OR-F05 | OR03 | real table/layout/DPI |
+| OR-F06 | OR03 | Windows long path TPA |
+| OR-F07 | OR03 | Git reason evidence |
+| OR-F08 | OR03 | Qt actual font/render |
+| OR-F09 | OR03 | operator path separation |
+| OR-F10 | OR03 | redacted helper reasons |
+| OR-F11 | OR03 | owner cleanup/no foreign stop |
+| OR-B01 | OR06 | optional MCP/HTTP actual capability |
+| Stage00–14 | original IMPLEMENTATION_PLAN §3, GATE_DEPENDENCIES | individual requirements and test evidence by stage |
+| PC OR01–06 | STAGE05_PC_ACCEPTANCE | repeat on candidate, not newer OR |
+| OR-01–07 | ACCEPTANCE_MATRIX | all seven live operator gates |
+| A–F | original Stage14 | independent acceptance at CP7 and A7 |
+
+## Existing regression evidence — exact paths confirmed at revision base
+These are source fixtures, not a new execution. Historical CI is separately recorded in IMPLEMENTATION_PROGRESS; do not infer each case ran from workflow success. Use JUnit/log case IDs to promote only specific evidence.
+| File under tests/ | Confirmed case symbol | Related obligation |
+|---|---|---|
+| test_stage05_f01_memory_generation_registry.py | test_missing_registry_is_not_created_by_read_or_reserve; test_committed_reservation_survives_abrupt_process_exit; test_memory_replacement_does_not_replace_registry | SYS-04, CP5-B0 |
+| test_cp5_durable_recovery.py | test_artifact_fsync_failure_preserves_previous_bytes; test_dead_owner_cannot_overwrite_newer_committed_revision; test_explicit_recovery_refuses_unverified_revision_binding | SYS-04/05, OR03, AUD-005 partial |
+| test_cp5_finalization_and_memory_recovery.py | test_missing_event_bytes_cannot_be_certified_by_receipt; test_epistemic_recovery_refuses_trace_conflict_for_existing_turn; test_memory_transaction_recovers_after_real_child_exit | SYS-03/04, AUD-009/010 partial |
+| test_cp5_host_settlement_durability.py | test_claim_refuses_changed_binding_with_original_hash; test_failure_after_acceptance_rename_does_not_replay_turn | SYS-03 |
+| test_cp5_historical_host_settlement.py | test_historical_binding_readable_without_rehashing_or_replay; test_missing_or_foreign_projection_hash_cannot_be_repaired_by_replay | SYS-03, AUD-009 partial |
+| test_process_identity.py | test_process_fingerprint_rejects_forged_creation_identity | AUD-005 partial |
+| test_operational_learning_memory.py | test_verified_operational_lesson_is_retrieved_without_self_modifying_code | SYS-08; strict bool still TC-AUD-011 |
+
+## Wymagany zapis szczegółowy przed zamknięciem T00
+Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/source path+section+SHA, scope class, owner symbol/caller, test IDs i pole reverse link test→requirement, fixture/environment, exact expected, actual execution_status/full_gate_status, source/final SHA, artifact/hash, reviewer, limitation, next gate. Wymóg bez testu pozostaje UNRECONCILED; test bez wymogu klasyfikować jako pomocniczy lub powiązać. Rozwinąć wiersze grupowe do poszczególnych obowiązków w F01-D.4 i historycznym progress; nie wpisywać wymyślonych symboli. T00-E nie przechodzi, dopóki ten rejestr pozostaje niekompletny. Używać kanonicznego EVIDENCE_MANIFEST i RunStore, nie ręcznych PASS. 

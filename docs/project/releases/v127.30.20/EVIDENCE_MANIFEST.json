@@ -120,5 +120,42 @@
     "This is a documentation source index, not PACKAGE_INTEGRITY_MANIFEST or SOURCE_PROVENANCE",
     "Historical statuses cannot certify the new commit",
     "Full line-by-line reconciliation of inherited progress and mutator records remains T00"
-  ]
+  ],
+  "documentation_revision_2": {
+    "base_documentation_sha": "353e45d3811f6aa0f8302f314505afb5a65c2f47",
+    "scope": "documentation_only",
+    "inherited_exact_blob_count": 10,
+    "prior_documentation_ci": {
+      "source_sha": "2ba87bccbacb9189425e5b4a195f7ed287715b1f",
+      "success": 4,
+      "total_triggered": 4,
+      "run_ids": [
+        46714275072,
+        46714275008,
+        46714275096,
+        46714275122
+      ],
+      "operational_acceptance_skipped": [
+        "acceptance_persistent_runtime",
+        "acceptance_monitor"
+      ]
+    },
+    "new_system_test_execution": "NOT_RUN",
+    "t00": "PARTIAL",
+    "release": "RELEASE_BLOCKED",
+    "limits": [
+      "No local worktree or local test execution",
+      "Full per-entry inherited requirement reconciliation remains open",
+      "Thresholds and native audio scope require decision before T00-E"
+    ],
+    "review_documents": [
+      "RELEASE_SCOPE.md",
+      "GATE_DEPENDENCIES.md",
+      "REQUIREMENTS_TRACEABILITY.md",
+      "ARCHITECTURE_DECISIONS.md",
+      "AUTONOMY_CONTRACT.md",
+      "CAPABILITY_EVALUATION.md",
+      "COMPATIBILITY_AND_MIGRATION.md"
+    ]
+  }
 }
