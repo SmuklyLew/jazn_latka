@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.74-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.74-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.74-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-01T17:04:34+00:00",
-  "updated_at_utc": "2026-12-01T17:04:34+00:00",
+  "generated_at_utc": "2026-12-01T18:23:56+00:00",
+  "updated_at_utc": "2026-12-01T18:23:56+00:00",
   "start_file": "run.py",
-  "file_count": 4195,
-  "static_file_count": 4195,
+  "file_count": 4219,
+  "static_file_count": 4219,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -526,8 +526,8 @@
     },
     {
       "path": "SOURCE_PROVENANCE.json",
-      "size_bytes": 3008,
-      "sha256": "553bf81c56198288211f09bdd9207821b36a326f7b89bce8fc1937877ffee48d",
+      "size_bytes": 3013,
+      "sha256": "8a7244753c8e7c153d65012d5d4f8f193a3846a262a9fcf9f7ce9698f242a060",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2839,6 +2839,222 @@
     },
     {
       "path": "docs/project/releases/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
+      "size_bytes": 34941,
+      "sha256": "bfe83ea84056a3b629ba316cf1182c6405595534c634c43c31e619f30f796243",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/ACCEPTANCE_MATRIX.md",
+      "size_bytes": 5665,
+      "sha256": "90d217d5027b91bec33167bdae86c2cdeaf6e82eae6291fa086817c5b4cca52c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/ARCHITECTURE_AUDIT.md",
+      "size_bytes": 3577,
+      "sha256": "64dc7b5654f4529ab98c072e68174e709964102815561d4f5ad8f7352ab64e39",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+      "size_bytes": 7706,
+      "sha256": "fe926c0fbd048259fe64861fda8621bff073a890471ae8d5453fe5cc198fad12",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+      "size_bytes": 5715,
+      "sha256": "17d49b3d70f47f645105ace91a42e19591f767ce351d77022731be39932344c6",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/FINAL_REPORT.md",
+      "size_bytes": 1075,
+      "sha256": "a20070cc434ecf0b698a05facade67f288bec97472361cae6474b00494b28681",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PLAN.md",
+      "size_bytes": 7953,
+      "sha256": "79fd0be79f8bb3d12da6e385b8375ec5b008f6133f0f183b8f15984ee6a89eb9",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+      "size_bytes": 3221,
+      "sha256": "2d95e3f1308edb0d9365d6009fa15f160267556207817a4a92b8d0d26a2e4700",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/INHERITED_REQUIREMENTS.md",
+      "size_bytes": 5201,
+      "sha256": "ff194c602ec51a6b9c1a67c651ac0c78261fbd0163894c8fb843bde79a05314b",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/MEMORY_AND_COGNITION.md",
+      "size_bytes": 4997,
+      "sha256": "5bb4a4de7b95477d7dfdd858949fbe6541b9470e62716488dc39ae3b2727d725",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/README.md",
+      "size_bytes": 3059,
+      "sha256": "524d570a9eafe76c70846712c2bef1f53ed69af1bdfaeac77b1a7d3c2f996715",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+      "size_bytes": 5799,
+      "sha256": "aed83bbb8eacf43a86399f097cd490667cfebdfe15fce9cde0e9600f8f72d929",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/SECURITY_AND_AUTHORITY.md",
+      "size_bytes": 5089,
+      "sha256": "af742359ff39f896d66664451000d114a8901814d3aa45a3c074c09c2ed13fb1",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/STUDIO_PARITY.md",
+      "size_bytes": 2462,
+      "sha256": "4cfc962467b8bd412887e2f091cb7cf9b85f59df8575579063dc96089b4b0093",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md",
+      "size_bytes": 27819,
+      "sha256": "2e286b8a177859c90dc221f3cf99f596aa6f5448f3df6ffa60bdf24a74da728e",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md",
+      "size_bytes": 4729,
+      "sha256": "f0141f0f5be5a513eaabd273107653fe6f3bd9616f43b368fd51561ac2a7bb5b",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+      "size_bytes": 100511,
+      "sha256": "6b0c8bbe6732aa5fa366190875e1132594d0256cdd937575102e72b972654f25",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PLAN.md",
+      "size_bytes": 24085,
+      "sha256": "7e4fdf441d76c009f9da9eb9492c59ba45c0c9a7a021ad182cbe91786d819986",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md",
+      "size_bytes": 311998,
+      "sha256": "9bfd3ef880ac245f9a035dfd9bb26ff70406449db0ab7a51f3a1c93960582942",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md",
+      "size_bytes": 3089,
+      "sha256": "731b533a769138ce497a31830fcb2583f889b4750d855479430f4fd38683f975",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md",
+      "size_bytes": 36801,
+      "sha256": "a23882095cf80b1e4aadcb64f203c1e51af59d417fda01b0e3ff508b33910cdf",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_ACCEPTANCE.md",
+      "size_bytes": 8465,
+      "sha256": "2e1f4e53a1c57206f4f93d501cdd71887e73d7941696a23c4189d1dc564cd690",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json",
+      "size_bytes": 4415,
+      "sha256": "53857b1871ab57daec035feff5eecdac09a7ca0a0c6d8186fc7fb9838ea8066f",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json",
+      "size_bytes": 7498,
+      "sha256": "ad8a103ae02a74eefd382a2ced04dbe63651471452bc702a2e56537102ef485b",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
       "size_bytes": 34941,
       "sha256": "bfe83ea84056a3b629ba316cf1182c6405595534c634c43c31e619f30f796243",
       "mutable_runtime": false,
