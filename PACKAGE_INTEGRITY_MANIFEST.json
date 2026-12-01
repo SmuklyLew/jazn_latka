@@ -1,13 +1,13 @@
 {
   "schema_version": "package_integrity_manifest/v2",
-  "version": "16.3.25.5.116.0.34.94.6.127.30.10.66-jss-v104-v80-convergence",
-  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.66-jss-v104-v80-convergence",
-  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.66-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-01T09:46:47+00:00",
-  "updated_at_utc": "2026-12-01T09:46:47+00:00",
+  "version": "16.3.25.5.116.0.34.94.6.127.30.10.67-jss-v104-v80-convergence",
+  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.67-jss-v104-v80-convergence",
+  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.67-jss-v104-v80-convergence",
+  "generated_at_utc": "2026-12-01T10:18:11+00:00",
+  "updated_at_utc": "2026-12-01T10:18:11+00:00",
   "start_file": "run.py",
-  "file_count": 4180,
-  "static_file_count": 4180,
+  "file_count": 4181,
+  "static_file_count": 4181,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -527,7 +527,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3008,
-      "sha256": "8fe03ba90b76bb1bd5f39c0b7727fcc165c2da1f20706fa8636752884a235e10",
+      "sha256": "527e93a4be5028d80caf426e1e9ef1c058d9ea8de888fef872675a546c729cb6",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -563,7 +563,7 @@
     {
       "path": "deploy/chatgpt_mcp/deployment.contract.json",
       "size_bytes": 1954,
-      "sha256": "facf82ab809ac6b2880e982ab448ffc790d2bb5ce9afae879392048b656dc764",
+      "sha256": "2ca91dcbc2dbbfe1b49870b9cd2da84373eb565bffded164dbbd8a7be8dc2128",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -10544,7 +10544,7 @@
     {
       "path": "latka_jazn/resources/startup_contract.json",
       "size_bytes": 8705,
-      "sha256": "c78e594faa413ff49efb5c75ca2a0eb534428371b17dfc77a533bdaed73f7dd3",
+      "sha256": "1ef2a463955a3d75eed65aa3ea6d55631252937e5433075ee703a655b5f9b7af",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -12172,8 +12172,8 @@
     },
     {
       "path": "latka_jazn/version.py",
-      "size_bytes": 39108,
-      "sha256": "9351c4eb4c3f01d8437aa863868c81ce8fc37f2b1f7bc59971b16ea457f4fd76",
+      "size_bytes": 39190,
+      "sha256": "b05394d078897f2e0dc53198dd3ba5e44316c7387e0857e3d0e77fc25063708e",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -35751,6 +35751,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_tpa_cleanup_observation.py",
+      "size_bytes": 4953,
+      "sha256": "0dbf25a7aec106a502523769586cd92c78f0626f20ff2815aa5163fe1870bae7",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_tpa_event_queue_fairness.py",
       "size_bytes": 5080,
       "sha256": "7a2cddd428a8380440872e7bc79f59298ee203aa49439b9004421aa3533670a6",
@@ -36688,8 +36697,8 @@
     },
     {
       "path": "tools/jazn_run_studio/core.py",
-      "size_bytes": 68451,
-      "sha256": "035e010dcdde72088e4427aff7b5ddf9686c5a095f1890d2efc52d2d5f60cfdf",
+      "size_bytes": 71155,
+      "sha256": "203385cd8a0e3fbc327bce9a47bcd6b58fe6f9c9aa479289a49aad2497957ca5",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -37012,8 +37021,8 @@
     },
     {
       "path": "tools/jazn_run_studio/tpa_live.py",
-      "size_bytes": 27605,
-      "sha256": "b1a07733aa89a9cd5eb4ac116bb1ffd2aaf6bfabdc60bc521ed0fb83eac9c54b",
+      "size_bytes": 28624,
+      "sha256": "f8419f0073a19fa108c6d0722410b33b0156d4dc75861b71595a497a0bbfd3ca",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -37057,8 +37066,8 @@
     },
     {
       "path": "tools/jazn_run_studio/tpa_result_io.py",
-      "size_bytes": 4010,
-      "sha256": "aa6613e3da450f268ab6b5e5cbdc43cffc653e1b36f4379b4f9f47f71c536556",
+      "size_bytes": 4038,
+      "sha256": "0c3ac62836a49fe17d62894ed143686dcd5c6afd3c4b061c36da43dec0fdc2ba",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -37417,8 +37426,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3681400,
-      "sha256": "f882ed74983ac1ec7a46c9b7d272f1a6a745ad59e3aa21421dc4c71ad7ca3ea5",
+      "size_bytes": 3685112,
+      "sha256": "5cb44ccf71165c249ed49e299f2b298495b75cb5e94488ed6fe7363ee2026b59",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -38075,11 +38084,11 @@
       "migration_target": "package_integrity_manifest/v2"
     }
   },
-  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.66-jss-v104-v80-convergence",
+  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.67-jss-v104-v80-convergence",
   "artifact_identity": {
-    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.66-jss-v104-v80-convergence",
-    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.66-jss-v104-v80-convergence",
-    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.66-jss-v104-v80-convergence"
+    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.67-jss-v104-v80-convergence",
+    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.67-jss-v104-v80-convergence",
+    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.67-jss-v104-v80-convergence"
   },
   "legacy_aliases": {
     "version": "release_version"
