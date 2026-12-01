@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.66",
-  "active_definition_count": 4126,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.67",
+  "active_definition_count": 4131,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -84833,6 +84833,95 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 33
+    },
+    "tests/test_tpa_cleanup_observation.py::test_inactivity_does_not_follow_from_ambiguous_evidence": {
+      "path": "tests/test_tpa_cleanup_observation.py",
+      "name": "test_inactivity_does_not_follow_from_ambiguous_evidence",
+      "purpose": "Inactivity does not follow from ambiguous evidence",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 53
+    },
+    "tests/test_tpa_cleanup_observation.py::test_cleanup_consumes_status_after_large_log_backlog": {
+      "path": "tests/test_tpa_cleanup_observation.py",
+      "name": "test_cleanup_consumes_status_after_large_log_backlog",
+      "purpose": "Cleanup consumes status after large log backlog",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 61
+    },
+    "tests/test_tpa_cleanup_observation.py::test_cleanup_ignores_foreign_event_and_conflicting_status": {
+      "path": "tests/test_tpa_cleanup_observation.py",
+      "name": "test_cleanup_ignores_foreign_event_and_conflicting_status",
+      "purpose": "Cleanup ignores foreign event and conflicting status",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 91
+    },
+    "tests/test_tpa_cleanup_observation.py::test_helper_error_does_not_retain_traceback_or_private_values": {
+      "path": "tests/test_tpa_cleanup_observation.py",
+      "name": "test_helper_error_does_not_retain_traceback_or_private_values",
+      "purpose": "Helper error does not retain traceback or private values",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 101
+    },
+    "tests/test_tpa_cleanup_observation.py::test_terminal_live_report_clears_operator_wait_without_promoting_full_gate": {
+      "path": "tests/test_tpa_cleanup_observation.py",
+      "name": "test_terminal_live_report_clears_operator_wait_without_promoting_full_gate",
+      "purpose": "Terminal live report clears operator wait without promoting full gate",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 109
     },
     "tests/test_tpa_event_queue_fairness.py::test_continuous_producers_do_not_starve_each_other_or_consumer": {
       "path": "tests/test_tpa_event_queue_fairness.py",
