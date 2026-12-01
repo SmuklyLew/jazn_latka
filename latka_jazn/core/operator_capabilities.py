@@ -37,8 +37,16 @@ def git_operator_capability(root: Path | str) -> dict[str, Any]:
     return {
         "schema_version": "jazn_operator_capability/v1",
         "capability": "git",
+        # Binary discovery and a successful repository probe are distinct.
+        # Keep the existing availability contract; do not let callers invent
+        # an "unavailable" status for an executable already found on PATH.
         "available": bool(executable),
+        "status": "available" if executable else "unavailable",
         "repository_detected": probe.get("ok") is True and probe.get("stdout") == "true",
+        "repository_status": (
+            "detected" if probe.get("ok") is True and probe.get("stdout") == "true"
+            else "not_detected_or_probe_failed" if executable else "not_probed"
+        ),
         "executable": executable,
         "probe": probe,
         "operator_only": True,
@@ -56,6 +64,7 @@ def pip_operator_capability() -> dict[str, Any]:
         "schema_version": "jazn_operator_capability/v1",
         "capability": "pip",
         "available": probe.get("ok") is True,
+        "status": "available" if probe.get("ok") is True else "unavailable",
         "probe": probe,
         "operator_only": True,
         "delegated_to": "latka_jazn.tools.dependency_studio",

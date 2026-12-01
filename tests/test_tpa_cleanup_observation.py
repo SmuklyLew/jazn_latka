@@ -12,7 +12,9 @@ import pytest
 
 from latka_jazn.version import PACKAGE_VERSION_FULL
 from tools.jazn_run_studio import tpa_live
-from tools.jazn_run_studio.core import daemon_evidence, helper_failure_code
+from tools.jazn_run_studio import core as studio_core
+from tools.jazn_run_studio.core import Controller, Settings, daemon_evidence, helper_failure_code
+from tools.jazn_run_studio.tpa_reports import RunStore
 from tools.jazn_run_studio.tpa_result_io import finish_live
 
 
@@ -88,14 +90,18 @@ def test_cleanup_consumes_status_after_large_log_backlog(tmp_path, monkeypatch, 
     assert actions == ["status"]
 
 
-def test_cleanup_ignores_foreign_event_and_conflicting_status():
-    events = queue.Queue()
-    events.put(("other", "evidence", {"inactive_confirmed": True}))
-    core = SimpleNamespace(critical_events=queue.Queue(), events=events)
-    assert tpa_live.cleanup_status_evidence(core) == {}
-    events.put(("status", "evidence", {"inactive_confirmed": True}))
-    events.put(("status", "evidence", {"inactive_confirmed": False}))
-    assert tpa_live.cleanup_status_evidence(core) == {}
+def test_cleanup_ignores_foreign_event_and_conflicting_status(tmp_path, monkeypatch):
+    # This test exercises the real event registry, not ROOT verification.
+    monkeypatch.setattr(studio_core, "verified_root", lambda root: root)
+    core = Controller(tmp_path, Settings(python=sys.executable))
+    try:
+        core.events.put(("other", "evidence", {"inactive_confirmed": True}))
+        assert tpa_live.cleanup_status_evidence(core) == {}
+        core.events.put(("status", "evidence", {"inactive_confirmed": True}))
+        core.events.put(("status", "evidence", {"inactive_confirmed": False}))
+        assert tpa_live.cleanup_status_evidence(core) == {}
+    finally:
+        core.close()
 
 
 def test_helper_error_does_not_retain_traceback_or_private_values():
@@ -107,10 +113,12 @@ def test_helper_error_does_not_retain_traceback_or_private_values():
 
 
 def test_terminal_live_report_clears_operator_wait_without_promoting_full_gate(tmp_path):
-    report = {"run_id": "synthetic", "artifacts": [], "results": [
-        {"case_id": "studio-configuration", "waiting_for_operator": True}
-    ]}
-    store = SimpleNamespace(folder=lambda _: tmp_path, save=lambda _: None)
+    root = tmp_path / "SYSTEM"
+    (root / "latka_jazn").mkdir(parents=True)
+    (root / "latka_jazn/version.py").write_text('PACKAGE_VERSION="1.2.3"\n', encoding="utf-8")
+    store = RunStore(root, evidence_base=tmp_path / "reports")
+    report = store.create(("studio-configuration",), sys.executable, {}, execution="sandbox")
+    report["results"][0]["waiting_for_operator"] = True
     result = finish_live(store, report, 0, {
         "result": {"status": "BLOCKED", "reason": "synthetic"},
         "reason": "", "code": 1, "cleanup": {"ok": False},
@@ -121,3 +129,7 @@ def test_terminal_live_report_clears_operator_wait_without_promoting_full_gate(t
     assert row["waiting_for_operator"] is False
     assert row["status"] == "BLOCKED"
     assert row["full_gate"] == "NOT_RUN"
+    persisted = store.load(report["run_id"])["results"][0]
+    assert persisted["waiting_for_operator"] is False
+    assert persisted["status"] == "BLOCKED"
+    assert persisted["full_gate"] == "NOT_RUN"

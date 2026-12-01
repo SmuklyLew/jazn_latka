@@ -308,7 +308,7 @@ def update_history_status(root: Path) -> dict[str, Any]:
         'historical_manifest_count': len(list(manifests.glob('MANIFEST*.json'))) if manifests.is_dir() else 0,
         'root_historical_manifest_count': len([p for p in root.glob('MANIFEST*.json') if p.name not in {'MANIFEST_CURRENT.json', 'PACKAGE_INTEGRITY_MANIFEST.json'}]),
         'package_integrity_manifest': package_integrity_manifest_status(root).to_dict(),
-        'truth_boundary': 'Indeks docs/update_history i archiwum manifestów są opcjonalnym materiałem audytowym, więc ich brak nie jest ostrzeżeniem ani błędem runtime. PACKAGE_INTEGRITY_MANIFEST.json służy kontroli paczki i wydania; jego brak nie blokuje uruchomienia runtime.',
+        'truth_boundary': 'Indeks docs/update_history i archiwum manifestów są opcjonalnym materiałem audytowym, więc ich brak nie jest ostrzeżeniem ani błędem runtime. Kanoniczny PACKAGE_INTEGRITY_MANIFEST.json stanowi odrębną obowiązkową bramkę integralności; jego brak lub niepoprawna weryfikacja blokują zaufaną aktywację runtime.',
     }
 
 def network_policy_status(cfg: JaznConfig) -> dict[str, Any]:
