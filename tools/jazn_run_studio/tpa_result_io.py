@@ -49,7 +49,7 @@ def finish_live(store: RunStore, report: dict, index: int, context: dict) -> dic
         reason += " Nie potwierdzono bezpiecznego sprzątnięcia. Zachowano własny staging i dowód właściciela."
     row.update(status=status, reason=reason, exit_code=context["live_exit_code"], cleanup_exit_code=context["code"],
                duration_seconds=round(time.monotonic() - context["started"], 3), finished_utc=utc(),
-               full_gate="NOT_RUN", log=context["log_name"])
+               full_gate="NOT_RUN", log=context["log_name"], waiting_for_operator=False)
     try:
         folder = store.folder(report["run_id"])
         safe_child(folder, context["log_name"]).write_text(context["buffer"], encoding="utf-8")

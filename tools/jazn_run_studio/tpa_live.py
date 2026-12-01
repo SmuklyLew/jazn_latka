@@ -68,11 +68,16 @@ def cleanup(folder: Path, python: str) -> dict:
         job = core.start_action("status")
         if not job.done.wait(45):
             return {"ok": False, "reason": "Nie zakończono weryfikacji tożsamości; odmowa zatrzymania."}
-        observations = drain(core)
-        evidence = next((v for _, kind, v in observations if kind == "evidence"), {})
-        if evidence.get("active_state") in {"inactive", "stopped", "dead"} and not evidence.get("endpoint_reachable"):
+        # The status command emits its projection after potentially thousands
+        # of log lines. Completion does not mean that the first 64 events
+        # contain it. Drain bounded batches from this fresh Controller.
+        evidence = cleanup_status_evidence(core)
+        if (evidence.get("inactive_confirmed") is True
+                and (job.state == "succeeded" or (
+                    job.error == "process_exit:1" and job.returncode == 1
+                ))):
             return {"ok": True, "reason": "own_daemon_inactive"}
-        if not (evidence.get("root_matches") is True and evidence.get("process_identity_confirmed") is True
+        if not (job.state == "succeeded" and evidence.get("root_matches") is True and evidence.get("process_identity_confirmed") is True
                 and evidence.get("endpoint_identity_matches") is True
                 and evidence.get("version_matches") is True and evidence.get("heartbeat_fresh") is True
                 and isinstance(evidence.get("instance_id"), str) and bool(evidence["instance_id"])
@@ -101,6 +106,26 @@ def drain(core: Controller, *, per_channel: int = TPA_EVENTS_PER_CHANNEL) -> lis
             except queue.Empty:
                 break
     return events
+
+
+def cleanup_status_evidence(core: Controller) -> dict:
+    """Read the status projection after job.done, not arbitrary event evidence.
+
+    A fresh Controller has a 5000-entry ordinary queue. 128 bounded shares
+    cover that capacity and allow for critical events, without endless waits.
+    Missing/ambiguous evidence must still block cleanup.
+    """
+    observed = None
+    for _ in range(128):
+        events = drain(core)
+        if not events:
+            return observed or {}
+        for source, kind, value in events:
+            if source == "status" and kind == "evidence" and isinstance(value, dict):
+                if observed is not None and observed != value:
+                    return {}
+                observed = value
+    return {}
 
 
 def capture_action(core: Controller, key: str, tick, records: list[dict]) -> dict:

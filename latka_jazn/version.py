@@ -356,7 +356,8 @@ from typing import Any
 # v127.30.10.64 Stage 05 F01 CP9: distinguish semantic absence from SQLite/FK corruption.
 # v127.30.10.65: synchronize release-bound source contracts before immutable metadata generation.
 # v127.30.10.66: isolate operator settings and harden TPA Git source preparation.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.66"
+# v127.30.10.67: bounded cleanup evidence and safe helper failure classification.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.67"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

@@ -65,6 +65,29 @@ class StudioError(ValueError):
     """An operator action failed validation before execution."""
 
 
+def helper_failure_code(raw: bytes) -> str:
+    """Classify known profile failures without retaining traceback or values.
+
+    A traceback is not trusted free text. Expose only fixed public codes,
+    never its message, paths, input, or unrecognized exception class.
+    """
+    if not raw or len(raw) > MAX_OUTPUT:
+        return "helper_failure_unclassified"
+    lines = raw.decode("utf-8", "replace").rstrip().splitlines()
+    if not lines or not any(line == "Traceback (most recent call last):" for line in lines):
+        return "helper_failure_unclassified"
+    exception = lines[-1].partition(":")[0]
+    return {
+        "latka_jazn.tools.application_shell.operator_paths.OperatorPathError": "operator_path_rejected",
+        "PermissionError": "helper_permission_denied",
+        "FileNotFoundError": "helper_file_missing",
+        "json.decoder.JSONDecodeError": "helper_invalid_json",
+        "ValueError": "helper_validation_failed",
+        "KeyError": "helper_required_input_missing",
+        "ModuleNotFoundError": "helper_dependency_missing",
+    }.get(exception, "helper_failure_unclassified")
+
+
 class Redactor:
     def __init__(self, environment: dict[str, str] | None = None):
         environment = dict(os.environ) if environment is None else environment
@@ -478,9 +501,33 @@ def daemon_evidence(data: dict[str, Any], *, expected_root: Path | None = None) 
         and data.get("runtime_core_ready") is True
         and daemon.get("readiness_state") == "ready"
     )
+    # A missing/invalid probe must not become a positive inactivity proof.
+    # Only the canonical live status can classify a fresh empty stage or a
+    # verified stopped daemon; a PID fingerprint mismatch remains ambiguous.
+    inactive_confirmed = (
+        root_matches is True
+        and system_version == PACKAGE_VERSION_FULL
+        and daemon.get("resolved_active_root") == str(expected_root.resolve())
+        and data.get("schema_version") == "runpy_status/v1"
+        and data.get("status_scope") == "live_endpoint"
+        and daemon.get("package_integrity_verified") is True
+        and daemon.get("source_provenance_verified") is True
+        and daemon.get("active_state") == "inactive"
+        and daemon.get("pid_alive") is False
+        and daemon.get("pid_alive_os_probe") is False
+        and daemon.get("endpoint_probe_performed") is True
+        and daemon.get("endpoint_reachable") is False
+        and (
+            (daemon.get("active_state_reason") == "active_runtime_marker_missing"
+             and daemon.get("marker_found") is False and daemon.get("pid") is None)
+            or (daemon.get("active_state_reason") == "daemon_stopped_confirmed"
+                and daemon.get("stopped_confirmed") is True)
+        )
+    ) if expected_root is not None else False
     return {
         "system_version": system_version,
         "daemon_version": daemon_version,
+        "inactive_confirmed": inactive_confirmed,
         "pid": daemon.get("pid"),
         "instance_id": daemon.get("daemon_instance_id"),
         "endpoint_reachable": daemon.get("endpoint_reachable") is True,
@@ -1225,6 +1272,9 @@ class Controller:
                 self.emit(job.key, "evidence", daemon_evidence(value, expected_root=self.root))
                 self.emit(job.key, "status_summary", status_summary(value))
                 self.emit(job.key, "memory_evidence", memory_evidence(value))
+            if (job.state == "failed" and job.key.startswith(("helper:schema:", "helper:preview:", "helper:profile-"))
+                    and job.error == "process_exit:1"):
+                job.error = "process_exit:1:" + helper_failure_code(raw)
             if job.state == "succeeded" and job.key.startswith(("helper:schema:", "helper:preview:", "helper:profile-")):
                 try:
                     self.emit(job.key, "helper", json.loads(raw))
