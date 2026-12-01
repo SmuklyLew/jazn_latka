@@ -116,13 +116,13 @@ def build_active_memory_payload(
         # Reuse gateway discovery, never instantiate a gateway/session or store.
         from latka_jazn.memory.living_memory_gateway import LivingMemoryGateway
         memory_root = config.memory_root.resolve()
-        database = LivingMemoryGateway._candidate_native_database(memory_root).resolve()
-        database.relative_to(memory_root)
         payload["memory_root"] = str(memory_root)
-        payload["database_path"] = str(database)
         if config.memory_mode == "off":
             payload["database_observation"] = "memory_disabled"
         else:
+            database = LivingMemoryGateway._candidate_native_database(memory_root).resolve()
+            database.relative_to(memory_root)
+            payload["database_path"] = str(database)
             payload["database_metadata"] = _database_metadata(database)
             payload["database_observation"] = "observed"
     except (OSError, ValueError, RuntimeError, sqlite3.Error):
@@ -142,7 +142,9 @@ def _fetch_attestation(url: str, *, token: str) -> dict[str, Any]:
     """Authenticated bounded GET, no redirects, no raw response in error paths."""
     from latka_jazn.core.runtime_daemon import DAEMON_AUTH_HEADER
     request = urllib.request.Request(url, headers={"Accept": "application/json", DAEMON_AUTH_HEADER: token})
-    opener = urllib.request.build_opener(_NoRedirect())
+    # This is a local, authenticated daemon observation. Environment proxies
+    # must not receive the daemon capability token, even without redirects.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
     with opener.open(request, timeout=3) as response:
         if response.status != 200 or response.headers.get_content_type() != "application/json":
             raise ValueError("evidence_response_type")
@@ -274,6 +276,9 @@ def collect_active_memory_evidence(system_root: Path) -> dict[str, Any]:
         # Do not inspect a path claimed by an unbound or incorrectly launched process.
         if not (same_memory and process_ok and version_ok and heartbeat_ok):
             return result
+        if config.memory_mode == "off" or response.get("database_observation") != "observed":
+            checks["database_identity"] = _check("unverified", "configured_database_not_observed")
+            return result
         raw_database = response.get("database_path")
         if not isinstance(raw_database, str) or not Path(raw_database).is_absolute():
             return result
@@ -281,7 +286,7 @@ def collect_active_memory_evidence(system_root: Path) -> dict[str, Any]:
         database.relative_to(Path(str(memory_root)).resolve())
         from latka_jazn.memory.living_memory_gateway import LivingMemoryGateway
         expected_database = LivingMemoryGateway._candidate_native_database(config.memory_root).resolve()
-        if database != expected_database or response.get("database_observation") != "observed":
+        if database != expected_database:
             checks["database_identity"] = _check("unverified", "configured_database_not_observed")
             return result
         native = inspect_memory_database(database)

@@ -20,6 +20,7 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signa
 from latka_jazn.tools.application_shell.operator_paths import operator_file
 from latka_jazn.core.acceptance_layout import acceptance_temp_parent, resolve_acceptance_layout
 from .core import Redactor
+from .external import isolated_test_environment
 from .local_acceptance import scope_version
 
 # Keep test filenames literal: never accept arbitrary shell commands or node IDs.
@@ -52,12 +53,9 @@ def allowed_files(root: Path, case_ids: tuple[str, ...]) -> tuple[str, ...]:
 def isolated_environment(folder: Path, root: Path | None = None) -> QProcessEnvironment:
     """Never inherit Jaźń runtime/memory bindings into a TPA subprocess."""
     layout = resolve_acceptance_layout(root or folder / "SYSTEM", base=folder)
-    env = QProcessEnvironment.systemEnvironment()
-    for key in env.keys():
-        upper = key.upper()
-        if (upper.startswith("JAZN_")
-                or any(term in upper for term in ("TOKEN", "SECRET", "PASSWORD", "API_KEY", "CREDENTIAL"))):
-            env.remove(key)
+    env = QProcessEnvironment()
+    for key, value in isolated_test_environment().items():
+        env.insert(key, value)
     env.insert("JAZN_RUNTIME_WORKSPACE_DIR", str(layout.runtime))
     env.insert("JAZN_OPERATOR_STATE_ROOT", str(layout.operator))
     env.insert("JAZN_MEMORY_ROOT", str(layout.memory))

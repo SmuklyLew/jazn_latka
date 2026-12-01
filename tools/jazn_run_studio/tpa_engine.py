@@ -15,7 +15,7 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signa
 
 from latka_jazn.core.acceptance_layout import acceptance_temp_parent, resolve_acceptance_layout
 from .core import Redactor
-from .external import environment
+from .external import isolated_test_environment
 from .tpa_catalog import LIVE_CASES, execution_map, scenario
 from .tpa_reports import RunStore, redact, safe_child, source_identity, utc
 from .tpa_paths import TOKEN_ENV, issue_staging
@@ -57,17 +57,10 @@ print(json.dumps(result))
 
 def isolated_environment(folder: Path, root: Path) -> QProcessEnvironment:
     layout = resolve_acceptance_layout(root, base=folder)
-    values = environment()
-    for key in list(values):
-        upper = key.upper()
-        if upper.startswith(("JAZN_", "PYTHONPATH", "PYTEST_")) or any(s in upper for s in ("TOKEN", "SECRET", "PASSWORD", "API_KEY", "CREDENTIAL")):
-            values.pop(key)
+    values = isolated_test_environment()
     values.update(JAZN_RUNTIME_WORKSPACE_DIR=str(layout.runtime), JAZN_OPERATOR_STATE_ROOT=str(layout.operator),
                   JAZN_MEMORY_ROOT=str(layout.memory), JAZN_MEMORY_MODE="off",
-                   JAZN_STUDIO_ACCEPTANCE_PROFILE="isolated",
-                  JAZN_NETWORK_TIME_FIRST="0", JAZN_NETWORK_TIME_IN_TURN="0",
-                  PYTHONUTF8="1", PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1",
-                  PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", QT_QPA_PLATFORM="offscreen")
+                  JAZN_STUDIO_ACCEPTANCE_PROFILE="isolated", QT_QPA_PLATFORM="offscreen")
     env = QProcessEnvironment()
     for key, value in values.items():
         env.insert(key, value)
@@ -79,6 +72,7 @@ def isolated_environment(folder: Path, root: Path) -> QProcessEnvironment:
 # profile makes unrelated synthetic SYSTEM roots read the same checkpoints
 # and rejects their temporary Memory Rebuild settings.
 REGRESSION_SCOPED_KEYS = frozenset({
+    TOKEN_ENV,
     "JAZN_STUDIO_ACCEPTANCE_PROFILE",
     "JAZN_OPERATOR_STATE_ROOT",
     "JAZN_MEMORY_REBUILD_SETTINGS",

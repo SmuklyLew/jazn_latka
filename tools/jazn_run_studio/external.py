@@ -33,6 +33,37 @@ def environment() -> dict[str, str]:
     return env
 
 
+def isolated_test_environment() -> dict[str, str]:
+    """TPA-specific environment boundary, not a general OS/network sandbox.
+
+    Keep the selected interpreter and ordinary OS environment usable, but
+    never inherit application bindings, Python import overrides, pytest
+    plugins or pip configuration. Source acquisition can still use Git.
+    """
+    values = environment()
+    git_overrides = {
+        "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE",
+    }
+    for key in list(values):
+        upper = key.upper()
+        if (upper.startswith(("JAZN_", "LATKA_", "PYTHON", "PYTEST_", "PIP_"))
+                or upper in git_overrides
+                or any(term in upper for term in (
+                    "TOKEN", "SECRET", "PASSWORD", "API_KEY", "CREDENTIAL",
+                ))):
+            values.pop(key)
+    values.update(
+        JAZN_DEPENDENCY_AUTOBOOTSTRAP="0",
+        JAZN_NETWORK_TIME_FIRST="0", JAZN_NETWORK_TIME_IN_TURN="0",
+        PYTHONUTF8="1", PYTHONIOENCODING="utf-8",
+        PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1",
+        PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
+        PIP_NO_INDEX="1", PIP_CONFIG_FILE=os.devnull,
+    )
+    return values
+
+
 def spawn(argv: list[str], *, cwd: Path, **kwargs: Any) -> subprocess.Popen[bytes]:
     env = kwargs.pop("env", None)
     env = environment() if env is None else env

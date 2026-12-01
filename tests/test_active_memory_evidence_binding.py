@@ -27,6 +27,7 @@ def observation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
                       "runtime_version_full": PACKAGE_VERSION_FULL, "process_fingerprint": fingerprint}
     marker.write_text(json.dumps(marker_payload), encoding="utf-8")
     monkeypatch.setenv("JAZN_MEMORY_ROOT", str(memory))
+    monkeypatch.setenv("JAZN_MEMORY_MODE", "optional")
     monkeypatch.setattr(evidence, "resolve_active_runtime_marker_path", lambda _: marker)
     monkeypatch.setattr(daemon, "status_daemon", lambda *a, **k: {
         "marker_valid": True, "resolved_active_root": str(root), "pid": pid,

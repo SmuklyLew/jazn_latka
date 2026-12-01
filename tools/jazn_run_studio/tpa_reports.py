@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 from typing import Any
 import uuid
 import xml.etree.ElementTree as ET
@@ -39,6 +40,19 @@ def safe_child(folder: Path, name: str) -> Path:
             raise ValueError("Dowiązanie w ścieżce dowodu TPA")
     if raw.resolve().parent != folder.resolve():
         raise ValueError("Dowód poza katalogiem przebiegu")
+    # A hard link is not detected by resolve(), is_symlink() or is_junction().
+    # Reject existing non-regular leaves and multiply linked files before
+    # callers read or truncate them. Directory link counts are normal.
+    try:
+        info = raw.lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        if stat.S_ISREG(info.st_mode):
+            if info.st_nlink != 1:
+                raise ValueError("Dowiązanie twarde lub nieustalona własność pliku dowodu TPA")
+        elif not stat.S_ISDIR(info.st_mode):
+            raise ValueError("Niedozwolony typ pliku dowodu TPA")
     return raw
 
 
@@ -89,7 +103,8 @@ def process_alive(pid: int) -> bool:
 
 def junit_result(path: Path, exit_code: int, redactor: Redactor) -> tuple[dict, bytes]:
     """Parse actual testcase nodes, not just exit 0 or pytest's console text."""
-    if not path.is_file() or path.is_symlink() or path.stat().st_size > MAX_REPORT:
+    safe_child(path.parent, path.name)
+    if not path.is_file() or path.stat().st_size > MAX_REPORT:
         return {"status": "FAIL", "reason": "Brak poprawnego raportu JUnit; nie ustalono wyniku testów.",
                 "counts": {}}, b""
     raw = path.read_bytes()
@@ -111,7 +126,9 @@ def junit_result(path: Path, exit_code: int, redactor: Redactor) -> tuple[dict, 
                             "message": redactor.text(str(node.get("message", "")) if node is not None else "")[:2000]})
     if counts["failed"] or counts["errors"] or exit_code not in {0, 5}:
         status, reason = "FAIL", "Testy zgłosiły niepowodzenie. Sprawdź JUnit i log tego przebiegu."
-    elif not tests:
+    elif exit_code == 5 and counts["passed"]:
+        status, reason = "FAIL", "Kod pytest oznacza brak zebranych testów, ale JUnit deklaruje zaliczone testy; dowody sprzeczne."
+    elif not tests or exit_code == 5:
         status, reason = "SKIPPED", "Nie zebrano żadnego testu. Sprawdź pliki i warunki kolekcji."
     elif counts["skipped"]:
         status, reason = "SKIPPED", "Część lub wszystkie testy pominięto; zakres nie został w pełni sprawdzony."
@@ -387,14 +404,17 @@ class RunStore:
         for part in (destination, *destination.parents):
             if part.is_symlink() or part.is_junction():
                 raise ValueError("Eksport nie dopuszcza dowiązań")
-        validate_operator_path(destination, self.root)
+        validate_operator_path(destination, self.root,
+                               workspace_configured=self._workspace,
+                               memory_configured=self._memory_root)
         folder = self.folder(report["run_id"])
         # Only explicitly owned text evidence, never rglob/runtime/SQLite/MEMORY.
         names = {"report.json", "report.txt", *report.get("artifacts", [])}
         content = {}
         for name in sorted(names):
             path = safe_child(folder, name)
-            if path.suffix.lower() not in {".json", ".txt", ".xml", ".log"} or not path.is_file():
+            if (name.endswith(".claim.json") or name == "owner.json"
+                    or path.suffix.lower() not in {".json", ".txt", ".xml", ".log"} or not path.is_file()):
                 raise ValueError("Brak lub niedozwolony plik dowodu: " + name)
             if path.stat().st_size > MAX_REPORT:
                 raise ValueError("Dowód przekracza limit eksportu")

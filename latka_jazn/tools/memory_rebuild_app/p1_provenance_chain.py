@@ -51,7 +51,9 @@ def _stable_digest(path: Path, *, max_bytes: int, deadline: float) -> str:
         getattr(p, "is_junction", lambda: False)() for p in (path, *path.parents)
     ):
         raise ValueError("unsafe_artifact_path")
-    if any(Path(str(path) + suffix).exists() for suffix in ("-wal", "-shm", "-journal")):
+    sidecars = tuple(Path(str(path) + suffix) for suffix in ("-wal", "-shm", "-journal"))
+    # lexists also rejects a dangling symlink at a SQLite sidecar name.
+    if any(os.path.lexists(item) for item in sidecars):
         raise ValueError("artifact_not_frozen")
     before = path.stat()
     if not path.is_file() or before.st_size > max_bytes:
@@ -69,8 +71,11 @@ def _stable_digest(path: Path, *, max_bytes: int, deadline: float) -> str:
             digest.update(chunk)
         if not _same_source_stamp(fd_before, os.fstat(stream.fileno())):
             raise ValueError("artifact_changed")
-    if not _same_source_stamp(before, path.stat()) or _has_symlink(path):
+    if (not _same_source_stamp(before, path.stat()) or _has_symlink(path)
+            or any(p.is_junction() for p in (path, *path.parents))):
         raise ValueError("artifact_changed")
+    if any(os.path.lexists(item) for item in sidecars):
+        raise ValueError("artifact_not_frozen")
     return digest.hexdigest()
 
 
