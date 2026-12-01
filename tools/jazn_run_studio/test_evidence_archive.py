@@ -21,7 +21,7 @@ from uuid import uuid4
 import zipfile
 
 from .tpa_catalog import LIVE_CASES
-from .tpa_reports import MAX_REPORT, STATES, Redactor, redact, safe_child, utc
+from .tpa_reports import MAX_REPORT, STATES, Redactor, redact, safe_child, sync_evidence_directory, utc
 
 SCHEMA = "jazn_test_evidence/v1"
 MAX_FILES = 20000
@@ -86,6 +86,7 @@ def initialize(folder: Path, report: dict) -> None:
     temporary = safe_child(folder, "manifest-" + uuid4().hex + ".tmp")
     _write(temporary, expected)
     os.rename(temporary, path)
+    sync_evidence_directory(folder)
     report["evidence_manifest_sha256"] = sha256(expected).hexdigest()
 
 
@@ -213,18 +214,27 @@ def save_snapshot(folder: Path, report: dict, redactor: Any) -> str:
     if len(content) > MAX_FILES or sum(map(len, content.values())) > MAX_TOTAL:
         raise ValueError("Archiwum przekracza limit")
     hashes = {}
+    directories: set[Path] = set()
     for name, raw in content.items():
         path = _member(snapshot, name)
         path.parent.mkdir(exist_ok=True)
         _write(path, raw)
+        directories.add(path.parent)
         hashes[name] = {"sha256": sha256(raw).hexdigest(), "size": len(raw)}
     integrity = _json({"schema": SCHEMA, "files": hashes})
     _write(safe_child(snapshot, "integrity.json"), integrity)
+    # Publish the seal only after the referenced files and directory entries
+    # have been synchronized, where directory synchronization is supported.
+    for directory in sorted(directories - {snapshot}):
+        sync_evidence_directory(directory)
+    sync_evidence_directory(snapshot)
+    sync_evidence_directory(folder)
     seal = {"schema": SCHEMA, "snapshot": key, "run_id": report["run_id"],
             "integrity_sha256": sha256(integrity).hexdigest()}
     temporary = safe_child(folder, key + ".tmp")
     _write(temporary, _json(seal))
     os.rename(temporary, safe_child(folder, key + ".json"))
+    sync_evidence_directory(folder)
     return key
 
 

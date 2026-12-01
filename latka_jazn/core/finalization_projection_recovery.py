@@ -57,6 +57,18 @@ def _find_projection(paths: list[Path], *, turn_id: str, trace_id: str,
     return found
 
 
+def _confirm_event_receipt(receipt: LedgerAppendResult, *, turn_id: str, trace_id: str,
+                           text: str, source: str) -> LedgerAppendResult:
+    """An append return value alone is not proof of the published event."""
+    observed = _find_projection([Path(receipt.path)], turn_id=turn_id, trace_id=trace_id,
+                                text=text, source=source, event=True)
+    if (observed is None or not observed.event_id or not observed.payload_sha256
+            or observed.event_id != receipt.event_id
+            or observed.payload_sha256 != receipt.payload_sha256):
+        raise RuntimeError("final_visible_event_projection_receipt_mismatch")
+    return receipt
+
+
 def append_visible_projection_once(ledger: RuntimeEventLedger, envelope: dict[str, Any], *,
                                    final_text: str, source: str, client_context: dict[str, Any],
                                    timestamp_header: str) -> LedgerAppendResult:
@@ -83,13 +95,16 @@ def append_visible_projection_once(ledger: RuntimeEventLedger, envelope: dict[st
             if _find_projection([ledger.conversation_turns_path], turn_id=turn_id,
                                 trace_id=trace_id, text=final_text, source=source, event=False) is None:
                 raise RuntimeError("final_visible_assistant_projection_missing")
-            return result
+            return _confirm_event_receipt(result, turn_id=turn_id, trace_id=trace_id,
+                                          text=final_text, source=source)
         if assistant is None:
             assistant = ledger.append_turn("assistant", final_text, source=source,
                 client_context=client_context, local_time_label=timestamp_header,
                 metadata={"entrypoint": "append_final_visible_reply", "turn_id": turn_id,
                           "trace_id": trace_id, "schema_version": envelope.get("schema_version")})
-            if assistant is None:
+            if assistant is None or _find_projection(
+                    [ledger.conversation_turns_path], turn_id=turn_id, trace_id=trace_id,
+                    text=final_text, source=source, event=False) is None:
                 raise RuntimeError("final_visible_assistant_projection_failed")
         if event is not None:
             return event
@@ -108,17 +123,24 @@ def append_visible_projection_once(ledger: RuntimeEventLedger, envelope: dict[st
             exact_text=final_text, local_time_label=timestamp_header)
         if result is None:
             raise RuntimeError("final_visible_event_projection_failed")
-        return result
+        return _confirm_event_receipt(result, turn_id=turn_id, trace_id=trace_id,
+                                      text=final_text, source=source)
 
 
 def append_epistemic_projection_once(ledger: EpistemicDecisionLedger, capture: dict[str, Any]) -> list[dict[str, Any]]:
     from latka_jazn.core.epistemic_decision_ledger import _bounded
 
     turn_id, trace_id = capture["turn_id"], capture["trace_id"]
+    if any(not isinstance(value, str) or not value.strip() or len(value) > 160 for value in (turn_id, trace_id)):
+        raise ValueError("epistemic_projection_lineage_invalid")
     assessments = list(capture.get("epistemic_claims") or [])
     with runtime_sqlite_write_guard(ledger.path):
-        rows = ledger.con.execute("SELECT * FROM epistemic_decisions WHERE turn_id=? AND trace_id=? ORDER BY seq",
-                                  (turn_id, trace_id)).fetchall()
+        # The canonical turn is unique. A different trace is a binding
+        # conflict, not a new group of decisions eligible for append.
+        rows = ledger.con.execute("SELECT * FROM epistemic_decisions WHERE turn_id=? ORDER BY seq",
+                                  (turn_id,)).fetchall()
+        if any(row["trace_id"] != trace_id for row in rows):
+            raise ValueError("epistemic_projection_trace_conflict")
         if not rows:
             return [entry.to_dict() for entry in ledger.append_assessments(
                 turn_id=turn_id, trace_id=trace_id, assessments=assessments)]

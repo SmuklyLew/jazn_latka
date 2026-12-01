@@ -2,7 +2,7 @@
 import json
 import time
 
-from .tpa_reports import RunStore, junit_result, safe_child, utc
+from .tpa_reports import RunStore, junit_result, write_result_artifact, utc
 
 
 def finish_test(store: RunStore, report: dict, index: int, context: dict, redactor) -> dict:
@@ -20,11 +20,11 @@ def finish_test(store: RunStore, report: dict, index: int, context: dict, redact
                finished_utc=utc(), log=context["log_name"])
     try:
         folder = store.folder(report["run_id"])
-        safe_child(folder, context["log_name"]).write_text(context["buffer"], encoding="utf-8")
+        write_result_artifact(folder, context["log_name"], context["buffer"].encode("utf-8"))
         report["artifacts"].append(context["log_name"])
         if xml:
             name = row["case_id"] + ".xml"
-            safe_child(folder, name).write_bytes(xml)
+            write_result_artifact(folder, name, xml)
             row["junit"] = name
             report["artifacts"].append(name)
     except (OSError, ValueError):
@@ -52,9 +52,9 @@ def finish_live(store: RunStore, report: dict, index: int, context: dict) -> dic
                full_gate="NOT_RUN", log=context["log_name"], waiting_for_operator=False)
     try:
         folder = store.folder(report["run_id"])
-        safe_child(folder, context["log_name"]).write_text(context["buffer"], encoding="utf-8")
+        write_result_artifact(folder, context["log_name"], context["buffer"].encode("utf-8"))
         name = row["case_id"] + ".live.json"
-        safe_child(folder, name).write_text(json.dumps({"result": result, "cleanup": context["cleanup"]}, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_result_artifact(folder, name, json.dumps({"result": result, "cleanup": context["cleanup"]}, ensure_ascii=False, indent=2).encode("utf-8"))
         report["artifacts"].extend([name, context["log_name"]])
         if row["status"] == "PASS":
             from .tpa_current_state import evidence_errors

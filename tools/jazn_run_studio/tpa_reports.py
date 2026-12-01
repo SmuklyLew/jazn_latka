@@ -56,6 +56,37 @@ def safe_child(folder: Path, name: str) -> Path:
     return raw
 
 
+def sync_evidence_directory(folder: Path) -> None:
+    """Flush directory entries on POSIX; Windows file fsync is separate.
+
+    Do not describe this as a power-loss guarantee on Windows or on storage
+    that does not honor flush requests. A supported POSIX failure propagates.
+    """
+    if os.name == "posix":
+        fd = os.open(folder, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def write_result_artifact(folder: Path, name: str, payload: bytes) -> None:
+    """Publish complete bytes before a report can refer to an artifact."""
+    target = safe_child(folder, name)
+    # A short independent temp name avoids the 120-character leaf limit.
+    temp = safe_child(folder, "artifact-" + uuid.uuid4().hex + ".tmp")
+    try:
+        with temp.open("xb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        safe_child(folder, name)
+        os.replace(temp, target)
+        sync_evidence_directory(folder)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
 def redact(value: Any, redactor: Redactor) -> Any:
     if isinstance(value, str):
         return redactor.text(value)
@@ -253,6 +284,7 @@ class RunStore:
         self._validate(report, report["run_id"])
         self.base.mkdir(parents=True, exist_ok=True)
         self.folder(report["run_id"]).mkdir(exist_ok=False)
+        sync_evidence_directory(self.base)
         from .test_evidence_archive import initialize
         initialize(self.folder(report["run_id"]), report)
         report["evidence_schema"] = "jazn_test_evidence/v1"
@@ -283,6 +315,7 @@ class RunStore:
             stream.flush()
             os.fsync(stream.fileno())
         os.rename(temporary, revision)
+        sync_evidence_directory(folder)
         for name, content in (("report.json", json.dumps(clean, ensure_ascii=False, indent=2)),
                               ("report.txt", readable_report(clean))):
             target = safe_child(folder, name)
@@ -293,6 +326,7 @@ class RunStore:
                     stream.flush()
                     os.fsync(stream.fileno())
                 os.replace(temp, target)
+                sync_evidence_directory(folder)
             finally:
                 temp.unlink(missing_ok=True)
 
@@ -345,6 +379,28 @@ class RunStore:
         if not revisions:
             raise ValueError("Brak kompletnej rewizji do odzyskania")
         folder = self.folder(run_id)
+        report = revisions[0]["report"]
+        if len(revisions) > 1 and revisions[0]["saved_utc"] == revisions[1]["saved_utc"] and report != revisions[1]["report"]:
+            raise ValueError("Niejednoznaczna kolejność rewizji TPA")
+        if report.get("evidence_schema") == "jazn_test_evidence/v1":
+            from .test_evidence_archive import read_snapshot
+            key = report.get("evidence_snapshot")
+            if not isinstance(key, str):
+                raise ValueError("Brak powiązanego snapshotu rewizji TPA")
+            try:
+                snapshot = read_snapshot(folder, key)
+                observed = {row["scenario_id"]: row for row in snapshot["results"]}
+                if (snapshot["summary"]["run_id"] != run_id
+                        or snapshot["manifest"]["selected"] != report.get("selected")
+                        or snapshot["summary"]["source"] != report["source"]
+                        or sha256(snapshot["files"]["manifest.json"]).hexdigest() != report.get("evidence_manifest_sha256")
+                        or any(row["case_id"] not in observed
+                               or observed[row["case_id"]]["execution_status"] != row["status"]
+                               or observed[row["case_id"]]["full_gate_status"] != row.get("full_gate", "NOT_RUN")
+                               for row in report["results"])):
+                    raise ValueError("Niezgodny snapshot rewizji TPA")
+            except (OSError, ValueError, TypeError, KeyError) as exc:
+                raise ValueError("Nie zweryfikowano snapshotu rewizji TPA") from exc
         for name in ("report.json", "report.txt"):
             path = safe_child(folder, name)
             if path.exists():
@@ -353,7 +409,7 @@ class RunStore:
                     stream.write(path.read_bytes())
                     stream.flush()
                     os.fsync(stream.fileno())
-        report = revisions[0]["report"]
+        sync_evidence_directory(folder)
         self.save(report)
         return report
 
@@ -383,19 +439,36 @@ class RunStore:
             if report.get("finished_utc"):
                 continue
             pid = report.get("owner_pid")
+            # Missing/invalid owner metadata is uncertainty, not a dead PID.
+            max_pid = 2**32 - 1 if os.name == "nt" else 2**31 - 1
+            if type(pid) is not int or not 0 < pid <= max_pid:
+                self.history_errors.append(report["run_id"] + ": nieustalony PID właściciela; brak automatycznego odzyskania.")
+                continue
             try:
-                if not isinstance(pid, int) or pid <= 0:
-                    raise ProcessLookupError()
-                if not process_alive(pid):
-                    raise ProcessLookupError()
+                alive = process_alive(pid)
             except ProcessLookupError:
-                for row in report["results"]:
-                    if row["status"] in {"QUEUED", "RUNNING"}:
-                        row.update(status="INTERRUPTED", reason="Aplikacja zakończyła się przed zapisaniem wyniku. Uruchom ponownie.")
-                report["finished_utc"] = utc()
-                self.save(report)
-            except PermissionError:
-                continue  # Insufficient evidence that the owning process ended.
+                alive = False
+            except (OSError, OverflowError):
+                self.history_errors.append(report["run_id"] + ": nieustalony stan właściciela; zachowano dowód.")
+                continue
+            if alive is not False:
+                continue
+            # A crash can publish the immutable revision before replacing
+            # report.json. Never overwrite a newer committed result using
+            # that stale compatibility projection; explicit repair first.
+            try:
+                revisions = self.revisions(report["run_id"])
+                if revisions and revisions[0]["report"] != report:
+                    raise ValueError("stale_compatibility_report")
+            except (OSError, ValueError, TypeError, KeyError):
+                self.history_errors.append(report["run_id"] + ": niezgodna rewizja; wymagane jawne odzyskanie raportu.")
+                continue
+            for row in report["results"]:
+                if row["status"] in {"QUEUED", "RUNNING"}:
+                    row.update(status="INTERRUPTED", full_gate="NOT_RUN", waiting_for_operator=False,
+                               reason="Aplikacja zakończyła się przed zapisaniem wyniku. Uruchom ponownie.")
+            report["finished_utc"] = utc()
+            self.save(report)
 
     def export_zip(self, report: dict, destination: Path) -> Path:
         destination = Path(destination)
