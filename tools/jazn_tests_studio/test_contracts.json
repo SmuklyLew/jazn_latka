@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.68",
-  "active_definition_count": 4134,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.69",
+  "active_definition_count": 4141,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -29565,6 +29565,81 @@
       "description_source": "source_identity",
       "line": 116
     },
+    "tests/test_jazn_run_studio_configuration_native_qt.py::test_invalid_snapshot_cannot_overwrite_failure_with_success": {
+      "path": "tests/test_jazn_run_studio_configuration_native_qt.py",
+      "name": "test_invalid_snapshot_cannot_overwrite_failure_with_success",
+      "purpose": "Invalid snapshot cannot overwrite failure with success",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 125
+    },
+    "tests/test_jazn_run_studio_configuration_native_qt.py::test_stale_preview_status_does_not_claim_approval": {
+      "path": "tests/test_jazn_run_studio_configuration_native_qt.py",
+      "name": "test_stale_preview_status_does_not_claim_approval",
+      "purpose": "Stale preview status does not claim approval",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 140
+    },
+    "tests/test_jazn_run_studio_configuration_native_qt.py::test_profile_helper_failure_uses_safe_actionable_guidance": {
+      "path": "tests/test_jazn_run_studio_configuration_native_qt.py",
+      "name": "test_profile_helper_failure_uses_safe_actionable_guidance",
+      "purpose": "Profile helper failure uses safe actionable guidance",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 155
+    },
+    "tests/test_jazn_run_studio_configuration_native_qt.py::test_profile_form_wraps_long_rows": {
+      "path": "tests/test_jazn_run_studio_configuration_native_qt.py",
+      "name": "test_profile_form_wraps_long_rows",
+      "purpose": "Profile form wraps long rows",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 171
+    },
+    "tests/test_jazn_run_studio_configuration_native_qt.py::test_qt_default_font_observation_is_not_visual_acceptance": {
+      "path": "tests/test_jazn_run_studio_configuration_native_qt.py",
+      "name": "test_qt_default_font_observation_is_not_visual_acceptance",
+      "purpose": "Qt default font observation is not visual acceptance",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 177
+    },
     "tests/test_jazn_run_studio_daemon_routing.py::test_selected_daemon_endpoint_is_used_for_lifecycle_and_diagnostics": {
       "path": "tests/test_jazn_run_studio_daemon_routing.py",
       "name": "test_selected_daemon_endpoint_is_used_for_lifecycle_and_diagnostics",
@@ -54374,6 +54449,42 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 100
+    },
+    "tests/test_operator_optional_mcp_guidance.py::test_mcp_profile_observation_is_optional_and_actionable": {
+      "path": "tests/test_operator_optional_mcp_guidance.py",
+      "name": "test_mcp_profile_observation_is_optional_and_actionable",
+      "purpose": "Mcp profile observation is optional and actionable",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "mcp"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 11
+    },
+    "tests/test_operator_optional_mcp_guidance.py::test_gateway_guidance_keeps_install_and_readiness_separate": {
+      "path": "tests/test_operator_optional_mcp_guidance.py",
+      "name": "test_gateway_guidance_keeps_install_and_readiness_separate",
+      "purpose": "Gateway guidance keeps install and readiness separate",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "security",
+      "tags": [
+        "mcp"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 31
     },
     "tests/test_operator_status_truth_boundary.py::test_git_discovery_is_distinct_from_repository_probe": {
       "path": "tests/test_operator_status_truth_boundary.py",
