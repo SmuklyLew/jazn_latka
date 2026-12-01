@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 import re
 import stat
 import subprocess
+import sys
 import zipfile
 
 from latka_jazn.tools.application_shell.operator_paths import validate_operator_path
@@ -24,11 +25,29 @@ MAX_ZIP_BYTES = 512 * 1024 * 1024
 MAX_ZIP_FILES = 20000
 
 
+class GitSourceError(ValueError):
+    """Bounded, safe diagnostics; never expose raw Git stderr or remote URLs."""
+
+    def __init__(self, operation: str, returncode: int, stderr: bytes):
+        self.operation = operation
+        self.returncode = returncode
+        detail = stderr.lower()
+        self.reason_code = (
+            "git_path_too_long" if any(marker in detail for marker in (
+                b"filename too long", b"file name too long", b"path too long",
+            )) else "git_source_operation_failed"
+        )
+        super().__init__("Git odmówił operacji źródła: " + operation
+                         + " (kod " + str(returncode) + ")")
+
+
 def git(root: Path, *args: str, timeout: float = 60) -> str:
-    result = run(["git", "-C", str(root), *args], cwd=root, timeout=timeout)
+    # Scoped to this invocation, including the detached checkout. Never write
+    # the user's Git config or Windows registry.
+    options = ["-c", "core.longpaths=true"] if sys.platform == "win32" else []
+    result = run(["git", *options, "-C", str(root), *args], cwd=root, timeout=timeout)
     if result.returncode:
-        # Git errors may contain private remote URLs. Keep diagnostics bounded.
-        raise ValueError("Git odmówił operacji źródła: " + args[0] + " (kod " + str(result.returncode) + ")")
+        raise GitSourceError(args[0], result.returncode, result.stderr)
     return result.stdout.decode("utf-8", "strict").strip()
 
 
@@ -183,6 +202,11 @@ def main() -> int:
     args = parser.parse_args()
     try:
         result = prepare_source(args.root, args.destination, kind=args.kind, value=args.value)
+    except GitSourceError as exc:
+        print(json.dumps({"ok": False, "reason": str(exc),
+                          "reason_code": exc.reason_code, "operation": exc.operation,
+                          "git_exit_code": exc.returncode}))
+        return 1
     except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
         print(json.dumps({"ok": False, "reason": "Odmowa przygotowania źródła: " + type(exc).__name__}))
         return 1

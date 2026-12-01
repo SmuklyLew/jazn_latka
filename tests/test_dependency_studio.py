@@ -255,7 +255,12 @@ def test_activation_status_fails_closed_when_required_packages_missing(tmp_path:
     assert "definitely-not-installed-jazn-fixture" in status["missing_or_incompatible_distributions"]
 
 
-def test_entrypoint_bootstrap_does_not_use_network_without_verified_bundle(tmp_path: Path) -> None:
+def test_entrypoint_bootstrap_does_not_use_network_without_verified_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("JAZN_DEPENDENCY_AUTOBOOTSTRAP", "1")
+    monkeypatch.delenv("JAZN_DEPENDENCY_WHEELHOUSE", raising=False)
+    monkeypatch.setenv("PIP_NO_INDEX", "1")
     root = _project(
         tmp_path,
         dependencies=[
@@ -283,6 +288,8 @@ def test_entrypoint_bootstrap_honors_canonical_wheelhouse_env_var(
         ],
     )
     external_wheelhouse = tmp_path / "external-wheelhouse"
+    monkeypatch.setenv("JAZN_DEPENDENCY_AUTOBOOTSTRAP", "1")
+    monkeypatch.setenv("PIP_NO_INDEX", "1")
     monkeypatch.setenv("JAZN_DEPENDENCY_WHEELHOUSE", str(external_wheelhouse))
     result = prepare_entrypoint_environment(root, auto_install=True)
     assert result["ok"] is False

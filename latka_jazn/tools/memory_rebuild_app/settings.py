@@ -10,7 +10,7 @@ import os
 
 from latka_jazn.core.runtime_root import RuntimeRootNotFoundError, find_runtime_root, workspace_runtime_path
 from latka_jazn.tools.application_shell.operator_paths import (
-    legacy_read_path, operator_file, validate_operator_path,
+    OperatorPathError, legacy_read_path, operator_file, validate_operator_path,
 )
 
 SETTINGS_SCHEMA = "jazn_memory_rebuild_settings/v1"
@@ -181,6 +181,16 @@ def resolve_settings_path(
     if configured:
         return _validate_settings_destination(configured, system_root)
 
+    # TPA deliberately separates mutable operator settings from its staged
+    # daemon workspace. The legacy workspace sidecar must not override that
+    # explicit isolation contract or be granted a new SYSTEM-write exception.
+    if os.environ.get("JAZN_STUDIO_ACCEPTANCE_PROFILE") == "isolated":
+        if not os.environ.get("JAZN_OPERATOR_STATE_ROOT", "").strip():
+            raise OperatorPathError("Izolowany odbiór wymaga jawnego katalogu operatora.")
+        return _validate_settings_destination(
+            operator_file("memory_rebuild", system_root, DEFAULT_SETTINGS_FILENAME), system_root,
+        )
+
     workspace = os.environ.get("JAZN_RUNTIME_WORKSPACE_DIR", "").strip()
     if workspace:
         # Operators may use the canonical $ROOT/ relative token; never treat it
@@ -231,7 +241,8 @@ def load_tool_settings(
 ) -> MemoryRebuildToolSettings:
     source = resolve_settings_path(path, tool_root=tool_root)
     destination = source
-    if source == resolve_settings_path(tool_root=tool_root):
+    if (os.environ.get("JAZN_STUDIO_ACCEPTANCE_PROFILE") != "isolated"
+            and source == resolve_settings_path(tool_root=tool_root)):
         legacy = Path(tool_root or Path.cwd()).expanduser().resolve() / DEFAULT_SETTINGS_FILENAME
         source = legacy_read_path(destination, legacy)
     if not source.is_file():
