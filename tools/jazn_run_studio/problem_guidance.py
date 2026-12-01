@@ -65,11 +65,50 @@ def explain_failure(key: str, error: str) -> Guidance:
                 "/api/chat. To nie jest jeszcze zaakceptowana odpowiedź Jaźni.",
                 "Ollama",
             )
+    if key.startswith(("helper:profile-", "helper:schema:", "helper:preview:")):
+        # Only exact public failure codes may select text. Never interpolate
+        # a raw traceback, private path or arbitrary worker error.
+        helper_guidance = {
+            "operator_path_rejected": (
+                "Odrzucono ścieżkę operatora",
+                "Sprawdź mapę ścieżek i oddzielny katalog operatora. Nie omijaj ochrony SYSTEM, MEMORY ani workspace runtime.",
+            ),
+            "helper_permission_denied": (
+                "Brak uprawnień do operacji",
+                "Sprawdź uprawnienia wybranego obszaru operatora; nie uruchamiaj automatycznie z podwyższonymi uprawnieniami.",
+            ),
+            "helper_file_missing": (
+                "Nie znaleziono wymaganego pliku",
+                "Sprawdź wybrane źródło i profil. Brak pliku nie potwierdza zapisu ani przywrócenia.",
+            ),
+            "helper_invalid_json": (
+                "Niepoprawne dane JSON",
+                "Sprawdź format wejścia i zachowaj poprzedni zapis. Nie zastępuj uszkodzonego pliku bez weryfikacji.",
+            ),
+            "helper_validation_failed": (
+                "Walidacja operacji nie powiodła się",
+                "Sprawdź wartości, aktualność profilu i podgląd zmian. Przy konflikcie wczytaj bieżący profil po zabezpieczeniu szkicu.",
+            ),
+            "helper_required_input_missing": (
+                "Brak wymaganego pola",
+                "Sprawdź kontrakt i uzupełnij wymagane wartości przed ponowieniem.",
+            ),
+            "helper_dependency_missing": (
+                "Brak zależności procesu pomocniczego",
+                "Sprawdź wybrany interpreter i właściwy profil w Studiu Zależności; instalacja wymaga zgody.",
+            ),
+        }
+        code = error.removeprefix("process_exit:1:")
+        if error.startswith("process_exit:1:") and code in helper_guidance:
+            title, remedy = helper_guidance[code]
+            return Guidance(title, remedy, "Studio")
     if key.startswith("probe:gateway") or key.startswith("service:gateway"):
         return Guidance(
             "Lokalna brama MCP nie jest gotowa",
-            "Sprawdź interpreter MCP i brakujące zależności (mcp, uvicorn, "
-            "starlette, pydantic), a potem port i lokalne /readyz. "
+            "Sprawdź wybrany interpreter MCP oraz opcjonalny profil mcp-http w Studiu Zależności "
+            "(run_studio.py --dependencies). Instalacja wyłącznie po zgodzie operatora; "
+            "preferuj zweryfikowany wheelhouse. Następnie sprawdź port i lokalne /readyz. "
+            "Komplet pakietów nie potwierdza gotowości bramy. "
             "Nie wystawiaj --loopback-dev przez publiczny tunel.",
             "MCP",
         )

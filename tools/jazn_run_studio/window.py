@@ -6,6 +6,7 @@ import os
 from dataclasses import asdict, replace
 from pathlib import Path
 import queue
+import sys
 from typing import Callable
 
 from PySide6.QtCore import Qt, QTimer, QUrl
@@ -360,6 +361,10 @@ def run_window(core: Controller, *, smoke: bool = False) -> int:
         raise StudioError("Istniejąca instancja Qt nie jest aplikacją GUI")
     splash = None
     if not smoke:
+        from .qt_font_diagnostics import observe_default_font
+        if sys.stdout is not None:
+            print("Qt — diagnostyka czcionek: " + json.dumps(
+                observe_default_font(app), ensure_ascii=True), flush=True)
         from .workbench_theme import workbench_colors
         colors = workbench_colors(core.settings.theme, core.settings.accent)
         pixmap = QPixmap(540, 180)

@@ -142,6 +142,13 @@ def show(report: dict, *, full: bool) -> None:
     print(f"  pip check: [{state}]"
           + (f" {message}" if state != "PASS" else " Brak wykrytych konfliktów."))
     print("  To nie potwierdza instalacji opcjonalnych profili.")
+    if "mcp-http" in profiles:
+        rows = profiles["mcp-http"]
+        if not rows or any(row["state"] != "PASS" for row in rows):
+            print("  MCP/HTTP: profil niekompletny; nie blokuje GUI, ale brama wymaga osobnego sprawdzenia.")
+            print("  W razie potrzeby wybierz mcp-http w run_studio.py --dependencies; bez automatycznej instalacji.")
+        else:
+            print("  MCP/HTTP: wymagania pakietów spełnione; gotowość bramy wymaga osobnego testu.")
     print("  Szczegóły pakietów: opcja [3] w menu.")
     print("  To nie jest test działania daemona, MEMORY, DLL ani modelu.")
 

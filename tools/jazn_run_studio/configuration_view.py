@@ -11,12 +11,14 @@ import json
 from pathlib import Path
 from typing import Any, Callable
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QFormLayout, QHBoxLayout,
     QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget,
 )
 
 from .core import Controller, StudioError
+from .problem_guidance import explain_failure
 
 
 def profile_fingerprint(values: dict[str, str], digest: str | None) -> str:
@@ -57,6 +59,8 @@ class ConfigurationPanel(QWidget):
         main.addWidget(self.notice)
         self.status = QLabel("Nie wczytano profilu. Wybierz „Wczytaj profil”.")
         self.status.setWordWrap(True)
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        self.status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.status.setAccessibleName("Status natywnego Studia Konfiguracji")
         main.addWidget(self.status)
 
@@ -70,6 +74,8 @@ class ConfigurationPanel(QWidget):
         main.addLayout(buttons)
 
         self.form = QFormLayout()
+        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        self.form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         main.addLayout(self.form)
         self.check_button = QPushButton("Sprawdź wartości")
         self.check_button.clicked.connect(self.validate)
@@ -232,7 +238,8 @@ class ConfigurationPanel(QWidget):
             if value.get("schema") != "jazn_config_snapshot/v1":
                 self._failed("Niepoprawny kontrakt odpowiedzi profilu.")
                 return
-            self._snapshot(value)
+            if not self._snapshot(value):
+                return
             self.status.setText(
                 "Wczytano profil przyszłych uruchomień."
                 if mode == "profile-read" else "Zapis profilu potwierdzony i ponownie odczytany."
@@ -260,7 +267,12 @@ class ConfigurationPanel(QWidget):
                 k for k in self.widgets if self.loaded.get(k) != self.values().get(k)
             )):
                 self.preview_hash = profile_fingerprint(self.values(), self.digest)
-            self.status.setText("Podgląd odczytowy zatwierdzony do ręcznej decyzji.")
+            if self.preview_hash:
+                self.status.setText("Podgląd odczytowy zatwierdzony do ręcznej decyzji.")
+            elif not value.get("changes_count"):
+                self.status.setText("Podgląd odczytowy: brak zmian do zapisu.")
+            else:
+                self.status.setText("Podgląd nieaktualny — sprawdź bieżący projekt przed zapisem.")
         elif mode == "profile-migrate":
             if (value.get("schema") != "jazn_config_root_migration/v1"
                     or value.get("profile_sha256") != self.digest
@@ -291,12 +303,12 @@ class ConfigurationPanel(QWidget):
         self.requested_preview_hash = ""
         self._enabled(self.loaded_once)
 
-    def _snapshot(self, value: dict[str, Any]) -> None:
+    def _snapshot(self, value: dict[str, Any]) -> bool:
         entries = value.get("values")
         fields = value.get("fields")
         if not isinstance(entries, dict) or not isinstance(fields, list):
             self._failed("Niepoprawna zawartość profilu.")
-            return
+            return False
         while self.form.rowCount():
             self.form.removeRow(0)
         self.widgets.clear()
@@ -329,6 +341,7 @@ class ConfigurationPanel(QWidget):
                 self.form.addRow("", browse)
         self.loaded_once = True
         self.preview_hash = ""
+        return True
 
     def _failed(self, reason: str) -> None:
         self.preview_hash = ""
@@ -342,4 +355,8 @@ class ConfigurationPanel(QWidget):
         if mode != self.busy or not isinstance(value, dict):
             return
         if value.get("state") in {"failed", "stopped"}:
-            self._failed("Operacja nie została zakończona: " + str(value.get("error") or "nieznana"))
+            if value.get("state") == "stopped":
+                self._failed("Operacja przerwana. Przed ponowną próbą sprawdź stan zapisanego profilu.")
+                return
+            guidance = explain_failure(key, str(value.get("error") or "unknown"))
+            self._failed(guidance.title + "\n" + guidance.remedy)

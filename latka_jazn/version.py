@@ -358,7 +358,8 @@ from typing import Any
 # v127.30.10.66: isolate operator settings and harden TPA Git source preparation.
 # v127.30.10.67: bounded cleanup evidence and safe helper failure classification.
 # v127.30.10.68: align operator capability reporting, manifest boundary and typed TPA regressions.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.68"
+# v127.30.10.69: truthful configuration feedback, read-only Qt font diagnostics and optional MCP guidance.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.69"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

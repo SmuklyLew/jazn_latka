@@ -120,3 +120,69 @@ def test_copy_command_requires_absolute_verified_profile_path(tmp_path: Path) ->
     assert "Start-JaznWithConfig.ps1" in text
     assert str(tmp_path / "operator.json") in text
     assert profile_fingerprint({"a": "b"}, None) != profile_fingerprint({"a": "c"}, None)
+
+
+def test_invalid_snapshot_cannot_overwrite_failure_with_success(panel: ConfigurationPanel) -> None:
+    panel.reload()
+    panel.receive("helper:profile-read:", sample_snapshot())
+    mode_choice(panel).setCurrentText("off")
+    panel._run("profile-save", {"values": panel.values(), "digest": panel.digest})
+    malformed = sample_snapshot()
+    malformed["fields"] = None
+    panel.receive("helper:profile-save:", malformed)
+    assert panel.status.text().startswith("BŁĄD")
+    assert panel.busy == ""
+    assert panel.digest == "a" * 64
+    assert panel.dirty
+    assert not panel.save_button.isEnabled()
+
+
+def test_stale_preview_status_does_not_claim_approval(panel: ConfigurationPanel) -> None:
+    panel.reload()
+    panel.receive("helper:profile-read:", sample_snapshot())
+    mode_choice(panel).setCurrentText("off")
+    panel.preview()
+    mode_choice(panel).setCurrentText("required")
+    panel.receive("helper:profile-preview:", {
+        "schema": "jazn_config_profile_preview/v1", "read_only": True,
+        "profile_sha256": "a" * 64, "changes_count": 1,
+        "changed_keys": ["JAZN_MEMORY_MODE"], "rows": [],
+    })
+    assert "nieaktualny" in panel.status.text().lower()
+    assert not panel.save_button.isEnabled()
+
+
+def test_profile_helper_failure_uses_safe_actionable_guidance(panel: ConfigurationPanel) -> None:
+    panel._run("profile-paths")
+    panel.receive_state("helper:profile-paths:", {
+        "state": "failed", "error": "process_exit:1:operator_path_rejected",
+    })
+    assert "Odrzucono ścieżkę operatora" in panel.status.text()
+    assert "SYSTEM, MEMORY" in panel.status.text()
+    assert panel.paths_button.isEnabled()
+    panel._run("profile-paths")
+    panel.receive_state("helper:profile-paths:", {
+        "state": "failed", "error": "<b>private-path token=synthetic</b>",
+    })
+    assert "private-path" not in panel.status.text()
+    assert "synthetic" not in panel.status.text()
+
+
+def test_profile_form_wraps_long_rows(panel: ConfigurationPanel) -> None:
+    from PySide6.QtWidgets import QFormLayout
+    assert panel.form.rowWrapPolicy() == QFormLayout.RowWrapPolicy.WrapLongRows
+    assert panel.form.fieldGrowthPolicy() == QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
+
+
+def test_qt_default_font_observation_is_not_visual_acceptance(qapp: QApplication, monkeypatch: pytest.MonkeyPatch) -> None:
+    from tools.jazn_run_studio import qt_font_diagnostics
+    original = qapp.font()
+    observed = qt_font_diagnostics.observe_default_font(qapp)
+    assert observed["qt_platform"] == qapp.platformName()
+    assert observed["visual_acceptance"] == "NOT_RUN"
+    assert observed["runtime_readiness_claimed"] is False
+    assert qapp.font() == original
+    monkeypatch.setattr(qt_font_diagnostics.QFontDatabase, "families", lambda: [])
+    missing = qt_font_diagnostics.observe_default_font(qapp)
+    assert missing["status"] == "no_font_families_observed"
+    assert missing["sample_missing_count"] is None
