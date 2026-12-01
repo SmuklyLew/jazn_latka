@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.69",
-  "active_definition_count": 4141,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.70",
+  "active_definition_count": 4150,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -232,7 +232,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 75
+      "line": 76
     },
     "tests/test_active_memory_evidence_binding.py::test_authenticated_claims_do_not_override_failed_binding": {
       "path": "tests/test_active_memory_evidence_binding.py",
@@ -256,7 +256,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 92
+      "line": 93
     },
     "tests/test_active_memory_evidence_binding.py::test_wrong_process_command_blocks_readiness": {
       "path": "tests/test_active_memory_evidence_binding.py",
@@ -278,7 +278,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 101
+      "line": 102
     },
     "tests/test_active_memory_evidence_binding.py::test_missing_authentication_blocks_readiness": {
       "path": "tests/test_active_memory_evidence_binding.py",
@@ -300,7 +300,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 109
+      "line": 110
     },
     "tests/test_active_memory_readiness_p1.py::test_evidence_endpoint_requires_auth_and_nonce": {
       "path": "tests/test_active_memory_readiness_p1.py",
@@ -16432,6 +16432,190 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 65
+    },
+    "tests/test_cp5_evidence_boundaries.py::test_tpa_refuses_hardlinked_evidence_before_export_or_write": {
+      "path": "tests/test_cp5_evidence_boundaries.py",
+      "name": "test_tpa_refuses_hardlinked_evidence_before_export_or_write",
+      "purpose": "Tpa refuses hardlinked evidence before export or write",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.memory.living_memory_gateway",
+        "latka_jazn.tools.memory_rebuild_app"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 40
+    },
+    "tests/test_cp5_evidence_boundaries.py::test_tpa_export_retains_original_memory_boundary_after_env_changes": {
+      "path": "tests/test_cp5_evidence_boundaries.py",
+      "name": "test_tpa_export_retains_original_memory_boundary_after_env_changes",
+      "purpose": "Tpa export retains original memory boundary after env changes",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.memory.living_memory_gateway",
+        "latka_jazn.tools.memory_rebuild_app"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 62
+    },
+    "tests/test_cp5_evidence_boundaries.py::test_contradictory_junit_cannot_claim_pass": {
+      "path": "tests/test_cp5_evidence_boundaries.py",
+      "name": "test_contradictory_junit_cannot_claim_pass",
+      "purpose": "Contradictory junit cannot claim pass",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.memory.living_memory_gateway",
+        "latka_jazn.tools.memory_rebuild_app"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 75
+    },
+    "tests/test_cp5_evidence_boundaries.py::test_frozen_provenance_rechecks_sidecars_after_read": {
+      "path": "tests/test_cp5_evidence_boundaries.py",
+      "name": "test_frozen_provenance_rechecks_sidecars_after_read",
+      "purpose": "Frozen provenance rechecks sidecars after read",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.memory.living_memory_gateway",
+        "latka_jazn.tools.memory_rebuild_app"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 84
+    },
+    "tests/test_cp5_evidence_boundaries.py::test_frozen_provenance_rejects_dangling_sidecar": {
+      "path": "tests/test_cp5_evidence_boundaries.py",
+      "name": "test_frozen_provenance_rejects_dangling_sidecar",
+      "purpose": "Frozen provenance rejects dangling sidecar",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.memory.living_memory_gateway",
+        "latka_jazn.tools.memory_rebuild_app"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 99
+    },
+    "tests/test_cp5_evidence_boundaries.py::test_disabled_memory_does_not_discover_or_open_database": {
+      "path": "tests/test_cp5_evidence_boundaries.py",
+      "name": "test_disabled_memory_does_not_discover_or_open_database",
+      "purpose": "Disabled memory does not discover or open database",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.memory.living_memory_gateway",
+        "latka_jazn.tools.memory_rebuild_app"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 110
+    },
+    "tests/test_cp5_evidence_boundaries.py::test_local_attestation_never_uses_environment_proxy": {
+      "path": "tests/test_cp5_evidence_boundaries.py",
+      "name": "test_local_attestation_never_uses_environment_proxy",
+      "purpose": "Local attestation never uses environment proxy",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.memory.living_memory_gateway",
+        "latka_jazn.tools.memory_rebuild_app"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 128
+    },
+    "tests/test_cp5_tpa_environment_qt.py::test_both_tpa_launchers_use_same_isolation_policy": {
+      "path": "tests/test_cp5_tpa_environment_qt.py",
+      "name": "test_both_tpa_launchers_use_same_isolation_policy",
+      "purpose": "Both tpa launchers use same isolation policy",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "contract",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 8,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 28
+    },
+    "tests/test_cp5_tpa_environment_qt.py::test_real_tpa_regression_does_not_inherit_foreign_import_or_bootstrap_bindings": {
+      "path": "tests/test_cp5_tpa_environment_qt.py",
+      "name": "test_real_tpa_regression_does_not_inherit_foreign_import_or_bootstrap_bindings",
+      "purpose": "Real tpa regression does not inherit foreign import or bootstrap bindings",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "e2e",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 52
     },
     "tests/test_creative_material_route_precedence.py::test_structured_song_is_removed_from_control_text_not_from_original": {
       "path": "tests/test_creative_material_route_precedence.py",
