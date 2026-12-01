@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.65",
-  "active_definition_count": 4122,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.66",
+  "active_definition_count": 4126,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -18233,7 +18233,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 273
+      "line": 278
     },
     "tests/test_dependency_studio.py::test_install_requires_explicit_offline_flag_in_cli": {
       "path": "tests/test_dependency_studio.py",
@@ -18257,7 +18257,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 294
+      "line": 301
     },
     "tests/test_dependency_studio.py::test_all_profile_expands_to_activation_and_optional_profiles": {
       "path": "tests/test_dependency_studio.py",
@@ -18279,7 +18279,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 302
+      "line": 309
     },
     "tests/test_dependency_studio.py::test_runtime_readiness_is_gated_by_required_dependencies": {
       "path": "tests/test_dependency_studio.py",
@@ -18302,7 +18302,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 313
+      "line": 320
     },
     "tests/test_dependency_studio.py::test_run_entrypoint_blocks_activation_when_required_dependencies_missing": {
       "path": "tests/test_dependency_studio.py",
@@ -18326,7 +18326,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 377
+      "line": 384
     },
     "tests/test_dependency_studio.py::test_install_uses_fresh_environment_and_atomically_switches_activation_marker": {
       "path": "tests/test_dependency_studio.py",
@@ -18348,7 +18348,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 473
+      "line": 480
     },
     "tests/test_dependency_studio.py::test_managed_environment_v2_reuses_dependency_contract_but_rejects_target_drift": {
       "path": "tests/test_dependency_studio.py",
@@ -18370,7 +18370,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 494
+      "line": 501
     },
     "tests/test_dependency_studio.py::test_managed_environment_accepts_canonical_python_symlink_but_rejects_path_escape": {
       "path": "tests/test_dependency_studio.py",
@@ -18394,7 +18394,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 534
+      "line": 541
     },
     "tests/test_dependency_studio.py::test_managed_environment_rejects_missing_venv_configuration": {
       "path": "tests/test_dependency_studio.py",
@@ -18416,7 +18416,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 595
+      "line": 602
     },
     "tests/test_dependency_studio_layout_contract.py::test_project_layout_preserves_root_local_venv_selection": {
       "path": "tests/test_dependency_studio_layout_contract.py",
@@ -54127,6 +54127,77 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 22
+    },
+    "tests/test_operator_acceptance_hardening.py::test_isolated_configuration_worker_paths_are_read_only": {
+      "path": "tests/test_operator_acceptance_hardening.py",
+      "name": "test_isolated_configuration_worker_paths_are_read_only",
+      "purpose": "Isolated configuration worker paths are read only",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 45
+    },
+    "tests/test_operator_acceptance_hardening.py::test_explicit_forbidden_settings_path_stays_rejected": {
+      "path": "tests/test_operator_acceptance_hardening.py",
+      "name": "test_explicit_forbidden_settings_path_stays_rejected",
+      "purpose": "Explicit forbidden settings path stays rejected",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 59
+    },
+    "tests/test_operator_acceptance_hardening.py::test_git_windows_longpaths_option_is_scoped": {
+      "path": "tests/test_operator_acceptance_hardening.py",
+      "name": "test_git_windows_longpaths_option_is_scoped",
+      "purpose": "Git windows longpaths option is scoped",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository",
+        "windows"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 66
+    },
+    "tests/test_operator_acceptance_hardening.py::test_git_failure_diagnostic_never_exposes_stderr": {
+      "path": "tests/test_operator_acceptance_hardening.py",
+      "name": "test_git_failure_diagnostic_never_exposes_stderr",
+      "purpose": "Git failure diagnostic never exposes stderr",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [
+        "GitSourceError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 79
     },
     "tests/test_operator_executor_cross_platform.py::test_allowlist_rejects_shell_and_unknown_action": {
       "path": "tests/test_operator_executor_cross_platform.py",
