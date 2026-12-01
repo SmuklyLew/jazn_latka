@@ -293,7 +293,10 @@ def _verified_stored_binding(record: Mapping[str, Any], *, turn_id: str) -> dict
             or not isinstance(expected, str)):
         raise HostRequestStoreError("stored_host_request_binding_invalid")
     calculated = hashlib.sha256(_canonical_json(binding)).hexdigest()
-    if not hmac.compare_digest(calculated, expected):
+    # compare_digest on non-ASCII str raises TypeError. Corrupt on-disk
+    # hashes must instead take the same explicit fail-closed rejection path.
+    if (len(expected) != 64 or any(char not in "0123456789abcdef" for char in expected)
+            or not hmac.compare_digest(calculated, expected)):
         raise HostRequestStoreError("stored_host_request_binding_hash_mismatch")
     return binding
 

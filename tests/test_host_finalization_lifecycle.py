@@ -254,7 +254,11 @@ def test_pending_host_job_recovers_after_daemon_restart_and_reconciles_consumpti
             "prepared_projection": {
                 "source": "runtime_finalized",
                 "timestamp_header": recorded_binding["timestamp_header"],
-                "client_context": {},
+                # Match the canonical prepared projection writer, including
+                # the immutable phase-1 request hash required during recovery.
+                "client_context": {
+                    "host_request_contract_hash": binding["request_contract_hash"],
+                },
                 "envelope": {
                     "trace": {
                         "turn_id": binding["turn_id"],

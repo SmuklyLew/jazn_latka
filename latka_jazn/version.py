@@ -363,7 +363,8 @@ from typing import Any
 # v127.30.10.71: keep CP5 proxy security regression compatible with static typing.
 # v127.30.10.72: durable TPA evidence, fail-closed recovery and verified finalization projections.
 # v127.30.10.73: flush host request records and verify stored phase-1 bindings.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.73"
+# v127.30.10.74: preserve historical host settlement compatibility, strict projection binding and replay refusal.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.74"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (
