@@ -122,3 +122,7 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## T00-A checkpoint 06 — consolidated index and exit review
 
 [Consolidated register](T00_A_CONSOLIDATED_REGISTER_06.json) and [exit review](T00_A_EXIT_REVIEW_06.md), source b206950b8591ea7f5af8c2bbca947dd7e88eeb83. 100 prior rows, 165 parent entries, 874 indexed inherited blocks/pointers, 80 test-file reverse links. All new execution NOT_RUN. Location coverage is not semantic completeness; exact remaining owners/cases/evidence and full graph remain UNRECONCILED. T00-A PARTIAL; no change to gate dependencies or operator approval. Use the consolidated index rather than duplicate audits.
+
+## T00-A remaining links / T00-B read-only triage
+
+[Overlay](T00_A_RESOLUTION_OVERLAY.json) adds explicit parent-level destinations, source/test-file candidates and reverse links while preserving register 06. All 165 rows remain UNRECONCILED/NOT_RUN. 150 candidate code/test rows each, 100 distinct test files; 130/148 F01-D.4 blocks range-linked, not full atomization. [AUD-006 triage](T00_B_AUD006_TRIAGE.md) documents static defect and UNKNOWN external reachability, planned negative cases. [Exit review](T00_A_B_RECONCILIATION_REVIEW.md): T00-A/B PARTIAL, original gate dependencies unchanged. No inferred approval.
