@@ -1,0 +1,58 @@
+name: DEV checkpoint contracts
+
+on:
+  push:
+    branches:
+      - "fix/**"
+      - "update/**"
+      - "upgrade/**"
+      - master
+    paths:
+      - tools/verify_checkpoint.py
+      - tools/create_checkpoint.py
+      - tests/test_dev_checkpoint.py
+      - .github/workflows/dev-checkpoint-contracts.yml
+      - pyproject.toml
+  pull_request:
+    paths:
+      - tools/verify_checkpoint.py
+      - tools/create_checkpoint.py
+      - tests/test_dev_checkpoint.py
+      - .github/workflows/dev-checkpoint-contracts.yml
+      - pyproject.toml
+
+permissions:
+  contents: read
+
+jobs:
+  checkpoint:
+    name: Checkpoint contracts / ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.12', '3.14']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install existing test runner dependency
+        run: python -m pip install "pytest>=8.3,<10"
+      - name: Audit existing GitHub Actions pins
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Compile checkpoint entrypoints
+        run: python -m py_compile tools/verify_checkpoint.py tools/create_checkpoint.py
+      - name: Run dedicated checkpoint tests
+        run: python -m pytest -vv tests/test_dev_checkpoint.py --junitxml=checkpoint-junit.xml
+      - name: Preserve targeted JUnit evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: checkpoint-${{ matrix.os }}-py${{ matrix.python }}
+          path: checkpoint-junit.xml
+          if-no-files-found: warn

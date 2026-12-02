@@ -167,3 +167,41 @@ def test_protected_root_overlap_blocks(checkout):
 def test_duplicate_json_keys_are_rejected():
     with pytest.raises(cp.CheckpointError):
         cp.read_json(b'{"schema":"one","schema":"two"}')
+
+
+@pytest.mark.parametrize("flag", ["--assume-unchanged", "--skip-worktree"])
+def test_hidden_index_flags_block(checkout, capsys, flag):
+    assert create(checkout) == 0
+    capsys.readouterr()
+    root = checkout[0]
+    git(root, "update-index", flag, "source.txt")
+    (root / "source.txt").write_text("hidden modification", encoding="utf-8")
+    assert cp.main(args(checkout)) == 2
+    report = json.loads(capsys.readouterr().out)
+    assert "HIDDEN_INDEX_FLAGS" in report["blockers"]
+    assert report["repo"]["clean"] is False
+
+
+@pytest.mark.parametrize("xml", [
+    b'<testsuite><wrapper><testcase name="a"/></wrapper></testsuite>',
+    b'<testsuite><testcase name="a"><wrapper><failure/></wrapper></testcase></testsuite>',
+    b'<testsuite><testcase name="a"><x:failure xmlns:x="urn:x"/></testcase></testsuite>',
+    b'<testsuite><testcase name="a"><system-out><failure/></system-out></testcase></testsuite>',
+    b'<testsuites><testcase name="a"/></testsuites>',
+    b'<testsuite><testcase name="a"><failure><testcase name="b"/></failure></testcase></testsuite>',
+])
+def test_unexpected_junit_structure_blocks(xml):
+    with pytest.raises(cp.CheckpointError):
+        cp.junit_counts(xml)
+
+
+def test_nested_pytest_junit_counts_are_preserved():
+    xml = (b'<testsuites tests="4" failures="1" errors="1" skipped="1">'
+           b'<testsuite><properties><property name="env" value="DEV"/></properties>'
+           b'<testcase name="pass"><system-out>output</system-out></testcase>'
+           b'<testsuite><testcase name="fail"><failure>failure</failure></testcase>'
+           b'<testcase name="error"><error>error</error></testcase>'
+           b'<testcase name="skip"><skipped/></testcase></testsuite>'
+           b'</testsuite></testsuites>')
+    assert cp.junit_counts(xml) == {
+        "tests": 4, "passed": 1, "failed": 1, "errors": 1, "skipped": 1}

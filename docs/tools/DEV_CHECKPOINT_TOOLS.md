@@ -45,7 +45,8 @@ record. A hash stored alongside the file is not independent authentication.
 
 The verifier never writes checkpoint files or Git refs. Git status uses
 porcelain v1 and optional locks disabled; trusted Git config and a quiescent
-worktree remain prerequisites. --online explicitly queries the public GitHub
+worktree remain prerequisites. Assume-unchanged and skip-worktree index flags
+block verification even if Git status appears clean. --online explicitly queries the public GitHub
 ref API, without a token; default offline mode verifies only the cached upstream.
 Remote errors block online verification. No automatic synchronization.
 If remote differs, review and perform the existing authorized fast-forward
@@ -62,6 +63,8 @@ metadata without importing target packages; even installed PyNaCl metadata
 does not prove nacl.bindings imports or works. No automatic installation.
 Missing required distributions block; optional absence is reported.
 Each JUnit report is independently counted, including failures, errors and skips.
+Unexpected structural elements (including nested or namespaced outcomes) block
+verification rather than being silently counted as PASS.
 Reports are not summed or used to certify a gate. Source attribution remains an
 operator assertion even when the file hash matches. The old checkpoint format
 is not automatically migrated or stamped as current; explicitly review its
@@ -77,6 +80,12 @@ verification. CHECKS_OK is not an authorization to implement, merge or release.
 & $py -m pytest -q tests/test_dev_checkpoint.py
 ~~~
 
-Use the existing project Pyright and CI gates. No local execution or acceptance
-has been observed in the connector-only authoring session. This candidate
-must be tested before integration and does not change the current T00 order.
+The dedicated DEV checkpoint contracts workflow compiles both entrypoints and
+executes the targeted suite on Windows/Linux with Python 3.12 and 3.14. Existing
+Pyright, Test Studio and release gates still apply. The previous candidate
+(1c9dd446c1ad28d1ad349529201ed8ff83a0e2f8; synchronized HEAD
+fd777c53afa4562b511e8c3f5d58c636d37d329b) completed all five triggered
+workflows successfully; Ubuntu full regression reported 5780 passed, 45 skipped
+and 6 subtests passed (release-hardening run 46985399518). This is historical
+evidence only. The new hardening revision requires its own CI evidence before
+integration and does not change the current T00 order.

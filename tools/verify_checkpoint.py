@@ -123,34 +123,64 @@ def junit_counts(data: bytes) -> dict[str, int]:
     if "\x00" in content or re.search(r"<!\s*(DOCTYPE|ENTITY)\b", content, re.I):
         raise CheckpointError("unsafe or unsupported JUnit XML")
     root = ET.fromstring(content)
-    if root.tag not in {"testsuite", "testsuites"}:
-        raise CheckpointError("not a JUnit report")
-    counts = dict(tests=0, passed=0, failed=0, errors=0, skipped=0)
-    cases = list(root.iter("testcase"))
-    if not cases:
-        raise CheckpointError("empty JUnit report")
     mapping = {"failure": "failed", "error": "errors", "skipped": "skipped"}
-    for case in cases:
-        if not case.get("name"):
+
+    def empty_counts() -> dict[str, int]:
+        return dict(tests=0, passed=0, failed=0, errors=0, skipped=0)
+
+    def auxiliary(node: ET.Element) -> None:
+        # Pytest output/properties are data, never containers for test outcomes.
+        if node.tag == "properties":
+            if any(child.tag != "property" or len(child) for child in node):
+                raise CheckpointError("invalid JUnit properties")
+        elif len(node):
+            raise CheckpointError("unexpected nested JUnit data")
+
+    def testcase(node: ET.Element) -> dict[str, int]:
+        if not node.get("name"):
             raise CheckpointError("JUnit testcase missing name")
-        outcomes = [mapping[child.tag] for child in case if child.tag in mapping]
+        result = empty_counts()
+        outcomes: list[str] = []
+        for child in node:
+            if child.tag in mapping:
+                auxiliary(child)
+                outcomes.append(mapping[child.tag])
+            elif child.tag in {"properties", "system-out", "system-err"}:
+                auxiliary(child)
+            else:
+                raise CheckpointError("unexpected JUnit testcase child")
         if len(outcomes) > 1:
             raise CheckpointError("ambiguous JUnit testcase outcome")
-        counts["tests"] += 1
-        counts[outcomes[0] if outcomes else "passed"] += 1
-    for suite in root.iter():
-        if suite.tag not in {"testsuite", "testsuites"}:
-            continue
-        nodes = list(suite.iter("testcase"))
-        expected = {"tests": len(nodes)}
-        for tag, attr in (("failure", "failures"), ("error", "errors"),
-                          ("skipped", "skipped")):
-            expected[attr] = sum(node.find(tag) is not None for node in nodes)
-        for attr, count in expected.items():
-            if attr in suite.attrib and suite.attrib[attr] != str(count):
-                raise CheckpointError("JUnit declared counts do not match testcases")
-    return counts
+        result["tests"] = 1
+        result[outcomes[0] if outcomes else "passed"] = 1
+        return result
 
+    def suite(node: ET.Element, depth: int) -> dict[str, int]:
+        if depth > 16 or node.tag not in {"testsuite", "testsuites"}:
+            raise CheckpointError("invalid JUnit suite structure")
+        result = empty_counts()
+        for child in node:
+            if child.tag == "testsuite":
+                child_counts = suite(child, depth + 1)
+            elif child.tag == "testcase" and node.tag == "testsuite":
+                child_counts = testcase(child)
+            elif child.tag in {"properties", "system-out", "system-err"}:
+                auxiliary(child)
+                continue
+            else:
+                raise CheckpointError("unexpected JUnit suite child")
+            for key, count in child_counts.items():
+                result[key] += count
+        for attribute, key in (("tests", "tests"), ("failures", "failed"),
+                               ("errors", "errors"), ("skipped", "skipped")):
+            if attribute in node.attrib and node.attrib[attribute] != str(result[key]):
+                raise CheckpointError("JUnit declared counts do not match testcases")
+        return result
+
+    counts = suite(root, 0)
+    if not counts["tests"]:
+        raise CheckpointError("empty JUnit report")
+    return counts
 
 def git(root: Path, *args: str) -> str:
     # Disable inherited Git redirection/replace variables and optional index writes.
@@ -199,8 +229,14 @@ def inspect_repo(root: Path, branch: str, forbid: Path | None) -> dict[str, Any]
                                  f"{head}...{upstream}").split())
     dirty = bool(git(root, "status", "--porcelain=v1", "--untracked-files=all",
                      "--ignore-submodules=none", "-z"))
+    # Status can hide tracked modifications behind index flags. Refuse such
+    # checkouts rather than clearing flags or claiming a clean working tree.
+    index_entries = git(root, "ls-files", "-v", "-z").split("\0")
+    hidden_index_flags = any(entry and (entry[0].islower() or entry.startswith("S "))
+                             for entry in index_entries)
     return {"branch": branch, "head": head, "cached_upstream": upstream,
-            "ahead": ahead, "behind": behind, "clean": not dirty,
+            "ahead": ahead, "behind": behind, "clean": not dirty and not hidden_index_flags,
+            "hidden_index_flags": hidden_index_flags,
             "protected_git_independence": "CHECKED" if forbid else "NOT_CHECKED"}
 
 
@@ -225,8 +261,8 @@ def relation(root: Path, saved: str, head: str) -> str:
     parents = git(root, "rev-list", "--parents", "-n", "1", head).split()
     if parents != [head, saved]:
         return "STALE_OR_DIVERGED"
-    changes = set(git(root, "diff", "--name-only", "--no-renames", saved, head,
-                      "--").splitlines())
+    changes = set(filter(None, git(root, "diff", "--name-only", "--no-renames",
+                                  "-z", saved, head, "--").split("\0")))
     if changes and changes <= METADATA:
         return "METADATA_ONLY_CHILD"
     return "STALE_OR_DIVERGED"
@@ -298,6 +334,8 @@ def verify(args: argparse.Namespace, *, create: bool) -> dict[str, Any]:
     blockers: list[str] = []
     if not repo["clean"]:
         blockers.append("DIRTY_WORKTREE")
+    if repo["hidden_index_flags"]:
+        blockers.append("HIDDEN_INDEX_FLAGS")
     if repo["ahead"] or repo["behind"]:
         blockers.append("CACHED_UPSTREAM_MISMATCH")
     if any(v["required"] and v["metadata_version"] is None
