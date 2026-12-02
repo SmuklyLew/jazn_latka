@@ -130,3 +130,7 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## Targeted A/B remaining entry review
 
 [H59-01–20, AUTH-01–12 and C/D proposals](T00_AB_ENTRYPOINT_REVIEW_AND_CD_PROPOSALS.md) at 3c62a5205fb3192224882261e35c77dc6e770b39. All 18 unlinked historical locations individually classified; H59 rows preserve source and test candidate links, no new execution or complete owner graph. AUTH cases extend TC-AUD-006, actual unauthorized effect UNKNOWN. SYS-14 and EV thresholds pending approval. Previous registry/overlay and gate order retained. T00-A/B PARTIAL; no runtime changes.
+
+## T00-E execution plan draft
+
+[Bounded A/B exit work, scope/metrics decisions and B0-P1–P5](T00_E_EXECUTION_PLAN_FOR_APPROVAL.md), source 336e8b4bbde5b5406c8041cd0fe6cc7830f52b5d. Existing overlay candidate references verified for path/blob stability, not semantic or runtime proof. Existing gates and IDs unchanged. All new execution NOT_RUN, plan not approved; no gate promotion.
