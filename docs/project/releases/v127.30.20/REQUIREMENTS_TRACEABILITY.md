@@ -114,3 +114,7 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## T00-A checkpoint 04 — actual selected caller/lock and historical evidence mapping
 
 [R04-01–13 / LK04-01–09 and test candidates](T00_A_CALLER_LOCK_EVIDENCE_CHECKPOINT_04.md), [structured source/evidence references](T00_A_RECONCILIATION_04.json), source d41d9d43ab85a62cf9e05d58921049af3a42d23f. These extend, not replace, IC/M/MU and inherited J/F/OR/AUD/SYS obligations; all new execution NOT_RUN, coverage UNRECONCILED except specifically stated source observations. Original PC evidence and three indexed .65 operator sources recorded with distinct historical scope; no private logs published. Full source/lock/call graph and individual historical requirements remain incomplete. T00-A PARTIAL; T00-B–E NOT_RUN; release blocked.
+
+## T00-A checkpoint 05 — MEMORY content flow
+
+[MF05-01–16 and MF-T01–07](T00_A_MEMORY_FLOW_CHECKPOINT_05.md), source 733065ec8b7bdc96b41ca1626b278fc64a1082af, extend SYS-03/04/06/08/10, J-005/009, IC/M/MU/R04, F01-D.4 and AUD-001–004/011/013/014. Selected code/test references, all new execution NOT_RUN / coverage UNRECONCILED. KnowledgeFabric direct retrieval and context projection differ; preserve actual content, typed provenance and independent readiness/continuity. Remaining inherited atomization and owner/caller coverage mandatory; T00-A PARTIAL.
