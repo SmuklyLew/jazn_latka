@@ -20,10 +20,14 @@ M = obowiązkowe dla pełnego v127.30.20; O = opcjonalna capability, musi uczciw
 | SYS-11 | M | Parity wszystkich 12 Studios i TPA, trwałe dowody; canonical CLI/services, real Windows GUI, brak usunięcia legacy bez parity. | Stage11, A6, A7 |
 | SYS-12 | M | Pełna inwentaryzacja aktywnego kodu, kontrakty, integracja, skalowalność, negatywne testy, wydanie i odwracalna migracja. | CP6/7, A1/2/7 |
 | SYS-13 | M | Zgodność voice evidence, consent, lineage i uczciwe raportowanie host voice/native voice. | CP5-C, A7 |
-| SYS-14 | U | Czy natywne STT/TTS/realtime audio jest obowiązkową zdolnością docelową? Przed T00-E operator rozstrzyga M lub O/D, wraz z akceptacją skutków i testami. Nie mylić z SYS-13. | T00-E, A7 |
+| SYS-14 | O | Natywne STT/TTS/realtime audio opcjonalne, decyzja operatora 2026-12-02. Brak uczciwie raportowany; jeśli włączone, wymagane bezpieczeństwo, consent, lineage i rzeczywiste testy native audio. SYS-13 pozostaje M. Nie usuwać istniejących ścieżek z powodu klasy O. | T00-E, A7 (conditional native) |
 | SYS-15 | O | Memory cloud, zewnętrzny niezależny anchor i opcjonalne transporty/providery zgodnie z kontraktem; core nie wymaga tych usług. Jeżeli włączone, pełny zakres bezpieczeństwa obowiązkowy. | CP5-B, Stage09, A7 |
 | SYS-16 | E | BDH/MemPalace, zmiany modeli/uczenie wag; najpierw stabilizacja, licencje, lokalne koszty, porównanie i osobna decyzja. Nie jest wymogiem zakupu, pobierania lub treningu. | po CP7; decyzja przed integracją |
 
 Brak prywatnej MEMORY nie blokuje core w profilu optional, ale blokuje wymagany autobiograficzny odbiór D/Test04. Brak sprzętu/modelu/host capability blokuje właściwy odbiór; nie przenosić PASS z mocka. Nie utożsamiać niezależności lifecycle i stanu od LLM z wykonywaniem wszystkich zadań językowych bez modelu. Pełny odbiór wymaga wszystkich M i rozstrzygniętych U, historycznych obowiązków oraz A7; publikacja/merge/deployment osobno autoryzowane.
 
 Źródła wymagań: [oryginalny plan §1–9](inherited/v127.30.10/IMPLEMENTATION_PLAN.md), [audyt red.1](audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md), [INHERITED_REQUIREMENTS.md](INHERITED_REQUIREMENTS.md). Zob. [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md), [CAPABILITY_EVALUATION.md](CAPABILITY_EVALUATION.md), [AUTONOMY_CONTRACT.md](AUTONOMY_CONTRACT.md).
+
+## Decyzja operatorska 2026-12-02
+
+[Zapis decyzji](T00_OPERATOR_DECISIONS_20261202.md): SYS-14 O, SYS-13 M, pozostałe klasy niezmienione; żadnego U ani nowego D. Zakres zaakceptowany, formalny T00-C nadal BLOCKED przez T00-B. Brak dodatkowych uprawnień.

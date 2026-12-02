@@ -18,10 +18,12 @@ Autorytatywny zapis tury immutable; projekcja pochodna. Niepewność po COMMIT/r
 Hash i FTS pozostają baseline; wyuczony lokalny embedding nie oznacza treningu wag Jaźni. Kandydat wybierany po licencji, model revision, polskim recall, privacy, RAM/VRAM, latencji i powtarzalności na zamrożonym zbiorze. Brak sieci domyślnie. Rollback provider/model/generation jako komplet, nigdy mieszanie wymiarów i hashy. R14/R15/R22/R23. Nie pobierać modelu przed zgodą.
 
 ## ADR-006 — autonomia i głos (OPEN)
-Autonomia należy do canonical daemon (SYS-09); scheduler nie przyznaje uprawnień; reużywać istniejące mechanizmy po mapie wywołań. Native audio SYS-14 rozstrzyga operator; host voice nie jest native. Żadne nowo zdefiniowane progi nie dowodzą świadomości.
+Autonomia należy do canonical daemon (SYS-09); scheduler nie przyznaje uprawnień; reużywać istniejące mechanizmy po mapie wywołań. Native audio SYS-14 O zgodnie z decyzją operatora 2026-12-02; SYS-13 M. Host voice nie jest native; brak native capability raportować jawnie, włączona wymaga testów. Żadne nowo zdefiniowane progi nie dowodzą świadomości.
 
 ## ADR-007 — konfiguracja i migracja (CONTRACT)
 A user-managed bez instalacji, B kontrolowane dodatki, C jawna polityka full-auto; wybrany interpreter i provenance. Ordinary remote-only w repo, operator świadomie rozlicza ustawienia hosta. Nie zmieniać konta ani konfiguracji bez osobnej autoryzacji. Zob. COMPATIBILITY_AND_MIGRATION.md.
 
 ## ADR-008 — dowody i audyt (CONTRACT)
 Jedna ścieżka RunStore/TPA i kanoniczne evidence. Artefakt z SHA/test/environment, redakcja, immutable snapshot; odróżnienie dowodu integralności od autentyczności. Nie wynajdywać nowych mechanizmów persistence tylko na potrzeby raportu. Przy braku executora lub niepełnym grafie UNKNOWN/NOT_RUN.
+
+Decyzja SYS-14 zapisana w [T00_OPERATOR_DECISIONS_20261202.md](T00_OPERATOR_DECISIONS_20261202.md). Pozostałe zagadnienia ADR-006 nie są automatycznie rozstrzygnięte ani wdrożone.

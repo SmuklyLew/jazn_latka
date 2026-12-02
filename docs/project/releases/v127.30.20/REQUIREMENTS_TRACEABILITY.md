@@ -18,7 +18,7 @@ Stan: initial trace map, UNRECONCILED dla pełnego zakresu. Nie jest pełną mac
 | SYS-11 | plan §11, migration | Studio services, RunStore/TPA | A6, OR03, 12/12 parity |
 | SYS-12 | plan §01/12–14, AUD-013/015/016 | architecture map, CI, packaging | CP6/7, A1/2/7 |
 | SYS-13 | AUD-012, voice boundary | voice_e2e_verification | CP5-C, host/native separation |
-| SYS-14 | audyt §6 | native voice adapters | scope decision U; actual audio end-to-end if M |
+| SYS-14 | audyt §6 | native voice adapters | operator decision O (2026-12-02); actual audio end-to-end if enabled; SYS-13 M |
 | SYS-15 | plan §9, cloud contract | memory-cloud/transport capabilities | conditional positive/negative, unavailable truthful |
 | SYS-16 | uzgodniony dalszy research | nieprzypisany do produkcji | separate experiment, no automatic integration |
 
@@ -134,3 +134,7 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## T00-E execution plan draft
 
 [Bounded A/B exit work, scope/metrics decisions and B0-P1–P5](T00_E_EXECUTION_PLAN_FOR_APPROVAL.md), source 336e8b4bbde5b5406c8041cd0fe6cc7830f52b5d. Existing overlay candidate references verified for path/blob stability, not semantic or runtime proof. Existing gates and IDs unchanged. All new execution NOT_RUN, plan not approved; no gate promotion.
+
+## Operator decisions and targeted exit links — 2026-12-02
+
+[T00 operator decisions](T00_OPERATOR_DECISIONS_20261202.md): SYS-14 O, SYS-13 M, EV candidate protocol/targets approved pending baseline freeze, B0-P1–P5 approved. AUD-015 and selected AUTH-04/05/06/08/09/10/11/12 existing named test anchors and limitations added; reverse links in the same table, no current individual PASS. T00-A/B PARTIAL, C scope approved but gate blocked, D baseline NOT_RUN, E plan approved but gate blocked. Remaining exact atomic obligations/full effect graph/case evidence retained.
