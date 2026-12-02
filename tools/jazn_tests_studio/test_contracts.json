@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.74",
-  "active_definition_count": 4170,
+  "active_definition_count": 4184,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -19126,6 +19126,256 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 11
+    },
+    "tests/test_dev_checkpoint.py::test_seal_verify_and_preserve_test_outcomes": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_seal_verify_and_preserve_test_outcomes",
+      "purpose": "Seal verify and preserve test outcomes",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 58
+    },
+    "tests/test_dev_checkpoint.py::test_seal_does_not_overwrite": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_seal_does_not_overwrite",
+      "purpose": "Seal does not overwrite",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 74
+    },
+    "tests/test_dev_checkpoint.py::test_changed_or_partial_artifact_blocks": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_changed_or_partial_artifact_blocks",
+      "purpose": "Changed or partial artifact blocks",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 83
+    },
+    "tests/test_dev_checkpoint.py::test_wrong_external_digest_blocks": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_wrong_external_digest_blocks",
+      "purpose": "Wrong external digest blocks",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 89
+    },
+    "tests/test_dev_checkpoint.py::test_dirty_checkout_blocks": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_dirty_checkout_blocks",
+      "purpose": "Dirty checkout blocks",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 94
+    },
+    "tests/test_dev_checkpoint.py::test_wrong_origin_blocks": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_wrong_origin_blocks",
+      "purpose": "Wrong origin blocks",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 100
+    },
+    "tests/test_dev_checkpoint.py::test_online_mismatch_blocks": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_online_mismatch_blocks",
+      "purpose": "Online mismatch blocks",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 106
+    },
+    "tests/test_dev_checkpoint.py::test_online_match": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_online_match",
+      "purpose": "Online match",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 112
+    },
+    "tests/test_dev_checkpoint.py::test_metadata_child_is_not_new_test_evidence": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_metadata_child_is_not_new_test_evidence",
+      "purpose": "Metadata child is not new test evidence",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 120
+    },
+    "tests/test_dev_checkpoint.py::test_malformed_or_ambiguous_junit": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_malformed_or_ambiguous_junit",
+      "purpose": "Malformed or ambiguous junit",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "CheckpointError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 145
+    },
+    "tests/test_dev_checkpoint.py::test_invalid_report_name": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_invalid_report_name",
+      "purpose": "Invalid report name",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "CheckpointError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 151
+    },
+    "tests/test_dev_checkpoint.py::test_missing_required_distribution_blocks": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_missing_required_distribution_blocks",
+      "purpose": "Missing required distribution blocks",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 156
+    },
+    "tests/test_dev_checkpoint.py::test_protected_root_overlap_blocks": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_protected_root_overlap_blocks",
+      "purpose": "Protected root overlap blocks",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 162
+    },
+    "tests/test_dev_checkpoint.py::test_duplicate_json_keys_are_rejected": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_duplicate_json_keys_are_rejected",
+      "purpose": "Duplicate json keys are rejected",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "CheckpointError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 167
     },
     "tests/test_diagnostics_memory_status.py::test_transactional_memory_diagnostic_reports_missing_then_ready_without_writes": {
       "path": "tests/test_diagnostics_memory_status.py",
