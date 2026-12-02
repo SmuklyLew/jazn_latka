@@ -118,3 +118,7 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## T00-A checkpoint 05 — MEMORY content flow
 
 [MF05-01–16 and MF-T01–07](T00_A_MEMORY_FLOW_CHECKPOINT_05.md), source 733065ec8b7bdc96b41ca1626b278fc64a1082af, extend SYS-03/04/06/08/10, J-005/009, IC/M/MU/R04, F01-D.4 and AUD-001–004/011/013/014. Selected code/test references, all new execution NOT_RUN / coverage UNRECONCILED. KnowledgeFabric direct retrieval and context projection differ; preserve actual content, typed provenance and independent readiness/continuity. Remaining inherited atomization and owner/caller coverage mandatory; T00-A PARTIAL.
+
+## T00-A checkpoint 06 — consolidated index and exit review
+
+[Consolidated register](T00_A_CONSOLIDATED_REGISTER_06.json) and [exit review](T00_A_EXIT_REVIEW_06.md), source b206950b8591ea7f5af8c2bbca947dd7e88eeb83. 100 prior rows, 165 parent entries, 874 indexed inherited blocks/pointers, 80 test-file reverse links. All new execution NOT_RUN. Location coverage is not semantic completeness; exact remaining owners/cases/evidence and full graph remain UNRECONCILED. T00-A PARTIAL; no change to gate dependencies or operator approval. Use the consolidated index rather than duplicate audits.
