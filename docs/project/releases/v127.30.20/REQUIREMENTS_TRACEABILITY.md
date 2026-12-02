@@ -126,3 +126,7 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## T00-A remaining links / T00-B read-only triage
 
 [Overlay](T00_A_RESOLUTION_OVERLAY.json) adds explicit parent-level destinations, source/test-file candidates and reverse links while preserving register 06. All 165 rows remain UNRECONCILED/NOT_RUN. 150 candidate code/test rows each, 100 distinct test files; 130/148 F01-D.4 blocks range-linked, not full atomization. [AUD-006 triage](T00_B_AUD006_TRIAGE.md) documents static defect and UNKNOWN external reachability, planned negative cases. [Exit review](T00_A_B_RECONCILIATION_REVIEW.md): T00-A/B PARTIAL, original gate dependencies unchanged. No inferred approval.
+
+## Targeted A/B remaining entry review
+
+[H59-01–20, AUTH-01–12 and C/D proposals](T00_AB_ENTRYPOINT_REVIEW_AND_CD_PROPOSALS.md) at 3c62a5205fb3192224882261e35c77dc6e770b39. All 18 unlinked historical locations individually classified; H59 rows preserve source and test candidate links, no new execution or complete owner graph. AUTH cases extend TC-AUD-006, actual unauthorized effect UNKNOWN. SYS-14 and EV thresholds pending approval. Previous registry/overlay and gate order retained. T00-A/B PARTIAL; no runtime changes.
