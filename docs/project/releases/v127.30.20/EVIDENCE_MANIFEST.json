@@ -121,6 +121,37 @@
     "Historical statuses cannot certify the new commit",
     "Full line-by-line reconciliation of inherited progress and mutator records remains T00"
   ],
+  "t00_a_legacy_v4_dev": {
+    "system_source_sha": "ade87fee26aeefe27db1ad3b9bd7e1534d9b3a4f",
+    "source_obligation": "inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md#L256",
+    "gate": "T00-A / F01-D.4 CP9",
+    "owner": "latka_jazn.tools.memory_restore_authority.advance_restore_authority",
+    "schema_writer": "MemoryGenerationRegistry._record_authority_stage_locked -> _upgrade_authority_restore_schema",
+    "test_file": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+    "passed_nodes": [
+      "test_v4_restore_checks_legacy_approval_before_schema_or_witness_change",
+      "test_v4_restore_upgrades_to_v6_once_and_retains_legacy_binding",
+      "test_v4_recovery_required_remains_blocked_on_reopen",
+      "test_v4_upgrade_process_exit_preserves_approval_and_single_reservation[before_commit]",
+      "test_v4_upgrade_process_exit_preserves_approval_and_single_reservation[after_commit]"
+    ],
+    "environment": "Windows DEV, CPython 3.14.4, SQLite 3.50.4, pytest 9.1.1, synthetic closed registry and approval store, simulated lifecycle status",
+    "baseline": {"tests_passed": 49, "junit_sha256": "6a611a25bc7b5d478b4b2f0acd4fa4c947567a648c8e3ed4c37209bd4104604d"},
+    "intermediate_three_module_run": {"tests_passed": 52, "junit_sha256": "18a0368bbaaf4ed9cfbdadda78ca653e8f1a6a9cfe3ffab1141b4dc07c3e2694"},
+    "final_working_tree_windows_sandbox": {
+      "modules": 13, "passed": 168, "failed": 1, "skipped": 15,
+      "failure": "test_hardlink_alias_is_rejected: WinError 5 during fixture file setup at os.link",
+      "skip_reason": "nacl.bindings unavailable",
+      "junit_sha256": "ec6903ed9932e4e00c237df1d9de47b11c16a57e54d9bf9cd69eebcc2a82c27e"
+    },
+    "windows_host_retry": {
+      "node": "tests/test_stage05_f01_memory_generation_baseline.py::test_hardlink_alias_is_rejected",
+      "passed": 1, "junit_sha256": "bd8771a629c111b86dbbc28c46b86c201246a8b0463c5360867a6d2346c8165b"
+    },
+    "test_environment_subdirectory": "t00-v4-ade87fee-01",
+    "junit_files": ["base.xml", "review.xml", "restore-all.xml", "hardlink-host.xml"],
+    "full_gate_status": "PARTIAL"
+  },
   "documentation_revision_2": {
     "base_documentation_sha": "353e45d3811f6aa0f8302f314505afb5a65c2f47",
     "scope": "documentation_only",

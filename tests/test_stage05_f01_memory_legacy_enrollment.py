@@ -3,6 +3,8 @@ from __future__ import annotations
 from contextlib import closing
 from dataclasses import replace
 import json
+import multiprocessing
+import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -10,12 +12,16 @@ import sqlite3
 import pytest
 
 from latka_jazn.core.daemon_execution_authority import admission_identity_witness
+from latka_jazn.core.memory_restore_fence import (
+    MemoryRestoreWriteBlocked, pending_witness_path, require_restore_write_allowed,
+)
 from latka_jazn.core.runtime_root import RuntimeWorkspaceBusyError, runtime_memory_transition_lock
 from latka_jazn.db.runtime_sqlite import connect_new_portable_sqlite
 from latka_jazn.memory.memory_generation_registry import (
     LegacyEnrollmentApproval, MemoryGenerationRegistry, MemoryGenerationRegistryError,
 )
 from latka_jazn.tools import memory_generation_baseline as baseline
+from latka_jazn.tools.memory_restore_authority import advance_restore_authority
 
 
 def _provision(path: Path, registry: MemoryGenerationRegistry, digest: str) -> LegacyEnrollmentApproval:
@@ -174,3 +180,166 @@ def test_local_binding_conflict_is_refused(prepared):
     with pytest.raises(MemoryGenerationRegistryError, match="legacy_binding_conflict"):
         registry.read(expected_lineage_id="lineage-1", minimum_epoch=0,
                       legacy_approval=approval)
+
+
+@pytest.fixture
+def legacy_v4_restore(prepared, monkeypatch):
+    from test_stage05_f01_memory_restore_intent import _mock_live_status
+
+    registry, approval = prepared
+    _enroll(registry, approval)
+    _mock_live_status(monkeypatch, registry.root)
+    # A previous daemon incarnation already recorded its identity after enrollment.
+    ledger_path = registry.workspace / "daemon_chat_jobs.json"
+    ledger = json.loads(ledger_path.read_bytes())
+    ledger["execution_daemon_instance_id"] = "previous-daemon"
+    ledger_path.write_text(json.dumps(ledger), encoding="utf-8")
+
+    # Write the historical PREPARED layout from ba70b765 in one transaction.
+    # Starting with v2 avoids generating a modern witness and removing it.
+    with closing(sqlite3.connect(registry.path)) as con:
+        assert con.execute("PRAGMA user_version").fetchone() == (2,)
+        con.execute("BEGIN IMMEDIATE")
+        con.execute("INSERT INTO reservations VALUES (1, ?, ?)", ("restore-1", "a" * 64))
+        con.execute("UPDATE registry SET reserved_epoch=1 WHERE singleton=1")
+        con.execute(
+            "CREATE TABLE restore_intent (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
+            "epoch INTEGER NOT NULL, operation_id TEXT NOT NULL, manifest_sha256 TEXT NOT NULL, "
+            "source_snapshot_id TEXT NOT NULL, history_checkpoint_sha256 TEXT NOT NULL, "
+            "stage TEXT NOT NULL CHECK(stage IN ('PREPARED','RECOVERY_REQUIRED')), recovery_reason TEXT)"
+        )
+        con.execute("INSERT INTO restore_intent VALUES (1,1,?,?,?,?,'PREPARED',NULL)",
+                    ("restore-1", "a" * 64, "snapshot-1", "b" * 64))
+        con.execute("PRAGMA user_version=4")
+        con.commit()
+    return registry, approval
+
+
+def test_v4_restore_checks_legacy_approval_before_schema_or_witness_change(legacy_v4_restore):
+    registry, approval = legacy_v4_restore
+    before = registry.path.read_bytes()
+    witness = pending_witness_path(registry.workspace)
+    state = registry.read(expected_lineage_id="lineage-1", minimum_epoch=1, legacy_approval=approval)
+    assert state.restore_intent is not None and state.restore_intent.stage == "PREPARED"
+    with pytest.raises(MemoryRestoreWriteBlocked, match="recovery_required"):
+        require_restore_write_allowed(registry.workspace)
+    for supplied, error in ((None, "legacy_approval_required"),
+                            (replace(approval, approval_id="another"), "approval_conflict_or_consumed")):
+        with pytest.raises(MemoryGenerationRegistryError, match=error):
+            advance_restore_authority(registry.root, expected_lineage_id="lineage-1", expected_epoch=1,
+                                      operation_id="restore-1", stage="QUIESCED", legacy_approval=supplied)
+    assert registry.path.read_bytes() == before
+    assert not witness.exists()
+    assert _approval_state(approval) == "claimed"
+
+
+def test_v4_restore_upgrades_to_v6_once_and_retains_legacy_binding(legacy_v4_restore):
+    registry, approval = legacy_v4_restore
+    history = registry.memory_root / "history.txt"
+    ledger = registry.workspace / "daemon_chat_jobs.json"
+    protected = {p: p.read_bytes() for p in (history, ledger, approval.path)}
+    def advance(stage):
+        return advance_restore_authority(
+            registry.root, expected_lineage_id="lineage-1", expected_epoch=1,
+            operation_id="restore-1", stage=stage, legacy_approval=approval,
+        )
+
+    for stage in ("QUIESCED", "FENCED"):
+        intent = advance(stage)
+        assert intent.stage == stage and intent.recovery_required
+        assert intent.quiescence_sha256
+        assert bool(intent.fence_sha256) == (stage == "FENCED")
+        assert (intent.epoch, intent.source_snapshot_id, intent.history_checkpoint_sha256) == (
+            1, "snapshot-1", "b" * 64,
+        )
+        witness = pending_witness_path(registry.workspace)
+        persisted = (registry.path.read_bytes(), witness.read_bytes())
+        assert advance(stage) == intent
+        assert (registry.path.read_bytes(), witness.read_bytes()) == persisted
+        successor = MemoryGenerationRegistry(registry.root)
+        with pytest.raises(MemoryGenerationRegistryError, match="legacy_approval_required"):
+            successor.read(expected_lineage_id="lineage-1", minimum_epoch=1)
+        state = successor.read(expected_lineage_id="lineage-1", minimum_epoch=1, legacy_approval=approval)
+        assert state.restore_intent == intent and state.legacy_baseline_sha256 == approval.baseline_sha256
+        with pytest.raises(MemoryRestoreWriteBlocked, match="recovery_required"):
+            require_restore_write_allowed(registry.workspace)
+    with closing(sqlite3.connect(registry.path)) as con:
+        assert con.execute("PRAGMA user_version").fetchone() == (6,)
+        assert con.execute("SELECT * FROM reservations").fetchall() == [(1, "restore-1", "a" * 64)]
+    assert all(p.read_bytes() == expected for p, expected in protected.items())
+
+
+def test_v4_recovery_required_remains_blocked_on_reopen(legacy_v4_restore):
+    registry, approval = legacy_v4_restore
+    with closing(sqlite3.connect(registry.path)) as con:
+        con.execute("UPDATE restore_intent SET stage='RECOVERY_REQUIRED', recovery_reason='interrupted'")
+        con.commit()
+    before = registry.path.read_bytes()
+    successor = MemoryGenerationRegistry(registry.root)
+    state = successor.read(expected_lineage_id="lineage-1", minimum_epoch=1, legacy_approval=approval)
+    assert state.restore_intent is not None and state.restore_intent.stage == "RECOVERY_REQUIRED"
+    assert state.restore_intent.recovery_reason == "interrupted"
+    with pytest.raises(MemoryGenerationRegistryError, match="intent_conflict"):
+        advance_restore_authority(registry.root, expected_lineage_id="lineage-1", expected_epoch=1,
+                                  operation_id="restore-1", stage="QUIESCED", legacy_approval=approval)
+    with pytest.raises(MemoryRestoreWriteBlocked, match="recovery_required"):
+        require_restore_write_allowed(registry.workspace)
+    assert registry.path.read_bytes() == before
+    assert not pending_witness_path(registry.workspace).exists()
+
+
+def _exit_at_v4_upgrade(root, approval, boundary):
+    from test_stage05_f01_memory_restore_intent import _mock_live_status
+
+    with pytest.MonkeyPatch.context() as patch:
+        _mock_live_status(patch, root)
+        if boundary == "before_commit":
+            upgrade = MemoryGenerationRegistry._upgrade_authority_restore_schema
+
+            def exit_after_schema_change(registry, con):
+                upgrade(registry, con)
+                assert con.in_transaction and con.execute("PRAGMA user_version").fetchone() == (6,)
+                os._exit(73)
+
+            patch.setattr(MemoryGenerationRegistry, "_upgrade_authority_restore_schema", exit_after_schema_change)
+        result = advance_restore_authority(root, expected_lineage_id="lineage-1", expected_epoch=1,
+                                           operation_id="restore-1", stage="QUIESCED", legacy_approval=approval)
+        assert boundary == "after_commit" and result.stage == "QUIESCED"
+        os._exit(74)
+
+
+@pytest.mark.parametrize("boundary", ["before_commit", "after_commit"])
+def test_v4_upgrade_process_exit_preserves_approval_and_single_reservation(legacy_v4_restore, boundary):
+    registry, approval = legacy_v4_restore
+    approval_bytes = approval.path.read_bytes()
+    child = multiprocessing.get_context("spawn").Process(
+        target=_exit_at_v4_upgrade, args=(registry.root, approval, boundary),
+    )
+    child.start()
+    try:
+        child.join(timeout=30)
+        assert child.exitcode == (73 if boundary == "before_commit" else 74)
+    finally:
+        if child.is_alive():
+            child.kill()
+            child.join()
+        child.close()
+
+    # A writable open on this disposable DB allows SQLite hot-journal recovery.
+    # Keep the maintenance lock left by the dead writer in place.
+    with closing(sqlite3.connect(registry.path)) as con:
+        assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        schema_version = con.execute("PRAGMA user_version").fetchone()[0]
+        assert schema_version == (4 if boundary == "before_commit" else 6)
+        assert con.execute("SELECT * FROM reservations").fetchall() == [(1, "restore-1", "a" * 64)]
+    successor = MemoryGenerationRegistry(registry.root)
+    state = successor.read(expected_lineage_id="lineage-1", minimum_epoch=1, legacy_approval=approval)
+    intent = state.restore_intent
+    assert intent is not None and intent.recovery_required
+    assert intent.stage == ("PREPARED" if boundary == "before_commit" else "QUIESCED")
+    assert bool(intent.quiescence_sha256) == (boundary == "after_commit")
+    assert state.legacy_baseline_sha256 == approval.baseline_sha256
+    assert pending_witness_path(registry.workspace).is_file()
+    with pytest.raises(MemoryRestoreWriteBlocked, match="recovery_required"):
+        require_restore_write_allowed(registry.workspace)
+    assert approval.path.read_bytes() == approval_bytes
