@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.74",
-  "active_definition_count": 4184,
+  "active_definition_count": 4187,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -19376,6 +19376,63 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 167
+    },
+    "tests/test_dev_checkpoint.py::test_hidden_index_flags_block": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_hidden_index_flags_block",
+      "purpose": "Hidden index flags block",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 173
+    },
+    "tests/test_dev_checkpoint.py::test_unexpected_junit_structure_blocks": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_unexpected_junit_structure_blocks",
+      "purpose": "Unexpected junit structure blocks",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "CheckpointError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 193
+    },
+    "tests/test_dev_checkpoint.py::test_nested_pytest_junit_counts_are_preserved": {
+      "path": "tests/test_dev_checkpoint.py",
+      "name": "test_nested_pytest_junit_counts_are_preserved",
+      "purpose": "Nested pytest junit counts are preserved",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 198
     },
     "tests/test_diagnostics_memory_status.py::test_transactional_memory_diagnostic_reports_missing_then_ready_without_writes": {
       "path": "tests/test_diagnostics_memory_status.py",
