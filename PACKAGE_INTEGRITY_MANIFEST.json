@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.74-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.74-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.74-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-02T22:11:06+00:00",
-  "updated_at_utc": "2026-12-02T22:11:06+00:00",
+  "generated_at_utc": "2026-12-02T22:29:15+00:00",
+  "updated_at_utc": "2026-12-02T22:29:15+00:00",
   "start_file": "run.py",
-  "file_count": 4242,
-  "static_file_count": 4242,
+  "file_count": 4246,
+  "static_file_count": 4246,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -526,8 +526,8 @@
     },
     {
       "path": "SOURCE_PROVENANCE.json",
-      "size_bytes": 3013,
-      "sha256": "97b324e97c250d3d361f2e14f68c151198460862a8e39006f3819ba242c67616",
+      "size_bytes": 3008,
+      "sha256": "0270ccf080183375302e59b13a125caa4b6490ee2a12e04cd5c536c78fcbb899",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -5055,6 +5055,15 @@
       "path": "docs/tools/CONFIGURATION_STUDIO_V1.md",
       "size_bytes": 8460,
       "sha256": "f70183d7b294e2ade5de09ec9a926927e18209ec9f84ffcdd678d443dffa3efb",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/tools/DEV_CHECKPOINT_TOOLS.md",
+      "size_bytes": 4863,
+      "sha256": "b625a9026c0aac2f6014a637d76acdedce21bdf675a61b44002efb3631154064",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -30495,6 +30504,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_dev_checkpoint.py",
+      "size_bytes": 6430,
+      "sha256": "40a9091a6d7e1d92b044ca7c7c3190168ce556f75f8bc6fe2256aecfc721594b",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_diagnostics_memory_status.py",
       "size_bytes": 4541,
       "sha256": "f560e79d4b34800793db4bd0ccc58aae8b002004460ea06b1bcf55c76416740a",
@@ -36678,6 +36696,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tools/create_checkpoint.py",
+      "size_bytes": 269,
+      "sha256": "f5d4d13343526ff1fb066ea06c80bf03a891afc32b0c6f158695f87c6351dc25",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tools/docs_truth_audit.py",
       "size_bytes": 4071,
       "sha256": "1503af44f61cfed8908ffc95996004f6f094b36196dfdbaa69c743d8dd767d4a",
@@ -37975,8 +38002,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3718736,
-      "sha256": "d3197ef93e317d03038f5ff2e8a6733250d6d956fed786c3982a3c1a55fc2d1b",
+      "size_bytes": 3727631,
+      "sha256": "4f6f46876055dd5a6b6893a2409fb816ce83dcf6c676c758a65ceb603f4c57a9",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -38166,6 +38193,15 @@
       "path": "tools/rebuild_memory_app.py",
       "size_bytes": 333,
       "sha256": "4e51097a51e4c53a17edad0295f92cd3e90d57b5b23ee897c88119f9e0ecc5e0",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tools/verify_checkpoint.py",
+      "size_bytes": 18379,
+      "sha256": "a61a5e2d436c71805a249bdd1cc11a2965a67ff0bf4c6cc5c823dee937bf360c",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
