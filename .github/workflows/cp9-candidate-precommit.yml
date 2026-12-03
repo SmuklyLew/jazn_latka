@@ -109,3 +109,114 @@ jobs:
             cp9-candidate-junit.xml
             cp9-transport-junit.xml
           if-no-files-found: warn
+
+  export_verified_source:
+    name: CP9 verify prior artifacts and export canonical source
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Audit workflow pins
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Retrieve previous read-only CI evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/SmuklyLew/jazn_latka/actions/artifacts/15734437346/zip > "$RUNNER_TEMP/cp9-windows.zip"
+          gh api repos/SmuklyLew/jazn_latka/actions/artifacts/15733697155/zip > "$RUNNER_TEMP/cp9-linux.zip"
+      - name: Regenerate exact candidate and source contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --check docs/project/releases/v127.30.20/cp9-candidate/submit-ack.patch
+          git apply docs/project/releases/v127.30.20/cp9-candidate/submit-ack.patch
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
+          git diff --check
+      - name: Validate artifact hashes, JUnit counts, and canonical diff
+        shell: bash
+        run: |
+          python -X utf8 - <<'PY'
+          import base64
+          import hashlib
+          import os
+          import pathlib
+          import subprocess
+          import xml.etree.ElementTree as ET
+          import zipfile
+
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          expected = {
+              "cp9-windows.zip": "013cdc92c3edc597950ce2436afce6dd3ecf4129702209643bd0e33951093462",
+              "cp9-linux.zip": "52427149721f2b22df8ff74091626e244721d2d10f2f4dad1159ad935c726549",
+          }
+          paths = {
+              "latka_jazn/core/runtime_daemon.py",
+              "tests/test_runtime_stability_daemon_status.py",
+              "latka_jazn/version.py",
+              "latka_jazn/resources/startup_contract.json",
+              "deploy/chatgpt_mcp/deployment.contract.json",
+              "tools/jazn_tests_studio/test_contracts.json",
+          }
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", "-z"]
+          ).decode("utf-8").rstrip("\0").split("\0"))
+          if changed != paths:
+              raise SystemExit(f"Unexpected source paths: {sorted(changed)}")
+          patch = subprocess.check_output(["git", "diff", "--binary"])
+          for name, digest in expected.items():
+              raw = (root / name).read_bytes()
+              if hashlib.sha256(raw).hexdigest() != digest:
+                  raise SystemExit(f"Artifact digest mismatch: {name}")
+              with zipfile.ZipFile(root / name) as archive:
+                  members = archive.infolist()
+                  expected_names = {
+                      "cp9-synchronized-source.patch",
+                      "cp9-candidate-junit.xml",
+                      "cp9-transport-junit.xml",
+                  }
+                  if len(members) != 3 or {m.filename for m in members} != expected_names:
+                      raise SystemExit(f"Unexpected archive members: {name}")
+                  if any(m.file_size > 4 * 1024 * 1024 or m.flag_bits & 1 for m in members):
+                      raise SystemExit(f"Archive entry exceeds policy: {name}")
+                  if archive.testzip() is not None:
+                      raise SystemExit(f"Archive CRC mismatch: {name}")
+                  previous = archive.read("cp9-synchronized-source.patch")
+                  if previous.replace(b"\r\n", b"\n") != patch.replace(b"\r\n", b"\n"):
+                      raise SystemExit(f"Canonical source diff mismatch: {name}")
+                  for report, count in (("cp9-candidate-junit.xml", 68),
+                                        ("cp9-transport-junit.xml", 14)):
+                      report_raw = archive.read(report)
+                      if b"<!DOCTYPE" in report_raw.upper() or b"<!ENTITY" in report_raw.upper():
+                          raise SystemExit("Unexpected XML declarations")
+                      cases = list(ET.fromstring(report_raw).iter("testcase"))
+                      if len(cases) != count or any(
+                          c.find(tag) is not None for c in cases
+                          for tag in ("error", "failure", "skipped")
+                      ):
+                          raise SystemExit(f"Unexpected JUnit outcomes: {name}/{report}")
+                  print(f"CP9_ARTIFACT_VERIFIED {name} {digest} 68+14 PASS")
+          print("CP9_EXPORT_SHA256 " + hashlib.sha256(patch).hexdigest())
+          for path in sorted(paths):
+              sha = subprocess.check_output(["git", "hash-object", path]).decode().strip()
+              print(f"CP9_EXPORT_BLOB {path} {sha}")
+          encoded = base64.b64encode(patch).decode("ascii")
+          chunks = [encoded[i:i+1000] for i in range(0, len(encoded), 1000)]
+          print(f"CP9_EXPORT_COUNT {len(chunks)}")
+          for i, chunk in enumerate(chunks):
+              print(f"CP9_EXPORT_CHUNK {i:04d} {chunk}")
+          print("CP9_EXPORT_COMPLETE")
+          PY
