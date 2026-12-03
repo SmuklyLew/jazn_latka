@@ -1,0 +1,141 @@
+name: CP9 .77 verify precommit evidence
+
+on:
+  push:
+    branches:
+      - "fix/cp9-submit-ack-recovery-20261203"
+    paths:
+      - ".github/workflows/cp9-77-verify-export.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  export_verified_source:
+    name: CP9 .77 independent artifact and source verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Audit workflow pins
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Retrieve previous read-only CI evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/SmuklyLew/jazn_latka/actions/runs/47165955837 > "$RUNNER_TEMP/cp9-run.json"
+          gh api repos/SmuklyLew/jazn_latka/actions/runs/47165955837/jobs > "$RUNNER_TEMP/cp9-jobs.json"
+          gh api repos/SmuklyLew/jazn_latka/actions/artifacts/15755437875/zip > "$RUNNER_TEMP/cp9-windows.zip"
+          gh api repos/SmuklyLew/jazn_latka/actions/artifacts/15756920190/zip > "$RUNNER_TEMP/cp9-linux.zip"
+      - name: Regenerate exact candidate and source contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach c1cd935a6ea7e06d8be7318f3e433055b2f587ee
+          test "$(git rev-parse HEAD)" = c1cd935a6ea7e06d8be7318f3e433055b2f587ee
+          git apply --check docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch
+          git apply docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
+          git diff --check
+      - name: Validate artifact hashes, JUnit counts, and canonical diff
+        shell: bash
+        run: |
+          python -X utf8 - <<'PY'
+          import base64
+          import hashlib
+          import os
+          import pathlib
+          import json
+          import stat
+          import subprocess
+          import xml.etree.ElementTree as ET
+          import zipfile
+
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          run = json.loads((root / "cp9-run.json").read_text())
+          jobs = json.loads((root / "cp9-jobs.json").read_text())
+          tested = "c1cd935a6ea7e06d8be7318f3e433055b2f587ee"
+          if run["head_sha"] != tested or run["conclusion"] != "success" or run["run_attempt"] != 1:
+              raise SystemExit("Unexpected run identity or outcome")
+          if jobs["total_count"] != 5 or {j["id"] for j in jobs["jobs"]} != {144465984874, 144465985338, 144465985366, 144465985461, 144465985484} or any(j["head_sha"] != tested or j["conclusion"] != "success" for j in jobs["jobs"]):
+              raise SystemExit("Unexpected job identity or outcome")
+          expected = {
+              "cp9-windows.zip": "11bb1d270a49f53992ffcba0bc5dbbfd225adb9b66dd983972a16c8573f975ed",
+              "cp9-linux.zip": "9f8da09859dc2597774a4cad54ac8d7a601860664d92f2a8d99c80fa8944a3d5",
+          }
+          paths = {
+              "latka_jazn/core/runtime_daemon.py",
+              "latka_jazn/core/turn_authority_runtime_overlay.py",
+              "tests/test_runtime_stability_daemon_status.py",
+              "latka_jazn/version.py",
+              "latka_jazn/resources/startup_contract.json",
+              "deploy/chatgpt_mcp/deployment.contract.json",
+              "tools/jazn_tests_studio/test_contracts.json",
+          }
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", "-z"]
+          ).decode("utf-8").rstrip("\0").split("\0"))
+          if changed != paths:
+              raise SystemExit(f"Unexpected source paths: {sorted(changed)}")
+          patch = subprocess.check_output(["git", "diff", "--binary"])
+          if hashlib.sha256(patch).hexdigest() != "e1b4dbe9d60e5d7ab95e88969ff516674b6f6c86b5c1f822ffd0ce9557ddc941":
+              raise SystemExit("Canonical diff digest mismatch")
+          sizes = {"cp9-windows.zip": 12811, "cp9-linux.zip": 12758}
+          for name, digest in expected.items():
+              raw = (root / name).read_bytes()
+              if len(raw) != sizes[name] or hashlib.sha256(raw).hexdigest() != digest:
+                  raise SystemExit(f"Artifact digest mismatch: {name}")
+              with zipfile.ZipFile(root / name) as archive:
+                  members = archive.infolist()
+                  expected_names = {
+                      "cp9-synchronized-source.patch",
+                      "cp9-candidate-junit.xml",
+                      "cp9-transport-junit.xml",
+                  }
+                  if len(members) != 3 or {m.filename for m in members} != expected_names:
+                      raise SystemExit(f"Unexpected archive members: {name}")
+                  if any(m.file_size > 4 * 1024 * 1024 or m.flag_bits & 1 or m.is_dir() or stat.S_ISLNK(m.external_attr >> 16) for m in members):
+                      raise SystemExit(f"Archive entry exceeds policy: {name}")
+                  if archive.testzip() is not None:
+                      raise SystemExit(f"Archive CRC mismatch: {name}")
+                  previous = archive.read("cp9-synchronized-source.patch")
+                  if previous.replace(b"\r\n", b"\n") != patch.replace(b"\r\n", b"\n"):
+                      raise SystemExit(f"Canonical source diff mismatch: {name}")
+                  for report, count in (("cp9-candidate-junit.xml", 83),
+                                        ("cp9-transport-junit.xml", 14)):
+                      report_raw = archive.read(report)
+                      if b"<!DOCTYPE" in report_raw.upper() or b"<!ENTITY" in report_raw.upper():
+                          raise SystemExit("Unexpected XML declarations")
+                      cases = list(ET.fromstring(report_raw).iter("testcase"))
+                      if len(cases) != count or any(
+                          c.find(tag) is not None for c in cases
+                          for tag in ("error", "failure", "skipped")
+                      ):
+                          raise SystemExit(f"Unexpected JUnit outcomes: {name}/{report}")
+                  print(f"CP9_77_ARTIFACT_VERIFIED {name} {digest} 83+14 PASS")
+          print("CP9_77_VERIFIED_SHA256 " + hashlib.sha256(patch).hexdigest())
+          for path in sorted(paths):
+              sha = subprocess.check_output(["git", "hash-object", path]).decode().strip()
+              print(f"CP9_77_VERIFIED_BLOB {path} {sha}")
+          encoded = base64.b64encode(patch).decode("ascii")
+          chunks = [encoded[i:i+1000] for i in range(0, len(encoded), 1000)]
+          print(f"CP9_77_VERIFIED_COUNT {len(chunks)}")
+          for i, chunk in enumerate(chunks):
+              print(f"CP9_77_VERIFIED_CHUNK {i:04d} {chunk}")
+          print("CP9_77_VERIFIED_COMPLETE")
+          PY
