@@ -78,7 +78,9 @@ jobs:
             if python -X utf8 -m pytest -vv -ra --tb=long --durations=3 \
               tests/test_runtime_stability_daemon_status.py::test_client_wait_timeout_then_poll_completes_once_with_same_request_id \
               tests/test_runtime_stability_daemon_status.py::test_execution_timeout_replaces_poisoned_session_worker_for_same_session \
-              tests/test_runtime_stability_daemon_status.py::test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker; then
+              tests/test_runtime_stability_daemon_status.py::test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker \
+              tests/test_runtime_stability_daemon_status.py::test_cp9_durable_claim_delay_does_not_spend_turn_budget \
+              tests/test_runtime_stability_daemon_status.py::test_cp9_expired_phase_cannot_renew_execution_grant; then
               echo "CP9 sample $sample PASS"
             else
               code=$?
@@ -110,6 +112,7 @@ jobs:
           import subprocess
 
           paths = {
+              "latka_jazn/core/runtime_daemon.py",
               "latka_jazn/core/turn_authority_runtime_overlay.py",
               "tests/test_runtime_stability_daemon_status.py",
               "latka_jazn/version.py",
@@ -198,7 +201,7 @@ jobs:
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
           git diff --check
-          git add -- latka_jazn/core/turn_authority_runtime_overlay.py tests/test_runtime_stability_daemon_status.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json
+          git add -- latka_jazn/core/runtime_daemon.py latka_jazn/core/turn_authority_runtime_overlay.py tests/test_runtime_stability_daemon_status.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json
           git diff --exit-code
           git config user.name "CP9 isolated CI"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -337,7 +340,7 @@ jobs:
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
           git diff --check
-          git add -- latka_jazn/core/turn_authority_runtime_overlay.py tests/test_runtime_stability_daemon_status.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json
+          git add -- latka_jazn/core/runtime_daemon.py latka_jazn/core/turn_authority_runtime_overlay.py tests/test_runtime_stability_daemon_status.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json
           git diff --exit-code
           git config user.name "CP9 isolated CI"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -441,7 +444,7 @@ jobs:
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
           git diff --check
-          git add -- latka_jazn/core/turn_authority_runtime_overlay.py tests/test_runtime_stability_daemon_status.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json
+          git add -- latka_jazn/core/runtime_daemon.py latka_jazn/core/turn_authority_runtime_overlay.py tests/test_runtime_stability_daemon_status.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json
           git diff --exit-code
           git config user.name "CP9 isolated CI"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

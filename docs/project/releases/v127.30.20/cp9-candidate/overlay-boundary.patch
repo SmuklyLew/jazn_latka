@@ -43,7 +43,105 @@ diff --git a/tests/test_runtime_stability_daemon_status.py b/tests/test_runtime_
  
  from latka_jazn.config import JaznConfig
  from latka_jazn.core import runtime_daemon
-@@ -1192,7 +1195,7 @@
+@@ -593,7 +596,96 @@
+         server.server_close()
+ 
+ 
+-def test_restart_recovers_nonterminal_job_without_double_execution(tmp_path: Path) -> None:
++def test_cp9_durable_claim_delay_does_not_spend_turn_budget(tmp_path: Path) -> None:
++    _FakeSession.reset()
++    server = _test_server(tmp_path, execution_timeout=_TEST_EXECUTION_TIMEOUT_SECONDS)
++    entered = threading.Event()
++    release = threading.Event()
++    original_persist = server._persist_chat_jobs_locked
++
++    def delayed_persist(*, stage: str = "runtime") -> bool:
++        result = original_persist(stage=stage)
++        if stage == "job_started":
++            entered.set()
++            _await_event(release, label="release durable claim")
++        return result
++
++    server._persist_chat_jobs_locked = delayed_persist  # type: ignore[method-assign]
++    try:
++        job, created, error = server.submit_chat_job(
++            user_text="fast", input_field="test", session_id="cp9-claim-delay",
++            no_carryover=False, client="isolated-test", request_id="cp9-claim-delay",
++        )
++        assert created is True and error is None and job is not None
++        _await_event(entered, label="durable claim persisted")
++        assert _FakeSession.execution_count == 0
++        # The event holds the exact claim boundary beyond the unchanged turn
++        # budget, rather than assuming a scheduler ordering from a sleep.
++        assert not release.wait(2 * _TEST_EXECUTION_TIMEOUT_SECONDS)
++        release.set()
++        _await_event(job.done_event, label="delayed claim completion")
++        assert job.status == "completed", _timeout_job_evidence(job)
++        assert job.execution_timeout_seconds == _TEST_EXECUTION_TIMEOUT_SECONDS
++        assert job.pickup_timings_ms["durable_claim"] >= 1000 * _TEST_EXECUTION_TIMEOUT_SECONDS
++        assert _FakeSession.execution_count == 1
++        replay, created, error = server.submit_chat_job(
++            user_text="fast", input_field="test", session_id="cp9-claim-delay",
++            no_carryover=False, client="isolated-test", request_id="cp9-claim-delay",
++        )
++        assert created is False and error is None and replay is job
++        assert _FakeSession.execution_count == 1
++    finally:
++        release.set()
++        server.close_sessions()
++        server.server_close()
++
++
++@pytest.mark.parametrize("phase", ["claiming", "session_startup"])
++def test_cp9_expired_phase_cannot_renew_execution_grant(tmp_path: Path, phase: str) -> None:
++    _FakeSession.reset()
++    server = _test_server(tmp_path, execution_timeout=_TEST_EXECUTION_TIMEOUT_SECONDS)
++    request_id = "cp9-expired-phase"
++    original_persist = server._persist_chat_jobs_locked
++    original_session = server.get_session
++
++    def expire_grant() -> None:
++        context = server.chat_jobs[request_id].turn_context
++        assert context is not None
++        # Explicit fault injection; no reliance on a real scheduling delay.
++        context.deadline_monotonic = time.monotonic() - 1.0
++
++    def expiring_persist(*, stage: str = "runtime") -> bool:
++        result = original_persist(stage=stage)
++        if stage == "job_started" and phase == "claiming":
++            expire_grant()
++        return result
++
++    def expiring_session(session_id, *, no_carryover=False, client="daemon_http"):
++        result = original_session(session_id, no_carryover=no_carryover, client=client)
++        if phase == "session_startup":
++            expire_grant()
++        return result
++
++    server._persist_chat_jobs_locked = expiring_persist  # type: ignore[method-assign]
++    server.get_session = expiring_session  # type: ignore[method-assign]
++    try:
++        job, created, error = server.submit_chat_job(
++            user_text="fast", input_field="test", session_id=request_id,
++            no_carryover=False, client="isolated-test", request_id=request_id,
++        )
++        assert created is True and error is None and job is not None
++        _await_event(job.done_event, label="expired grant terminalization")
++        assert job.status == "execution_timeout", _timeout_job_evidence(job)
++        assert job.result is not None
++        assert job.result["error_code"] == "execution_timeout"
++        assert job.result["timeout_phase"] == phase
++        assert _FakeSession.execution_count == 0
++    finally:
++        server.close_sessions()
++        server.server_close()
++
++
++def test_restart_recovers_nonterminal_job_without_double_execution(tmp_path: Path) -> None:
+     _FakeSession.execution_count = 0
+     first = _test_server(tmp_path)
+     first.start_chat_worker = lambda: None  # type: ignore[method-assign]
+@@ -1192,7 +1284,7 @@
      pytest.param(lambda: ConnectionResetError("receipt reset"), id="reset"),
      pytest.param(lambda: urllib.error.URLError("unreachable"), id="url-error"),
      pytest.param(lambda: urllib.error.HTTPError(
@@ -52,7 +150,7 @@ diff --git a/tests/test_runtime_stability_daemon_status.py b/tests/test_runtime_
      ), id="http-404"),
      pytest.param(lambda: IncompleteRead(b"partial", 1), id="incomplete-read"),
      pytest.param(lambda: BadStatusLine("invalid status"), id="bad-status-line"),
-@@ -1259,24 +1262,71 @@
+@@ -1259,24 +1351,71 @@
      assert result["must_not_resubmit_user_message"] is True
  
  
@@ -158,3 +256,292 @@ diff --git a/latka_jazn/version.py b/latka_jazn/version.py
  DISTRIBUTION_VERSION = PACKAGE_VERSION
  PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
  PACKAGE_VERSION_FULL = (
+diff --git a/latka_jazn/core/runtime_daemon.py b/latka_jazn/core/runtime_daemon.py
+--- a/latka_jazn/core/runtime_daemon.py
++++ b/latka_jazn/core/runtime_daemon.py
+@@ -829,8 +829,10 @@
+     recovery_disposition: str | None = None
+     worker_generation: int | None = None
+     execution_daemon_instance_id: str | None = None
+-    watchdog_terminalized: bool = False
+-    execution_settlement_pending: bool = False
++    watchdog_terminalized: bool = False
++    execution_phase: str = "queued"
++    pickup_timings_ms: dict[str, float] = field(default_factory=dict)
++    execution_settlement_pending: bool = False
+     host_settlement_unverified: bool = False
+     host_ack_recovered: bool = False
+     revocation_repair_attempted: bool = False
+@@ -913,8 +915,10 @@
+             "recovery_disposition": self.recovery_disposition,
+             "worker_generation": self.worker_generation,
+             "execution_daemon_instance_id": self.execution_daemon_instance_id,
+-            "watchdog_terminalized": self.watchdog_terminalized,
+-            "phase_result_ready_at_utc": self.phase_result_ready_at_utc,
++            "watchdog_terminalized": self.watchdog_terminalized,
++            "execution_phase": self.execution_phase,
++            "pickup_timings_ms": dict(self.pickup_timings_ms),
++            "phase_result_ready_at_utc": self.phase_result_ready_at_utc,
+             "host_turn_id": self.host_turn_id,
+             "host_trace_id": self.host_trace_id,
+             "host_request_contract_hash": self.host_request_contract_hash,
+@@ -2533,8 +2537,10 @@
+         """
+         if job.terminal():
+             return None
+-        timeout_seconds = float(job.execution_timeout_seconds or self.execution_timeout_seconds)
+-        ipc_failed = self._cancel_execution_context_locked(
++        timeout_seconds = float(job.execution_timeout_seconds or self.execution_timeout_seconds)
++        if job.execution_phase == "claiming":
++            timeout_seconds = max(timeout_seconds, EXECUTION_FENCE_TIMEOUT_MS / 1000.0)
++        ipc_failed = self._cancel_execution_context_locked(
+             job, reason=f"daemon watchdog execution deadline exceeded ({source})",
+             code="execution_timeout",
+         )
+@@ -2542,9 +2548,10 @@
+             job.turn_context.record_technical_event(
+                 "daemon_chat_watchdog_timeout",
+                 {
+-                    "source": source,
+-                    "timeout_seconds": timeout_seconds,
+-                    "timeout_profile": job.timeout_profile,
++                    "source": source,
++                    "timeout_seconds": timeout_seconds,
++                    "timeout_phase": job.execution_phase,
++                    "timeout_profile": job.timeout_profile,
+                     "worker_generation": job.worker_generation,
+                 },
+             )
+@@ -2560,8 +2567,11 @@
+             "request_id": job.request_id,
+             "execution_timeout_seconds": job.execution_timeout_seconds,
+             "timeout_profile": job.timeout_profile,
+-            "timeout_owner": "daemon_chat_watchdog",
+-            "schema_version": DAEMON_SCHEMA_VERSION,
++            "timeout_owner": "daemon_chat_watchdog",
++            "timeout_phase": job.execution_phase,
++            "phase_timeout_seconds": timeout_seconds,
++            "pickup_timings_ms": dict(job.pickup_timings_ms),
++            "schema_version": DAEMON_SCHEMA_VERSION,
+         }
+         job.status = "execution_timeout"
+         job.completed_at_utc = utc_now_iso()
+@@ -4310,15 +4320,21 @@
+                     self._persist_chat_jobs_locked(stage="stale_worker_queue_full")
+                     job.done_event.set()
+                 return
+-            # Queue latency is telemetry, not part of the per-turn execution
+-            # budget. Arm a fresh watchdog window when a queue worker actually
+-            # picks the job up; this window still covers orchestration stalls
+-            # such as a blocked get_session() call.
+-            if job.turn_context is not None:
+-                job.turn_context.deadline_monotonic = (
+-                    pickup_started + job.turn_context.timeout_seconds
+-                )
+-            job.status = "running"
++            # Claiming is bounded by the existing durable-fence budget, not
++            # the model execution budget. Lock wait counts against claiming;
++            # neither an expired nor a cancelled grant may be renewed.
++            job.execution_phase = "claiming"
++            job.pickup_timings_ms["chat_jobs_lock_wait"] = round(
++                (time.monotonic() - pickup_started) * 1000.0, 3
++            )
++            if job.turn_context is not None:
++                job.turn_context.mark_interval(
++                    "queue_wait", started_monotonic=job.turn_context.created_monotonic,
++                )
++                job.turn_context.deadline_monotonic = pickup_started + max(
++                    job.turn_context.timeout_seconds, EXECUTION_FENCE_TIMEOUT_MS / 1000.0,
++                )
++            job.status = "running"
+             job.worker_generation = (
+                 self._chat_worker_generation if worker_generation is None else worker_generation
+             )
+@@ -4328,8 +4344,13 @@
+             # Persist the exclusive pickup before any session reset, creation,
+             # model dispatch or semantic write. Admission alone is not proof
+             # that this executor has acquired the right to start.
+-            if self._persist_chat_jobs_locked(stage="job_started") is not True:
+-                code = "daemon_chat_execution_authority_persist_failed"
++            persist_started = time.monotonic()
++            persisted = self._persist_chat_jobs_locked(stage="job_started")
++            job.pickup_timings_ms["durable_claim"] = round(
++                (time.monotonic() - persist_started) * 1000.0, 3
++            )
++            if persisted is not True:
++                code = "daemon_chat_execution_authority_persist_failed"
+                 if job.turn_context is not None:
+                     job.turn_context.cancel(reason=code, error_code=code)
+                 job.status = "failed"
+@@ -4360,8 +4381,13 @@
+                 return
+             job.execution_settlement_pending = True
+             if job.turn_context is not None and job.worker_generation is not None:
+-                identity = process_fingerprint(os.getpid())
+-                job.turn_context.bind_daemon_execution_authority(DaemonExecutionAuthority(
++                identity_started = time.monotonic()
++                identity = process_fingerprint(os.getpid())
++                job.pickup_timings_ms["process_identity"] = round(
++                    (time.monotonic() - identity_started) * 1000.0, 3
++                )
++                bind_started = time.monotonic()
++                job.turn_context.bind_daemon_execution_authority(DaemonExecutionAuthority(
+                     ledger_path=self._chat_state_path,
+                     witness_path=self._chat_ledger_guard_path,
+                     request_id=job.request_id,
+@@ -4371,25 +4397,50 @@
+                     turn_id=job.turn_context.turn_id, trace_id=job.turn_context.trace_id,
+                     session_id=job.turn_context.session_id,
+                     daemon_pid=os.getpid(),
+-                    daemon_identity_token=str(identity.get("identity_token") or ""),
+-                ))
+-        if job.turn_context is not None:
+-            job.turn_context.mark_interval(
+-                "queue_wait",
+-                started_monotonic=job.turn_context.created_monotonic,
+-            )
+-            job.turn_context.mark_interval("worker_pickup", started_monotonic=pickup_started)
+-        try:
+-            if job.turn_context is not None:
+-                authority_reason = job.turn_context.check_daemon_execution_authority()
+-                if authority_reason is not None:
+-                    raise RuntimeError(authority_reason)
++                    daemon_identity_token=str(identity.get("identity_token") or ""),
++                ))
++                job.pickup_timings_ms["authority_binding"] = round(
++                    (time.monotonic() - bind_started) * 1000.0, 3
++                )
++        if job.turn_context is not None:
++            job.turn_context.mark_interval("worker_pickup", started_monotonic=pickup_started)
++        try:
++            if job.turn_context is not None:
++                check_started = time.monotonic()
++                authority_reason = job.turn_context.check_daemon_execution_authority()
++                job.pickup_timings_ms["authority_verification"] = round(
++                    (time.monotonic() - check_started) * 1000.0, 3
++                )
++                if authority_reason == "execution_timeout":
++                    raise RuntimeTurnTimeoutError(
++                        command=job.command, phase="claiming",
++                        timeout_seconds=max(
++                            job.turn_context.timeout_seconds, EXECUTION_FENCE_TIMEOUT_MS / 1000.0,
++                        ),
++                    )
++                if authority_reason is not None:
++                    raise RuntimeError(authority_reason)
+             if (job.admission_owner_sha256 is not None
+                     and not public_private_context_authorized(self.config.root, job.admission_owner_sha256)):
+                 # Refuse before worker creation, engine hydration, retrieval,
+                 # wake-state, or any reset of another session's state.
+-                raise RuntimeError("daemon_session_private_context_owner_unverified")
+-            session_init_started = time.monotonic()
++                raise RuntimeError("daemon_session_private_context_owner_unverified")
++            with self._chat_jobs_lock:
++                if job.terminal():
++                    return
++                if job.turn_context is not None:
++                    if job.turn_context.remaining_seconds() <= 0:
++                        raise RuntimeTurnTimeoutError(
++                            command=job.command, phase="claiming",
++                            timeout_seconds=max(
++                                job.turn_context.timeout_seconds, EXECUTION_FENCE_TIMEOUT_MS / 1000.0,
++                            ),
++                        )
++                    job.turn_context.deadline_monotonic = (
++                        time.monotonic() + job.turn_context.timeout_seconds
++                    )
++                job.execution_phase = "session_startup"
++            session_init_started = time.monotonic()
+             if job.reset_session and job.session_id:
+                 normalized_reset_id = normalize_daemon_session_id(job.session_id)
+                 if normalized_reset_id:
+@@ -4404,22 +4455,33 @@
+                 session, session_id_source = self.get_session(
+                     job.session_id,
+                     no_carryover=job.no_carryover,
+-                    client=job.client,
+-                )
+-            finally:
+-                _daemon_session_startup_context.reset(startup_token)
++                    client=job.client,
++                )
++            except RuntimeError as exc:
++                if str(exc) == "execution_timeout" and job.turn_context is not None:
++                    raise RuntimeTurnTimeoutError(
++                        command=job.command, phase="session_startup",
++                        timeout_seconds=job.turn_context.timeout_seconds,
++                    ) from exc
++                raise
++            finally:
++                _daemon_session_startup_context.reset(startup_token)
+             with self._chat_jobs_lock:
+                 terminalized_while_initializing = job.terminal()
+                 if not terminalized_while_initializing:
+                     job.active_session_worker = session
+-                    # Session acquisition has its own orchestration watchdog
+-                    # window. Once it succeeds, the runtime turn receives the
+-                    # full advertised execution budget instead of inheriting
+-                    # scheduler/session-startup latency.
+-                    if job.turn_context is not None:
+-                        job.turn_context.deadline_monotonic = (
+-                            time.monotonic() + job.turn_context.timeout_seconds
+-                        )
++                    # A late startup may not renew an expired grant, even
++                    # when the watchdog has not yet been scheduled.
++                    if job.turn_context is not None:
++                        if job.turn_context.remaining_seconds() <= 0:
++                            raise RuntimeTurnTimeoutError(
++                                command=job.command, phase="session_startup",
++                                timeout_seconds=job.turn_context.timeout_seconds,
++                            )
++                        job.turn_context.deadline_monotonic = (
++                            time.monotonic() + job.turn_context.timeout_seconds
++                        )
++                    job.execution_phase = "executing"
+             if terminalized_while_initializing:
+                 self._retire_session_worker(session)
+                 return
+@@ -4449,9 +4511,15 @@
+                 _turn_context=job.turn_context,
+                 _timeout_seconds_override=job.execution_timeout_seconds,
+                 _timeout_profile=job.timeout_profile,
+-                _heartbeat_callback=lambda: setattr(job, "last_heartbeat_at_utc", utc_now_iso()),
+-            )
+-            if job.turn_context is not None:
++                _heartbeat_callback=lambda: setattr(job, "last_heartbeat_at_utc", utc_now_iso()),
++            )
++            with self._chat_jobs_lock:
++                if job.terminal():
++                    return
++                # Settlement retains the existing execution deadline; never
++                # renew a grant merely because a worker returned a result.
++                job.execution_phase = "settlement"
++            if job.turn_context is not None:
+                 authority_reason = job.turn_context.check_daemon_execution_authority()
+                 if authority_reason is not None:
+                     result.update(ok=False, answer_ok=False, host_finalization_pending=False,
+@@ -4619,8 +4687,11 @@
+                             if hard_termination is not None
+                             else "runtime_session_worker"
+                         ),
+-                        "hard_worker_process_termination": hard_termination,
+-                        "schema_version": DAEMON_SCHEMA_VERSION,
++                        "hard_worker_process_termination": hard_termination,
++                        "timeout_phase": job.execution_phase,
++                        "phase_timeout_seconds": exc.timeout_seconds,
++                        "pickup_timings_ms": dict(job.pickup_timings_ms),
++                        "schema_version": DAEMON_SCHEMA_VERSION,
+                     }
+                     job.status = "execution_timeout"
+                     self.state.chat_job_execution_timeout_count += 1
+@@ -4712,8 +4783,8 @@
+                         self._session_last_used_monotonic[session_key] = time.monotonic()
+             retire_unverified = False
+             with self._chat_jobs_lock:
+-                if not job.done_event.is_set():
+-                    phase_pending = job.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE
++                if not job.done_event.is_set() and not job.watchdog_terminalized:
++                    phase_pending = job.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE
+                     if phase_pending:
+                         job.phase_result_ready_at_utc = utc_now_iso()
+                     else:

@@ -33,3 +33,11 @@ release gates.
 References: Python standard library urllib.error and email.message;
 repository canonical release-hardening, pyright-active-tree-audit and
 host-spawn-memory-convergence workflows.
+
+## Claim lifecycle correction (candidate .77, unverified)
+
+The Windows failure shows 297 ms worker pickup and 484 ms queue telemetry against a 250 ms turn timeout before the second session instance exists. The existing grant uses a 5000 ms durable fence. Separate the bounded claiming window from the unchanged per-turn startup and execution windows, reject an expired startup before rearming, and retain the execution deadline during settlement. The public status/error code remains execution_timeout; phase and measured lock/persistence/identity/binding/verification durations are diagnostics. Do not retry an uncertain grant. A watchdog-owned terminalization must not also settle/decrement from the retired queue consumer. No persistence or fencing checks removed.
+
+New event-controlled delayed-claim regression and two explicit expired-phase fault cases are included in each independent CP9 sample; every original test and its 250 ms threshold remain. The original .76 test blob 9d1867f3285d8f81099798709b748cb4f4df3034 is already archived byte-for-byte. Export allowlists include runtime_daemon.py. The active source, production state, M05 and release version remain untouched; only staged candidate/workflow documentation changes.
+
+This is not a full lifecycle redesign or proof of a root cause at the filesystem/OS level. Queue admission and final settlement hard-deadline behavior, indefinitely blocked OS writes and all other fault-injection scenarios need separate validation. Local executor was unavailable; hunk/context/line-count validation is not Python compilation, Pyright, workflow execution or release acceptance. All five precommit jobs and subsequent post-promotion gates must pass for the new exact SHA.
