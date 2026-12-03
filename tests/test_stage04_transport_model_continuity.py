@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import multiprocessing
 from pathlib import Path
 from threading import Thread
 import time
@@ -175,9 +176,10 @@ def test_disconnected_http_client_polls_same_request_and_switches_model(
         thread.join(timeout=5.0)
 
 
-def test_turn_scoped_model_change_keeps_real_accepted_session_history(
+@pytest.fixture
+def isolated_session_root(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-) -> None:
+) -> Path:
     for name, value in {
         "JAZN_RUNTIME_WORKSPACE_DIR": str(tmp_path / "workspace_runtime"),
         "JAZN_MEMORY_ROOT": str(tmp_path / "memory"),
@@ -192,8 +194,14 @@ def test_turn_scoped_model_change_keeps_real_accepted_session_history(
     }.items():
         monkeypatch.setenv(name, value)
     (tmp_path / "main.py").write_text("# isolated fixture\n", encoding="utf-8")
+    return tmp_path
+
+
+def test_turn_scoped_model_change_keeps_real_accepted_session_history(
+    isolated_session_root: Path,
+) -> None:
     runner = ConversationRunner(
-        JaznConfig(root=tmp_path, memory_mode="off"),
+        JaznConfig(root=isolated_session_root, memory_mode="off"),
         session_id="stage04-model-switch",
     )
     try:
@@ -214,10 +222,58 @@ def test_turn_scoped_model_change_keeps_real_accepted_session_history(
         assert second["session_provenance"]["session_reused"] is True
         assert second["conversation_decision"]["body"] == "Jaka jest godzina?"
         assert first["trace"]["turn_id"] != second["trace"]["turn_id"]
-        history = ConversationStateStore(tmp_path).load_context_projection(
+        history = ConversationStateStore(isolated_session_root).load_context_projection(
             "stage04-model-switch"
         )
         assert history["total_turn_count"] == 2
         assert history["invalid_record_count"] == 0
     finally:
         runner.close()
+
+
+def _persist_first_turn(root: Path, session_id: str) -> None:
+    runner = ConversationRunner(JaznConfig(root=root, memory_mode="off"), session_id=session_id)
+    try:
+        turn = runner.process_user_text(
+            "Jaka jest godzina?", model_channel_config={"model_name": "synthetic-A"},
+        )
+        assert turn["answer_ok"] and turn["canonical_persistence_ok"]
+        assert turn["session_provenance"]["session_reused"] is False
+    finally:
+        runner.close()
+
+
+def test_reopened_process_recalls_accepted_turn_after_model_channel_change(
+    isolated_session_root: Path,
+) -> None:
+    session_id = "stage04-process-model-switch"
+    first = multiprocessing.get_context("spawn").Process(
+        target=_persist_first_turn, args=(isolated_session_root, session_id),
+    )
+    first.start()
+    try:
+        first.join(timeout=60)
+        assert first.exitcode == 0
+    finally:
+        if first.is_alive():
+            first.kill()
+            first.join()
+        first.close()
+
+    store = ConversationStateStore(isolated_session_root)
+    assert store.load_context_projection(session_id)["total_turn_count"] == 1
+    successor = ConversationRunner(
+        JaznConfig(root=isolated_session_root, memory_mode="off"), session_id=session_id,
+    )
+    try:
+        turn = successor.process_user_text(
+            "Zacytuj pierwszych trzech słów mojej poprzedniej wiadomości.",
+            model_channel_config={"model_name": "synthetic-B"},
+        )
+        assert turn["answer_ok"] and turn["canonical_persistence_ok"]
+        assert turn["session_provenance"]["session_reused"] is True
+        assert turn["conversation_decision"]["body"] == "Jaka jest godzina?"
+        history = store.load_context_projection(session_id)
+        assert history["total_turn_count"] == 2 and history["invalid_record_count"] == 0
+    finally:
+        successor.close()

@@ -239,6 +239,20 @@
     "full_gate_status": "NOT_RUN",
     "recovery": "M14 claimed, registry missing, dead-owner maintenance lock retained. Operator provisioning and interrupted-claim recovery remain open."
   },
+  "t00_a_m28_process_dev": {
+    "base_sha": "9349c48acfab7153ac1afc44f28b20d8edfeb0c2",
+    "system": "v127.30.10.74",
+    "tested_module": "tests/test_stage04_transport_model_continuity.py",
+    "tested_module_blob": "27150ed5089ee3140b040dc44360a014b5243bd3",
+    "new_node": "test_reopened_process_recalls_accepted_turn_after_model_channel_change",
+    "environment": "Windows DEV, CPython 3.14.4, null adapter, offline, MEMORY off, synthetic system and two channel names",
+    "evidence_directory": "t00-m14-e93f620b-20261203-01",
+    "sandbox": {"file": "m28-process.xml", "passed": 2, "failed": 1, "skipped": 0, "sha256": "8733b59c0a298b5f233d0c40027169d9db20d353ce69ef59194cab5313710d9c", "failure": "Existing loopback test: PermissionError opening host SSLKEYLOGFILE while urllib constructed its default opener"},
+    "host": {"file": "m28-host.xml", "passed": 3, "failed": 0, "skipped": 0, "sha256": "0571619903783bf81e9ee1853113433999e66dde89c1110898907fc2a61d9217"},
+    "execution_status": "PASS_HOST_SELECTION",
+    "full_gate_status": "NOT_RUN",
+    "remaining": "Two actual model backends, persistent daemon restart, active synthetic MEMORY and corrected source recall remain unverified."
+  },
   "documentation_revision_2": {
     "base_documentation_sha": "353e45d3811f6aa0f8302f314505afb5a65c2f47",
     "scope": "documentation_only",

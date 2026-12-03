@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.74",
-  "active_definition_count": 4191,
+  "active_definition_count": 4192,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -72085,7 +72085,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 52
+      "line": 53
     },
     "tests/test_stage04_transport_model_continuity.py::test_turn_scoped_model_change_keeps_real_accepted_session_history": {
       "path": "tests/test_stage04_transport_model_continuity.py",
@@ -72105,7 +72105,27 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 178
+      "line": 200
+    },
+    "tests/test_stage04_transport_model_continuity.py::test_reopened_process_recalls_accepted_turn_after_model_channel_change": {
+      "path": "tests/test_stage04_transport_model_continuity.py",
+      "name": "test_reopened_process_recalls_accepted_turn_after_model_channel_change",
+      "purpose": "Reopened process recalls accepted turn after model channel change",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_runner",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.runtime_daemon"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 246
     },
     "tests/test_stage05_all_projection_recovery.py::test_recovery_republishes_exact_checkpoint_without_rewinding": {
       "path": "tests/test_stage05_all_projection_recovery.py",
