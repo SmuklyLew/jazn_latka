@@ -1,4 +1,4 @@
-# DEV checkpoint tools — review candidate
+# DEV checkpoint tools — developer procedure
 
 Independent developer tooling. Not a runtime entrypoint, T00 gate, release
 acceptance, or substitute for AGENTS.md / AGENTS.codex.md. No dependency
@@ -102,3 +102,38 @@ bytes. It does not claim an adversarial filesystem lock or proof of root cause.
 Windows and Linux targeted CI must pass again before integration.
 References: https://docs.python.org/3.14/library/os.html#os.stat_result and
 https://learn.microsoft.com/en-us/windows/win32/sysinfo/file-times.
+
+## Integration and session handoff
+
+The four dedicated jobs of run 47108588898 for
+5db1a734ca627cb1e7f26c8133f95ba3f963c146 each compiled both entrypoints and
+reported 33 passed (Windows/Linux, Python 3.12 and 3.14). All six triggered
+workflows succeeded, including release-hardening 47108588831; the operational
+acceptance jobs were skipped. These are historical CI facts, not acceptance
+of subsequent changes or of v127.30.20.
+
+Follow the new-session and budget rules in [AGENTS.codex.md](../../AGENTS.codex.md).
+Use the same authorized DEV checkout and branch across new Codex chats. The
+budget and the context window are distinct. A checkpoint is local operator
+data; do not commit local notes, raw logs or secrets. Verify Git state and
+host permissions independently. Online ref verification is not remote CI
+verification. Keep the separately recorded manifest digest and never silently
+replace it with a digest computed from a suspect manifest.
+
+### Legacy checkpoint or tool-integration migration
+
+Do not seal an older checkpoint with a rewritten source SHA. Preserve the
+original directory and original JUnit files. Review the saved source SHA,
+actual changes to current DEV, canonical release progress/evidence, and
+original report hashes; if any are unavailable, record that limitation.
+If the reviewed changes permit the approved next step, create a new dedicated
+continuation directory and CHECKPOINT.md recording the current continuation
+HEAD, prior checkpoint path and SHA, each historical test's actual source
+and environment, limitations, and the unchanged next task. Historical
+reports may be referenced, or explicitly selected copies included with their
+original hashes; never relabel them as tests of the new HEAD. Seal the new
+continuation only after verifying the actual current clean DEV state and
+remote alignment. This does not close gates, replace a fresh CI review,
+or authorize a change to the approved plan. If synchronization produced more
+than one child commit, review the complete diff; do not use the single
+metadata-child rule as an automatic bypass.
