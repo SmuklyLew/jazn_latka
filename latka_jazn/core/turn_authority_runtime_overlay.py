@@ -97,6 +97,12 @@ def install_turn_authority_runtime_overlay() -> dict[str, Any]:
                 "error": f"{type(exc).__name__}: {exc}",
                 "request_id": request_id,
                 "client_wait_status": "submit_outcome_unknown",
+                "request_acceptance": "unknown",
+                "submit_outcome_authoritative": False,
+                "submit_acknowledged": False,
+                "must_not_resubmit_user_message": True,
+                "safe_recovery": "poll_same_request_id_before_any_retry",
+                "recovery_error_type": type(exc).__name__,
             }
         if isinstance(payload, dict) and payload.get("error_code") == "daemon_chat_submit_failed":
             payload = dict(payload)

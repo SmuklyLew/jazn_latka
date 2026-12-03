@@ -830,6 +830,8 @@ class DaemonChatJob:
     worker_generation: int | None = None
     execution_daemon_instance_id: str | None = None
     watchdog_terminalized: bool = False
+    execution_phase: str = "queued"
+    pickup_timings_ms: dict[str, float] = field(default_factory=dict)
     execution_settlement_pending: bool = False
     host_settlement_unverified: bool = False
     host_ack_recovered: bool = False
@@ -914,6 +916,8 @@ class DaemonChatJob:
             "worker_generation": self.worker_generation,
             "execution_daemon_instance_id": self.execution_daemon_instance_id,
             "watchdog_terminalized": self.watchdog_terminalized,
+            "execution_phase": self.execution_phase,
+            "pickup_timings_ms": dict(self.pickup_timings_ms),
             "phase_result_ready_at_utc": self.phase_result_ready_at_utc,
             "host_turn_id": self.host_turn_id,
             "host_trace_id": self.host_trace_id,
@@ -2534,6 +2538,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
         if job.terminal():
             return None
         timeout_seconds = float(job.execution_timeout_seconds or self.execution_timeout_seconds)
+        if job.execution_phase == "claiming":
+            timeout_seconds = max(timeout_seconds, EXECUTION_FENCE_TIMEOUT_MS / 1000.0)
         ipc_failed = self._cancel_execution_context_locked(
             job, reason=f"daemon watchdog execution deadline exceeded ({source})",
             code="execution_timeout",
@@ -2544,6 +2550,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 {
                     "source": source,
                     "timeout_seconds": timeout_seconds,
+                    "timeout_phase": job.execution_phase,
                     "timeout_profile": job.timeout_profile,
                     "worker_generation": job.worker_generation,
                 },
@@ -2561,6 +2568,9 @@ class JaznDaemonServer(ThreadingHTTPServer):
             "execution_timeout_seconds": job.execution_timeout_seconds,
             "timeout_profile": job.timeout_profile,
             "timeout_owner": "daemon_chat_watchdog",
+            "timeout_phase": job.execution_phase,
+            "phase_timeout_seconds": timeout_seconds,
+            "pickup_timings_ms": dict(job.pickup_timings_ms),
             "schema_version": DAEMON_SCHEMA_VERSION,
         }
         job.status = "execution_timeout"
@@ -4310,13 +4320,19 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     self._persist_chat_jobs_locked(stage="stale_worker_queue_full")
                     job.done_event.set()
                 return
-            # Queue latency is telemetry, not part of the per-turn execution
-            # budget. Arm a fresh watchdog window when a queue worker actually
-            # picks the job up; this window still covers orchestration stalls
-            # such as a blocked get_session() call.
+            # Claiming is bounded by the existing durable-fence budget, not
+            # the model execution budget. Lock wait counts against claiming;
+            # neither an expired nor a cancelled grant may be renewed.
+            job.execution_phase = "claiming"
+            job.pickup_timings_ms["chat_jobs_lock_wait"] = round(
+                (time.monotonic() - pickup_started) * 1000.0, 3
+            )
             if job.turn_context is not None:
-                job.turn_context.deadline_monotonic = (
-                    pickup_started + job.turn_context.timeout_seconds
+                job.turn_context.mark_interval(
+                    "queue_wait", started_monotonic=job.turn_context.created_monotonic,
+                )
+                job.turn_context.deadline_monotonic = pickup_started + max(
+                    job.turn_context.timeout_seconds, EXECUTION_FENCE_TIMEOUT_MS / 1000.0,
                 )
             job.status = "running"
             job.worker_generation = (
@@ -4328,7 +4344,12 @@ class JaznDaemonServer(ThreadingHTTPServer):
             # Persist the exclusive pickup before any session reset, creation,
             # model dispatch or semantic write. Admission alone is not proof
             # that this executor has acquired the right to start.
-            if self._persist_chat_jobs_locked(stage="job_started") is not True:
+            persist_started = time.monotonic()
+            persisted = self._persist_chat_jobs_locked(stage="job_started")
+            job.pickup_timings_ms["durable_claim"] = round(
+                (time.monotonic() - persist_started) * 1000.0, 3
+            )
+            if persisted is not True:
                 code = "daemon_chat_execution_authority_persist_failed"
                 if job.turn_context is not None:
                     job.turn_context.cancel(reason=code, error_code=code)
@@ -4360,7 +4381,12 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 return
             job.execution_settlement_pending = True
             if job.turn_context is not None and job.worker_generation is not None:
+                identity_started = time.monotonic()
                 identity = process_fingerprint(os.getpid())
+                job.pickup_timings_ms["process_identity"] = round(
+                    (time.monotonic() - identity_started) * 1000.0, 3
+                )
+                bind_started = time.monotonic()
                 job.turn_context.bind_daemon_execution_authority(DaemonExecutionAuthority(
                     ledger_path=self._chat_state_path,
                     witness_path=self._chat_ledger_guard_path,
@@ -4373,15 +4399,25 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     daemon_pid=os.getpid(),
                     daemon_identity_token=str(identity.get("identity_token") or ""),
                 ))
+                job.pickup_timings_ms["authority_binding"] = round(
+                    (time.monotonic() - bind_started) * 1000.0, 3
+                )
         if job.turn_context is not None:
-            job.turn_context.mark_interval(
-                "queue_wait",
-                started_monotonic=job.turn_context.created_monotonic,
-            )
             job.turn_context.mark_interval("worker_pickup", started_monotonic=pickup_started)
         try:
             if job.turn_context is not None:
+                check_started = time.monotonic()
                 authority_reason = job.turn_context.check_daemon_execution_authority()
+                job.pickup_timings_ms["authority_verification"] = round(
+                    (time.monotonic() - check_started) * 1000.0, 3
+                )
+                if authority_reason == "execution_timeout":
+                    raise RuntimeTurnTimeoutError(
+                        command=job.command, phase="claiming",
+                        timeout_seconds=max(
+                            job.turn_context.timeout_seconds, EXECUTION_FENCE_TIMEOUT_MS / 1000.0,
+                        ),
+                    )
                 if authority_reason is not None:
                     raise RuntimeError(authority_reason)
             if (job.admission_owner_sha256 is not None
@@ -4389,6 +4425,21 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 # Refuse before worker creation, engine hydration, retrieval,
                 # wake-state, or any reset of another session's state.
                 raise RuntimeError("daemon_session_private_context_owner_unverified")
+            with self._chat_jobs_lock:
+                if job.terminal():
+                    return
+                if job.turn_context is not None:
+                    if job.turn_context.remaining_seconds() <= 0:
+                        raise RuntimeTurnTimeoutError(
+                            command=job.command, phase="claiming",
+                            timeout_seconds=max(
+                                job.turn_context.timeout_seconds, EXECUTION_FENCE_TIMEOUT_MS / 1000.0,
+                            ),
+                        )
+                    job.turn_context.deadline_monotonic = (
+                        time.monotonic() + job.turn_context.timeout_seconds
+                    )
+                job.execution_phase = "session_startup"
             session_init_started = time.monotonic()
             if job.reset_session and job.session_id:
                 normalized_reset_id = normalize_daemon_session_id(job.session_id)
@@ -4406,20 +4457,31 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     no_carryover=job.no_carryover,
                     client=job.client,
                 )
+            except RuntimeError as exc:
+                if str(exc) == "execution_timeout" and job.turn_context is not None:
+                    raise RuntimeTurnTimeoutError(
+                        command=job.command, phase="session_startup",
+                        timeout_seconds=job.turn_context.timeout_seconds,
+                    ) from exc
+                raise
             finally:
                 _daemon_session_startup_context.reset(startup_token)
             with self._chat_jobs_lock:
                 terminalized_while_initializing = job.terminal()
                 if not terminalized_while_initializing:
                     job.active_session_worker = session
-                    # Session acquisition has its own orchestration watchdog
-                    # window. Once it succeeds, the runtime turn receives the
-                    # full advertised execution budget instead of inheriting
-                    # scheduler/session-startup latency.
+                    # A late startup may not renew an expired grant, even
+                    # when the watchdog has not yet been scheduled.
                     if job.turn_context is not None:
+                        if job.turn_context.remaining_seconds() <= 0:
+                            raise RuntimeTurnTimeoutError(
+                                command=job.command, phase="session_startup",
+                                timeout_seconds=job.turn_context.timeout_seconds,
+                            )
                         job.turn_context.deadline_monotonic = (
                             time.monotonic() + job.turn_context.timeout_seconds
                         )
+                    job.execution_phase = "executing"
             if terminalized_while_initializing:
                 self._retire_session_worker(session)
                 return
@@ -4451,6 +4513,12 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 _timeout_profile=job.timeout_profile,
                 _heartbeat_callback=lambda: setattr(job, "last_heartbeat_at_utc", utc_now_iso()),
             )
+            with self._chat_jobs_lock:
+                if job.terminal():
+                    return
+                # Settlement retains the existing execution deadline; never
+                # renew a grant merely because a worker returned a result.
+                job.execution_phase = "settlement"
             if job.turn_context is not None:
                 authority_reason = job.turn_context.check_daemon_execution_authority()
                 if authority_reason is not None:
@@ -4620,6 +4688,9 @@ class JaznDaemonServer(ThreadingHTTPServer):
                             else "runtime_session_worker"
                         ),
                         "hard_worker_process_termination": hard_termination,
+                        "timeout_phase": job.execution_phase,
+                        "phase_timeout_seconds": exc.timeout_seconds,
+                        "pickup_timings_ms": dict(job.pickup_timings_ms),
                         "schema_version": DAEMON_SCHEMA_VERSION,
                     }
                     job.status = "execution_timeout"
@@ -4712,7 +4783,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                         self._session_last_used_monotonic[session_key] = time.monotonic()
             retire_unverified = False
             with self._chat_jobs_lock:
-                if not job.done_event.is_set():
+                if not job.done_event.is_set() and not job.watchdog_terminalized:
                     phase_pending = job.status == DAEMON_CHAT_JOB_HOST_PENDING_STATE
                     if phase_pending:
                         job.phase_result_ready_at_utc = utc_now_iso()

@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.76",
-  "active_definition_count": 4197,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.77",
+  "active_definition_count": 4199,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -65613,6 +65613,7 @@
       "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65624,7 +65625,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 183
+      "line": 186
     },
     "tests/test_runtime_stability_daemon_status.py::test_live_endpoint_is_not_trusted_when_current_package_hashes_fail": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65634,6 +65635,7 @@
       "category": "integration",
       "tags": [
         "package",
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65645,7 +65647,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 192
+      "line": 195
     },
     "tests/test_runtime_stability_daemon_status.py::test_live_endpoint_is_not_trusted_when_source_provenance_is_invalid": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65654,6 +65656,7 @@
       "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65665,7 +65668,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 216
+      "line": 219
     },
     "tests/test_runtime_stability_daemon_status.py::test_snapshot_does_not_probe_or_claim_live_verification": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65674,6 +65677,7 @@
       "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65685,7 +65689,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 239
+      "line": 242
     },
     "tests/test_runtime_stability_daemon_status.py::test_pid_and_root_mismatches_fail_closed": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65694,6 +65698,7 @@
       "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65705,7 +65710,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 251
+      "line": 254
     },
     "tests/test_runtime_stability_daemon_status.py::test_stale_heartbeat_is_degraded": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65714,6 +65719,7 @@
       "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65725,7 +65731,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 262
+      "line": 265
     },
     "tests/test_runtime_stability_daemon_status.py::test_endpoint_timeout_with_fresh_marker_is_degraded": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65734,6 +65740,7 @@
       "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65745,7 +65752,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 270
+      "line": 273
     },
     "tests/test_runtime_stability_daemon_status.py::test_dead_pid_is_inactive": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65754,6 +65761,7 @@
       "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65765,7 +65773,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 278
+      "line": 281
     },
     "tests/test_runtime_stability_daemon_status.py::test_probe_retries_and_third_attempt_can_succeed": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65774,6 +65782,7 @@
       "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65785,7 +65794,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 286
+      "line": 289
     },
     "tests/test_runtime_stability_daemon_status.py::test_chat_result_retries_same_request_id_without_resubmitting": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65794,6 +65803,7 @@
       "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65805,7 +65815,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 305
+      "line": 308
     },
     "tests/test_runtime_stability_daemon_status.py::test_liveness_payload_does_not_touch_readiness_dependencies": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65814,6 +65824,7 @@
       "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65825,7 +65836,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 335
+      "line": 338
     },
     "tests/test_runtime_stability_daemon_status.py::test_windows_pid_probe_distinguishes_live_and_missing_process": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65834,6 +65845,7 @@
       "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime",
         "windows"
       ],
@@ -65846,7 +65858,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 364
+      "line": 367
     },
     "tests/test_runtime_stability_daemon_status.py::test_lazy_worker_state_is_explicit_before_first_job": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65855,6 +65867,7 @@
       "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65866,7 +65879,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 369
+      "line": 372
     },
     "tests/test_runtime_stability_daemon_status.py::test_client_wait_timeout_then_poll_completes_once_with_same_request_id": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65875,6 +65888,7 @@
       "expected": "Pytest completes this contract cleanly and all 13 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65886,7 +65900,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 409
+      "line": 412
     },
     "tests/test_runtime_stability_daemon_status.py::test_execution_timeout_is_terminal_and_worker_accepts_next_job": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65895,6 +65909,7 @@
       "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65906,7 +65921,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 511
+      "line": 514
     },
     "tests/test_runtime_stability_daemon_status.py::test_execution_timeout_replaces_poisoned_session_worker_for_same_session": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65915,6 +65930,7 @@
       "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65926,7 +65942,51 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 540
+      "line": 543
+    },
+    "tests/test_runtime_stability_daemon_status.py::test_cp9_durable_claim_delay_does_not_spend_turn_budget": {
+      "path": "tests/test_runtime_stability_daemon_status.py",
+      "name": "test_cp9_durable_claim_delay_does_not_spend_turn_budget",
+      "purpose": "Cp9 durable claim delay does not spend turn budget",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 599
+    },
+    "tests/test_runtime_stability_daemon_status.py::test_cp9_expired_phase_cannot_renew_execution_grant": {
+      "path": "tests/test_runtime_stability_daemon_status.py",
+      "name": "test_cp9_expired_phase_cannot_renew_execution_grant",
+      "purpose": "Cp9 expired phase cannot renew execution grant",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository",
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 644
     },
     "tests/test_runtime_stability_daemon_status.py::test_restart_recovers_nonterminal_job_without_double_execution": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65935,6 +65995,7 @@
       "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65946,7 +66007,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 596
+      "line": 688
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_job_snapshot_carries_transient_exact_user_text_binding": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65955,6 +66016,7 @@
       "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65966,7 +66028,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 630
+      "line": 722
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_rejects_invalid_source_provenance_before_side_effects": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65975,6 +66037,7 @@
       "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -65986,7 +66049,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 648
+      "line": 740
     },
     "tests/test_runtime_stability_daemon_status.py::test_low_level_daemon_entrypoint_cannot_bypass_provenance_gate": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65995,6 +66058,7 @@
       "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66006,7 +66070,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 680
+      "line": 772
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_reports_unwritable_runtime_workspace_without_traceback": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66015,6 +66079,7 @@
       "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66026,7 +66091,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 713
+      "line": 805
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_reports_log_open_permission_failure_without_traceback": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66035,6 +66100,7 @@
       "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66046,7 +66112,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 742
+      "line": 834
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_reports_unwritable_memory_root_before_spawning": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66056,6 +66122,7 @@
       "category": "integration",
       "tags": [
         "memory",
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66067,7 +66134,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 782
+      "line": 874
     },
     "tests/test_runtime_stability_daemon_status.py::test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66076,6 +66143,7 @@
       "expected": "Pytest completes this contract cleanly and all 15 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66087,7 +66155,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 812
+      "line": 904
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_default_execution_budget_is_distinct_from_one_shot_runtime": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66096,6 +66164,7 @@
       "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66107,7 +66176,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 946
+      "line": 1038
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_start_command_propagates_execution_timeout": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66116,6 +66185,7 @@
       "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66127,7 +66197,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 967
+      "line": 1059
     },
     "tests/test_runtime_stability_daemon_status.py::test_sqlite_database_error_fails_only_one_job_and_worker_recovers": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66136,6 +66206,7 @@
       "expected": "Pytest completes this contract cleanly and all 12 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66147,7 +66218,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 1002
+      "line": 1094
     },
     "tests/test_runtime_stability_daemon_status.py::test_cp9_uncertain_submit_reconciles_only_matching_admission": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66156,6 +66227,7 @@
       "expected": "Pytest completes this contract cleanly and all 25 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [
@@ -66171,7 +66243,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 1058
+      "line": 1150
     },
     "tests/test_runtime_stability_daemon_status.py::test_cp9_unknown_unpinned_submit_cannot_adopt_later_instance": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66180,6 +66252,7 @@
       "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66191,7 +66264,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 1165
+      "line": 1257
     },
     "tests/test_runtime_stability_daemon_status.py::test_cp9_receipt_transport_errors_preserve_unknown": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66200,6 +66273,7 @@
       "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [
@@ -66213,7 +66287,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 1203
+      "line": 1295
     },
     "tests/test_runtime_stability_daemon_status.py::test_cp9_incomplete_live_probe_cannot_adopt_later_instance": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66222,6 +66296,7 @@
       "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
       "markers": [],
@@ -66233,29 +66308,30 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 1237
+      "line": 1329
     },
     "tests/test_runtime_stability_daemon_status.py::test_cp9_unexpected_receipt_defect_is_not_masked_or_replayed": {
       "path": "tests/test_runtime_stability_daemon_status.py",
       "name": "test_cp9_unexpected_receipt_defect_is_not_masked_or_replayed",
       "purpose": "Cp9 unexpected receipt defect is not masked or replayed",
-      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
+        "repository",
         "runtime"
       ],
-      "markers": [],
-      "assertion_count": 2,
-      "expected_exceptions": [
-        "AssertionError"
+      "markers": [
+        "parametrize"
       ],
+      "assertion_count": 1,
+      "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
         "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 1262
+      "line": 1355
     },
     "tests/test_runtime_stability_package_smoke.py::test_package_smoke_does_not_reference_missing_external_script": {
       "path": "tests/test_runtime_stability_package_smoke.py",

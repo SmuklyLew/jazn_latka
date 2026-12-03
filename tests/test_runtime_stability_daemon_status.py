@@ -8,8 +8,11 @@ import threading
 import time
 from typing import Any, Callable
 from http.client import BadStatusLine, IncompleteRead
+from email.message import Message
 import json
 import urllib.error
+import subprocess
+import sys
 import pytest
 
 from latka_jazn.config import JaznConfig
@@ -589,6 +592,95 @@ def test_execution_timeout_replaces_poisoned_session_worker_for_same_session(tmp
         assert summary["worker_state"] == "alive"
     finally:
         _BlockingSession.release_slow.set()
+        server.close_sessions()
+        server.server_close()
+
+
+def test_cp9_durable_claim_delay_does_not_spend_turn_budget(tmp_path: Path) -> None:
+    _FakeSession.reset()
+    server = _test_server(tmp_path, execution_timeout=_TEST_EXECUTION_TIMEOUT_SECONDS)
+    entered = threading.Event()
+    release = threading.Event()
+    original_persist = server._persist_chat_jobs_locked
+
+    def delayed_persist(*, stage: str = "runtime") -> bool:
+        result = original_persist(stage=stage)
+        if stage == "job_started":
+            entered.set()
+            _await_event(release, label="release durable claim")
+        return result
+
+    server._persist_chat_jobs_locked = delayed_persist  # type: ignore[method-assign]
+    try:
+        job, created, error = server.submit_chat_job(
+            user_text="fast", input_field="test", session_id="cp9-claim-delay",
+            no_carryover=False, client="isolated-test", request_id="cp9-claim-delay",
+        )
+        assert created is True and error is None and job is not None
+        _await_event(entered, label="durable claim persisted")
+        assert _FakeSession.execution_count == 0
+        # The event holds the exact claim boundary beyond the unchanged turn
+        # budget, rather than assuming a scheduler ordering from a sleep.
+        assert not release.wait(2 * _TEST_EXECUTION_TIMEOUT_SECONDS)
+        release.set()
+        _await_event(job.done_event, label="delayed claim completion")
+        assert job.status == "completed", _timeout_job_evidence(job)
+        assert job.execution_timeout_seconds == _TEST_EXECUTION_TIMEOUT_SECONDS
+        assert job.pickup_timings_ms["durable_claim"] >= 1000 * _TEST_EXECUTION_TIMEOUT_SECONDS
+        assert _FakeSession.execution_count == 1
+        replay, created, error = server.submit_chat_job(
+            user_text="fast", input_field="test", session_id="cp9-claim-delay",
+            no_carryover=False, client="isolated-test", request_id="cp9-claim-delay",
+        )
+        assert created is False and error is None and replay is job
+        assert _FakeSession.execution_count == 1
+    finally:
+        release.set()
+        server.close_sessions()
+        server.server_close()
+
+
+@pytest.mark.parametrize("phase", ["claiming", "session_startup"])
+def test_cp9_expired_phase_cannot_renew_execution_grant(tmp_path: Path, phase: str) -> None:
+    _FakeSession.reset()
+    server = _test_server(tmp_path, execution_timeout=_TEST_EXECUTION_TIMEOUT_SECONDS)
+    request_id = "cp9-expired-phase"
+    original_persist = server._persist_chat_jobs_locked
+    original_session = server.get_session
+
+    def expire_grant() -> None:
+        context = server.chat_jobs[request_id].turn_context
+        assert context is not None
+        # Explicit fault injection; no reliance on a real scheduling delay.
+        context.deadline_monotonic = time.monotonic() - 1.0
+
+    def expiring_persist(*, stage: str = "runtime") -> bool:
+        result = original_persist(stage=stage)
+        if stage == "job_started" and phase == "claiming":
+            expire_grant()
+        return result
+
+    def expiring_session(session_id, *, no_carryover=False, client="daemon_http"):
+        result = original_session(session_id, no_carryover=no_carryover, client=client)
+        if phase == "session_startup":
+            expire_grant()
+        return result
+
+    server._persist_chat_jobs_locked = expiring_persist  # type: ignore[method-assign]
+    server.get_session = expiring_session  # type: ignore[method-assign]
+    try:
+        job, created, error = server.submit_chat_job(
+            user_text="fast", input_field="test", session_id=request_id,
+            no_carryover=False, client="isolated-test", request_id=request_id,
+        )
+        assert created is True and error is None and job is not None
+        _await_event(job.done_event, label="expired grant terminalization")
+        assert job.status == "execution_timeout", _timeout_job_evidence(job)
+        assert job.result is not None
+        assert job.result["error_code"] == "execution_timeout"
+        assert job.result["timeout_phase"] == phase
+        assert _FakeSession.execution_count == 0
+    finally:
         server.close_sessions()
         server.server_close()
 
@@ -1192,7 +1284,7 @@ def test_cp9_unknown_unpinned_submit_cannot_adopt_later_instance(
     pytest.param(lambda: ConnectionResetError("receipt reset"), id="reset"),
     pytest.param(lambda: urllib.error.URLError("unreachable"), id="url-error"),
     pytest.param(lambda: urllib.error.HTTPError(
-        "http://127.0.0.1/chat-result/cp9", 404, "absent", None, None
+        "http://127.0.0.1/chat-result/cp9", 404, "absent", Message(), None
     ), id="http-404"),
     pytest.param(lambda: IncompleteRead(b"partial", 1), id="incomplete-read"),
     pytest.param(lambda: BadStatusLine("invalid status"), id="bad-status-line"),
@@ -1259,24 +1351,71 @@ def test_cp9_incomplete_live_probe_cannot_adopt_later_instance(
     assert result["must_not_resubmit_user_message"] is True
 
 
+@pytest.mark.parametrize("overlay_enabled", [False, True], ids=["canonical", "overlay"])
 def test_cp9_unexpected_receipt_defect_is_not_masked_or_replayed(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, overlay_enabled: bool,
 ) -> None:
-    calls: list[str] = []
+    # Other modules install the public overlay during collection.
+    # Fresh interpreters keep both assertions independent of collection order.
+    child = r"""
+import sys
+from pathlib import Path
+from unittest.mock import patch
+from latka_jazn.config import JaznConfig
+from latka_jazn.core import chat_command_contract, runtime_daemon
 
-    def wire(method: str, url: str, *_a: Any, **_kw: Any) -> dict[str, Any]:
-        calls.append(method)
-        if method == "POST":
-            raise TimeoutError("submit ACK lost")
-        assert url.endswith("/chat-result/cp9-receipt-defect")
-        raise AssertionError("injected programmer defect")
+assert not getattr(chat_command_contract, "_turn_authority_runtime_overlay_installed", False)
+canonical = runtime_daemon.chat_daemon
+overlay_enabled = sys.argv[2] == "overlay"
+if overlay_enabled:
+    from latka_jazn.core.turn_authority_runtime_overlay import install_turn_authority_runtime_overlay
+    state = install_turn_authority_runtime_overlay()
+    assert state["installed"] is True and state["already_installed"] is False
+    assert runtime_daemon.chat_daemon is not canonical
 
-    monkeypatch.setattr(runtime_daemon, "http_json", wire)
-    monkeypatch.setattr(runtime_daemon, "status_daemon", lambda *_a, **_kw: {})
-    with pytest.raises(AssertionError, match="injected programmer defect"):
-        runtime_daemon.chat_daemon(
-            JaznConfig(root=tmp_path), "synthetic input",
-            request_id="cp9-receipt-defect", expected_daemon_instance_id="cp9-instance",
-            timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
-        )
-    assert calls == ["POST", "GET"]
+calls = []
+def wire(method, url, *_a, **_kw):
+    calls.append(method)
+    if method == "POST":
+        raise TimeoutError("submit ACK lost")
+    assert url.endswith("/chat-result/cp9-receipt-defect")
+    raise AssertionError("injected programmer defect")
+
+with patch.object(runtime_daemon, "http_json", wire), patch.object(
+    runtime_daemon, "status_daemon", return_value={}
+):
+    kwargs = dict(
+        request_id="cp9-receipt-defect", expected_daemon_instance_id="cp9-instance",
+        timeout=0.10,
+    )
+    config = JaznConfig(root=Path(sys.argv[1]))
+    if overlay_enabled:
+        result = runtime_daemon.chat_daemon(config, "synthetic input", **kwargs)
+        assert result["ok"] is False
+        assert result["accepted"] is None and result["done"] is False
+        assert result["error_code"] == "daemon_chat_pending"
+        assert result["request_id"] == kwargs["request_id"]
+        assert result["request_acceptance"] == "unknown"
+        assert result["submit_outcome_authoritative"] is False
+        assert result["must_not_resubmit_user_message"] is True
+        assert result["submit_acknowledged"] is False
+        assert result["safe_recovery"] == "poll_same_request_id_before_any_retry"
+        assert result["recovery_error_type"] == "AssertionError"
+        assert "injected programmer defect" in result["error"]
+        assert "final_visible_text" not in result
+    else:
+        try:
+            canonical(config, "synthetic input", **kwargs)
+        except AssertionError as exc:
+            assert str(exc) == "injected programmer defect"
+        else:
+            raise AssertionError("canonical receipt defect was masked")
+    assert calls == ["POST", "GET"], calls
+"""
+    completed = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "-c", child, str(tmp_path),
+         "overlay" if overlay_enabled else "canonical"],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
