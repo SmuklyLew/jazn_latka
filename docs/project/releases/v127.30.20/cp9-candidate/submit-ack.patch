@@ -1,0 +1,358 @@
+diff --git a/latka_jazn/core/runtime_daemon.py b/latka_jazn/core/runtime_daemon.py
+--- a/latka_jazn/core/runtime_daemon.py
++++ b/latka_jazn/core/runtime_daemon.py
+@@ -5455,8 +5455,10 @@
+         with server._chat_jobs_lock:
+             summary = server.chat_job_summary()
+             snapshot = job.snapshot(include_result=True)
+-            snapshot["daemon_instance_id"] = server.daemon_instance_id
+-            snapshot["created"] = bool(created)
++            snapshot["daemon_instance_id"] = server.daemon_instance_id
++            # This response is already owner-checked and authenticated.
++            snapshot["request_fingerprint"] = job.request_fingerprint
++            snapshot["created"] = bool(created)
+             snapshot["idempotent_replay"] = not bool(created)
+             snapshot["daemon_chat_jobs"] = summary
+             snapshot["runtime_daemon"] = server.state.to_dict()
+@@ -7241,16 +7243,27 @@
+             "request_id": normalized_request_id,
+             "schema_version": DAEMON_SCHEMA_VERSION,
+         }
+-    except Exception as exc:
+-        return {
+-            "ok": False,
+-            "accepted": False,
+-            "error_code": "daemon_chat_submit_failed",
+-            "error": f"{type(exc).__name__}: {exc}",
+-            "request_id": normalized_request_id,
+-            "schema_version": DAEMON_SCHEMA_VERSION,
+-            "status": status_daemon(config, host=host, port=port),
+-        }
++    except Exception as exc:
++        # Legacy accepted=False is not an authoritative refusal when the
++        # transport lost its response. Preserve the request for reconciliation.
++        failure: dict[str, Any] = {
++            "ok": False,
++            "accepted": False,
++            "error_code": "daemon_chat_submit_failed",
++            "error": f"{type(exc).__name__}: {exc}",
++            "request_id": normalized_request_id,
++            "schema_version": DAEMON_SCHEMA_VERSION,
++            "request_acceptance": "unknown",
++            "submit_acknowledged": False,
++            "submit_outcome_authoritative": False,
++            "safe_recovery": "poll_same_request_id_before_any_retry",
++            "must_not_resubmit_user_message": True,
++        }
++        try:
++            failure["status"] = status_daemon(config, host=host, port=port)
++        except Exception as diagnostic_error:
++            failure["status_probe_error_type"] = type(diagnostic_error).__name__
++        return failure
+ 
+ 
+ def chat_daemon_result(
+@@ -7350,7 +7363,101 @@
+     }
+ 
+ 
+-def chat_daemon(
++def _observe_submit_instance(
++    config: JaznConfig, *, host: str, port: int,
++) -> str | None:
++    """Correlation pin for a legacy local caller, not a readiness proof."""
++    if host not in LOOPBACK_CLIENTS:
++        return None
++    try:
++        live = http_json(
++            "GET", daemon_url(host, int(port), "/live"),
++            timeout=0.75, token=read_daemon_auth_token(config.root),
++        )
++        if not isinstance(live, dict) or not _endpoint_confirms_root(config.root, live):
++            return None
++        return validate_expected_daemon_instance(live.get("daemon_instance_id"))
++    except (OSError, ValueError, TypeError, RuntimeError):
++        return None
++
++
++def _reconcile_uncertain_submit(
++    config: JaznConfig, submitted: dict[str, Any], *,
++    host: str, port: int, expected_instance: str | None,
++    expected_request_id: str | None, user_text: str,
++    session_id: str | None, no_carryover: bool, client: str,
++    command: str, model_channel_config: dict[str, Any] | None,
++    reset_session: bool, wait_seconds: float, started: float,
++) -> dict[str, Any]:
++    """Recover only a matching receipt. Never issue another user-message POST."""
++    request_id = str(submitted.get("request_id") or "")
++    unknown = {
++        **submitted, "ok": False, "accepted": None, "done": False,
++        "error_code": "daemon_chat_pending",
++        "request_acceptance": "unknown",
++        "client_wait_status": "submit_outcome_unknown",
++        "execution_failed": None, "submit_acknowledged": False,
++        "submit_outcome_authoritative": False,
++        "must_not_resubmit_user_message": True,
++        "safe_recovery": "poll_same_request_id_before_any_retry",
++    }
++    # Never adopt an unpinned instance after losing the ACK. A missing row
++    # can also mean admission is still in progress, not safe to resubmit.
++    if expected_instance is None or not request_id or host not in LOOPBACK_CLIENTS:
++        return unknown
++    if expected_request_id is not None and request_id != expected_request_id.strip():
++        return unknown
++    try:
++        if normalize_daemon_request_id(request_id) != request_id:
++            return unknown
++        fingerprint = daemon_chat_request_fingerprint(
++            user_text=str(user_text or "").strip(),
++            session_id=normalize_daemon_session_id(session_id),
++            no_carryover=no_carryover, client=client, command=command,
++            model_channel_config=model_channel_config, reset_session=reset_session,
++            admission_owner_sha256=current_admission_owner(),
++        )
++        # Read the wire response, not a client envelope that fills missing IDs.
++        observed = http_json(
++            "GET", daemon_url(host, int(port),
++                             "/chat-result/" + urllib.parse.quote(request_id, safe="")),
++            timeout=DEFAULT_HTTP_TIMEOUT_SECONDS,
++            token=read_daemon_auth_token(config.root),
++        )
++    except Exception as exc:
++        unknown["reconciliation_error_type"] = type(exc).__name__
++        return unknown
++    if (not isinstance(observed, dict)
++            or observed.get("accepted") is not True
++            or observed.get("request_id") != request_id
++            or observed.get("daemon_instance_id") != expected_instance
++            or observed.get("request_fingerprint") != fingerprint
++            or not isinstance(observed.get("job_status"), str)
++            or type(observed.get("done")) is not bool
++            or observed.get("recovery_required") is True
++            or observed.get("host_settlement_unverified") is True):
++        unknown["reconciliation_error_type"] = "authority_unverified"
++        return unknown
++
++    # The canonical authenticated GET holds the admission lock and exposes
++    # only a matching job or durable tombstone; no cache inspection here.
++    recovered = _unwrap_daemon_chat_job(observed)
++    recovered.update(
++        submit_acknowledged=False, submit_outcome_authoritative=True,
++        request_acceptance="confirmed", admission_reconciled=True,
++        must_not_resubmit_user_message=True,
++    )
++    if recovered.get("error_code") == "daemon_chat_pending":
++        exhausted = time.monotonic() - started >= max(0.0, float(wait_seconds))
++        recovered.update(
++            client_wait_status="client_wait_timeout" if exhausted else "submit_ack_lost",
++            client_wait_timeout=exhausted, execution_failed=False,
++            wait_timeout_seconds=float(wait_seconds),
++        )
++    return recovered
++
++
++def chat_daemon(
+     config: JaznConfig,
+     user_text: str,
+     *,
+@@ -7367,8 +7474,13 @@
+     poll_interval: float = DEFAULT_DAEMON_CHAT_POLL_INTERVAL_SECONDS,
+     expected_daemon_instance_id: str | None = None,
+ ) -> dict[str, Any]:
+-    submit_timeout = min(DEFAULT_HTTP_TIMEOUT_SECONDS, max(0.5, float(timeout)))
+-    submitted = chat_daemon_submit(
++    started = time.monotonic()
++    # Existing explicit pins retain precedence. Legacy local callers can
++    # correlate a lost ACK with the same instance observed before submission.
++    if expected_daemon_instance_id is None and str(user_text or "").strip():
++        expected_daemon_instance_id = _observe_submit_instance(config, host=host, port=port)
++    submit_timeout = min(DEFAULT_HTTP_TIMEOUT_SECONDS, max(0.5, float(timeout)))
++    submitted = chat_daemon_submit(
+         config,
+         user_text,
+         host=host,
+@@ -7384,8 +7496,17 @@
+         **({"expected_daemon_instance_id": expected_daemon_instance_id}
+            if expected_daemon_instance_id is not None else {}),
+     )
+-    if submitted.get("accepted") is not True:
+-        return submitted
++    if submitted.get("accepted") is not True:
++        if submitted.get("error_code") == "daemon_chat_submit_failed":
++            return _reconcile_uncertain_submit(
++                config, submitted, host=host, port=port,
++                expected_instance=expected_daemon_instance_id,
++                expected_request_id=request_id, user_text=user_text,
++                session_id=session_id, no_carryover=no_carryover, client=client,
++                command=command, model_channel_config=model_channel_config,
++                reset_session=reset_session, wait_seconds=timeout, started=started,
++            )
++        return submitted
+     if expected_daemon_instance_id is not None and (
+         submitted.get("daemon_instance_id") != expected_daemon_instance_id
+         or (request_id is not None and submitted.get("request_id") != request_id)
+diff --git a/tests/test_runtime_stability_daemon_status.py b/tests/test_runtime_stability_daemon_status.py
+--- a/tests/test_runtime_stability_daemon_status.py
++++ b/tests/test_runtime_stability_daemon_status.py
+@@ -1041,7 +1041,144 @@
+         assert succeeded.status == "completed"
+         assert succeeded.result is not None
+         assert succeeded.result["instance_id"] >= 2
+-        assert server.chat_job_summary()["worker_state"] == "alive"
+-    finally:
+-        server.close_sessions()
+-        server.server_close()
++        assert server.chat_job_summary()["worker_state"] == "alive"
++    finally:
++        server.close_sessions()
++        server.server_close()
++
++
++@pytest.mark.parametrize("fault", [
++    "lost_ack", "before_submit", "result_unavailable", "replacement_instance",
++    "wrong_fingerprint", "missing_request_id", "not_accepted",
++    "persist_refused",
++])
++def test_cp9_uncertain_submit_reconciles_only_matching_admission(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str,
++) -> None:
++    """Inject failures at exact wire boundaries, never scheduler sleeps."""
++    _FakeSession.reset()
++    server = _test_server(tmp_path, execution_timeout=10.0)
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    port = int(server.server_address[1])
++    request_id = "cp9-deterministic-" + fault
++    calls: list[tuple[str, str]] = []
++    original_http = runtime_daemon.http_json
++    original_persist = server._persist_chat_jobs_locked
++
++    if fault == "persist_refused":
++        def refuse_admission(*, stage: str = "runtime") -> bool:
++            if stage == "job_submitted":
++                return False
++            return original_persist(stage=stage)
++        monkeypatch.setattr(server, "_persist_chat_jobs_locked", refuse_admission)
++
++    def wire(
++        method: str, url: str, payload: dict[str, Any] | None = None, *,
++        timeout: float = runtime_daemon.DEFAULT_HTTP_TIMEOUT_SECONDS,
++        token: str | None = None,
++    ) -> dict[str, Any]:
++        endpoint = url.split("/", 3)[-1]
++        calls.append((method, endpoint))
++        if method == "POST" and endpoint == "chat-submit":
++            assert payload is not None
++            assert payload["request_id"] == request_id
++            assert payload["expected_daemon_instance_id"] == server.daemon_instance_id
++            if fault == "before_submit":
++                raise TimeoutError("injected before submission")
++            if fault == "persist_refused":
++                # Server must reject before publishing a job; lose that response.
++                import urllib.error
++                with pytest.raises(urllib.error.HTTPError):
++                    original_http(method, url, payload, timeout=timeout, token=token)
++                raise TimeoutError("injected loss of admission refusal")
++            accepted = original_http(method, url, payload, timeout=timeout, token=token)
++            assert accepted["accepted"] is True
++            assert accepted["request_id"] == request_id
++            raise TimeoutError("injected loss after admission")
++        if method == "GET" and endpoint.startswith("chat-result/"):
++            if fault == "result_unavailable":
++                raise TimeoutError("injected result transport failure")
++            result = original_http(method, url, payload, timeout=timeout, token=token)
++            if fault == "replacement_instance":
++                result["daemon_instance_id"] = "replacement-instance"
++            elif fault == "wrong_fingerprint":
++                result["request_fingerprint"] = "0" * 64
++            elif fault == "missing_request_id":
++                result.pop("request_id")
++            elif fault == "not_accepted":
++                result["accepted"] = False
++            return result
++        return original_http(method, url, payload, timeout=timeout, token=token)
++
++    monkeypatch.setattr(runtime_daemon, "http_json", wire)
++    # The legacy error status probe is not part of this fault injection.
++    monkeypatch.setattr(runtime_daemon, "status_daemon", lambda *_a, **_kw: {})
++    try:
++        result = runtime_daemon.chat_daemon(
++            server.config, "slow", host="127.0.0.1", port=port,
++            request_id=request_id, expected_daemon_instance_id=server.daemon_instance_id,
++            timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
++            poll_interval=_TEST_CLIENT_POLL_INTERVAL_SECONDS,
++        )
++        assert calls == [("POST", "chat-submit"), ("GET", "chat-result/" + request_id)]
++        assert result["request_id"] == request_id
++        assert result["must_not_resubmit_user_message"] is True
++        assert result["submit_acknowledged"] is False
++        assert result["error_code"] == "daemon_chat_pending"
++        if fault == "lost_ack":
++            assert result["accepted"] is True
++            assert result["admission_reconciled"] is True
++            assert result["request_acceptance"] == "confirmed"
++            assert result["submit_outcome_authoritative"] is True
++        else:
++            assert result["accepted"] is None
++            assert result["request_acceptance"] == "unknown"
++            assert result["client_wait_status"] == "submit_outcome_unknown"
++            assert result["submit_outcome_authoritative"] is False
++            assert "final_visible_text" not in result
++        if fault in {"before_submit", "persist_refused"}:
++            assert server.get_chat_job(request_id) is None
++            assert _FakeSession.execution_count == 0
++            return
++        _await_event(_FakeSession.slow_started, label="admitted request start")
++        job = server.get_chat_job(request_id)
++        assert job is not None
++        _FakeSession.release_slow.set()
++        _await_event(job.done_event, label="admitted request completion")
++        assert _FakeSession.execution_count == 1
++        with server._chat_jobs_lock:
++            rows = server._read_chat_admission_ledger_locked() or []
++            assert sum(row.get("request_id") == request_id for row in rows) == 1
++        assert server.chat_job_summary()["completed"] == 1
++    finally:
++        _FakeSession.release_slow.set()
++        server.shutdown()
++        server.close_sessions()
++        server.server_close()
++        _join_thread(thread, label="CP9 HTTP server thread")
++
++
++def test_cp9_unknown_unpinned_submit_cannot_adopt_later_instance(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    calls: list[str] = []
++
++    def wire(method: str, url: str, *_a: Any, **_kw: Any) -> dict[str, Any]:
++        calls.append(method)
++        if method == "GET" and url.endswith("/live"):
++            return {}
++        if method == "POST":
++            raise TimeoutError("injected lost ACK")
++        pytest.fail("unbound result lookup is not authorized")
++
++    monkeypatch.setattr(runtime_daemon, "http_json", wire)
++    monkeypatch.setattr(runtime_daemon, "status_daemon", lambda *_a, **_kw: {})
++    result = runtime_daemon.chat_daemon(
++        JaznConfig(root=tmp_path), "synthetic input", request_id="cp9-no-pin",
++        timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
++    )
++    assert calls == ["GET", "POST"]
++    assert result["accepted"] is None
++    assert result["request_acceptance"] == "unknown"
++    assert result["must_not_resubmit_user_message"] is True
+diff --git a/latka_jazn/version.py b/latka_jazn/version.py
+--- a/latka_jazn/version.py
++++ b/latka_jazn/version.py
+@@ -364,7 +364,8 @@
+ # v127.30.10.72: durable TPA evidence, fail-closed recovery and verified finalization projections.
+ # v127.30.10.73: flush host request records and verify stored phase-1 bindings.
+ # v127.30.10.74: preserve historical host settlement compatibility, strict projection binding and replay refusal.
+-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.74"
++# v127.30.10.75: CP9 candidate - reconcile uncertain submission without replay.
++PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.75"
+ DISTRIBUTION_VERSION = PACKAGE_VERSION
+ PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
+ PACKAGE_VERSION_FULL = (
