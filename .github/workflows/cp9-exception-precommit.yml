@@ -1,0 +1,148 @@
+name: CP9 typed exceptions precommit
+
+on:
+  push:
+    branches:
+      - "fix/cp9-submit-ack-recovery-20261203"
+    paths:
+      - "docs/project/releases/v127.30.20/cp9-candidate/typed-exceptions.patch"
+      - ".github/workflows/cp9-exception-precommit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cp9:
+    name: CP9 precommit / ${{ matrix.os }} / Python 3.12
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      JAZN_NETWORK_TIME_FIRST: "0"
+      JAZN_NETWORK_TIME_IN_TURN: "0"
+      JAZN_ALLOW_NETWORK: "0"
+      JAZN_DICTIONARY_ALLOW_NETWORK: "0"
+      JAZN_MODEL_ADAPTER: "null"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Audit workflow pins
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Apply exact candidate in isolated CI checkout
+        shell: bash
+        run: |
+          git apply --check "docs/project/releases/v127.30.20/cp9-candidate/typed-exceptions.patch"
+          git apply "docs/project/releases/v127.30.20/cp9-candidate/typed-exceptions.patch"
+          git diff --check
+      - name: Synchronize version contracts with canonical generator
+        run: |
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
+      - name: Install existing matrix dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[mcp-http]" pytest "httpx==0.28.1"
+      - name: Compile candidate
+        run: python -m py_compile latka_jazn/core/runtime_daemon.py latka_jazn/version.py tests/test_runtime_stability_daemon_status.py
+      - name: Unchanged code health budgets
+        run: python -X utf8 -m pytest -q -ra tests/test_code_health_regressions.py
+      - name: Daemon identity, security, atomicity, and timeout matrix
+        id: daemon_timeout_matrix
+        run: >-
+          python -X utf8 -m pytest -q -ra --tb=short --durations=20
+          tests/test_runtime_daemon_security_contract.py
+          tests/test_runtime_stability_daemon_status.py
+          tests/test_memory_recall_timeout_hardening.py
+          tests/test_live_voice_readiness.py
+          --junitxml=cp9-candidate-junit.xml
+
+      - name: CP9 timeout stability samples (five independent pytest processes)
+        if: ${{ !cancelled() && (steps.daemon_timeout_matrix.outcome == 'success' || steps.daemon_timeout_matrix.outcome == 'failure') }}
+        shell: bash
+        run: |
+          failed=0
+          for sample in 1 2 3 4 5; do
+            echo "CP9 timeout sample $sample/5"
+            if python -X utf8 -m pytest -vv -ra --tb=long --durations=3 \
+              tests/test_runtime_stability_daemon_status.py::test_client_wait_timeout_then_poll_completes_once_with_same_request_id \
+              tests/test_runtime_stability_daemon_status.py::test_execution_timeout_replaces_poisoned_session_worker_for_same_session \
+              tests/test_runtime_stability_daemon_status.py::test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker; then
+              echo "CP9 sample $sample PASS"
+            else
+              code=$?
+              echo "CP9 sample $sample FAIL (pytest exit $code)"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: Existing transport overlay and idempotency contracts
+        if: ${{ !cancelled() && (steps.daemon_timeout_matrix.outcome == 'success' || steps.daemon_timeout_matrix.outcome == 'failure') }}
+        run: >-
+          python -X utf8 -m pytest -q -ra --tb=short
+          tests/test_chatgpt_transport_timeout_mcp_idempotency.py
+          tests/test_chatgpt_nonstreaming_host_transport.py
+          --junitxml=cp9-transport-junit.xml
+
+      - name: Export verified canonical source identities
+        shell: bash
+        run: |
+          python -X utf8 - <<'PY'
+          import base64
+          import hashlib
+          import subprocess
+
+          paths = {
+              "latka_jazn/core/runtime_daemon.py",
+              "tests/test_runtime_stability_daemon_status.py",
+              "latka_jazn/version.py",
+              "latka_jazn/resources/startup_contract.json",
+              "deploy/chatgpt_mcp/deployment.contract.json",
+              "tools/jazn_tests_studio/test_contracts.json",
+          }
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", "-z"]
+          ).decode("utf-8").rstrip("\0").split("\0"))
+          if changed != paths:
+              raise SystemExit(f"Unexpected source paths: {sorted(changed)}")
+          patch = subprocess.check_output(["git", "diff", "--binary"])
+          print("CP9_76_EXPORT_SHA256 " + hashlib.sha256(patch).hexdigest())
+          for path in sorted(paths):
+              sha = subprocess.check_output(["git", "hash-object", path]).decode().strip()
+              print(f"CP9_76_EXPORT_BLOB {path} {sha}")
+          encoded = base64.b64encode(patch).decode("ascii")
+          chunks = [encoded[i:i+1000] for i in range(0, len(encoded), 1000)]
+          print(f"CP9_76_EXPORT_COUNT {len(chunks)}")
+          for i, chunk in enumerate(chunks):
+              print(f"CP9_76_EXPORT_CHUNK {i:04d} {chunk}")
+          print("CP9_76_EXPORT_COMPLETE")
+          PY
+
+      - name: Preserve generated precommit source diff
+        if: always()
+        shell: bash
+        run: |
+          git diff --check
+          git diff --binary > cp9-synchronized-source.patch
+      - name: Upload candidate evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp9-precommit-${{ matrix.os }}
+          path: |
+            cp9-synchronized-source.patch
+            cp9-candidate-junit.xml
+            cp9-transport-junit.xml
+          if-no-files-found: warn
