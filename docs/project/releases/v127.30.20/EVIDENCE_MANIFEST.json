@@ -152,6 +152,93 @@
     "junit_files": ["base.xml", "review.xml", "restore-all.xml", "hardlink-host.xml"],
     "full_gate_status": "PARTIAL"
   },
+  "t00_a_m14_m15_dev": {
+    "base_sha": "e93f620b98ee4604f4f4385806868e7af5f70d8e",
+    "system": "v127.30.10.74",
+    "environment": "Windows DEV, CPython 3.14.4, SQLite 3.50.4, pytest 9.1.1, PyNaCl 1.6.2 with nacl.bindings; synthetic data",
+    "test_environment_subdirectory": "t00-m14-e93f620b-20261203-01",
+    "tested_working_tree_blobs": {
+      "tests/test_stage05_f01_memory_legacy_enrollment.py": "efd29004299ebc9204a4236ab580898d7ce1906b",
+      "tests/test_stage05_f01_memory_generation_registry.py": "40451bab8b50fbcd8df5b67705128d105f20b873"
+    },
+    "ordered_runs": [
+      {
+        "file": "base.xml",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "legacy module on base SHA",
+        "sha256": "cc448a5384d85cc4dd7106e15f50bdbdd7dc049c0e9767edcfdbee3340f1339c"
+      },
+      {
+        "file": "m14.xml",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "new M14 process exit at _initialize_locked entry",
+        "sha256": "6b7c7261a09724106badf0d30008707fb75a1cbb46f80790f5b0fcf7c117a41c"
+      },
+      {
+        "file": "restore-all.xml",
+        "passed": 184,
+        "failed": 1,
+        "skipped": 0,
+        "scope": "13 modules with M14; os.link setup denied by Windows sandbox; zero skips",
+        "sha256": "dd21df69c7c49c58877b6f3c29fd461df7c93a9612c076d5cc469c0deaf4dce1"
+      },
+      {
+        "file": "hardlink-host.xml",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "same hardlink node on host",
+        "sha256": "3f0ffcbdd48651c2e62f16b911622b2a9b8add094002d7865bbcda4a681400a5"
+      },
+      {
+        "file": "m15.xml",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "registry module with pre-COMMIT process exit",
+        "sha256": "fec22ff1c164066ff01542ee403741f01328f1a317a4fcd7d5b4812c299c12f4"
+      },
+      {
+        "file": "final-host.xml",
+        "passed": 186,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "all 13 historical modules with M14 and M15 on host; all 15 historical skipped node IDs passed",
+        "sha256": "afe9bf815dee4dfc0603abc3d48e133ce2901f43b2af230fb63e3412f27ad985"
+      },
+      {
+        "file": "m28.xml",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "named M28 anchor with null model, synthetic channels and MEMORY off",
+        "sha256": "436f29db3a5a4886bac9b8e3fa003046ace99baec78c0ed81191947530a9e182"
+      }
+    ],
+    "existing_anchor_reference": "T00_A_MEMORY_LINEAGE_CHECKPOINT_02.md, exact test file/name plus parameter variants in final-host.xml",
+    "passing_anchor_cases": {
+      "M15": 1,
+      "M16": 2,
+      "M17": 1,
+      "M18": 2,
+      "M19": 2,
+      "M20": 2,
+      "M21": 4,
+      "M22": 1,
+      "M23": 1,
+      "M24": 4,
+      "M25": 2,
+      "M26": 1,
+      "M27": 3
+    },
+    "execution_status": "PASS_FINAL_HOST_SELECTION",
+    "full_gate_status": "NOT_RUN",
+    "recovery": "M14 claimed, registry missing, dead-owner maintenance lock retained. Operator provisioning and interrupted-claim recovery remain open."
+  },
   "documentation_revision_2": {
     "base_documentation_sha": "353e45d3811f6aa0f8302f314505afb5a65c2f47",
     "scope": "documentation_only",

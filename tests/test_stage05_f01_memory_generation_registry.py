@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import closing
+import multiprocessing
 from pathlib import Path
 import os
 import sqlite3
@@ -117,6 +118,47 @@ def test_transition_lock_excludes_registry_reservation(registry):
         with pytest.raises(RuntimeWorkspaceBusyError):
             _reserve(registry, 0, "restore-1")
     assert registry.read(expected_lineage_id="lineage-1", minimum_epoch=0).reserved_epoch == 0
+
+
+def _exit_before_reservation_commit(root):
+    append = MemoryGenerationRegistry._append_reservation
+
+    def interrupt(con, **kwargs):
+        assert append(con, **kwargs) == 2
+        assert con.in_transaction
+        os._exit(76)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(MemoryGenerationRegistry, "_append_reservation", staticmethod(interrupt))
+        _reserve(MemoryGenerationRegistry(root), 1, "restore-2")
+
+
+def test_uncommitted_reservation_leaves_previous_epoch_after_process_exit(registry):
+    registry.initialize_empty_lineage(lineage_id="lineage-1")
+    first = _reserve(registry, 0, "restore-1")
+    child = multiprocessing.get_context("spawn").Process(
+        target=_exit_before_reservation_commit, args=(registry.root,),
+    )
+    child.start()
+    try:
+        child.join(timeout=30)
+        assert child.exitcode == 76
+    finally:
+        if child.is_alive():
+            child.kill()
+            child.join()
+        child.close()
+
+    # Allow SQLite to recover its journal on this disposable registry.
+    with closing(sqlite3.connect(registry.path.as_uri() + "?mode=rw", uri=True)) as con:
+        assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        assert con.execute("SELECT * FROM reservations").fetchall() == [
+            (first.epoch, first.operation_id, first.snapshot_manifest_sha256),
+        ]
+    successor = MemoryGenerationRegistry(registry.root)
+    assert successor.read(expected_lineage_id="lineage-1", minimum_epoch=1).reserved_epoch == 1
+    with pytest.raises(RuntimeWorkspaceBusyError, match="memory-maintenance"):
+        _reserve(successor, 1, "restore-2")
 
 
 def test_committed_reservation_survives_abrupt_process_exit(registry):

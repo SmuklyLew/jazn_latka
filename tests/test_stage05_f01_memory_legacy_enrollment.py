@@ -131,6 +131,62 @@ def test_failure_between_independent_claim_and_local_creation_is_not_replayed(pr
         _enroll(MemoryGenerationRegistry(registry.root), approval)
 
 
+def _exit_before_local_registry(root, approval):
+    def interrupt(self, lineage_id, *, approval):
+        os._exit(75)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(baseline, "_require_quiescent_runtime", lambda root: {})
+        patch.setattr(MemoryGenerationRegistry, "_initialize_locked", interrupt)
+        _enroll(MemoryGenerationRegistry(root), approval)
+
+
+def test_process_exit_after_approval_claim_leaves_enrollment_blocked(prepared):
+    registry, approval = prepared
+    protected = {path: path.read_bytes() for path in (
+        registry.memory_root / "history.txt", registry.workspace / "daemon_chat_jobs.json",
+        registry.workspace / "daemon_chat_jobs.admission-established",
+    )}
+    child = multiprocessing.get_context("spawn").Process(
+        target=_exit_before_local_registry, args=(registry.root, approval),
+    )
+    child.start()
+    try:
+        child.join(timeout=30)
+        assert child.exitcode == 75
+        owner_pid = child.pid
+    finally:
+        if child.is_alive():
+            child.kill()
+            child.join()
+        child.close()
+
+    successor = MemoryGenerationRegistry(registry.root)
+    assert not successor.directory.exists()
+    with closing(sqlite3.connect(approval.path.as_uri() + "?mode=ro", uri=True)) as con:
+        assert con.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        assert con.execute(
+            "SELECT singleton, approval_id, lineage_id, root, memory_root, workspace, "
+            "baseline_sha256, state FROM memory_enrollment_approval"
+        ).fetchall() == [(1, approval.approval_id, "lineage-1", str(registry.root),
+                          str(registry.memory_root), str(registry.workspace),
+                          approval.baseline_sha256, "claimed")]
+    lock = registry.workspace / ".locks" / "memory-maintenance.lock"
+    lock_bytes = lock.read_bytes()
+    assert json.loads(lock_bytes)["pid"] == owner_pid
+    approval_bytes = approval.path.read_bytes()
+    with pytest.raises(MemoryGenerationRegistryError, match="registry_missing"):
+        successor.read(expected_lineage_id="lineage-1", minimum_epoch=0, legacy_approval=approval)
+    with pytest.raises(MemoryGenerationRegistryError, match="registry_missing"):
+        successor.reserve(expected_lineage_id="lineage-1", expected_epoch=0, operation_id="restore-1",
+                          snapshot_manifest_sha256="b" * 64, legacy_approval=approval)
+    with pytest.raises(RuntimeWorkspaceBusyError, match="memory-maintenance"):
+        _enroll(successor, approval)
+    assert not successor.directory.exists()
+    assert lock.read_bytes() == lock_bytes and approval.path.read_bytes() == approval_bytes
+    assert all(path.read_bytes() == data for path, data in protected.items())
+
+
 def test_missing_external_approval_blocks_existing_binding(prepared):
     registry, approval = prepared
     _enroll(registry, approval)

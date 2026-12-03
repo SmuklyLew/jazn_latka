@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.74",
-  "active_definition_count": 4189,
+  "active_definition_count": 4191,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -75149,7 +75149,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 32
+      "line": 33
     },
     "tests/test_stage05_f01_memory_generation_registry.py::test_explicit_enrollment_rejects_existing_memory_and_workspace": {
       "path": "tests/test_stage05_f01_memory_generation_registry.py",
@@ -75172,7 +75172,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 40
+      "line": 41
     },
     "tests/test_stage05_f01_memory_generation_registry.py::test_reservations_monotonic_and_exact_recovery_only": {
       "path": "tests/test_stage05_f01_memory_generation_registry.py",
@@ -75195,7 +75195,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 54
+      "line": 55
     },
     "tests/test_stage05_f01_memory_generation_registry.py::test_memory_replacement_does_not_replace_registry": {
       "path": "tests/test_stage05_f01_memory_generation_registry.py",
@@ -75216,7 +75216,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 72
+      "line": 73
     },
     "tests/test_stage05_f01_memory_generation_registry.py::test_missing_or_damaged_registry_does_not_reset_lineage": {
       "path": "tests/test_stage05_f01_memory_generation_registry.py",
@@ -75239,7 +75239,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 87
+      "line": 88
     },
     "tests/test_stage05_f01_memory_generation_registry.py::test_inconsistent_rows_and_independent_floor_rejected": {
       "path": "tests/test_stage05_f01_memory_generation_registry.py",
@@ -75262,7 +75262,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 102
+      "line": 103
     },
     "tests/test_stage05_f01_memory_generation_registry.py::test_transition_lock_excludes_registry_reservation": {
       "path": "tests/test_stage05_f01_memory_generation_registry.py",
@@ -75285,7 +75285,30 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 114
+      "line": 115
+    },
+    "tests/test_stage05_f01_memory_generation_registry.py::test_uncommitted_reservation_leaves_previous_epoch_after_process_exit": {
+      "path": "tests/test_stage05_f01_memory_generation_registry.py",
+      "name": "test_uncommitted_reservation_leaves_previous_epoch_after_process_exit",
+      "purpose": "Uncommitted reservation leaves previous epoch after process exit",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "RuntimeWorkspaceBusyError"
+      ],
+      "targets": [
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.memory.memory_generation_registry"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 136
     },
     "tests/test_stage05_f01_memory_generation_registry.py::test_committed_reservation_survives_abrupt_process_exit": {
       "path": "tests/test_stage05_f01_memory_generation_registry.py",
@@ -75306,7 +75329,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 122
+      "line": 164
     },
     "tests/test_stage05_f01_memory_generation_registry.py::test_rejects_registry_inside_memory_before_creating_lock": {
       "path": "tests/test_stage05_f01_memory_generation_registry.py",
@@ -75329,7 +75352,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 140
+      "line": 182
     },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_reviewed_history_binding_persists_and_requires_independent_approval": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
@@ -75440,6 +75463,34 @@
       "description_source": "source_identity",
       "line": 119
     },
+    "tests/test_stage05_f01_memory_legacy_enrollment.py::test_process_exit_after_approval_claim_leaves_enrollment_blocked": {
+      "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+      "name": "test_process_exit_after_approval_claim_leaves_enrollment_blocked",
+      "purpose": "Process exit after approval claim leaves enrollment blocked",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "MemoryGenerationRegistryError",
+        "RuntimeWorkspaceBusyError"
+      ],
+      "targets": [
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.memory_restore_fence",
+        "latka_jazn.core.runtime_root",
+        "latka_jazn.db.runtime_sqlite",
+        "latka_jazn.memory.memory_generation_registry",
+        "latka_jazn.tools",
+        "latka_jazn.tools.memory_restore_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 144
+    },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_missing_external_approval_blocks_existing_binding": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
       "name": "test_missing_external_approval_blocks_existing_binding",
@@ -75463,7 +75514,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 134
+      "line": 190
     },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_wrong_approval_identity_refused_without_claim": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
@@ -75490,7 +75541,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 147
+      "line": 203
     },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_approval_inside_system_is_not_independent": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
@@ -75517,7 +75568,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 155
+      "line": 211
     },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_transition_lock_covers_review_through_claim_and_creation": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
@@ -75544,7 +75595,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 165
+      "line": 221
     },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_local_binding_conflict_is_refused": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
@@ -75571,7 +75622,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 174
+      "line": 230
     },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_v4_restore_checks_legacy_approval_before_schema_or_witness_change": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
@@ -75599,7 +75650,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 218
+      "line": 274
     },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_v4_restore_upgrades_to_v6_once_and_retains_legacy_binding": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
@@ -75627,7 +75678,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 236
+      "line": 292
     },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_v4_recovery_required_remains_blocked_on_reopen": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
@@ -75655,7 +75706,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 272
+      "line": 328
     },
     "tests/test_stage05_f01_memory_legacy_enrollment.py::test_v4_upgrade_process_exit_preserves_approval_and_single_reservation": {
       "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
@@ -75684,7 +75735,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 312
+      "line": 368
     },
     "tests/test_stage05_f01_memory_restore_history.py::test_claim_advances_external_floor_and_preserves_local_fence": {
       "path": "tests/test_stage05_f01_memory_restore_history.py",
