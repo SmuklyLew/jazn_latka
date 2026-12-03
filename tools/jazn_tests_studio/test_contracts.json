@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.77",
-  "active_definition_count": 4199,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.78",
+  "active_definition_count": 4200,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -62998,6 +62998,25 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 78
+    },
+    "tests/test_runtime_daemon_http_overload.py::test_http_worker_limit_returns_complete_503": {
+      "path": "tests/test_runtime_daemon_http_overload.py",
+      "name": "test_http_worker_limit_returns_complete_503",
+      "purpose": "Http worker limit returns complete 503",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 10,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 13
     },
     "tests/test_runtime_daemon_native_lifecycle.py::test_native_daemon_lifecycle_disables_monkeypatch_install": {
       "path": "tests/test_runtime_daemon_native_lifecycle.py",

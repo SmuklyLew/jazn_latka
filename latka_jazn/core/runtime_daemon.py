@@ -1352,12 +1352,13 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 self.shutdown_request(request)
                 return
             try:
+                body = b'{"ok":false,"error_code":"daemon_http_worker_limit"}'
                 request.sendall(
                     b"HTTP/1.1 503 Service Unavailable\r\n"
                     b"Content-Type: application/json; charset=utf-8\r\n"
-                    b"Content-Length: 55\r\n"
-                    b"Connection: close\r\n\r\n"
-                    b'{"ok":false,"error_code":"daemon_http_worker_limit"}'
+                    + f"Content-Length: {len(body)}\r\n".encode("ascii")
+                    + b"Connection: close\r\n\r\n"
+                    + body
                 )
             except OSError:
                 pass
