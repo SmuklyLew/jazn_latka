@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.76-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.76-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.76-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-03T15:36:25+00:00",
-  "updated_at_utc": "2026-12-03T15:36:25+00:00",
+  "generated_at_utc": "2026-12-03T16:16:17+00:00",
+  "updated_at_utc": "2026-12-03T16:16:17+00:00",
   "start_file": "run.py",
-  "file_count": 4260,
-  "static_file_count": 4260,
+  "file_count": 4264,
+  "static_file_count": 4264,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -141,6 +141,15 @@
       "path": ".github/workflows/cp9-exception-precommit.yml",
       "size_bytes": 6426,
       "sha256": "a1a641afeeae4537a20cfeaef6be53a2c6d49342c86b850df694e2bc22370e8f",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/cp9-full-precommit.yml",
+      "size_bytes": 22740,
+      "sha256": "4b12716d2a668377dcc1191d3c62de8b3b0b58e8b4135aa1463bd4be8f310772",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -554,7 +563,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3013,
-      "sha256": "e523089c11f64a5ee228a305db61cd4ccfd088be65e5fcf5bbd86c7c25c76c26",
+      "sha256": "53c3954983d3655a423f988ea7fe7fe4b253552cb5f4a872e02e68a6f45c9ad3",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3198,6 +3207,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/project/releases/v127.30.20/cp9-candidate/FULL_PRECOMMIT.md",
+      "size_bytes": 2102,
+      "sha256": "4fd67d9b757d1ce4e6d837e8561d2695b8b01e3074da730fc058b89f8f4294e0",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/project/releases/v127.30.20/cp9-candidate/README.md",
       "size_bytes": 4631,
       "sha256": "31ae912f0cb120b0da9dd0ad641682db43e7d552b5da97cb652c83ad888aab13",
@@ -3210,6 +3228,15 @@
       "path": "docs/project/releases/v127.30.20/cp9-candidate/TYPED_EXCEPTIONS.md",
       "size_bytes": 3255,
       "sha256": "91cec1cd7085304d03cc118b9e00fe37064c7c2bbfe9d18cdc77dca9af792b68",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch",
+      "size_bytes": 7460,
+      "sha256": "e6b8d2e000e8a197a3f8bd329c7215203c4511456687ec1462ad4f4ce989f029",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -20949,6 +20976,15 @@
       "path": "tests/archive/test_runtime_stability_daemon_status_v127_30_10_75_9fec031f.py",
       "size_bytes": 48246,
       "sha256": "8edc9a9cb8cecc0401582cb0359cdeffc975555421107c01ff6f47696bf56cc4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/test_runtime_stability_daemon_status_v127_30_10_76_6c614fe3.py",
+      "size_bytes": 52581,
+      "sha256": "38dd203c3f9f59b901f42efa6cb86350ccca7121f4b249760392ed8900692992",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
