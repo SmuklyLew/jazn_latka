@@ -205,3 +205,53 @@ def test_nested_pytest_junit_counts_are_preserved():
            b'</testsuite></testsuites>')
     assert cp.junit_counts(xml) == {
         "tests": 4, "passed": 1, "failed": 1, "errors": 1, "skipped": 1}
+
+
+def test_path_clock_difference_is_not_handle_mutation(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from typing import cast
+    import os
+
+    note = tmp_path / cp.NOTE
+    note.write_bytes(b"stable checkpoint")
+    original = Path.lstat
+
+    def shifted(path: Path) -> os.stat_result:
+        info = original(path)
+        if path != note:
+            return info
+        # Model path stat timestamps differing from descriptor timestamps.
+        fields = {name: getattr(info, name) for name in dir(info)
+                  if name.startswith("st_")}
+        fields["st_mtime_ns"] += 100
+        fields["st_ctime_ns"] += 100
+        return cast(os.stat_result, SimpleNamespace(**fields))
+
+    monkeypatch.setattr(Path, "lstat", shifted)
+    assert cp.read_regular(tmp_path, cp.NOTE, cp.MAX_JSON) == b"stable checkpoint"
+
+
+def test_handle_timestamp_change_blocks(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from typing import cast
+    import os
+
+    note = tmp_path / cp.NOTE
+    note.write_bytes(b"stable checkpoint")
+    original = os.fstat
+    calls = 0
+
+    def changed(fd: int) -> os.stat_result:
+        nonlocal calls
+        info = original(fd)
+        calls += 1
+        if calls < 2:
+            return info
+        fields = {name: getattr(info, name) for name in dir(info)
+                  if name.startswith("st_")}
+        fields["st_mtime_ns"] += 100
+        return cast(os.stat_result, SimpleNamespace(**fields))
+
+    monkeypatch.setattr(os, "fstat", changed)
+    with pytest.raises(cp.CheckpointError, match="changed during reading"):
+        cp.read_regular(tmp_path, cp.NOTE, cp.MAX_JSON)

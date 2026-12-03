@@ -89,3 +89,16 @@ workflows successfully; Ubuntu full regression reported 5780 passed, 45 skipped
 and 6 subtests passed (release-hardening run 46985399518). This is historical
 evidence only. The new hardening revision requires its own CI evidence before
 integration and does not change the current T00 order.
+
+## Windows file-read correction
+
+Dedicated CI run 46988968111 reported Linux 31/31 on each Python version,
+Windows 3.12: 29 passed / 2 failed, Windows 3.14: 28 passed / 3 failed.
+The shared observed diagnostic was a file-change refusal on stable fixture
+reads (one additional assertion failed before receiving the expected blockers).
+The exact differing stat field was not logged. The correction compares timestamps
+from the same open descriptor, checks identity, size and link count, and rereads
+bytes. It does not claim an adversarial filesystem lock or proof of root cause.
+Windows and Linux targeted CI must pass again before integration.
+References: https://docs.python.org/3.14/library/os.html#os.stat_result and
+https://learn.microsoft.com/en-us/windows/win32/sysinfo/file-times.

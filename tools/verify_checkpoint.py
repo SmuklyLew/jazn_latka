@@ -93,30 +93,53 @@ def report_name(name: Any) -> str:
     return name
 
 
+def regular_identity(info: os.stat_result) -> None:
+    if unsafe_link(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise CheckpointError("checkpoint file must be regular and unlinked")
+    if not info.st_ino:
+        raise CheckpointError("checkpoint file identity unavailable")
+
+
+def handle_stamp(info: os.stat_result) -> tuple[int, int, int]:
+    # Compare timestamps from the same API (fstat on the open descriptor).
+    # Windows path metadata can differ from handle metadata; st_ctime is
+    # deprecated there, and creation time is not a content-change timestamp.
+    change = getattr(info, "st_birthtime_ns", 0) if os.name == "nt" else info.st_ctime_ns
+    return info.st_size, info.st_mtime_ns, change
+
+
 def read_regular(folder: Path, name: str, limit: int) -> bytes:
     if name not in {NOTE, MANIFEST}:
         report_name(name)
     path = folder / name
     before = path.lstat()
-    if unsafe_link(before) or not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
-        raise CheckpointError("checkpoint file must be regular and unlinked")
+    regular_identity(before)
     if before.st_size > limit:
         raise CheckpointError("checkpoint file exceeds size limit")
     fd = os.open(path, os.O_RDONLY | getattr(os, "O_BINARY", 0)
                  | getattr(os, "O_NOFOLLOW", 0))
     with os.fdopen(fd, "rb") as stream:
         opened = os.fstat(stream.fileno())
-        if not os.path.samestat(before, opened) or not stat.S_ISREG(opened.st_mode):
+        regular_identity(opened)
+        if not os.path.samestat(before, opened) or before.st_size != opened.st_size:
             raise CheckpointError("checkpoint file changed before opening")
         data = stream.read(limit + 1)
+        middle = os.fstat(stream.fileno())
+        # Independent reread catches differing bytes even on filesystems
+        # with coarse/deferred last-write timestamps. Not a writer lock.
+        stream.seek(0)
+        repeated = stream.read(limit + 1)
         after = os.fstat(stream.fileno())
-    if (len(data) > limit or len(data) != before.st_size
-            or before.st_mtime_ns != after.st_mtime_ns
-            or before.st_ctime_ns != after.st_ctime_ns
-            or not os.path.samestat(after, path.lstat())):
-        raise CheckpointError("checkpoint file changed during reading")
+        final_path = path.lstat()
+        for observed in (middle, after, final_path):
+            regular_identity(observed)
+            if not os.path.samestat(opened, observed) or observed.st_size != opened.st_size:
+                raise CheckpointError("checkpoint file changed during reading")
+        if (len(data) > limit or len(data) != opened.st_size
+                or data != repeated or handle_stamp(opened) != handle_stamp(middle)
+                or handle_stamp(opened) != handle_stamp(after)):
+            raise CheckpointError("checkpoint file changed during reading")
     return data
-
 
 def junit_counts(data: bytes) -> dict[str, int]:
     content = data.decode("utf-8-sig")
