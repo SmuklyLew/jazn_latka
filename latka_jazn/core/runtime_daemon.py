@@ -5456,6 +5456,8 @@ class JaznDaemonHandler(BaseHTTPRequestHandler):
             summary = server.chat_job_summary()
             snapshot = job.snapshot(include_result=True)
             snapshot["daemon_instance_id"] = server.daemon_instance_id
+            # This response is already owner-checked and authenticated.
+            snapshot["request_fingerprint"] = job.request_fingerprint
             snapshot["created"] = bool(created)
             snapshot["idempotent_replay"] = not bool(created)
             snapshot["daemon_chat_jobs"] = summary
@@ -7242,15 +7244,26 @@ def chat_daemon_submit(
             "schema_version": DAEMON_SCHEMA_VERSION,
         }
     except Exception as exc:
-        return {
+        # Legacy accepted=False is not an authoritative refusal when the
+        # transport lost its response. Preserve the request for reconciliation.
+        failure: dict[str, Any] = {
             "ok": False,
             "accepted": False,
             "error_code": "daemon_chat_submit_failed",
             "error": f"{type(exc).__name__}: {exc}",
             "request_id": normalized_request_id,
             "schema_version": DAEMON_SCHEMA_VERSION,
-            "status": status_daemon(config, host=host, port=port),
+            "request_acceptance": "unknown",
+            "submit_acknowledged": False,
+            "submit_outcome_authoritative": False,
+            "safe_recovery": "poll_same_request_id_before_any_retry",
+            "must_not_resubmit_user_message": True,
         }
+        try:
+            failure["status"] = status_daemon(config, host=host, port=port)
+        except Exception as diagnostic_error:
+            failure["status_probe_error_type"] = type(diagnostic_error).__name__
+        return failure
 
 
 def chat_daemon_result(
@@ -7350,6 +7363,100 @@ def _unwrap_daemon_chat_job(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _observe_submit_instance(
+    config: JaznConfig, *, host: str, port: int,
+) -> str | None:
+    """Correlation pin for a legacy local caller, not a readiness proof."""
+    if host not in LOOPBACK_CLIENTS:
+        return None
+    try:
+        live = http_json(
+            "GET", daemon_url(host, int(port), "/live"),
+            timeout=0.75, token=read_daemon_auth_token(config.root),
+        )
+        if not isinstance(live, dict) or not _endpoint_confirms_root(config.root, live):
+            return None
+        return validate_expected_daemon_instance(live.get("daemon_instance_id"))
+    except (OSError, ValueError, TypeError, RuntimeError):
+        return None
+
+
+def _reconcile_uncertain_submit(
+    config: JaznConfig, submitted: dict[str, Any], *,
+    host: str, port: int, expected_instance: str | None,
+    expected_request_id: str | None, user_text: str,
+    session_id: str | None, no_carryover: bool, client: str,
+    command: str, model_channel_config: dict[str, Any] | None,
+    reset_session: bool, wait_seconds: float, started: float,
+) -> dict[str, Any]:
+    """Recover only a matching receipt. Never issue another user-message POST."""
+    request_id = str(submitted.get("request_id") or "")
+    unknown = {
+        **submitted, "ok": False, "accepted": None, "done": False,
+        "error_code": "daemon_chat_pending",
+        "request_acceptance": "unknown",
+        "client_wait_status": "submit_outcome_unknown",
+        "execution_failed": None, "submit_acknowledged": False,
+        "submit_outcome_authoritative": False,
+        "must_not_resubmit_user_message": True,
+        "safe_recovery": "poll_same_request_id_before_any_retry",
+    }
+    # Never adopt an unpinned instance after losing the ACK. A missing row
+    # can also mean admission is still in progress, not safe to resubmit.
+    if expected_instance is None or not request_id or host not in LOOPBACK_CLIENTS:
+        return unknown
+    if expected_request_id is not None and request_id != expected_request_id.strip():
+        return unknown
+    try:
+        if normalize_daemon_request_id(request_id) != request_id:
+            return unknown
+        fingerprint = daemon_chat_request_fingerprint(
+            user_text=str(user_text or "").strip(),
+            session_id=normalize_daemon_session_id(session_id),
+            no_carryover=no_carryover, client=client, command=command,
+            model_channel_config=model_channel_config, reset_session=reset_session,
+            admission_owner_sha256=current_admission_owner(),
+        )
+        # Read the wire response, not a client envelope that fills missing IDs.
+        observed = http_json(
+            "GET", daemon_url(host, int(port),
+                             "/chat-result/" + urllib.parse.quote(request_id, safe="")),
+            timeout=DEFAULT_HTTP_TIMEOUT_SECONDS,
+            token=read_daemon_auth_token(config.root),
+        )
+    except Exception as exc:
+        unknown["reconciliation_error_type"] = type(exc).__name__
+        return unknown
+    if (not isinstance(observed, dict)
+            or observed.get("accepted") is not True
+            or observed.get("request_id") != request_id
+            or observed.get("daemon_instance_id") != expected_instance
+            or observed.get("request_fingerprint") != fingerprint
+            or not isinstance(observed.get("job_status"), str)
+            or type(observed.get("done")) is not bool
+            or observed.get("recovery_required") is True
+            or observed.get("host_settlement_unverified") is True):
+        unknown["reconciliation_error_type"] = "authority_unverified"
+        return unknown
+
+    # The canonical authenticated GET holds the admission lock and exposes
+    # only a matching job or durable tombstone; no cache inspection here.
+    recovered = _unwrap_daemon_chat_job(observed)
+    recovered.update(
+        submit_acknowledged=False, submit_outcome_authoritative=True,
+        request_acceptance="confirmed", admission_reconciled=True,
+        must_not_resubmit_user_message=True,
+    )
+    if recovered.get("error_code") == "daemon_chat_pending":
+        exhausted = time.monotonic() - started >= max(0.0, float(wait_seconds))
+        recovered.update(
+            client_wait_status="client_wait_timeout" if exhausted else "submit_ack_lost",
+            client_wait_timeout=exhausted, execution_failed=False,
+            wait_timeout_seconds=float(wait_seconds),
+        )
+    return recovered
+
+
 def chat_daemon(
     config: JaznConfig,
     user_text: str,
@@ -7367,6 +7474,11 @@ def chat_daemon(
     poll_interval: float = DEFAULT_DAEMON_CHAT_POLL_INTERVAL_SECONDS,
     expected_daemon_instance_id: str | None = None,
 ) -> dict[str, Any]:
+    started = time.monotonic()
+    # Existing explicit pins retain precedence. Legacy local callers can
+    # correlate a lost ACK with the same instance observed before submission.
+    if expected_daemon_instance_id is None and str(user_text or "").strip():
+        expected_daemon_instance_id = _observe_submit_instance(config, host=host, port=port)
     submit_timeout = min(DEFAULT_HTTP_TIMEOUT_SECONDS, max(0.5, float(timeout)))
     submitted = chat_daemon_submit(
         config,
@@ -7385,6 +7497,15 @@ def chat_daemon(
            if expected_daemon_instance_id is not None else {}),
     )
     if submitted.get("accepted") is not True:
+        if submitted.get("error_code") == "daemon_chat_submit_failed":
+            return _reconcile_uncertain_submit(
+                config, submitted, host=host, port=port,
+                expected_instance=expected_daemon_instance_id,
+                expected_request_id=request_id, user_text=user_text,
+                session_id=session_id, no_carryover=no_carryover, client=client,
+                command=command, model_channel_config=model_channel_config,
+                reset_session=reset_session, wait_seconds=timeout, started=started,
+            )
         return submitted
     if expected_daemon_instance_id is not None and (
         submitted.get("daemon_instance_id") != expected_daemon_instance_id

@@ -1045,3 +1045,140 @@ def test_sqlite_database_error_fails_only_one_job_and_worker_recovers(tmp_path: 
     finally:
         server.close_sessions()
         server.server_close()
+
+
+@pytest.mark.parametrize("fault", [
+    "lost_ack", "before_submit", "result_unavailable", "replacement_instance",
+    "wrong_fingerprint", "missing_request_id", "not_accepted",
+    "persist_refused",
+])
+def test_cp9_uncertain_submit_reconciles_only_matching_admission(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str,
+) -> None:
+    """Inject failures at exact wire boundaries, never scheduler sleeps."""
+    _FakeSession.reset()
+    server = _test_server(tmp_path, execution_timeout=10.0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    port = int(server.server_address[1])
+    request_id = "cp9-deterministic-" + fault
+    calls: list[tuple[str, str]] = []
+    original_http = runtime_daemon.http_json
+    original_persist = server._persist_chat_jobs_locked
+
+    if fault == "persist_refused":
+        def refuse_admission(*, stage: str = "runtime") -> bool:
+            if stage == "job_submitted":
+                return False
+            return original_persist(stage=stage)
+        monkeypatch.setattr(server, "_persist_chat_jobs_locked", refuse_admission)
+
+    def wire(
+        method: str, url: str, payload: dict[str, Any] | None = None, *,
+        timeout: float = runtime_daemon.DEFAULT_HTTP_TIMEOUT_SECONDS,
+        token: str | None = None,
+    ) -> dict[str, Any]:
+        endpoint = url.split("/", 3)[-1]
+        calls.append((method, endpoint))
+        if method == "POST" and endpoint == "chat-submit":
+            assert payload is not None
+            assert payload["request_id"] == request_id
+            assert payload["expected_daemon_instance_id"] == server.daemon_instance_id
+            if fault == "before_submit":
+                raise TimeoutError("injected before submission")
+            if fault == "persist_refused":
+                # Server must reject before publishing a job; lose that response.
+                import urllib.error
+                with pytest.raises(urllib.error.HTTPError):
+                    original_http(method, url, payload, timeout=timeout, token=token)
+                raise TimeoutError("injected loss of admission refusal")
+            accepted = original_http(method, url, payload, timeout=timeout, token=token)
+            assert accepted["accepted"] is True
+            assert accepted["request_id"] == request_id
+            raise TimeoutError("injected loss after admission")
+        if method == "GET" and endpoint.startswith("chat-result/"):
+            if fault == "result_unavailable":
+                raise TimeoutError("injected result transport failure")
+            result = original_http(method, url, payload, timeout=timeout, token=token)
+            if fault == "replacement_instance":
+                result["daemon_instance_id"] = "replacement-instance"
+            elif fault == "wrong_fingerprint":
+                result["request_fingerprint"] = "0" * 64
+            elif fault == "missing_request_id":
+                result.pop("request_id")
+            elif fault == "not_accepted":
+                result["accepted"] = False
+            return result
+        return original_http(method, url, payload, timeout=timeout, token=token)
+
+    monkeypatch.setattr(runtime_daemon, "http_json", wire)
+    # The legacy error status probe is not part of this fault injection.
+    monkeypatch.setattr(runtime_daemon, "status_daemon", lambda *_a, **_kw: {})
+    try:
+        result = runtime_daemon.chat_daemon(
+            server.config, "slow", host="127.0.0.1", port=port,
+            request_id=request_id, expected_daemon_instance_id=server.daemon_instance_id,
+            timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
+            poll_interval=_TEST_CLIENT_POLL_INTERVAL_SECONDS,
+        )
+        assert calls == [("POST", "chat-submit"), ("GET", "chat-result/" + request_id)]
+        assert result["request_id"] == request_id
+        assert result["must_not_resubmit_user_message"] is True
+        assert result["submit_acknowledged"] is False
+        assert result["error_code"] == "daemon_chat_pending"
+        if fault == "lost_ack":
+            assert result["accepted"] is True
+            assert result["admission_reconciled"] is True
+            assert result["request_acceptance"] == "confirmed"
+            assert result["submit_outcome_authoritative"] is True
+        else:
+            assert result["accepted"] is None
+            assert result["request_acceptance"] == "unknown"
+            assert result["client_wait_status"] == "submit_outcome_unknown"
+            assert result["submit_outcome_authoritative"] is False
+            assert "final_visible_text" not in result
+        if fault in {"before_submit", "persist_refused"}:
+            assert server.get_chat_job(request_id) is None
+            assert _FakeSession.execution_count == 0
+            return
+        _await_event(_FakeSession.slow_started, label="admitted request start")
+        job = server.get_chat_job(request_id)
+        assert job is not None
+        _FakeSession.release_slow.set()
+        _await_event(job.done_event, label="admitted request completion")
+        assert _FakeSession.execution_count == 1
+        with server._chat_jobs_lock:
+            rows = server._read_chat_admission_ledger_locked() or []
+            assert sum(row.get("request_id") == request_id for row in rows) == 1
+        assert server.chat_job_summary()["completed"] == 1
+    finally:
+        _FakeSession.release_slow.set()
+        server.shutdown()
+        server.close_sessions()
+        server.server_close()
+        _join_thread(thread, label="CP9 HTTP server thread")
+
+
+def test_cp9_unknown_unpinned_submit_cannot_adopt_later_instance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+
+    def wire(method: str, url: str, *_a: Any, **_kw: Any) -> dict[str, Any]:
+        calls.append(method)
+        if method == "GET" and url.endswith("/live"):
+            return {}
+        if method == "POST":
+            raise TimeoutError("injected lost ACK")
+        pytest.fail("unbound result lookup is not authorized")
+
+    monkeypatch.setattr(runtime_daemon, "http_json", wire)
+    monkeypatch.setattr(runtime_daemon, "status_daemon", lambda *_a, **_kw: {})
+    result = runtime_daemon.chat_daemon(
+        JaznConfig(root=tmp_path), "synthetic input", request_id="cp9-no-pin",
+        timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
+    )
+    assert calls == ["GET", "POST"]
+    assert result["accepted"] is None
+    assert result["request_acceptance"] == "unknown"
+    assert result["must_not_resubmit_user_message"] is True
