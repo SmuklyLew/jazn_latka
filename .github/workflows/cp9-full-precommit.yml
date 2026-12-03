@@ -1,0 +1,512 @@
+name: CP9 full precommit
+
+on:
+  push:
+    branches:
+      - "fix/cp9-submit-ack-recovery-20261203"
+    paths:
+      - "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+      - ".github/workflows/cp9-full-precommit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cp9:
+    name: CP9 precommit / ${{ matrix.os }} / Python 3.12
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      JAZN_NETWORK_TIME_FIRST: "0"
+      JAZN_NETWORK_TIME_IN_TURN: "0"
+      JAZN_ALLOW_NETWORK: "0"
+      JAZN_DICTIONARY_ALLOW_NETWORK: "0"
+      JAZN_MODEL_ADAPTER: "null"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Audit workflow pins
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Apply exact candidate in isolated CI checkout
+        shell: bash
+        run: |
+          git apply --check "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+          git apply "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+          git diff --check
+      - name: Synchronize version contracts with canonical generator
+        run: |
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
+      - name: Install existing matrix dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[mcp-http]" pytest "httpx==0.28.1"
+      - name: Compile candidate
+        run: python -m py_compile latka_jazn/core/runtime_daemon.py latka_jazn/core/turn_authority_runtime_overlay.py latka_jazn/version.py tests/test_runtime_stability_daemon_status.py
+      - name: Unchanged code health budgets
+        run: python -X utf8 -m pytest -q -ra tests/test_code_health_regressions.py
+      - name: Daemon identity, security, atomicity, and timeout matrix
+        id: daemon_timeout_matrix
+        run: >-
+          python -X utf8 -m pytest -q -ra --tb=short --durations=20
+          tests/test_runtime_daemon_security_contract.py
+          tests/test_runtime_stability_daemon_status.py
+          tests/test_memory_recall_timeout_hardening.py
+          tests/test_live_voice_readiness.py
+          --junitxml=cp9-candidate-junit.xml
+
+      - name: CP9 timeout stability samples (five independent pytest processes)
+        if: ${{ !cancelled() && (steps.daemon_timeout_matrix.outcome == 'success' || steps.daemon_timeout_matrix.outcome == 'failure') }}
+        shell: bash
+        run: |
+          failed=0
+          for sample in 1 2 3 4 5; do
+            echo "CP9 timeout sample $sample/5"
+            if python -X utf8 -m pytest -vv -ra --tb=long --durations=3 \
+              tests/test_runtime_stability_daemon_status.py::test_client_wait_timeout_then_poll_completes_once_with_same_request_id \
+              tests/test_runtime_stability_daemon_status.py::test_execution_timeout_replaces_poisoned_session_worker_for_same_session \
+              tests/test_runtime_stability_daemon_status.py::test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker; then
+              echo "CP9 sample $sample PASS"
+            else
+              code=$?
+              echo "CP9 sample $sample FAIL (pytest exit $code)"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: Existing transport overlay and idempotency contracts
+        if: ${{ !cancelled() && (steps.daemon_timeout_matrix.outcome == 'success' || steps.daemon_timeout_matrix.outcome == 'failure') }}
+        run: >-
+          python -X utf8 -m pytest -q -ra --tb=short
+          tests/test_chatgpt_transport_timeout_mcp_idempotency.py
+          tests/test_chatgpt_nonstreaming_host_transport.py
+          --junitxml=cp9-transport-junit.xml
+
+
+      - name: Explicit overlay CP9 regression in a fresh interpreter
+        run: >-
+          python -X utf8 -c "from latka_jazn.core.turn_authority_runtime_overlay import install_turn_authority_runtime_overlay; state=install_turn_authority_runtime_overlay(); assert state['installed'] and not state['already_installed']; import pytest; raise SystemExit(pytest.main(['-q','-ra','--tb=short','tests/test_runtime_stability_daemon_status.py']))"
+
+      - name: Export verified canonical source identities
+        shell: bash
+        run: |
+          python -X utf8 - <<'PY'
+          import base64
+          import hashlib
+          import subprocess
+
+          paths = {
+              "latka_jazn/core/turn_authority_runtime_overlay.py",
+              "tests/test_runtime_stability_daemon_status.py",
+              "latka_jazn/version.py",
+              "latka_jazn/resources/startup_contract.json",
+              "deploy/chatgpt_mcp/deployment.contract.json",
+              "tools/jazn_tests_studio/test_contracts.json",
+          }
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", "-z"]
+          ).decode("utf-8").rstrip("\0").split("\0"))
+          if changed != paths:
+              raise SystemExit(f"Unexpected source paths: {sorted(changed)}")
+          patch = subprocess.check_output(["git", "diff", "--binary"])
+          print("CP9_77_EXPORT_SHA256 " + hashlib.sha256(patch).hexdigest())
+          for path in sorted(paths):
+              sha = subprocess.check_output(["git", "hash-object", path]).decode().strip()
+              print(f"CP9_77_EXPORT_BLOB {path} {sha}")
+          encoded = base64.b64encode(patch).decode("ascii")
+          chunks = [encoded[i:i+1000] for i in range(0, len(encoded), 1000)]
+          print(f"CP9_77_EXPORT_COUNT {len(chunks)}")
+          for i, chunk in enumerate(chunks):
+              print(f"CP9_77_EXPORT_CHUNK {i:04d} {chunk}")
+          print("CP9_77_EXPORT_COMPLETE")
+          PY
+
+      - name: Preserve generated precommit source diff
+        if: always()
+        shell: bash
+        run: |
+          git diff --check
+          git diff --binary > cp9-synchronized-source.patch
+      - name: Upload candidate evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp9-precommit-${{ matrix.os }}
+          path: |
+            cp9-synchronized-source.patch
+            cp9-candidate-junit.xml
+            cp9-transport-junit.xml
+          if-no-files-found: warn
+
+  full_ubuntu:
+    name: CP9 precommit full deterministic Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Full regression instantiates real Qt widgets on a runner without X11.
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      # Capture a fatal traceback if Qt object teardown crashes after passing tests.
+      PYTHONFAULTHANDLER: "1"
+    steps:
+      - name: Checkout synchronized source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            pyproject.toml
+
+      - name: Set up Node.js for Pyright
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Audit workflow pins
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Apply exact candidate and synchronize source contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --check "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+          git apply "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
+          git diff --check
+          git add -- latka_jazn/core/turn_authority_runtime_overlay.py tests/test_runtime_stability_daemon_status.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json
+          git diff --exit-code
+          git config user.name "CP9 isolated CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "CP9 isolated candidate source (not published)"
+          git show --format= --name-only HEAD
+          python -X utf8 -m latka_jazn.tools.release_metadata_sync --root . --base-branch master --write --json
+          git add -- PACKAGE_INTEGRITY_MANIFEST.json SOURCE_PROVENANCE.json
+          git diff --exit-code
+          git commit -m "CP9 isolated canonical metadata (not published) [skip ci]"
+          python -X utf8 -m latka_jazn.tools.release_metadata_sync --root . --base-branch master --check --json
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git rev-parse HEAD
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[memory-rebuild-ui,archive,mcp-http]" pytest
+          python -m pip install -e ".[run-studio]"
+          npm install --global pyright@1.1.411
+
+      - name: Install Qt libraries for full-suite GUI coverage
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libopengl0
+
+      - name: Audit active documentation and MCP release contracts
+        run: python -X utf8 tools/docs_truth_audit.py --root . --json
+
+      - name: Compile all active Python
+        run: python -X utf8 -m compileall -q -x 'tests[\\/]archive[\\/]' latka_jazn tests main.py run.py
+
+      - name: Static type audit
+        run: pyright latka_jazn main.py run.py
+
+      - name: Verify deterministic Pack Generator 10.1.86.0 bundle freshness
+        run: python -X utf8 tools/build_jazn_pack_generator_bundle.py --check
+
+      - name: Static type audit for regression test and pack-generator contracts
+        run: >-
+          pyright
+          tests/test_chatgpt_mcp_end_to_end.py
+          tests/test_dialogue_task_state.py
+          tests/test_host_finalized_session_continuity.py
+          tests/test_memory_cloud_sync.py
+          tests/test_memory_recall_timeout_hardening.py
+          tools/jazn_pack_generator.py
+
+      - name: Independent semantic route audit
+        run: python -X utf8 -m latka_jazn.tools.semantic_route_audit --root . --json
+
+      - name: Turn route graph and no-silent-fallback audit
+        run: python -X utf8 -m latka_jazn.tools.route_graph_audit --root . --json
+
+      - name: Cognitive architecture audit
+        run: python -X utf8 -m latka_jazn.tools.cognitive_architecture_audit --root . --json
+
+      - name: Host spawn and memory convergence regression set
+        run: >-
+          python -X utf8 -m pytest
+          -q -ra --tb=short
+          tests/test_chatgpt_host_executor_failure_mapping.py
+          tests/test_host_spawn_diagnostics.py
+          tests/test_host_operation_memory_converge_retry.py
+          tests/test_memory_sentinel_recall.py
+          tests/test_autobiographical_memory_readiness_convergence.py
+
+      - name: Verify headless Qt platform before full regression
+        run: >-
+          python -X utf8 -c
+          "from PySide6.QtWidgets import QApplication;
+          app = QApplication([]);
+          assert app.platformName() == 'offscreen', app.platformName();
+          print('Qt platform verified:', app.platformName())"
+
+      - name: Full deterministic test suite
+        run: >-
+          python -X utf8 -m pytest
+          -q -ra --tb=short --durations=25
+          --junitxml="${{ runner.temp }}/pytest-ubuntu.xml"
+          -m "not live_model and not live_mcp"
+
+      - name: Upload Ubuntu pytest report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp9-full-ubuntu-junit
+          path: ${{ runner.temp }}/pytest-ubuntu.xml
+          if-no-files-found: ignore
+          retention-days: 3
+
+      - name: Clean checkout guard
+        if: always()
+        shell: bash
+        run: |
+          git diff --check
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+  full_pyright:
+    name: CP9 precommit full active-tree Pyright 1.1.411
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            pyproject.toml
+
+      - name: Set up Node.js for pinned Pyright
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Audit workflow pins
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Apply exact candidate and synchronize source contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --check "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+          git apply "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
+          git diff --check
+          git add -- latka_jazn/core/turn_authority_runtime_overlay.py tests/test_runtime_stability_daemon_status.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json
+          git diff --exit-code
+          git config user.name "CP9 isolated CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "CP9 isolated candidate source (not published)"
+          git show --format= --name-only HEAD
+          python -X utf8 -m latka_jazn.tools.release_metadata_sync --root . --base-branch master --write --json
+          git add -- PACKAGE_INTEGRITY_MANIFEST.json SOURCE_PROVENANCE.json
+          git diff --exit-code
+          git commit -m "CP9 isolated canonical metadata (not published) [skip ci]"
+          python -X utf8 -m latka_jazn.tools.release_metadata_sync --root . --base-branch master --check --json
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git rev-parse HEAD
+
+      - name: Install project and exact Pyright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[memory-rebuild-ui,archive,mcp-http,run-studio]" pytest
+          npm install --global pyright@1.1.411
+          python -m pip check
+
+      - name: Verify exact Pyright version
+        shell: bash
+        run: |
+          set -euo pipefail
+          pyright --version
+          test "$(pyright --version | awk '{print $2}')" = "1.1.411"
+
+      - name: Run canonical full active-tree Pyright audit
+        shell: bash
+        run: |
+          set -uo pipefail
+          report="$RUNNER_TEMP/pyright-active-tree.json"
+          set +e
+          pyright --project pyrightconfig.json --outputjson > "$report"
+          rc=$?
+          set -e
+          cat "$report"
+          python - "$report" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          summary = report.get("summary") or {}
+          print(
+              "PYRIGHT_SUMMARY "
+              f"filesAnalyzed={summary.get('filesAnalyzed')} "
+              f"errors={summary.get('errorCount')} "
+              f"warnings={summary.get('warningCount')} "
+              f"information={summary.get('informationCount')}"
+          )
+          PY
+          exit "$rc"
+
+      - name: Upload complete Pyright diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: pyright-active-tree-1.1.411
+          path: ${{ runner.temp }}/pyright-active-tree.json
+          if-no-files-found: error
+          retention-days: 7
+
+  macos_host_contract:
+    name: CP9 precommit native macOS host contract
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      JAZN_ALLOW_NETWORK: "0"
+      JAZN_NETWORK_TIME_FIRST: "0"
+      JAZN_NETWORK_TIME_IN_TURN: "0"
+      JAZN_MODEL_ADAPTER: "null"
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            pyproject.toml
+
+      - name: Audit workflow pins
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Apply exact candidate and synchronize source contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --check "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+          git apply "docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
+          git diff --check
+          git add -- latka_jazn/core/turn_authority_runtime_overlay.py tests/test_runtime_stability_daemon_status.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json
+          git diff --exit-code
+          git config user.name "CP9 isolated CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "CP9 isolated candidate source (not published)"
+          git show --format= --name-only HEAD
+          python -X utf8 -m latka_jazn.tools.release_metadata_sync --root . --base-branch master --write --json
+          git add -- PACKAGE_INTEGRITY_MANIFEST.json SOURCE_PROVENANCE.json
+          git diff --exit-code
+          git commit -m "CP9 isolated canonical metadata (not published) [skip ci]"
+          python -X utf8 -m latka_jazn.tools.release_metadata_sync --root . --base-branch master --check --json
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git rev-parse HEAD
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[mcp-http]" pytest
+
+      - name: Compile active host paths
+        run: >-
+          python -X utf8 -m compileall -q
+          latka_jazn/bootstrap/chatgpt_host_preflight_parse.py
+          latka_jazn/core/chatgpt_host_executor_failure_codes.py
+          latka_jazn/core/chatgpt_host_executor_failure_policy.py
+          latka_jazn/core/chatgpt_host_executor_observation.py
+          latka_jazn/core/chatgpt_host_executor_aggregate_helpers.py
+          latka_jazn/core/host_spawn_diagnostics.py
+          latka_jazn/core/host_operation_retry.py
+          latka_jazn/core/host_operations.py
+          latka_jazn/memory/memory_root.py
+          latka_jazn/memory/sentinel_recall.py
+          latka_jazn/cli.py
+
+      - name: Host spawn, memory root, and sentinel regression matrix
+        run: >-
+          python -X utf8 -m pytest
+          -q -ra --tb=short
+          tests/test_chatgpt_host_executor_failure_mapping.py
+          tests/test_chatgpt_host_runtime_observability.py
+          tests/test_chatgpt_host_discovery_evidence_reporting.py
+          tests/test_host_spawn_diagnostics.py
+          tests/test_host_operation_memory_converge_retry.py
+          tests/test_host_operations.py
+          tests/test_autobiographical_memory_readiness_convergence.py
+          tests/test_memory_sentinel_recall.py
+          tests/test_chatgpt_project_bootstrap_primitive_convergence.py
+
+      - name: Exercise post-spawn CLI diagnostics
+        run: python -X utf8 run.py host-diagnose --root . --json
+
+      - name: Verify release identity
+        run: >-
+          python -X utf8 -c
+          "import subprocess, sys;
+          from importlib.metadata import version as installed_version;
+          from latka_jazn.version import DISTRIBUTION_VERSION, PACKAGE_VERSION, PACKAGE_VERSION_FULL;
+          assert installed_version('latka-jazn') == DISTRIBUTION_VERSION == PACKAGE_VERSION;
+          observed = subprocess.check_output([sys.executable, '-X', 'utf8', 'run.py', '--version'], text=True).strip();
+          assert observed == PACKAGE_VERSION_FULL;
+          print(PACKAGE_VERSION_FULL)"
+
+      - name: Clean checkout guard
+        if: always()
+        shell: bash
+        run: |
+          git diff --check
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=all)"

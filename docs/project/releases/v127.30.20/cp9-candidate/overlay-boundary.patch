@@ -1,0 +1,160 @@
+diff --git a/latka_jazn/core/turn_authority_runtime_overlay.py b/latka_jazn/core/turn_authority_runtime_overlay.py
+--- a/latka_jazn/core/turn_authority_runtime_overlay.py
++++ b/latka_jazn/core/turn_authority_runtime_overlay.py
+@@ -95,10 +95,16 @@
+                 "done": False,
+                 "error_code": "daemon_chat_pending",
+                 "error": f"{type(exc).__name__}: {exc}",
+-                "request_id": request_id,
+-                "client_wait_status": "submit_outcome_unknown",
+-            }
+-        if isinstance(payload, dict) and payload.get("error_code") == "daemon_chat_submit_failed":
++                "request_id": request_id,
++                "client_wait_status": "submit_outcome_unknown",
++                "request_acceptance": "unknown",
++                "submit_outcome_authoritative": False,
++                "submit_acknowledged": False,
++                "must_not_resubmit_user_message": True,
++                "safe_recovery": "poll_same_request_id_before_any_retry",
++                "recovery_error_type": type(exc).__name__,
++            }
++        if isinstance(payload, dict) and payload.get("error_code") == "daemon_chat_submit_failed":
+             payload = dict(payload)
+             payload.update({
+                 "accepted": None,
+diff --git a/tests/test_runtime_stability_daemon_status.py b/tests/test_runtime_stability_daemon_status.py
+--- a/tests/test_runtime_stability_daemon_status.py
++++ b/tests/test_runtime_stability_daemon_status.py
+@@ -7,10 +7,13 @@
+ import threading
+ import time
+ from typing import Any, Callable
+-from http.client import BadStatusLine, IncompleteRead
+-import json
+-import urllib.error
+-import pytest
++from http.client import BadStatusLine, IncompleteRead
++from email.message import Message
++import json
++import urllib.error
++import subprocess
++import sys
++import pytest
+ 
+ from latka_jazn.config import JaznConfig
+ from latka_jazn.core import runtime_daemon
+@@ -1192,7 +1195,7 @@
+     pytest.param(lambda: ConnectionResetError("receipt reset"), id="reset"),
+     pytest.param(lambda: urllib.error.URLError("unreachable"), id="url-error"),
+     pytest.param(lambda: urllib.error.HTTPError(
+-        "http://127.0.0.1/chat-result/cp9", 404, "absent", None, None
++        "http://127.0.0.1/chat-result/cp9", 404, "absent", Message(), None
+     ), id="http-404"),
+     pytest.param(lambda: IncompleteRead(b"partial", 1), id="incomplete-read"),
+     pytest.param(lambda: BadStatusLine("invalid status"), id="bad-status-line"),
+@@ -1259,24 +1262,71 @@
+     assert result["must_not_resubmit_user_message"] is True
+ 
+ 
+-def test_cp9_unexpected_receipt_defect_is_not_masked_or_replayed(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+-) -> None:
+-    calls: list[str] = []
+-
+-    def wire(method: str, url: str, *_a: Any, **_kw: Any) -> dict[str, Any]:
+-        calls.append(method)
+-        if method == "POST":
+-            raise TimeoutError("submit ACK lost")
+-        assert url.endswith("/chat-result/cp9-receipt-defect")
+-        raise AssertionError("injected programmer defect")
+-
+-    monkeypatch.setattr(runtime_daemon, "http_json", wire)
+-    monkeypatch.setattr(runtime_daemon, "status_daemon", lambda *_a, **_kw: {})
+-    with pytest.raises(AssertionError, match="injected programmer defect"):
+-        runtime_daemon.chat_daemon(
+-            JaznConfig(root=tmp_path), "synthetic input",
+-            request_id="cp9-receipt-defect", expected_daemon_instance_id="cp9-instance",
+-            timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
+-        )
+-    assert calls == ["POST", "GET"]
++@pytest.mark.parametrize("overlay_enabled", [False, True], ids=["canonical", "overlay"])
++def test_cp9_unexpected_receipt_defect_is_not_masked_or_replayed(
++    tmp_path: Path, overlay_enabled: bool,
++) -> None:
++    # Other modules install the public overlay during collection.
++    # Fresh interpreters keep both assertions independent of collection order.
++    child = r"""
++import sys
++from pathlib import Path
++from unittest.mock import patch
++from latka_jazn.config import JaznConfig
++from latka_jazn.core import chat_command_contract, runtime_daemon
++
++assert not getattr(chat_command_contract, "_turn_authority_runtime_overlay_installed", False)
++canonical = runtime_daemon.chat_daemon
++overlay_enabled = sys.argv[2] == "overlay"
++if overlay_enabled:
++    from latka_jazn.core.turn_authority_runtime_overlay import install_turn_authority_runtime_overlay
++    state = install_turn_authority_runtime_overlay()
++    assert state["installed"] is True and state["already_installed"] is False
++    assert runtime_daemon.chat_daemon is not canonical
++
++calls = []
++def wire(method, url, *_a, **_kw):
++    calls.append(method)
++    if method == "POST":
++        raise TimeoutError("submit ACK lost")
++    assert url.endswith("/chat-result/cp9-receipt-defect")
++    raise AssertionError("injected programmer defect")
++
++with patch.object(runtime_daemon, "http_json", wire), patch.object(
++    runtime_daemon, "status_daemon", return_value={}
++):
++    kwargs = dict(
++        request_id="cp9-receipt-defect", expected_daemon_instance_id="cp9-instance",
++        timeout=0.10,
++    )
++    config = JaznConfig(root=Path(sys.argv[1]))
++    if overlay_enabled:
++        result = runtime_daemon.chat_daemon(config, "synthetic input", **kwargs)
++        assert result["ok"] is False
++        assert result["accepted"] is None and result["done"] is False
++        assert result["error_code"] == "daemon_chat_pending"
++        assert result["request_id"] == kwargs["request_id"]
++        assert result["request_acceptance"] == "unknown"
++        assert result["submit_outcome_authoritative"] is False
++        assert result["must_not_resubmit_user_message"] is True
++        assert result["submit_acknowledged"] is False
++        assert result["safe_recovery"] == "poll_same_request_id_before_any_retry"
++        assert result["recovery_error_type"] == "AssertionError"
++        assert "injected programmer defect" in result["error"]
++        assert "final_visible_text" not in result
++    else:
++        try:
++            canonical(config, "synthetic input", **kwargs)
++        except AssertionError as exc:
++            assert str(exc) == "injected programmer defect"
++        else:
++            raise AssertionError("canonical receipt defect was masked")
++    assert calls == ["POST", "GET"], calls
++"""
++    completed = subprocess.run(
++        [sys.executable, "-B", "-X", "utf8", "-c", child, str(tmp_path),
++         "overlay" if overlay_enabled else "canonical"],
++        cwd=Path(__file__).resolve().parents[1],
++        capture_output=True, text=True, timeout=60, check=False,
++    )
++    assert completed.returncode == 0, completed.stdout + completed.stderr
+diff --git a/latka_jazn/version.py b/latka_jazn/version.py
+--- a/latka_jazn/version.py
++++ b/latka_jazn/version.py
+@@ -366,7 +366,8 @@
+ # v127.30.10.74: preserve historical host settlement compatibility, strict projection binding and replay refusal.
+ # v127.30.10.75: CP9 candidate - reconcile uncertain submission without replay.
+ # v127.30.10.76: CP9 typed receipt exceptions and quality regression.
+-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.76"
++# v127.30.10.77: distinguish canonical defects and public uncertain-submit recovery.
++PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.77"
+ DISTRIBUTION_VERSION = PACKAGE_VERSION
+ PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
+ PACKAGE_VERSION_FULL = (
