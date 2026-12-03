@@ -365,7 +365,8 @@ from typing import Any
 # v127.30.10.73: flush host request records and verify stored phase-1 bindings.
 # v127.30.10.74: preserve historical host settlement compatibility, strict projection binding and replay refusal.
 # v127.30.10.75: CP9 candidate - reconcile uncertain submission without replay.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.75"
+# v127.30.10.76: CP9 typed receipt exceptions and quality regression.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.76"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

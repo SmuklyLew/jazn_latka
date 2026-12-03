@@ -11,6 +11,7 @@ from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Iterator
@@ -7262,6 +7263,7 @@ def chat_daemon_submit(
         try:
             failure["status"] = status_daemon(config, host=host, port=port)
         except Exception as diagnostic_error:
+            # Optional diagnostics must never erase the uncertain request ID.
             failure["status_probe_error_type"] = type(diagnostic_error).__name__
         return failure
 
@@ -7377,7 +7379,7 @@ def _observe_submit_instance(
         if not isinstance(live, dict) or not _endpoint_confirms_root(config.root, live):
             return None
         return validate_expected_daemon_instance(live.get("daemon_instance_id"))
-    except (OSError, ValueError, TypeError, RuntimeError):
+    except (OSError, HTTPException, ValueError, TypeError, RuntimeError):
         return None
 
 
@@ -7424,7 +7426,9 @@ def _reconcile_uncertain_submit(
             timeout=DEFAULT_HTTP_TIMEOUT_SECONDS,
             token=read_daemon_auth_token(config.root),
         )
-    except Exception as exc:
+    except (OSError, HTTPException, ValueError, TypeError, OverflowError, RecursionError) as exc:
+        # Transport, malformed wire data or invalid fingerprint input cannot
+        # establish admission. Do not mask unexpected programming defects.
         unknown["reconciliation_error_type"] = type(exc).__name__
         return unknown
     if (not isinstance(observed, dict)

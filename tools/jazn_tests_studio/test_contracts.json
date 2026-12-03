@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.75",
-  "active_definition_count": 4194,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.76",
+  "active_definition_count": 4197,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -65624,7 +65624,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 180
+      "line": 183
     },
     "tests/test_runtime_stability_daemon_status.py::test_live_endpoint_is_not_trusted_when_current_package_hashes_fail": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65645,7 +65645,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 189
+      "line": 192
     },
     "tests/test_runtime_stability_daemon_status.py::test_live_endpoint_is_not_trusted_when_source_provenance_is_invalid": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65665,7 +65665,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 213
+      "line": 216
     },
     "tests/test_runtime_stability_daemon_status.py::test_snapshot_does_not_probe_or_claim_live_verification": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65685,7 +65685,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 236
+      "line": 239
     },
     "tests/test_runtime_stability_daemon_status.py::test_pid_and_root_mismatches_fail_closed": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65705,7 +65705,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 248
+      "line": 251
     },
     "tests/test_runtime_stability_daemon_status.py::test_stale_heartbeat_is_degraded": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65725,7 +65725,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 259
+      "line": 262
     },
     "tests/test_runtime_stability_daemon_status.py::test_endpoint_timeout_with_fresh_marker_is_degraded": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65745,7 +65745,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 267
+      "line": 270
     },
     "tests/test_runtime_stability_daemon_status.py::test_dead_pid_is_inactive": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65765,7 +65765,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 275
+      "line": 278
     },
     "tests/test_runtime_stability_daemon_status.py::test_probe_retries_and_third_attempt_can_succeed": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65785,7 +65785,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 283
+      "line": 286
     },
     "tests/test_runtime_stability_daemon_status.py::test_chat_result_retries_same_request_id_without_resubmitting": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65805,7 +65805,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 302
+      "line": 305
     },
     "tests/test_runtime_stability_daemon_status.py::test_liveness_payload_does_not_touch_readiness_dependencies": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65825,7 +65825,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 332
+      "line": 335
     },
     "tests/test_runtime_stability_daemon_status.py::test_windows_pid_probe_distinguishes_live_and_missing_process": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65846,7 +65846,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 361
+      "line": 364
     },
     "tests/test_runtime_stability_daemon_status.py::test_lazy_worker_state_is_explicit_before_first_job": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65866,7 +65866,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 366
+      "line": 369
     },
     "tests/test_runtime_stability_daemon_status.py::test_client_wait_timeout_then_poll_completes_once_with_same_request_id": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65886,7 +65886,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 406
+      "line": 409
     },
     "tests/test_runtime_stability_daemon_status.py::test_execution_timeout_is_terminal_and_worker_accepts_next_job": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65906,7 +65906,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 508
+      "line": 511
     },
     "tests/test_runtime_stability_daemon_status.py::test_execution_timeout_replaces_poisoned_session_worker_for_same_session": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65926,7 +65926,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 537
+      "line": 540
     },
     "tests/test_runtime_stability_daemon_status.py::test_restart_recovers_nonterminal_job_without_double_execution": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65946,7 +65946,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 593
+      "line": 596
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_job_snapshot_carries_transient_exact_user_text_binding": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65966,7 +65966,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 627
+      "line": 630
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_rejects_invalid_source_provenance_before_side_effects": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -65986,7 +65986,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 645
+      "line": 648
     },
     "tests/test_runtime_stability_daemon_status.py::test_low_level_daemon_entrypoint_cannot_bypass_provenance_gate": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66006,7 +66006,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 677
+      "line": 680
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_reports_unwritable_runtime_workspace_without_traceback": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66026,7 +66026,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 710
+      "line": 713
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_reports_log_open_permission_failure_without_traceback": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66046,7 +66046,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 739
+      "line": 742
     },
     "tests/test_runtime_stability_daemon_status.py::test_start_daemon_reports_unwritable_memory_root_before_spawning": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66067,7 +66067,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 779
+      "line": 782
     },
     "tests/test_runtime_stability_daemon_status.py::test_watchdog_terminalizes_orchestration_stall_and_replaces_queue_worker": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66087,7 +66087,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 809
+      "line": 812
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_default_execution_budget_is_distinct_from_one_shot_runtime": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66107,7 +66107,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 943
+      "line": 946
     },
     "tests/test_runtime_stability_daemon_status.py::test_daemon_start_command_propagates_execution_timeout": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66127,7 +66127,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 964
+      "line": 967
     },
     "tests/test_runtime_stability_daemon_status.py::test_sqlite_database_error_fails_only_one_job_and_worker_recovers": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66147,7 +66147,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 999
+      "line": 1002
     },
     "tests/test_runtime_stability_daemon_status.py::test_cp9_uncertain_submit_reconciles_only_matching_admission": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66171,7 +66171,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 1055
+      "line": 1058
     },
     "tests/test_runtime_stability_daemon_status.py::test_cp9_unknown_unpinned_submit_cannot_adopt_later_instance": {
       "path": "tests/test_runtime_stability_daemon_status.py",
@@ -66191,7 +66191,71 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 1162
+      "line": 1165
+    },
+    "tests/test_runtime_stability_daemon_status.py::test_cp9_receipt_transport_errors_preserve_unknown": {
+      "path": "tests/test_runtime_stability_daemon_status.py",
+      "name": "test_cp9_receipt_transport_errors_preserve_unknown",
+      "purpose": "Cp9 receipt transport errors preserve unknown",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 10,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 1203
+    },
+    "tests/test_runtime_stability_daemon_status.py::test_cp9_incomplete_live_probe_cannot_adopt_later_instance": {
+      "path": "tests/test_runtime_stability_daemon_status.py",
+      "name": "test_cp9_incomplete_live_probe_cannot_adopt_later_instance",
+      "purpose": "Cp9 incomplete live probe cannot adopt later instance",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 1237
+    },
+    "tests/test_runtime_stability_daemon_status.py::test_cp9_unexpected_receipt_defect_is_not_masked_or_replayed": {
+      "path": "tests/test_runtime_stability_daemon_status.py",
+      "name": "test_cp9_unexpected_receipt_defect_is_not_masked_or_replayed",
+      "purpose": "Cp9 unexpected receipt defect is not masked or replayed",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "AssertionError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 1262
     },
     "tests/test_runtime_stability_package_smoke.py::test_package_smoke_does_not_reference_missing_external_script": {
       "path": "tests/test_runtime_stability_package_smoke.py",

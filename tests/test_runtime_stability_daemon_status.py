@@ -6,7 +6,10 @@ from types import SimpleNamespace
 import os
 import threading
 import time
-from typing import Any
+from typing import Any, Callable
+from http.client import BadStatusLine, IncompleteRead
+import json
+import urllib.error
 import pytest
 
 from latka_jazn.config import JaznConfig
@@ -1182,3 +1185,98 @@ def test_cp9_unknown_unpinned_submit_cannot_adopt_later_instance(
     assert result["accepted"] is None
     assert result["request_acceptance"] == "unknown"
     assert result["must_not_resubmit_user_message"] is True
+
+
+@pytest.mark.parametrize("error_factory", [
+    pytest.param(lambda: TimeoutError("receipt timeout"), id="timeout"),
+    pytest.param(lambda: ConnectionResetError("receipt reset"), id="reset"),
+    pytest.param(lambda: urllib.error.URLError("unreachable"), id="url-error"),
+    pytest.param(lambda: urllib.error.HTTPError(
+        "http://127.0.0.1/chat-result/cp9", 404, "absent", None, None
+    ), id="http-404"),
+    pytest.param(lambda: IncompleteRead(b"partial", 1), id="incomplete-read"),
+    pytest.param(lambda: BadStatusLine("invalid status"), id="bad-status-line"),
+    pytest.param(lambda: json.JSONDecodeError("bad JSON", "{", 1), id="json"),
+    pytest.param(lambda: UnicodeDecodeError("utf-8", b"\\xff", 0, 1, "invalid"), id="utf8"),
+    pytest.param(lambda: RecursionError("nested JSON"), id="recursion"),
+])
+def test_cp9_receipt_transport_errors_preserve_unknown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    error_factory: Callable[[], Exception],
+) -> None:
+    calls: list[str] = []
+
+    def wire(method: str, url: str, *_a: Any, **_kw: Any) -> dict[str, Any]:
+        calls.append(method)
+        if method == "POST":
+            raise TimeoutError("submit ACK lost")
+        assert url.endswith("/chat-result/cp9-typed-error")
+        raise error_factory()
+
+    def status_failed(*_a: Any, **_kw: Any) -> dict[str, Any]:
+        raise OSError("optional diagnostic unavailable")
+
+    monkeypatch.setattr(runtime_daemon, "http_json", wire)
+    monkeypatch.setattr(runtime_daemon, "status_daemon", status_failed)
+    result = runtime_daemon.chat_daemon(
+        JaznConfig(root=tmp_path), "synthetic input",
+        request_id="cp9-typed-error", expected_daemon_instance_id="cp9-instance",
+        timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
+    )
+    assert calls == ["POST", "GET"]
+    assert result["request_id"] == "cp9-typed-error"
+    assert result["accepted"] is None
+    assert result["request_acceptance"] == "unknown"
+    assert result["submit_outcome_authoritative"] is False
+    assert result["must_not_resubmit_user_message"] is True
+    assert result["reconciliation_error_type"] == type(error_factory()).__name__
+    assert result["status_probe_error_type"] == "OSError"
+    assert "final_visible_text" not in result
+
+
+def test_cp9_incomplete_live_probe_cannot_adopt_later_instance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+
+    def wire(method: str, url: str, *_a: Any, **_kw: Any) -> dict[str, Any]:
+        calls.append(method)
+        if method == "GET" and url.endswith("/live"):
+            raise IncompleteRead(b"partial", 1)
+        if method == "POST":
+            raise TimeoutError("submit ACK lost")
+        pytest.fail("unexpected unbound receipt lookup")
+
+    monkeypatch.setattr(runtime_daemon, "http_json", wire)
+    monkeypatch.setattr(runtime_daemon, "status_daemon", lambda *_a, **_kw: {})
+    result = runtime_daemon.chat_daemon(
+        JaznConfig(root=tmp_path), "synthetic input", request_id="cp9-no-live-pin",
+        timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
+    )
+    assert calls == ["GET", "POST"]
+    assert result["accepted"] is None
+    assert result["request_acceptance"] == "unknown"
+    assert result["must_not_resubmit_user_message"] is True
+
+
+def test_cp9_unexpected_receipt_defect_is_not_masked_or_replayed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+
+    def wire(method: str, url: str, *_a: Any, **_kw: Any) -> dict[str, Any]:
+        calls.append(method)
+        if method == "POST":
+            raise TimeoutError("submit ACK lost")
+        assert url.endswith("/chat-result/cp9-receipt-defect")
+        raise AssertionError("injected programmer defect")
+
+    monkeypatch.setattr(runtime_daemon, "http_json", wire)
+    monkeypatch.setattr(runtime_daemon, "status_daemon", lambda *_a, **_kw: {})
+    with pytest.raises(AssertionError, match="injected programmer defect"):
+        runtime_daemon.chat_daemon(
+            JaznConfig(root=tmp_path), "synthetic input",
+            request_id="cp9-receipt-defect", expected_daemon_instance_id="cp9-instance",
+            timeout=_TEST_CLIENT_WAIT_TIMEOUT_SECONDS,
+        )
+    assert calls == ["POST", "GET"]
