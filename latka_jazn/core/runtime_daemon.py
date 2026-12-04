@@ -1306,7 +1306,11 @@ class JaznDaemonServer(ThreadingHTTPServer):
         with self._chat_jobs_lock:
             return (
                 getattr(self, "_chat_execution_recovery_required", False)
-                or any(job.status in {"queued", "running"} for job in self.chat_jobs.values())
+                or any(
+                    job.execution_settlement_pending
+                    or job.status in {"queued", "running"}
+                    for job in self.chat_jobs.values()
+                )
             )
 
     def rest_cycle_status(self) -> dict[str, Any]:
@@ -4664,8 +4668,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                     job.error = source_error or "runtime_turn_not_accepted"
                     self.state.chat_job_failed_count += 1
         except RuntimeTurnTimeoutError as exc:
-            if session is not None:
-                self._retire_session_worker(session)
+            preserve_dispatch_worker = False
             error = f"{type(exc).__name__}: {exc}"
             hard_termination = (
                 dict(session.last_termination)
@@ -4674,6 +4677,36 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 else None
             )
             with self._chat_jobs_lock:
+                # A phase label or liveness alone is
+                # not sufficient evidence for worker reuse.
+                if (
+                    session is not None and type(session) in (
+                        RuntimeSessionWorker,
+                        HardIsolatedRuntimeSessionWorker,
+                    )
+                    and job.status == "running"
+                    and not job.terminal()
+                    and not job.watchdog_terminalized
+                    and job.active_session_worker is session
+                    and job.turn_context is not None
+                    and job.turn_context.cancelled
+                    and exc.confirmed_dispatch_refusal(
+                        session, job.turn_context,
+                    )
+                    and (
+                        self._chat_worker_generation <= 0
+                        or job.worker_generation == self._chat_worker_generation
+                    )
+                    and not self.shutdown_requested.is_set()
+                    and not getattr(
+                        self, "_chat_execution_recovery_required", False,
+                    )
+                ):
+                    try:
+                        preserve_dispatch_worker = bool(session.usable)
+                    except (AttributeError, OSError, RuntimeError, ValueError):
+                        preserve_dispatch_worker = False
+
                 if not job.terminal():
                     job.error = error
                     job.result = {
@@ -4690,12 +4723,15 @@ class JaznDaemonServer(ThreadingHTTPServer):
                         ),
                         "hard_worker_process_termination": hard_termination,
                         "timeout_phase": job.execution_phase,
+                        "worker_timeout_phase": exc.phase,
                         "phase_timeout_seconds": exc.timeout_seconds,
                         "pickup_timings_ms": dict(job.pickup_timings_ms),
                         "schema_version": DAEMON_SCHEMA_VERSION,
                     }
                     job.status = "execution_timeout"
                     self.state.chat_job_execution_timeout_count += 1
+            if session is not None and not preserve_dispatch_worker:
+                self._retire_session_worker(session)
         except sqlite3.Error as exc:
             if session is not None:
                 self._retire_session_worker(session)

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from concurrent.futures import Future
+import math
 import os
 import multiprocessing
 import queue
@@ -7,6 +9,7 @@ import sqlite3
 import threading
 import time
 import unicodedata
+import uuid
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable, TypeVar
@@ -42,8 +45,21 @@ class RuntimeTurnTimeoutError(TimeoutError):
         self.command = command
         self.timeout_seconds = timeout_seconds
         self.phase = phase
+        self._dispatch_refusal: tuple[object, object] | None = None
         super().__init__(
             f"{command} {phase} exceeded {timeout_seconds:.3g}s; returning a controlled timeout instead of hanging"
+        )
+
+    def confirmed_dispatch_refusal(
+        self, worker: object, context: object,
+    ) -> bool:
+        evidence = self._dispatch_refusal
+        return (
+            self.phase == "worker_dispatch"
+            and context is not None
+            and evidence is not None
+            and evidence[0] is worker
+            and evidence[1] is context
         )
 
 
@@ -56,18 +72,108 @@ class RuntimeWorkerProcessError(RuntimeError):
         super().__init__(str(message or self.error_code))
 
 
+# Each permit belongs to the physical operation until its thread actually exits.
+# A timed-out caller cannot replenish capacity or submit the operation again.
+_IPC_SLOTS = threading.BoundedSemaphore(16)
+_AUDIT_SLOTS = threading.BoundedSemaphore(4)
+_CANCEL_SLOTS = threading.BoundedSemaphore(4)
+_RECOVERY_SLOTS = threading.BoundedSemaphore(8)
+_OWNER_LOCK = threading.Lock()
+
+
+class _OperationExpired(TimeoutError):
+    pass
+
+
+def _bounded_operation(
+    operation: Callable[[], T], deadline: float, *,
+    context: TurnExecutionContext | None = None,
+    heartbeat: Callable[[], None] | None = None,
+    slots: threading.BoundedSemaphore = _IPC_SLOTS,
+) -> T:
+    if not slots.acquire(blocking=False):
+        raise RuntimeWorkerProcessError(error_code="runtime_worker_capacity_exhausted",
+                                        message="No capacity for another worker operation")
+    future: Future[T] = Future()
+    done = threading.Event()
+
+    def run() -> None:
+        try:
+            if time.monotonic() >= deadline or (context is not None and not context.can_continue()):
+                raise _OperationExpired()
+            future.set_result(operation())
+        except BaseException as exc:
+            future.set_exception(exc)
+        finally:
+            slots.release()
+            done.set()
+
+    try:
+        threading.Thread(target=run, daemon=True, name="jazn-worker-operation").start()
+    except BaseException:
+        slots.release()
+        raise
+    while True:
+        remaining = min(deadline, context.deadline_monotonic if context else deadline) - time.monotonic()
+        if done.is_set():
+            if remaining < 0 or (context is not None and context.cancelled):
+                raise _OperationExpired()
+            return future.result()
+        if remaining <= 0 or (context is not None and not context.can_continue()):
+            raise _OperationExpired()
+        if not done.wait(min(remaining, 0.025)) and heartbeat is not None:
+            _bounded_operation(heartbeat, deadline, context=context)
+
+
+def _dispatch_deadline(
+    worker: object, command: str, context: TurnExecutionContext | None,
+    deadline: float, timeout_seconds: float, *, reserve: float = 0.0,
+) -> float:
+    """Check current authority before dispatch, including after lock contention."""
+    if context is not None:
+        deadline = min(deadline, context.deadline_monotonic)
+    cutoff = deadline - reserve
+    if time.monotonic() < cutoff and (context is None or context.can_continue()):
+        return cutoff
+    if context is not None and not context.cancelled:
+        context.cancel(reason=f"{command} deadline expired before dispatch", error_code="execution_timeout")
+    error = RuntimeTurnTimeoutError(command=command, timeout_seconds=timeout_seconds, phase="worker_dispatch")
+    error._dispatch_refusal = (worker, context)
+    raise error
+
+
+def _valid_timeout_budget(value: float) -> bool:
+    return (
+        math.isfinite(value)
+        and 0.0 < value <= threading.TIMEOUT_MAX
+    )
+
+
+def _require_worker_timeout_budget(value: float) -> float:
+    """Validate execution budgets without granting fallback authority."""
+    try:
+        budget = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("invalid worker timeout budget") from exc
+
+    if not _valid_timeout_budget(budget):
+        raise ValueError("invalid worker timeout budget")
+
+    return budget
+
+
 def runtime_turn_timeout_seconds(config: object | None = None) -> float:
     raw = os.environ.get("JAZN_RUNTIME_TURN_TIMEOUT_SECONDS") or os.environ.get("JAZN_TURN_TIMEOUT")
     if raw is not None:
         try:
             value = float(raw)
-            return value if value > 0 else DEFAULT_RUNTIME_TURN_TIMEOUT_SECONDS
+            return value if _valid_timeout_budget(value) else DEFAULT_RUNTIME_TURN_TIMEOUT_SECONDS
         except Exception:
             return DEFAULT_RUNTIME_TURN_TIMEOUT_SECONDS
     configured = getattr(config, "runtime_turn_timeout_seconds", None)
     try:
         value = float(configured) if configured is not None else DEFAULT_RUNTIME_TURN_TIMEOUT_SECONDS
-        return value if value > 0 else DEFAULT_RUNTIME_TURN_TIMEOUT_SECONDS
+        return value if _valid_timeout_budget(value) else DEFAULT_RUNTIME_TURN_TIMEOUT_SECONDS
     except Exception:
         return DEFAULT_RUNTIME_TURN_TIMEOUT_SECONDS
 
@@ -94,6 +200,8 @@ def runtime_turn_timeout_for_text(
     """
 
     base = float(base_timeout_seconds or runtime_turn_timeout_seconds(config))
+    if not math.isfinite(base) or base > threading.TIMEOUT_MAX:
+        base = runtime_turn_timeout_seconds(config)
     normalized = _timeout_normalize(user_text)
     memory_signal = any(marker in normalized for marker in _DEEP_RECALL_MEMORY_MARKERS)
     scope_signal = any(marker in normalized for marker in _DEEP_RECALL_SCOPE_MARKERS)
@@ -105,9 +213,9 @@ def runtime_turn_timeout_for_text(
     candidate = raw if raw is not None else configured
     try:
         deep = float(candidate) if candidate is not None else DEFAULT_DEEP_RECALL_TURN_TIMEOUT_SECONDS
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         deep = DEFAULT_DEEP_RECALL_TURN_TIMEOUT_SECONDS
-    if deep <= 0:
+    if not _valid_timeout_budget(deep):
         deep = DEFAULT_DEEP_RECALL_TURN_TIMEOUT_SECONDS
     return max(base, deep), "deep_memory_recall"
 
@@ -115,12 +223,19 @@ def runtime_turn_timeout_for_text(
 def _persist_turn_audit_async(turn_context: TurnExecutionContext, *, event_type: str) -> None:
     """Persist fail-soft timeout telemetry without delaying the terminal result."""
 
-    threading.Thread(
-        target=turn_context.persist_audit,
-        kwargs={"event_type": event_type},
-        name="jazn-turn-audit-persist",
-        daemon=True,
-    ).start()
+    if not _AUDIT_SLOTS.acquire(blocking=False):
+        return
+
+    def persist() -> None:
+        try:
+            turn_context.persist_audit(event_type=event_type)
+        finally:
+            _AUDIT_SLOTS.release()
+
+    try:
+        threading.Thread(target=persist, name="jazn-turn-audit-persist", daemon=True).start()
+    except RuntimeError:
+        _AUDIT_SLOTS.release()
 
 
 def run_with_runtime_turn_timeout(func: Callable[[], T], *, command: str, timeout_seconds: float) -> T:
@@ -179,6 +294,27 @@ def _close_runtime_session(session: Any, *, discard: bool) -> None:
             close()
 
 
+def _checked_worker_constructor_budget(
+    value: float,
+    *,
+    parameter: str,
+) -> float:
+    """Reject invalid budgets before allocating worker resources."""
+    try:
+        budget = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            f"invalid worker constructor budget: {parameter}"
+        ) from exc
+
+    if not math.isfinite(budget) or budget > threading.TIMEOUT_MAX:
+        raise ValueError(
+            f"invalid worker constructor budget: {parameter}"
+        )
+
+    return budget
+
+
 class RuntimeSessionWorker:
     """Own one JaznRuntimeSession in the same daemon thread for all turns.
 
@@ -207,7 +343,7 @@ class RuntimeSessionWorker:
         self._no_carryover = no_carryover
         self._source_client = source_client
         self._command = command
-        self._timeout_seconds = timeout_seconds or runtime_turn_timeout_seconds(config)
+        self._timeout_seconds = _checked_worker_constructor_budget(timeout_seconds or runtime_turn_timeout_seconds(config), parameter="timeout_seconds")
         self._requests: queue.Queue[tuple[str, Any, queue.Queue[tuple[str, object]] | None]] = queue.Queue()
         self._ready: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=1)
         self._closed = False
@@ -291,9 +427,46 @@ class RuntimeSessionWorker:
                 return
             if op == "process_user_text":
                 kwargs = dict(payload)
+                pickup_deadline = kwargs.pop(
+                    "_worker_deadline_monotonic", None
+                )
                 turn_context = kwargs.get("_turn_context")
                 try:
                     assert session is not None
+                    if isinstance(turn_context, TurnExecutionContext):
+                        if pickup_deadline is not None:
+                            turn_context.restrict_execution_deadline(
+                                pickup_deadline
+                            )
+
+                        reason = turn_context.execution_revocation_reason()
+
+                        if reason is not None:
+                            if reason == "execution_timeout":
+                                if not turn_context.cancelled:
+                                    turn_context.cancel(
+                                        reason="execution deadline expired before worker pickup",
+                                        error_code="execution_timeout",
+                                    )
+
+                                error: Exception = RuntimeTurnTimeoutError(
+                                    command=self._command,
+                                    timeout_seconds=max(
+                                        0.0,
+                                        turn_context.deadline_monotonic
+                                        - turn_context.created_monotonic,
+                                    ),
+                                    phase="worker_pickup",
+                                )
+                            else:
+                                error = RuntimeError(
+                                    f"runtime turn revoked before worker pickup: {reason}"
+                                )
+
+                            if response_queue is not None:
+                                response_queue.put(("error", error))
+                            continue
+
                     result = session.process_user_text(**kwargs)
                     if isinstance(turn_context, TurnExecutionContext) and turn_context.cancelled:
                         turn_context.mark_stage(
@@ -339,14 +512,35 @@ class RuntimeSessionWorker:
         timeout_profile: str = "default",
     ) -> Any:
         response_queue: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=1)
-        with self._lifecycle_lock:
+        effective_timeout = _require_worker_timeout_budget(
+            self._timeout_seconds
+            if timeout_seconds is None
+            else timeout_seconds
+        )
+        deadline = time.monotonic() + effective_timeout
+        if turn_context is not None:
+            deadline = min(deadline, turn_context.deadline_monotonic)
+
+        def dispatch_deadline() -> float:
+            return _dispatch_deadline(self, self._command, turn_context, deadline, effective_timeout)
+
+        while True:
+            lock_wait = min(0.025, max(0.0, dispatch_deadline() - time.monotonic()))
+            if self._lifecycle_lock.acquire(timeout=lock_wait):
+                break
+        try:
             if self._closed:
                 raise RuntimeError("RuntimeSessionWorker is closed")
             if self._timed_out:
                 raise RuntimeError("RuntimeSessionWorker is retired after an execution timeout")
+            deadline = dispatch_deadline()
+            self.last_turn_context = turn_context
+            if op == "process_user_text":
+                payload = dict(payload)
+                payload["_worker_deadline_monotonic"] = deadline
             self._requests.put((op, payload, response_queue))
-        effective_timeout = max(0.001, float(timeout_seconds or self._timeout_seconds))
-        deadline = time.monotonic() + effective_timeout
+        finally:
+            self._lifecycle_lock.release()
         while True:
             if heartbeat_callback is not None:
                 heartbeat_callback()
@@ -396,11 +590,18 @@ class RuntimeSessionWorker:
         request_id = str(kwargs.pop("request_id", "") or kwargs.pop("_request_id", "") or "") or None
         timeout_override = kwargs.pop("_timeout_seconds_override", None)
         timeout_profile_override = str(kwargs.pop("_timeout_profile", "") or "").strip() or None
+        base_timeout = _require_worker_timeout_budget(
+            self._timeout_seconds
+            if timeout_override is None
+            else timeout_override
+        )
         effective_timeout, timeout_profile = runtime_turn_timeout_for_text(
             user_text,
             config=self._config,
-            base_timeout_seconds=float(timeout_override or self._timeout_seconds),
+            base_timeout_seconds=base_timeout,
         )
+        if timeout_override is not None or timeout_profile == "default":
+            effective_timeout = min(effective_timeout, base_timeout)
         if timeout_profile_override is not None:
             timeout_profile = timeout_profile_override
         turn_context = kwargs.pop("_turn_context", None)
@@ -414,7 +615,9 @@ class RuntimeSessionWorker:
         else:
             # The daemon creates the shared context with the same adaptive budget.
             # Never extend an already-created context here; only respect its bound.
-            effective_timeout = min(effective_timeout, max(0.001, turn_context.remaining_seconds()))
+            remaining = turn_context.remaining_seconds()
+            if remaining > 0:
+                effective_timeout = min(effective_timeout, remaining)
         turn_context.mark_stage("session_initialization", status="reused")
         turn_context.record_technical_event(
             "runtime_turn_timeout_budget",
@@ -424,7 +627,6 @@ class RuntimeSessionWorker:
                 "base_timeout_seconds": self._timeout_seconds,
             },
         )
-        self.last_turn_context = turn_context
         payload = {"user_text": user_text, "_turn_context": turn_context, **kwargs}
         return self._call(
             "process_user_text",
@@ -496,6 +698,36 @@ def _verify_worker_private_scope(
             raise ValueError("dedicated_worker_audit_path_mismatch")
 
 
+_IPC_CONTRACT = "runtime_session_ipc/v2"
+
+
+def _ipc_lineage(
+    worker_id: str, sequence: int, operation: str, session_id: str | None,
+    authority: DaemonExecutionAuthority | None, turn: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    binding: dict[str, Any] = {
+        "contract": _IPC_CONTRACT, "worker_id": worker_id, "sequence": sequence,
+        "operation": operation, "session_id": session_id,
+        "daemon_instance_id": authority.daemon_instance_id if authority else None,
+        "worker_generation": authority.worker_generation if authority else None,
+    }
+    for key in ("request_id", "turn_id", "trace_id"):
+        binding[key] = turn[key] if turn is not None else getattr(authority, key, None)
+    if turn is not None:
+        for key in ("deadline_monotonic", "timeout_seconds", "timeout_profile"):
+            binding[key] = turn[key]
+    return binding
+
+
+def _check_ipc_lineage(message: dict[str, Any], expected: dict[str, Any], *, pid: int | None = None) -> None:
+    binding = message.get("lineage")
+    if (type(binding) is not dict or binding.keys() != expected.keys()
+            or any(type(binding[key]) is not type(value) or binding[key] != value for key, value in expected.items())
+            or (pid is not None and (type(message.get("pid")) is not int or message["pid"] != pid))):
+        raise RuntimeWorkerProcessError(error_code="runtime_worker_process_lineage_mismatch",
+                                        message="Worker message does not match the outstanding operation")
+
+
 def _hard_worker_child_main(
     connection: Any,
     cancel_event: Any,
@@ -507,6 +739,8 @@ def _hard_worker_child_main(
     expected_private_scope: tuple[str, ...] | None = None,
     startup_authority: DaemonExecutionAuthority | None = None,
     startup_deadline: float | None = None,
+    startup_limit: float | None = None,
+    *, worker_id: str,
 ) -> None:
     """Own the runtime session inside a spawn-safe child process.
 
@@ -516,7 +750,16 @@ def _hard_worker_child_main(
     """
 
     session: Any | None = None
+    daemon_owned = startup_authority is not None
+    sequence = 0
+    lineage = _ipc_lineage(worker_id, sequence, "startup", session_id, startup_authority)
+
+    def reply(message: dict[str, Any]) -> None:
+        connection.send({**message, "pid": os.getpid(), "lineage": lineage})
+
     try:
+        if cancel_event.is_set() or (startup_limit is not None and time.monotonic() >= startup_limit):
+            raise DaemonExecutionAuthorityDenied("daemon_worker_startup_expired")
         _verify_worker_private_scope(config, expected_private_scope)
         startup_context = _build_worker_startup_context(
             startup_authority, startup_deadline, session_id, cancel_event.is_set,
@@ -530,7 +773,7 @@ def _hard_worker_child_main(
             )
         startup_context = None
         startup_authority = None
-        connection.send(
+        reply(
             {
                 "kind": "ready",
                 "pid": os.getpid(),
@@ -543,7 +786,7 @@ def _hard_worker_child_main(
         except BaseException:
             pass  # Do not publish a result or retry construction.
         try:
-            connection.send(
+            reply(
                 {
                     "kind": "error",
                     "error_code": "runtime_worker_process_startup_failed",
@@ -563,24 +806,36 @@ def _hard_worker_child_main(
             except (EOFError, OSError):
                 return
             if not isinstance(message, dict):
-                continue
-            operation = str(message.get("op") or "")
+                return
+            operation = message.get("op")
+            sequence += 1
             if operation == "close":
+                lineage = _ipc_lineage(worker_id, sequence, "close", session_id, None)
+                _check_ipc_lineage(message, lineage)
                 # Transfer ownership before closing: the finally block must
                 # not call close twice, even if cleanup itself raises.
                 closing_session, session = session, None
                 _close_runtime_session(closing_session, discard=bool(message.get("discard")))
                 try:
-                    connection.send({"kind": "closed", "pid": os.getpid()})
+                    reply({"kind": "closed", "pid": os.getpid()})
                 except (BrokenPipeError, EOFError, OSError):
                     pass
                 return
             if operation != "process_user_text":
-                continue
+                return
 
-            # Only the parent clears the event before dispatch. A late child
-            # receive must never erase a cancellation already sent by its owner.
-            timeout_seconds = max(0.001, float(message.get("timeout_seconds") or 0.001))
+            authority = message.get("daemon_execution_authority")
+            if ((daemon_owned and authority is None)
+                    or (authority is not None and not isinstance(authority, DaemonExecutionAuthority))
+                    or not all(type(message.get(key)) is str and message[key] for key in
+                               ("request_id", "turn_id", "trace_id", "session_id"))
+                    or (session_id and message["session_id"] != session_id)):
+                return
+            # Validate routing before executing or acknowledging the request.
+            # Invalid deadline values still take the explicit budget-error path below.
+            lineage = _ipc_lineage(worker_id, sequence, operation, message["session_id"], authority,
+                                   {**message, "deadline_monotonic": message.get("deadline_monotonic"),
+                                    "timeout_seconds": message.get("timeout_seconds")})
             audit_db_raw = str(message.get("audit_db_path") or "").strip()
             try:
                 _verify_worker_private_scope(
@@ -588,13 +843,67 @@ def _hard_worker_child_main(
                     audit_db_path=Path(audit_db_raw) if audit_db_raw else None,
                 )
             except (ValueError, OSError, KeyError) as exc:
-                connection.send({
+                reply({
                     "kind": "error",
                     "error_code": "runtime_worker_private_scope_unverified",
                     "error_type": type(exc).__name__,
                     "error": "worker private scope or audit authority no longer matches",
                 })
                 return
+            try:
+                raw_deadline = message["deadline_monotonic"]
+                raw_timeout = message["timeout_seconds"]
+
+                if (
+                    type(raw_deadline) not in (int, float)
+                    or type(raw_timeout) not in (int, float)
+                ):
+                    raise ValueError("invalid IPC deadline type")
+
+                child_deadline = float(raw_deadline)
+                timeout_seconds = float(raw_timeout)
+
+                if (
+                    not math.isfinite(child_deadline)
+                    or not _valid_timeout_budget(timeout_seconds)
+                ):
+                    raise ValueError("invalid IPC deadline budget")
+
+                now = time.monotonic()
+                remaining = child_deadline - now
+
+                if remaining > threading.TIMEOUT_MAX:
+                    raise ValueError("IPC deadline exceeds platform limit")
+
+                # Both the absolute deadline and relative budget constrain
+                # execution. Neither can extend the other.
+                child_deadline = min(
+                    child_deadline,
+                    now + timeout_seconds,
+                )
+                timeout_seconds = child_deadline - now
+
+            except (KeyError, TypeError, ValueError, OverflowError):
+                reply({
+                    "kind": "error",
+                    "error_code": "runtime_worker_process_invalid_deadline",
+                    "error_type": "ValueError",
+                    "error": "invalid or missing IPC execution deadline",
+                    "pid": os.getpid(),
+                })
+                return
+
+            _check_ipc_lineage(message, lineage)
+            if timeout_seconds <= 0 or cancel_event.is_set():
+                reply({
+                    "kind": "error",
+                    "error_code": "execution_timeout",
+                    "error_type": "TimeoutError",
+                    "error": "IPC execution deadline expired or cancelled",
+                    "pid": os.getpid(),
+                })
+                return
+
             turn_context = TurnExecutionContext.create(
                 request_id=str(message.get("request_id") or "") or None,
                 turn_id=str(message.get("turn_id") or "") or None,
@@ -602,6 +911,10 @@ def _hard_worker_child_main(
                 session_id=str(message.get("session_id") or session_id or "runtime-session"),
                 timeout_seconds=timeout_seconds,
                 audit_db_path=Path(audit_db_raw) if audit_db_raw else None,
+            )
+            turn_context.deadline_monotonic = min(
+                turn_context.deadline_monotonic,
+                child_deadline,
             )
             authority = message.get("daemon_execution_authority")
             if isinstance(authority, DaemonExecutionAuthority):
@@ -637,7 +950,11 @@ def _hard_worker_child_main(
             try:
                 kwargs = dict(message.get("kwargs") or {})
                 assert session is not None
-                authority_reason = turn_context.check_daemon_execution_authority()
+                authority_reason = (
+                    turn_context.execution_revocation_reason()
+                    or turn_context.check_daemon_execution_authority()
+                    or turn_context.execution_revocation_reason()
+                )
                 if authority_reason is not None:
                     raise RuntimeError(authority_reason)
                 result = session.process_user_text(
@@ -645,7 +962,7 @@ def _hard_worker_child_main(
                     _turn_context=turn_context,
                     **kwargs,
                 )
-                connection.send(
+                reply(
                     {
                         "kind": "result",
                         "pid": os.getpid(),
@@ -655,7 +972,7 @@ def _hard_worker_child_main(
                 )
             except BaseException as exc:  # noqa: BLE001 - serialized for the parent
                 try:
-                    connection.send(
+                    reply(
                         {
                             "kind": "error",
                             "error_code": "runtime_worker_process_turn_failed",
@@ -712,9 +1029,9 @@ class HardIsolatedRuntimeSessionWorker:
         self._no_carryover = no_carryover
         self._source_client = source_client
         self._command = command
-        self._timeout_seconds = timeout_seconds or runtime_turn_timeout_seconds(config)
-        self._cancel_grace_seconds = max(0.05, float(cancel_grace_seconds))
-        self._startup_timeout_seconds = max(1.0, float(startup_timeout_seconds))
+        self._timeout_seconds = _checked_worker_constructor_budget(timeout_seconds or runtime_turn_timeout_seconds(config), parameter="timeout_seconds")
+        self._cancel_grace_seconds = max(0.05, _checked_worker_constructor_budget(cancel_grace_seconds, parameter="cancel_grace_seconds"))
+        self._startup_timeout_seconds = max(1.0, _checked_worker_constructor_budget(startup_timeout_seconds, parameter="startup_timeout_seconds"))
         self._startup_authority: DaemonExecutionAuthority | None = (
             startup_context.daemon_execution_authority if startup_context is not None else None
         )
@@ -737,6 +1054,12 @@ class HardIsolatedRuntimeSessionWorker:
         self._connection = parent_connection
         self._cancel_event = context.Event()
         process_factory: Callable[..., multiprocessing.Process] = getattr(context, "Process")
+        ready_deadline = min(
+            time.monotonic() + self._startup_timeout_seconds,
+            startup_deadline if startup_deadline is not None else math.inf,
+        )
+        self._worker_id = uuid.uuid4().hex
+        self._sequence = 0
         self._process = process_factory(
             target=_hard_worker_child_main,
             args=(
@@ -750,42 +1073,31 @@ class HardIsolatedRuntimeSessionWorker:
                 self._private_scope,
                 self._startup_authority,
                 startup_deadline,
+                ready_deadline,
             ),
+            kwargs={"worker_id": self._worker_id},
             name=f"jazn-{command}-session-process",
             daemon=False,
         )
+        started = threading.Event()
+        abandoned = threading.Event()
+
+        def start_and_receive() -> dict[str, Any]:
+            try:
+                self._process.start()
+            finally:
+                child_connection.close()
+            started.set()
+            if abandoned.is_set():
+                self._terminate_child(reason="late_process_start")
+                raise _OperationExpired()
+            return self._recv_message(error_code="runtime_worker_process_startup_failed")
+
         try:
-            self._process.start()
-        except BaseException:
-            self._connection.close()
-            raise
-        finally:
-            child_connection.close()
-        ready_deadline = (
-            startup_deadline if startup_deadline is not None
-            else time.monotonic() + self._startup_timeout_seconds
-        )
-        try:
-            while True:
-                # The child may not yet be registered in the daemon's session
-                # cache. Observe the original local cancellation even if its
-                # durable revocation failed, and signal the startup child.
-                if startup_context is not None:
-                    reason = startup_context.execution_revocation_reason()
-                    if reason is not None:
-                        raise DaemonExecutionAuthorityDenied(reason)
-                remaining = ready_deadline - time.monotonic()
-                if remaining <= 0:
-                    self._timed_out = True
-                    raise RuntimeTurnTimeoutError(
-                        command=self._command,
-                        timeout_seconds=self._startup_timeout_seconds,
-                        phase="session_process_startup",
-                    )
-                if self._connection.poll(min(0.05, remaining)):
-                    break
-            startup = self._recv_message(error_code="runtime_worker_process_startup_failed")
-            if startup.get("kind") != "ready":
+            startup = _bounded_operation(start_and_receive, ready_deadline, context=startup_context)
+            _check_ipc_lineage(startup, _ipc_lineage(self._worker_id, 0, "startup", session_id, self._startup_authority),
+                               pid=self._process.pid)
+            if startup.get("kind") != "ready" or not isinstance(startup.get("state"), dict):
                 raise RuntimeWorkerProcessError(
                     error_code=str(startup.get("error_code") or "runtime_worker_process_startup_failed"),
                     message=str(startup.get("error") or "runtime worker process failed during startup"),
@@ -795,14 +1107,20 @@ class HardIsolatedRuntimeSessionWorker:
                 reason = startup_context.check_daemon_execution_authority()
                 if reason is not None:
                     raise DaemonExecutionAuthorityDenied(reason)
-        except BaseException:
+        except BaseException as exc:
             self._closed = True
+            abandoned.set()
             try:
-                self._terminate_child(reason=(
-                    "session_startup_timeout" if self._timed_out else "session_startup_failed"
-                ))
+                if started.is_set():
+                    self._terminate_child(reason="session_startup_failed")
             finally:
                 self._connection.close()
+            if isinstance(exc, _OperationExpired):
+                if startup_context is not None and startup_context.cancelled:
+                    raise DaemonExecutionAuthorityDenied(startup_context.execution_revocation_reason() or "cancelled") from exc
+                self._timed_out = True
+                raise RuntimeTurnTimeoutError(command=self._command, timeout_seconds=self._startup_timeout_seconds,
+                                              phase="session_process_startup") from exc
             raise
         finally:
             self._startup_authority = None
@@ -850,46 +1168,61 @@ class HardIsolatedRuntimeSessionWorker:
         self._cancel_event.set()
 
     def cancel_active_turn(self, context: TurnExecutionContext) -> None:
-        if self.last_turn_context is context:
-            self._signal_child_cancellation()
+        # Revocation is permanent for this process. A delayed signal therefore
+        # can never land on a successor turn in a reused process.
+        with _OWNER_LOCK:
+            if self.last_turn_context is not context:
+                return
+            self._timed_out = True
+        _bounded_operation(self._signal_child_cancellation, time.monotonic() + self._cancel_grace_seconds,
+                           slots=_CANCEL_SLOTS)
 
     def _terminate_child(self, *, reason: str) -> dict[str, Any]:
-        with self._termination_lock:
-            pid = self._process.pid
-            cooperative_requested = False
-            terminated = False
-            killed = False
+        self._closed = True
+        grace = self._cancel_grace_seconds
+        deadline = time.monotonic() + 4 * grace
+        pending = {
+            "reason": reason, "worker_pid": self._process.pid, "parent_pid": os.getpid(),
+            "worker_reusable": False, "parent_process_alive": True, "cancel_grace_seconds": grace,
+            "cooperative_cancel_requested": False, "terminate_requested": False, "kill_requested": False,
+            "terminated": False, "killed": False, "exitcode": None, "exit_confirmed": False,
+        }
+
+        def reap() -> dict[str, Any]:
+            if not self._termination_lock.acquire(timeout=min(grace, max(0.0, deadline - time.monotonic()))):
+                return pending
             try:
-                self._signal_child_cancellation()
-                cooperative_requested = True
-            except (OSError, ValueError):
-                pass
-            if self._process.is_alive():
-                self._process.join(timeout=self._cancel_grace_seconds)
-            if self._process.is_alive():
-                self._process.terminate()
-                terminated = True
-                self._process.join(timeout=self._cancel_grace_seconds)
-            if self._process.is_alive():
-                self._process.kill()
-                killed = True
-                self._process.join(timeout=self._cancel_grace_seconds)
-            if terminated or killed:
-                self.hard_termination_count += 1
-            outcome = {
-                "reason": reason,
-                "worker_pid": pid,
-                "parent_pid": os.getpid(),
-                "cooperative_cancel_requested": cooperative_requested,
-                "cancel_grace_seconds": self._cancel_grace_seconds,
-                "terminated": terminated,
-                "killed": killed,
-                "exitcode": self._process.exitcode,
-                "parent_process_alive": True,
-                "worker_reusable": False,
-            }
-            self.last_termination = outcome
-            return outcome
+                outcome = dict(pending)
+                if self._process.is_alive():
+                    try:
+                        _bounded_operation(self._signal_child_cancellation, time.monotonic() + grace,
+                                           slots=_CANCEL_SLOTS)
+                        outcome["cooperative_cancel_requested"] = True
+                    except (OSError, ValueError, RuntimeWorkerProcessError):
+                        pass
+                    self._process.join(timeout=min(grace, max(0.0, deadline - time.monotonic())))
+                for method, flag in (("terminate", "terminate_requested"), ("kill", "kill_requested")):
+                    if not self._process.is_alive():
+                        break
+                    getattr(self._process, method)()
+                    outcome[flag] = True
+                    self._process.join(timeout=min(grace, max(0.0, deadline - time.monotonic())))
+                outcome["exitcode"] = self._process.exitcode
+                confirmed = outcome["exitcode"] is not None and not self._process.is_alive()
+                outcome.update(exit_confirmed=confirmed, killed=confirmed and outcome["kill_requested"],
+                               terminated=confirmed and outcome["terminate_requested"])
+                if outcome["terminated"] or outcome["killed"]:
+                    self.hard_termination_count += 1
+                self.last_termination = outcome
+                return outcome
+            finally:
+                self._termination_lock.release()
+
+        self.last_termination = pending
+        try:
+            return _bounded_operation(reap, deadline, slots=_RECOVERY_SLOTS)
+        except (OSError, ValueError, RuntimeWorkerProcessError):
+            return pending
 
     @property
     def timed_out(self) -> bool:
@@ -904,11 +1237,18 @@ class HardIsolatedRuntimeSessionWorker:
         request_id = str(kwargs.pop("request_id", "") or kwargs.pop("_request_id", "") or "") or None
         timeout_override = kwargs.pop("_timeout_seconds_override", None)
         timeout_profile_override = str(kwargs.pop("_timeout_profile", "") or "").strip() or None
+        base_timeout = _require_worker_timeout_budget(
+            self._timeout_seconds
+            if timeout_override is None
+            else timeout_override
+        )
         effective_timeout, timeout_profile = runtime_turn_timeout_for_text(
             user_text,
             config=self._config,
-            base_timeout_seconds=float(timeout_override or self._timeout_seconds),
+            base_timeout_seconds=base_timeout,
         )
+        if timeout_override is not None or timeout_profile == "default":
+            effective_timeout = min(effective_timeout, base_timeout)
         if timeout_profile_override is not None:
             timeout_profile = timeout_profile_override
         parent_context = kwargs.pop("_turn_context", None)
@@ -931,10 +1271,13 @@ class HardIsolatedRuntimeSessionWorker:
                 audit_db_path=getattr(self._config, "audit_db_path", None),
             )
         else:
-            effective_timeout = min(
-                effective_timeout,
-                max(0.001, parent_context.remaining_seconds()),
-            )
+            remaining = parent_context.remaining_seconds()
+            if remaining > 0:
+                effective_timeout = min(effective_timeout, remaining)
+        deadline = min(
+            time.monotonic() + effective_timeout,
+            parent_context.deadline_monotonic,
+        )
         parent_context.mark_stage("session_initialization", status="hard_process_ready")
         parent_context.record_technical_event(
             "runtime_worker_process_dispatch",
@@ -946,15 +1289,14 @@ class HardIsolatedRuntimeSessionWorker:
                 "cancel_grace_seconds": self._cancel_grace_seconds,
             },
         )
-        self.last_turn_context = parent_context
         # Reserve a small finalization margin inside the parent's hard budget.
         # For very short test/diagnostic deadlines the reserve scales down so a
         # healthy fast turn still has useful execution time.
         finalization_reserve = min(
             self._cancel_grace_seconds,
-            max(0.001, effective_timeout * 0.10),
+            effective_timeout * 0.10,
         )
-        child_context_budget = max(0.001, effective_timeout - finalization_reserve)
+        child_context_budget = effective_timeout - finalization_reserve
         message = {
             "op": "process_user_text",
             "user_text": user_text,
@@ -965,10 +1307,20 @@ class HardIsolatedRuntimeSessionWorker:
             "session_id": parent_context.session_id,
             "daemon_execution_authority": parent_context.daemon_execution_authority,
             "timeout_seconds": child_context_budget,
+            "deadline_monotonic": deadline - finalization_reserve,
             "timeout_profile": timeout_profile,
             "audit_db_path": str(parent_context.audit_db_path or ""),
         }
-        with self._turn_lock:
+        def dispatch_deadline() -> float:
+            return _dispatch_deadline(
+                self, self._command, parent_context, deadline, effective_timeout, reserve=finalization_reserve,
+            )
+
+        while True:
+            lock_wait = min(0.025, max(0.0, dispatch_deadline() - time.monotonic()))
+            if self._turn_lock.acquire(timeout=lock_wait):
+                break
+        try:
             if self._closed:
                 raise RuntimeError("HardIsolatedRuntimeSessionWorker is closed")
             if self._timed_out:
@@ -979,118 +1331,177 @@ class HardIsolatedRuntimeSessionWorker:
                     error_code="runtime_worker_process_not_alive",
                     message=f"runtime worker process is not alive (exitcode={self._process.exitcode})",
                 )
+            message["deadline_monotonic"] = dispatch_deadline()
             if parent_context.daemon_execution_authority is not None:
                 with parent_context.daemon_dispatch_guard():
-                    self._cancel_event.clear()
-            else:
-                self._cancel_event.clear()
-            try:
+                    message["deadline_monotonic"] = dispatch_deadline()
+            with _OWNER_LOCK:
+                if self._closed or self._timed_out:
+                    raise RuntimeWorkerProcessError(error_code="runtime_worker_process_retired",
+                                                    message="Worker lost execution authority")
+                self.last_turn_context = parent_context
+            self._sequence += 1
+            lineage = _ipc_lineage(self._worker_id, self._sequence, "process_user_text", parent_context.session_id,
+                                   parent_context.daemon_execution_authority, message)
+            message["lineage"] = lineage
+
+            def exchange() -> dict[str, Any]:
                 self._connection.send(message)
-            except (BrokenPipeError, EOFError, OSError) as exc:
+                while True:
+                    if self._connection.poll(0):
+                        return self._recv_message(error_code="runtime_worker_process_response_failed")
+                    if not self._process.is_alive():
+                        raise RuntimeWorkerProcessError(
+                            error_code="runtime_worker_process_exited",
+                            message=f"runtime worker process exited during turn (pid={self.worker_pid})",
+                        )
+                    remaining = min(deadline, parent_context.deadline_monotonic) - time.monotonic()
+                    if remaining <= 0 or parent_context.cancelled:
+                        raise _OperationExpired()
+                    time.sleep(min(0.025, remaining))
+
+            try:
+                response = _bounded_operation(exchange, deadline, context=parent_context, heartbeat=heartbeat_callback)
+                _check_ipc_lineage(response, lineage, pid=self.worker_pid)
+                telemetry = response.get("turn_telemetry")
+                if response.get("kind") == "result" or telemetry is not None:
+                    if not isinstance(telemetry, dict) or any(
+                        telemetry.get(key) != lineage[key] for key in ("request_id", "session_id", "turn_id", "trace_id")
+                    ):
+                        raise RuntimeWorkerProcessError(error_code="runtime_worker_process_lineage_mismatch",
+                                                        message="Turn telemetry does not match the outstanding request")
+            except _OperationExpired:
+                self._timed_out = True
+                parent_context.cancel(
+                    reason=f"{self._command} execution deadline exceeded",
+                    error_code="execution_timeout",
+                )
+                parent_context.record_technical_event(
+                    "runtime_turn_hard_process_timeout",
+                    {
+                        "command": self._command,
+                        "timeout_seconds": effective_timeout,
+                        "timeout_profile": timeout_profile,
+                        "worker_pid": self.worker_pid,
+                        "cooperative_cancel_first": True,
+                    },
+                )
+                termination = self._terminate_child(reason="runtime_turn_execution_timeout")
+                parent_context.record_technical_event(
+                    "runtime_worker_process_terminated",
+                    termination,
+                )
+                _persist_turn_audit_async(
+                    parent_context,
+                    event_type="runtime_turn_hard_process_timeout",
+                )
+                raise RuntimeTurnTimeoutError(
+                    command=self._command,
+                    timeout_seconds=effective_timeout,
+                )
+            except Exception as exc:
                 self._closed = True
+                parent_context.cancel(reason="uncertain IPC exchange", error_code="runtime_worker_process_failed")
+                self._terminate_child(reason="runtime_worker_process_exchange_failed")
+                if isinstance(exc, RuntimeWorkerProcessError):
+                    raise
+                raise RuntimeWorkerProcessError(error_code="runtime_worker_process_dispatch_failed",
+                                                message=str(exc), remote_type=type(exc).__name__) from exc
+
+            if (
+                response.get("kind") == "error"
+                and response.get("error_code") == "execution_timeout"
+                and response.get("error_type") == "TimeoutError"
+            ):
+                self._timed_out = True
+                self._closed = True
+                parent_context.cancel(
+                    reason="IPC execution deadline expired or cancelled before child pickup",
+                    error_code="execution_timeout",
+                )
+                parent_context.record_technical_event(
+                    "runtime_turn_hard_process_timeout",
+                    {
+                        "command": self._command,
+                        "timeout_seconds": effective_timeout,
+                        "timeout_profile": timeout_profile,
+                        "worker_pid": self.worker_pid,
+                        "phase": "worker_pickup",
+                        "cooperative_cancel_first": True,
+                    },
+                )
+                termination = self._terminate_child(
+                    reason="runtime_turn_ipc_pickup_timeout",
+                )
+                parent_context.record_technical_event(
+                    "runtime_worker_process_terminated",
+                    termination,
+                )
+                _persist_turn_audit_async(
+                    parent_context,
+                    event_type="runtime_turn_hard_process_timeout",
+                )
+                raise RuntimeTurnTimeoutError(
+                    command=self._command,
+                    timeout_seconds=effective_timeout,
+                    phase="worker_pickup",
+                )
+
+            if response.get("kind") == "error":
+                self._closed = True
+                parent_context.cancel(reason="worker reported failure", error_code="runtime_worker_process_turn_failed")
+                self._terminate_child(reason="runtime_turn_failed")
                 raise RuntimeWorkerProcessError(
-                    error_code="runtime_worker_process_dispatch_failed",
-                    message=str(exc),
-                    remote_type=type(exc).__name__,
-                ) from exc
-
-            deadline = time.monotonic() + effective_timeout
-            while True:
-                if heartbeat_callback is not None:
-                    heartbeat_callback()
-                if self._connection.poll(0):
-                    response = self._recv_message(error_code="runtime_worker_process_response_failed")
-                    break
-                if not self._process.is_alive():
-                    self._closed = True
-                    raise RuntimeWorkerProcessError(
-                        error_code="runtime_worker_process_exited",
-                        message=(
-                            f"runtime worker process exited during turn "
-                            f"(pid={self.worker_pid}, exitcode={self._process.exitcode})"
-                        ),
-                    )
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    self._timed_out = True
-                    parent_context.cancel(
-                        reason=f"{self._command} execution deadline exceeded",
-                        error_code="execution_timeout",
-                    )
-                    parent_context.record_technical_event(
-                        "runtime_turn_hard_process_timeout",
-                        {
-                            "command": self._command,
-                            "timeout_seconds": effective_timeout,
-                            "timeout_profile": timeout_profile,
-                            "worker_pid": self.worker_pid,
-                            "cooperative_cancel_first": True,
-                        },
-                    )
-                    termination = self._terminate_child(reason="runtime_turn_execution_timeout")
-                    parent_context.record_technical_event(
-                        "runtime_worker_process_terminated",
-                        termination,
-                    )
-                    _persist_turn_audit_async(
-                        parent_context,
-                        event_type="runtime_turn_hard_process_timeout",
-                    )
-                    raise RuntimeTurnTimeoutError(
-                        command=self._command,
-                        timeout_seconds=effective_timeout,
-                    )
-                time.sleep(min(0.025, max(0.001, remaining)))
-
-        if response.get("kind") == "error":
-            self._closed = True
-            self._terminate_child(reason="runtime_turn_failed")
-            raise RuntimeWorkerProcessError(
-                error_code=str(response.get("error_code") or "runtime_worker_process_turn_failed"),
-                message=str(response.get("error") or "runtime worker process turn failed"),
-                remote_type=str(response.get("error_type") or "") or None,
-            )
-        if response.get("kind") != "result" or not isinstance(response.get("result"), dict):
-            self._closed = True
-            self._terminate_child(reason="invalid_runtime_result")
-            raise RuntimeWorkerProcessError(
-                error_code="runtime_worker_process_invalid_result",
-                message="runtime worker process returned an invalid result envelope",
-            )
-        result = dict(response["result"])
-        result["hard_worker_process"] = {
-            "active": True,
-            "worker_pid": int(response.get("pid") or self.worker_pid),
-            "parent_pid": os.getpid(),
-            "start_method": self.process_start_method,
-            "replaceable": True,
-            "cancel_grace_seconds": self._cancel_grace_seconds,
-        }
-        return result
+                    error_code=str(response.get("error_code") or "runtime_worker_process_turn_failed"),
+                    message=str(response.get("error") or "runtime worker process turn failed"),
+                    remote_type=str(response.get("error_type") or "") or None,
+                )
+            if response.get("kind") != "result" or not isinstance(response.get("result"), dict):
+                self._closed = True
+                parent_context.cancel(reason="invalid result", error_code="runtime_worker_process_invalid_result")
+                self._terminate_child(reason="invalid_runtime_result")
+                raise RuntimeWorkerProcessError(
+                    error_code="runtime_worker_process_invalid_result",
+                    message="runtime worker process returned an invalid result envelope",
+                )
+            result = dict(response["result"])
+            result["hard_worker_process"] = {
+                "active": True,
+                "worker_pid": int(response.get("pid") or self.worker_pid),
+                "parent_pid": os.getpid(),
+                "start_method": self.process_start_method,
+                "replaceable": True,
+                "cancel_grace_seconds": self._cancel_grace_seconds,
+            }
+            return result
+        finally:
+            self._turn_lock.release()
 
     def discard_close(self) -> None:
         self.close(discard=True)
 
     def close(self, *, discard: bool = False) -> None:
-        if self._closed and not self._process.is_alive():
-            return
+        graceful = not self._closed and not self._timed_out
         self._closed = True
-        self._signal_child_cancellation()
         # The dispatch owner alone receives a turn result. Do not have a
         # concurrent close read it from the pipe as a close acknowledgement.
         acquired = self._turn_lock.acquire(blocking=False)
         try:
-            if acquired and self._process.is_alive():
+            if graceful and acquired and self._process.is_alive():
+                self._sequence += 1
+                lineage = _ipc_lineage(self._worker_id, self._sequence, "close", self._session_id, None)
+
+                def close_exchange() -> None:
+                    self._connection.send({"op": "close", "discard": discard, "lineage": lineage})
+                    reply = self._recv_message(error_code="runtime_worker_process_close_failed")
+                    _check_ipc_lineage(reply, lineage, pid=self.worker_pid)
+                    if reply.get("kind") == "closed" and reply.get("pid") == self.worker_pid:
+                        self._process.join(timeout=self._cancel_grace_seconds)
+
                 try:
-                    self._connection.send({"op": "close", "discard": discard or self._timed_out})
-                except (BrokenPipeError, EOFError, OSError):
+                    _bounded_operation(close_exchange, time.monotonic() + self._cancel_grace_seconds)
+                except (OSError, EOFError, RuntimeWorkerProcessError):
                     pass
-                if self._connection.poll(self._cancel_grace_seconds):
-                    try:
-                        self._recv_message(error_code="runtime_worker_process_close_failed")
-                    except RuntimeWorkerProcessError:
-                        pass
-                    self._process.join(timeout=self._cancel_grace_seconds)
             if self._process.is_alive():
                 self._terminate_child(reason="worker_close")
         finally:

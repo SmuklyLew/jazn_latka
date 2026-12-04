@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Mapping
+import math
 import threading
 import time
 import uuid
@@ -138,7 +139,10 @@ class TurnExecutionContext:
         self.session_id = session_id
         self.trace_id = trace_id
         self.root_span_id = hashlib.sha256(f"{trace_id}:root".encode("utf-8")).hexdigest()[:16]
-        self.timeout_seconds = max(0.001, float(timeout_seconds))
+        budget = float(timeout_seconds)
+        if not math.isfinite(budget) or not 0.0 < budget <= threading.TIMEOUT_MAX:
+            raise ValueError("invalid execution timeout budget")
+        self.timeout_seconds = budget
         self.audit_db_path = Path(audit_db_path) if audit_db_path else None
         self.created_at_utc = _utc_now()
         self.created_monotonic = time.monotonic()
@@ -199,6 +203,19 @@ class TurnExecutionContext:
     def cancelled(self) -> bool:
         with self._lock:
             return self._cancelled
+
+    def restrict_execution_deadline(self, deadline_monotonic: float) -> float:
+        """Narrow execution authority without renewing the turn budget."""
+        deadline = float(deadline_monotonic)
+        if not math.isfinite(deadline):
+            raise ValueError("invalid execution deadline")
+
+        with self._lock:
+            self.deadline_monotonic = min(
+                self.deadline_monotonic,
+                deadline,
+            )
+            return self.deadline_monotonic
 
     def remaining_seconds(self) -> float:
         return self.deadline_monotonic - time.monotonic()
