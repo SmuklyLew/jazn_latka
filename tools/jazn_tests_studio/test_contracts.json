@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
   "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.78",
-  "active_definition_count": 4200,
+  "active_definition_count": 4262,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -62763,6 +62763,52 @@
       "description_source": "source_identity",
       "line": 38
     },
+    "tests/test_runtime_blocked_ipc.py::test_stalled_pipe_does_not_hold_parent_consumer": {
+      "path": "tests/test_runtime_blocked_ipc.py",
+      "name": "test_stalled_pipe_does_not_hold_parent_consumer",
+      "purpose": "Stalled pipe does not hold parent consumer",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 6,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError"
+      ],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 14
+    },
+    "tests/test_runtime_blocked_ipc.py::test_stalled_spawn_returns_before_start_is_released": {
+      "path": "tests/test_runtime_blocked_ipc.py",
+      "name": "test_stalled_spawn_returns_before_start_is_released",
+      "purpose": "Stalled spawn returns before start is released",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError"
+      ],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 73
+    },
     "tests/test_runtime_composition_lifecycle.py::test_composition_construction_has_no_io": {
       "path": "tests/test_runtime_composition_lifecycle.py",
       "name": "test_composition_construction_has_no_io",
@@ -63362,6 +63408,454 @@
       "description_source": "source_identity",
       "line": 382
     },
+    "tests/test_runtime_daemon_timeout_retirement.py::test_daemon_timeout_retirement_policy": {
+      "path": "tests/test_runtime_daemon_timeout_retirement.py",
+      "name": "test_daemon_timeout_retirement_policy",
+      "purpose": "Daemon timeout retirement policy",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 380
+    },
+    "tests/test_runtime_daemon_timeout_retirement.py::test_daemon_preserves_worker_timeout_phase": {
+      "path": "tests/test_runtime_daemon_timeout_retirement.py",
+      "name": "test_daemon_preserves_worker_timeout_phase",
+      "purpose": "Daemon preserves worker timeout phase",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 415
+    },
+    "tests/test_runtime_daemon_timeout_retirement_safety.py::test_dispatch_refusal_retirement_safety": {
+      "path": "tests/test_runtime_daemon_timeout_retirement_safety.py",
+      "name": "test_dispatch_refusal_retirement_safety",
+      "purpose": "Dispatch refusal retirement safety",
+      "expected": "Pytest completes this contract cleanly and all 62 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 62,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 35
+    },
+    "tests/test_runtime_deadline_restriction_contract.py::test_deadline_restriction_controls_publication": {
+      "path": "tests/test_runtime_deadline_restriction_contract.py",
+      "name": "test_deadline_restriction_controls_publication",
+      "purpose": "Deadline restriction controls publication",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "TurnPublicationDenied"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 57
+    },
+    "tests/test_runtime_deadline_restriction_contract.py::test_invalid_restriction_preserves_existing_deadline": {
+      "path": "tests/test_runtime_deadline_restriction_contract.py",
+      "name": "test_invalid_restriction_preserves_existing_deadline",
+      "purpose": "Invalid restriction preserves existing deadline",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 109
+    },
+    "tests/test_runtime_deadline_restriction_contract.py::test_expired_deadline_cannot_be_renewed": {
+      "path": "tests/test_runtime_deadline_restriction_contract.py",
+      "name": "test_expired_deadline_cannot_be_renewed",
+      "purpose": "Expired deadline cannot be renewed",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "TurnPublicationDenied"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 129
+    },
+    "tests/test_runtime_deadline_restriction_contract.py::test_restriction_does_not_clear_cancellation": {
+      "path": "tests/test_runtime_deadline_restriction_contract.py",
+      "name": "test_restriction_does_not_clear_cancellation",
+      "purpose": "Restriction does not clear cancellation",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "TurnPublicationDenied"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 154
+    },
+    "tests/test_runtime_deadline_restriction_contract.py::test_deadline_restriction_preserves_turn_identity": {
+      "path": "tests/test_runtime_deadline_restriction_contract.py",
+      "name": "test_deadline_restriction_preserves_turn_identity",
+      "purpose": "Deadline restriction preserves turn identity",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 178
+    },
+    "tests/test_runtime_dispatch_lock_deadline.py::test_dispatch_lock_wait_respects_execution_deadline": {
+      "path": "tests/test_runtime_dispatch_lock_deadline.py",
+      "name": "test_dispatch_lock_wait_respects_execution_deadline",
+      "purpose": "Dispatch lock wait respects execution deadline",
+      "expected": "Pytest completes this contract cleanly and all 39 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 39,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 35
+    },
+    "tests/test_runtime_dispatch_restart_no_replay.py::test_dispatch_timeout_recovery_never_replays": {
+      "path": "tests/test_runtime_dispatch_restart_no_replay.py",
+      "name": "test_dispatch_timeout_recovery_never_replays",
+      "purpose": "Dispatch timeout recovery never replays",
+      "expected": "Pytest completes this contract cleanly and all 89 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 89,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 122
+    },
+    "tests/test_runtime_dispatch_revocation.py::test_waiter_loses_dispatch_authority_without_disturbing_owner": {
+      "path": "tests/test_runtime_dispatch_revocation.py",
+      "name": "test_waiter_loses_dispatch_authority_without_disturbing_owner",
+      "purpose": "Waiter loses dispatch authority without disturbing owner",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 10,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError"
+      ],
+      "targets": [
+        "latka_jazn.core.turn_execution",
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 16
+    },
+    "tests/test_runtime_dispatch_settlement_uncertainty.py::test_dispatch_refusal_with_uncertain_durable_settlement": {
+      "path": "tests/test_runtime_dispatch_settlement_uncertainty.py",
+      "name": "test_dispatch_refusal_with_uncertain_durable_settlement",
+      "purpose": "Dispatch refusal with uncertain durable settlement",
+      "expected": "Pytest completes this contract cleanly and all 82 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 82,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 33
+    },
+    "tests/test_runtime_durable_deadline_fencing.py::test_publication_rechecks_deadline_after_durable_guard": {
+      "path": "tests/test_runtime_durable_deadline_fencing.py",
+      "name": "test_publication_rechecks_deadline_after_durable_guard",
+      "purpose": "Publication rechecks deadline after durable guard",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "TurnPublicationDenied"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.memory.memory_tier_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 90
+    },
+    "tests/test_runtime_durable_deadline_fencing.py::test_sqlite_commit_rechecks_deadline_after_durable_guard": {
+      "path": "tests/test_runtime_durable_deadline_fencing.py",
+      "name": "test_sqlite_commit_rechecks_deadline_after_durable_guard",
+      "purpose": "Sqlite commit rechecks deadline after durable guard",
+      "expected": "Pytest completes this contract cleanly and all 20 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 20,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.memory.memory_tier_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 140
+    },
+    "tests/test_runtime_durable_generation_successor.py::test_successor_generation_can_commit_but_stale_cannot": {
+      "path": "tests/test_runtime_durable_generation_successor.py",
+      "name": "test_successor_generation_can_commit_but_stale_cannot",
+      "purpose": "Successor generation can commit but stale cannot",
+      "expected": "Pytest completes this contract cleanly and all 33 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 33,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority",
+        "latka_jazn.core.runtime_daemon",
+        "latka_jazn.memory.memory_tier_store"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 29
+    },
+    "tests/test_runtime_expired_dispatch.py::test_expired_budget_is_not_dispatched": {
+      "path": "tests/test_runtime_expired_dispatch.py",
+      "name": "test_expired_budget_is_not_dispatched",
+      "purpose": "Expired budget is not dispatched",
+      "expected": "Pytest completes this contract cleanly and all 12 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 12,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 34
+    },
+    "tests/test_runtime_explicit_execution_budget.py::test_invalid_context_budget_is_rejected": {
+      "path": "tests/test_runtime_explicit_execution_budget.py",
+      "name": "test_invalid_context_budget_is_rejected",
+      "purpose": "Invalid context budget is rejected",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 85
+    },
+    "tests/test_runtime_explicit_execution_budget.py::test_context_preserves_positive_budget": {
+      "path": "tests/test_runtime_explicit_execution_budget.py",
+      "name": "test_context_preserves_positive_budget",
+      "purpose": "Context preserves positive budget",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 97
+    },
+    "tests/test_runtime_explicit_execution_budget.py::test_invalid_worker_budget_never_dispatches": {
+      "path": "tests/test_runtime_explicit_execution_budget.py",
+      "name": "test_invalid_worker_budget_never_dispatches",
+      "purpose": "Invalid worker budget never dispatches",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 210
+    },
+    "tests/test_runtime_explicit_execution_budget.py::test_valid_worker_budget_is_not_extended": {
+      "path": "tests/test_runtime_explicit_execution_budget.py",
+      "name": "test_valid_worker_budget_is_not_extended",
+      "purpose": "Valid worker budget is not extended",
+      "expected": "Pytest completes this contract cleanly and all 13 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 13,
+      "expected_exceptions": [
+        "DispatchObserved"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 259
+    },
     "tests/test_runtime_feminine_voice_gate.py::test_masculine_narration_is_rejected_before_acceptance": {
       "path": "tests/test_runtime_feminine_voice_gate.py",
       "name": "test_masculine_narration_is_rejected_before_acceptance",
@@ -63599,6 +64093,71 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 101
+    },
+    "tests/test_runtime_ipc_lineage.py::test_parent_retires_channel_on_uncorrelated_reply": {
+      "path": "tests/test_runtime_ipc_lineage.py",
+      "name": "test_parent_retires_channel_on_uncorrelated_reply",
+      "purpose": "Parent retires channel on uncorrelated reply",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "RuntimeWorkerProcessError"
+      ],
+      "targets": [
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 13
+    },
+    "tests/test_runtime_ipc_lineage.py::test_real_child_rejects_duplicate_sequence": {
+      "path": "tests/test_runtime_ipc_lineage.py",
+      "name": "test_real_child_rejects_duplicate_sequence",
+      "purpose": "Real child rejects duplicate sequence",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 39
+    },
+    "tests/test_runtime_ipc_lineage.py::test_control_message_requires_exact_incarnation_and_sequence": {
+      "path": "tests/test_runtime_ipc_lineage.py",
+      "name": "test_control_message_requires_exact_incarnation_and_sequence",
+      "purpose": "Control message requires exact incarnation and sequence",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "RuntimeWorkerProcessError"
+      ],
+      "targets": [
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 62
     },
     "tests/test_runtime_kernel_finalization_canon.py::test_host_presentation_reuses_machine_readable_phase2_binding": {
       "path": "tests/test_runtime_kernel_finalization_canon.py",
@@ -64732,6 +65291,439 @@
       "description_source": "source_identity",
       "line": 65
     },
+    "tests/test_runtime_process_automatic_recovery.py::test_retired_process_recovers_after_capacity_returns": {
+      "path": "tests/test_runtime_process_automatic_recovery.py",
+      "name": "test_retired_process_recovers_after_capacity_returns",
+      "purpose": "Retired process recovers after capacity returns",
+      "expected": "Pytest completes this contract cleanly and all 20 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 20,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 37
+    },
+    "tests/test_runtime_process_automatic_recovery.py::test_concurrent_close_releases_process_only_once": {
+      "path": "tests/test_runtime_process_automatic_recovery.py",
+      "name": "test_concurrent_close_releases_process_only_once",
+      "purpose": "Concurrent close releases process only once",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 171
+    },
+    "tests/test_runtime_process_child_deadline.py::test_child_does_not_restart_parent_execution_budget": {
+      "path": "tests/test_runtime_process_child_deadline.py",
+      "name": "test_child_does_not_restart_parent_execution_budget",
+      "purpose": "Child does not restart parent execution budget",
+      "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 11,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 28
+    },
+    "tests/test_runtime_process_child_invalid_deadline.py::test_invalid_ipc_deadline_never_enters_execution": {
+      "path": "tests/test_runtime_process_child_invalid_deadline.py",
+      "name": "test_invalid_ipc_deadline_never_enters_execution",
+      "purpose": "Invalid ipc deadline never enters execution",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 39
+    },
+    "tests/test_runtime_process_ipc_disposal_safety.py::test_connection_disposal_waits_for_physical_ipc_completion": {
+      "path": "tests/test_runtime_process_ipc_disposal_safety.py",
+      "name": "test_connection_disposal_waits_for_physical_ipc_completion",
+      "purpose": "Connection disposal waits for physical ipc completion",
+      "expected": "Pytest completes this contract cleanly and all 14 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 14,
+      "expected_exceptions": [
+        "_OperationExpired"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 20
+    },
+    "tests/test_runtime_process_ipc_disposal_safety.py::test_blocked_connection_close_does_not_hold_cleanup_caller": {
+      "path": "tests/test_runtime_process_ipc_disposal_safety.py",
+      "name": "test_blocked_connection_close_does_not_hold_cleanup_caller",
+      "purpose": "Blocked connection close does not hold cleanup caller",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 115
+    },
+    "tests/test_runtime_process_ipc_timeout_classification.py::test_child_timeout_is_classified_as_execution_timeout": {
+      "path": "tests/test_runtime_process_ipc_timeout_classification.py",
+      "name": "test_child_timeout_is_classified_as_execution_timeout",
+      "purpose": "Child timeout is classified as execution timeout",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 180
+    },
+    "tests/test_runtime_process_ipc_timeout_classification.py::test_non_timeout_ipc_error_remains_process_failure": {
+      "path": "tests/test_runtime_process_ipc_timeout_classification.py",
+      "name": "test_non_timeout_ipc_error_remains_process_failure",
+      "purpose": "Non timeout ipc error remains process failure",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [
+        "RuntimeWorkerProcessError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 255
+    },
+    "tests/test_runtime_process_late_startup_disposal.py::test_late_real_process_start_releases_owned_resources": {
+      "path": "tests/test_runtime_process_late_startup_disposal.py",
+      "name": "test_late_real_process_start_releases_owned_resources",
+      "purpose": "Late real process start releases owned resources",
+      "expected": "Pytest completes this contract cleanly and all 21 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 21,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 24
+    },
+    "tests/test_runtime_process_parent_deadline.py::test_process_parent_wait_does_not_restart_budget_after_ipc": {
+      "path": "tests/test_runtime_process_parent_deadline.py",
+      "name": "test_process_parent_wait_does_not_restart_budget_after_ipc",
+      "purpose": "Process parent wait does not restart budget after ipc",
+      "expected": "Pytest completes this contract cleanly and all 13 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 13,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 24
+    },
+    "tests/test_runtime_process_recovery_capacity_shutdown.py::test_recovery_capacity_rejects_admission_until_released": {
+      "path": "tests/test_runtime_process_recovery_capacity_shutdown.py",
+      "name": "test_recovery_capacity_rejects_admission_until_released",
+      "purpose": "Recovery capacity rejects admission until released",
+      "expected": "Pytest completes this contract cleanly and all 14 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 14,
+      "expected_exceptions": [
+        "RuntimeError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 96
+    },
+    "tests/test_runtime_process_recovery_capacity_shutdown.py::test_recovery_concurrency_is_bounded_without_losing_owners": {
+      "path": "tests/test_runtime_process_recovery_capacity_shutdown.py",
+      "name": "test_recovery_concurrency_is_bounded_without_losing_owners",
+      "purpose": "Recovery concurrency is bounded without losing owners",
+      "expected": "Pytest completes this contract cleanly and all 11 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 11,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 241
+    },
+    "tests/test_runtime_process_recovery_capacity_shutdown.py::test_ipc_capacity_exhaustion_preserves_disposal_state": {
+      "path": "tests/test_runtime_process_recovery_capacity_shutdown.py",
+      "name": "test_ipc_capacity_exhaustion_preserves_disposal_state",
+      "purpose": "Ipc capacity exhaustion preserves disposal state",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 371
+    },
+    "tests/test_runtime_process_recovery_capacity_shutdown.py::test_shutdown_drains_active_and_retired_processes": {
+      "path": "tests/test_runtime_process_recovery_capacity_shutdown.py",
+      "name": "test_shutdown_drains_active_and_retired_processes",
+      "purpose": "Shutdown drains active and retired processes",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 422
+    },
+    "tests/test_runtime_process_recovery_capacity_shutdown.py::test_shutdown_reports_unresolved_recovery_without_false_exit": {
+      "path": "tests/test_runtime_process_recovery_capacity_shutdown.py",
+      "name": "test_shutdown_reports_unresolved_recovery_without_false_exit",
+      "purpose": "Shutdown reports unresolved recovery without false exit",
+      "expected": "Pytest completes this contract cleanly and all 15 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 15,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 501
+    },
+    "tests/test_runtime_process_recovery_concurrency.py::test_late_termination_evidence_is_not_downgraded": {
+      "path": "tests/test_runtime_process_recovery_concurrency.py",
+      "name": "test_late_termination_evidence_is_not_downgraded",
+      "purpose": "Late termination evidence is not downgraded",
+      "expected": "Pytest completes this contract cleanly and all 14 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 14,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 41
+    },
+    "tests/test_runtime_process_recovery_concurrency.py::test_repeated_close_releases_process_only_once": {
+      "path": "tests/test_runtime_process_recovery_concurrency.py",
+      "name": "test_repeated_close_releases_process_only_once",
+      "purpose": "Repeated close releases process only once",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 144
+    },
+    "tests/test_runtime_process_resource_release.py::test_close_releases_already_exited_process_resources": {
+      "path": "tests/test_runtime_process_resource_release.py",
+      "name": "test_close_releases_already_exited_process_resources",
+      "purpose": "An exited worker must release its process resources.",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "native_docstring",
+      "line": 9
+    },
+    "tests/test_runtime_process_startup_disposal.py::test_rejected_startup_releases_real_process_resources": {
+      "path": "tests/test_runtime_process_startup_disposal.py",
+      "name": "test_rejected_startup_releases_real_process_resources",
+      "purpose": "Rejected startup releases real process resources",
+      "expected": "Pytest completes this contract cleanly and all 15 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 15,
+      "expected_exceptions": [
+        "RuntimeWorkerProcessError",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 69
+    },
+    "tests/test_runtime_real_worker_execution_timeout.py::test_started_execution_timeout_retires_real_worker": {
+      "path": "tests/test_runtime_real_worker_execution_timeout.py",
+      "name": "test_started_execution_timeout_retires_real_worker",
+      "purpose": "Started execution timeout retires real worker",
+      "expected": "Pytest completes this contract cleanly and all 84 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 84,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 105
+    },
+    "tests/test_runtime_real_worker_reuse_after_dispatch_timeout.py::test_real_worker_reused_after_confirmed_dispatch_refusal": {
+      "path": "tests/test_runtime_real_worker_reuse_after_dispatch_timeout.py",
+      "name": "test_real_worker_reused_after_confirmed_dispatch_refusal",
+      "purpose": "Real worker reused after confirmed dispatch refusal",
+      "expected": "Pytest completes this contract cleanly and all 94 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 94,
+      "expected_exceptions": [
+        "DaemonExecutionAuthorityDenied"
+      ],
+      "targets": [
+        "latka_jazn.core",
+        "latka_jazn.core.daemon_execution_authority"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 239
+    },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_process_fingerprint_binds_pid_to_start_identity": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
       "name": "test_process_fingerprint_binds_pid_to_start_identity",
@@ -64907,6 +65899,25 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 188
+    },
+    "tests/test_runtime_retired_process_ownership.py::test_retired_process_retains_recovery_owner": {
+      "path": "tests/test_runtime_retired_process_ownership.py",
+      "name": "test_retired_process_retains_recovery_owner",
+      "purpose": "Retired process retains recovery owner",
+      "expected": "Pytest completes this contract cleanly and all 12 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 12,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 50
     },
     "tests/test_runtime_session_memory_status.py::test_minimal_session_reports_uninitialized_installer_without_error": {
       "path": "tests/test_runtime_session_memory_status.py",
@@ -65218,6 +66229,27 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 47
+    },
+    "tests/test_runtime_settlement_busy_boundary.py::test_runtime_stays_busy_until_durable_settlement": {
+      "path": "tests/test_runtime_settlement_busy_boundary.py",
+      "name": "test_runtime_stays_busy_until_durable_settlement",
+      "purpose": "Runtime stays busy until durable settlement",
+      "expected": "Pytest completes this contract cleanly and all 53 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 53,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 86
     },
     "tests/test_runtime_sqlite_existing_wal_gate.py::test_existing_wal_refused_before_sqlite_open_and_bytes_preserved": {
       "path": "tests/test_runtime_sqlite_existing_wal_gate.py",
@@ -68264,6 +69296,46 @@
       "description_source": "source_identity",
       "line": 44
     },
+    "tests/test_runtime_termination_budget.py::test_contended_termination_returns_unconfirmed_without_claiming_exit": {
+      "path": "tests/test_runtime_termination_budget.py",
+      "name": "test_contended_termination_returns_unconfirmed_without_claiming_exit",
+      "purpose": "Contended termination returns unconfirmed without claiming exit",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 8
+    },
+    "tests/test_runtime_thread_pickup_deadline.py::test_thread_pickup_respects_execution_authority": {
+      "path": "tests/test_runtime_thread_pickup_deadline.py",
+      "name": "test_thread_pickup_respects_execution_authority",
+      "purpose": "Thread pickup respects execution authority",
+      "expected": "Pytest completes this contract cleanly and all 15 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 15,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 35
+    },
     "tests/test_runtime_time_routing.py::test_time_route": {
       "path": "tests/test_runtime_time_routing.py",
       "name": "test_time_route",
@@ -68356,6 +69428,113 @@
       "description_source": "source_identity",
       "line": 38
     },
+    "tests/test_runtime_timeout_phase_classification.py::test_undispatched_timeout_has_distinct_phase": {
+      "path": "tests/test_runtime_timeout_phase_classification.py",
+      "name": "test_undispatched_timeout_has_distinct_phase",
+      "purpose": "Undispatched timeout has distinct phase",
+      "expected": "Pytest completes this contract cleanly and all 19 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 19,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 21
+    },
+    "tests/test_runtime_timeout_phase_classification.py::test_unclassified_timeout_preserves_legacy_phase": {
+      "path": "tests/test_runtime_timeout_phase_classification.py",
+      "name": "test_unclassified_timeout_preserves_legacy_phase",
+      "purpose": "Unclassified timeout preserves legacy phase",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 219
+    },
+    "tests/test_runtime_turn_execution_deadline.py::test_invalid_execution_budget_is_rejected": {
+      "path": "tests/test_runtime_turn_execution_deadline.py",
+      "name": "test_invalid_execution_budget_is_rejected",
+      "purpose": "Invalid execution budget is rejected",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 30
+    },
+    "tests/test_runtime_turn_execution_deadline.py::test_valid_execution_budget_is_preserved": {
+      "path": "tests/test_runtime_turn_execution_deadline.py",
+      "name": "test_valid_execution_budget_is_preserved",
+      "purpose": "Valid execution budget is preserved",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 46
+    },
+    "tests/test_runtime_turn_execution_deadline.py::test_deadline_boundary_revokes_execution_and_publication": {
+      "path": "tests/test_runtime_turn_execution_deadline.py",
+      "name": "test_deadline_boundary_revokes_execution_and_publication",
+      "purpose": "Deadline boundary revokes execution and publication",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "TurnPublicationDenied"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 66
+    },
     "tests/test_runtime_turn_liveness.py::test_memory_experience_policy_allows_grounded_memory_content": {
       "path": "tests/test_runtime_turn_liveness.py",
       "name": "test_memory_experience_policy_allows_grounded_memory_content",
@@ -68447,6 +69626,69 @@
       "description_source": "source_identity",
       "line": 66
     },
+    "tests/test_runtime_turn_timeout_validation.py::test_invalid_timeout_policy": {
+      "path": "tests/test_runtime_turn_timeout_validation.py",
+      "name": "test_invalid_timeout_policy",
+      "purpose": "Invalid timeout policy",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 90
+    },
+    "tests/test_runtime_turn_timeout_validation.py::test_valid_timeout_policy_is_preserved": {
+      "path": "tests/test_runtime_turn_timeout_validation.py",
+      "name": "test_valid_timeout_policy_is_preserved",
+      "purpose": "Valid timeout policy is preserved",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 103
+    },
+    "tests/test_runtime_turn_timeout_validation.py::test_existing_nonpositive_base_behavior": {
+      "path": "tests/test_runtime_turn_timeout_validation.py",
+      "name": "test_existing_nonpositive_base_behavior",
+      "purpose": "Existing nonpositive base behavior",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 115
+    },
     "tests/test_runtime_type_boundaries.py::test_turn_gate_rejects_non_object_integrity_layers": {
       "path": "tests/test_runtime_type_boundaries.py",
       "name": "test_turn_gate_rejects_non_object_integrity_layers",
@@ -68509,6 +69751,94 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 39
+    },
+    "tests/test_runtime_worker_constructor_budgets.py::test_invalid_constructor_budget_rejected_before_resource": {
+      "path": "tests/test_runtime_worker_constructor_budgets.py",
+      "name": "test_invalid_constructor_budget_rejected_before_resource",
+      "purpose": "Invalid constructor budget rejected before resource",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 150
+    },
+    "tests/test_runtime_worker_constructor_budgets.py::test_valid_constructor_budget_preserved": {
+      "path": "tests/test_runtime_worker_constructor_budgets.py",
+      "name": "test_valid_constructor_budget_preserved",
+      "purpose": "Valid constructor budget preserved",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "ResourceBoundaryReached"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 172
+    },
+    "tests/test_runtime_worker_constructor_budgets.py::test_default_constructor_budget_uses_configuration": {
+      "path": "tests/test_runtime_worker_constructor_budgets.py",
+      "name": "test_default_constructor_budget_uses_configuration",
+      "purpose": "Default constructor budget uses configuration",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "ResourceBoundaryReached"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 195
+    },
+    "tests/test_runtime_worker_deadline_propagation.py::test_thread_worker_wait_respects_parent_deadline": {
+      "path": "tests/test_runtime_worker_deadline_propagation.py",
+      "name": "test_thread_worker_wait_respects_parent_deadline",
+      "purpose": "Thread worker wait respects parent deadline",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 14
     },
     "tests/test_runtime_workspace_lock_identity.py::test_old_lock_is_not_stolen_from_live_confirmed_owner": {
       "path": "tests/test_runtime_workspace_lock_identity.py",
