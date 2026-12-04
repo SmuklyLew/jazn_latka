@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.78-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.78-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.78-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-03T20:41:09+00:00",
-  "updated_at_utc": "2026-12-03T20:41:09+00:00",
+  "generated_at_utc": "2026-12-04T06:11:44+00:00",
+  "updated_at_utc": "2026-12-04T06:11:44+00:00",
   "start_file": "run.py",
-  "file_count": 4266,
-  "static_file_count": 4266,
+  "file_count": 4302,
+  "static_file_count": 4302,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -571,8 +571,8 @@
     },
     {
       "path": "SOURCE_PROVENANCE.json",
-      "size_bytes": 3013,
-      "sha256": "49e9d6fb55d8c03fc16ea40582a7cb5497e9935e30be7747ac35790371ff0d7d",
+      "size_bytes": 3008,
+      "sha256": "43960e3b55c09f973aa7c06b90df1910c627f4cd27c0a1f22e8ceee1d6eeb135",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2940,6 +2940,15 @@
       "path": "docs/project/releases/v127.30.20/COMPATIBILITY_AND_MIGRATION.md",
       "size_bytes": 2513,
       "sha256": "018b1227aaca4f2de5aee1911a260c9dc78633421a0bb5e9a66d3c13e4dbe322",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md",
+      "size_bytes": 2513,
+      "sha256": "b7ea7e28df4d23bd88443e881b1a4da144658b37f1b952c1fadd6af23a463a77",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -7834,8 +7843,8 @@
     },
     {
       "path": "latka_jazn/core/runtime_daemon.py",
-      "size_bytes": 386487,
-      "sha256": "ac9a97f7fe63a60c782e12b7bd9fc25f91daddcb4f5132eb214dd6bcf745c827",
+      "size_bytes": 391910,
+      "sha256": "31207ecc64c89bb34dfbe6376f942e2338fef7130c50072f296c5716d1995962",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -8338,8 +8347,8 @@
     },
     {
       "path": "latka_jazn/core/turn_execution.py",
-      "size_bytes": 44459,
-      "sha256": "fc2a51aacedbb400b75d73ce3862f607f3f75d19e55ccd098dc20c7dd533e49a",
+      "size_bytes": 45123,
+      "sha256": "78cf3e95084b4658a1724e7848768443555a1715327cd47dd8f99732e9b73771",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -8419,8 +8428,8 @@
     },
     {
       "path": "latka_jazn/core/turn_timeout.py",
-      "size_bytes": 48414,
-      "sha256": "848d573a1b86ce683e9d8097005f8836b3567149e7152b127e65c7672de0af90",
+      "size_bytes": 77403,
+      "sha256": "dc35ad54d99f901a0e17e19e2c3b974a8532b76e741a0eeb9e4746bf5c9a08d7",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34680,6 +34689,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_runtime_blocked_ipc.py",
+      "size_bytes": 4134,
+      "sha256": "4747d876708d8ee1523daa1dac427ce34682ea6c5beec7514db8b947f5eae759",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_runtime_composition_lifecycle.py",
       "size_bytes": 5588,
       "sha256": "0a5b772f03e848d509fa61f85c2395118d8226d9983a17f8f22ceecf1226e21d",
@@ -34734,6 +34752,105 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_runtime_daemon_timeout_retirement.py",
+      "size_bytes": 10136,
+      "sha256": "5855da671741bb619251f17e940ecd6fc87f35eeba6c2f008cd10c89dcf91013",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_daemon_timeout_retirement_safety.py",
+      "size_bytes": 8896,
+      "sha256": "d4f34623bb3278fb6726590e78c5f3bdb639a72ed229b1292fb468513e342f24",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_deadline_restriction_contract.py",
+      "size_bytes": 5012,
+      "sha256": "667b6236c69d6f78a108f17f18dc1343dc2066ce2feb7ede53864600add4360b",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_dispatch_lock_deadline.py",
+      "size_bytes": 7311,
+      "sha256": "dd9c8b3087fb9f063ec1fbe324a0b014b7fa3b7480bf3e71ef5b297278654146",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_dispatch_restart_no_replay.py",
+      "size_bytes": 14226,
+      "sha256": "0b821bd607f22e5493420d485fdbb6a15bb1f86a1f8baf4c647d0b3d069f5be9",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_dispatch_revocation.py",
+      "size_bytes": 2759,
+      "sha256": "b27fa567cfc6afd3e111ccfc7999c25a01d87aeb607912b67d8ec803e12bccd8",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_dispatch_settlement_uncertainty.py",
+      "size_bytes": 11910,
+      "sha256": "060e4607a0bdb85dfaffdf3e3f2b8babd7f74b83364a016424a2a13187ccc441",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_durable_deadline_fencing.py",
+      "size_bytes": 5257,
+      "sha256": "12cdb8558ba08df619c2dbe14b0512587608ceea38132fb4b9dd7e48754a96c8",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_durable_generation_successor.py",
+      "size_bytes": 6483,
+      "sha256": "c10043d185a28a6208ae098e66b187075f345155a2d2dca32bc5204d97a864ce",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_expired_dispatch.py",
+      "size_bytes": 5786,
+      "sha256": "0a7a4c8216666a5fcd0bc884b8e88370f293d8e7358658873122cdecf4d094f8",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_explicit_execution_budget.py",
+      "size_bytes": 7977,
+      "sha256": "688b208989eb4316650542edc353641d2d2b4c64ff088c17a67d50f365c6a5d5",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_runtime_feminine_voice_gate.py",
       "size_bytes": 5499,
       "sha256": "47fb71b255f6a4bdff7b34fd651fa98ad9e53ce404a5c9b6662cfc93d66e3e82",
@@ -34755,6 +34872,15 @@
       "path": "tests/test_runtime_health_recovery.py",
       "size_bytes": 4914,
       "sha256": "0b39fea0a39081abc6859ecbe77794fdaebb6d6340967a766d7b4582f875e39d",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_ipc_lineage.py",
+      "size_bytes": 2527,
+      "sha256": "903c6ae7cb53d2a867077795a116b28616b6ab29df10f7565f2d5678608514de",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34824,9 +34950,135 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_runtime_process_automatic_recovery.py",
+      "size_bytes": 4737,
+      "sha256": "65f4a97917c4b9fc2f5eece48037b504bd9ef8271922df98c19cf59a6e4526b4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_child_deadline.py",
+      "size_bytes": 4371,
+      "sha256": "102c59a217ace257603e3e17f8b780baf3d207b6a5136bc803b620ee39aae39c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_child_invalid_deadline.py",
+      "size_bytes": 3298,
+      "sha256": "75e6e61cd6a5fceee3bee14c2981e13654c757804c37c9bcab37060ea7a8e3d6",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_ipc_disposal_safety.py",
+      "size_bytes": 4983,
+      "sha256": "af5d9c02cc3d2897beaab0fb42c1b5afe72b81903e7e3ce018693cf9f436cc93",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_ipc_timeout_classification.py",
+      "size_bytes": 6380,
+      "sha256": "fa59690a8c6b3077b715886bde0fadbdaa1f37cabdab3a02f25f024742f4161c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_late_startup_disposal.py",
+      "size_bytes": 5635,
+      "sha256": "16db069db701fed9212c6d479773365c2c346118188cd5ebb6a158fba333e45f",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_parent_deadline.py",
+      "size_bytes": 4516,
+      "sha256": "da514f9479035bf25c0dec66c8a26bfd2df5cbc43f6979799d9b3e784bd90547",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_recovery_capacity_shutdown.py",
+      "size_bytes": 12579,
+      "sha256": "1755afe70ccafea89f627133ecb0f696d8e40185325261e85ec33d6d534e976b",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_recovery_concurrency.py",
+      "size_bytes": 4462,
+      "sha256": "7f272926522d234bdd423262a296440354376d6937df7cfd6e4ea129fcea13d5",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_resource_release.py",
+      "size_bytes": 1222,
+      "sha256": "17556176f65a5999cf64e045282fef13f6be99102a7939bbbd54fa42a1d4dd71",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_process_startup_disposal.py",
+      "size_bytes": 4469,
+      "sha256": "4f201dddb97c68856cfc35840dd5c29c1f7f9ad5310fcbaf776a1942f148bd99",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_real_worker_execution_timeout.py",
+      "size_bytes": 13111,
+      "sha256": "d33080a453739583a9c4f785b921f1ce1074c34051468c2d84fdb174aa318104",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_real_worker_reuse_after_dispatch_timeout.py",
+      "size_bytes": 16289,
+      "sha256": "351b13f7f8215bc1059fdeef0b500b288bc972ef393b5d3469b099ef60176971",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
       "size_bytes": 11452,
       "sha256": "c70d946e462456a095312a36e5cbdecd9ef4bcdc7231402d9f3a9d283048b5b4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_retired_process_ownership.py",
+      "size_bytes": 4383,
+      "sha256": "2ae3bc83f123b4ede702faf685fdf11a73791c707e5046b1be85b00771c64c92",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34854,6 +35106,15 @@
       "path": "tests/test_runtime_session_store_unavailable_guard.py",
       "size_bytes": 1982,
       "sha256": "d64cc3b9ccde385de93d75c5a35c9aca4ab293c52e895511b40833ea554abdeb",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_settlement_busy_boundary.py",
+      "size_bytes": 10266,
+      "sha256": "93b551016a673dc8b6e129f13fcbd82bd154aa6dbb913723252f88e71f37b321",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34941,9 +35202,45 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_runtime_termination_budget.py",
+      "size_bytes": 995,
+      "sha256": "8682031edbdef45d448669ef8dd6c8f62c9f084f3a4dbf8f2abd5a098870d272",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_thread_pickup_deadline.py",
+      "size_bytes": 5116,
+      "sha256": "559a203bfebe74e8468cbb15467069178165d1bb52c7d67ead315469b6228eb1",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_runtime_time_routing.py",
       "size_bytes": 1654,
       "sha256": "e97ba31cef45a654dfef5bbe6a34b4db03d9bd5479e4be17f869cf0fcacdfd86",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_timeout_phase_classification.py",
+      "size_bytes": 6031,
+      "sha256": "d3c549bcb627eeb28a453b66efefe6a8fbc9c974dbbd38737a7841f176682ca8",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_turn_execution_deadline.py",
+      "size_bytes": 2826,
+      "sha256": "f07d9a383b5894ea407619bafd2b5a9d62bd03503dab244d93ce4c985c3d4e78",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34959,9 +35256,36 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_runtime_turn_timeout_validation.py",
+      "size_bytes": 3120,
+      "sha256": "e44df4fda2d53c6e08a28f93ef5c20fee75694ad822057dd6fed938ab083ca91",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_runtime_type_boundaries.py",
       "size_bytes": 1530,
       "sha256": "1355fb8d05104d00801843c77d802521391090ff9d64367ad3f437ce8c8b74a6",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_worker_constructor_budgets.py",
+      "size_bytes": 4268,
+      "sha256": "296943ebf272930923ece893dd39ae94bbfcf53f94b8913eb896480e9c980dbb",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_runtime_worker_deadline_propagation.py",
+      "size_bytes": 2452,
+      "sha256": "29a2c98aaf867563f461f24282e57b8793841f7048ff3bb1c3fe955bf730ccbf",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -38182,8 +38506,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3741207,
-      "sha256": "f6a49dd1dba60a0b72177f5cf437cd09d221e6af63832ee8ffa5bec355977cfc",
+      "size_bytes": 3790690,
+      "sha256": "8813294e5a7c152e9c42d40618dab3fe389c09de2a320e092ed5c33b9b208c7a",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
