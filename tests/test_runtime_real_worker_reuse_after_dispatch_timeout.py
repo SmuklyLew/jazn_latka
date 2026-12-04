@@ -291,6 +291,7 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
         )
 
         assert first.status == "completed"
+        assert first.result is not None
         assert first.result["ok"] is True
 
         worker = server.sessions[SESSION]
@@ -299,6 +300,7 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
         assert worker.usable
 
         if route == "process":
+            assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
             resource = worker._process
             assert resource.is_alive()
 
@@ -307,6 +309,7 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
             assert initial_identity != os.getpid()
 
         else:
+            assert isinstance(worker, tt.RuntimeSessionWorker)
             resource = worker._thread
             assert resource.is_alive()
 
@@ -327,6 +330,7 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
 
         assert expired.status == "execution_timeout"
 
+        assert expired.result is not None
         assert expired.result["ok"] is False
         assert expired.result["error_code"] == (
             "execution_timeout"
@@ -336,6 +340,7 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
             "worker_dispatch"
         )
 
+        assert expired.turn_context is not None
         assert expired.turn_context.cancelled
 
         assert server.sessions.get(SESSION) is worker
@@ -367,6 +372,7 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
         )
 
         assert successor.status == "completed"
+        assert successor.result is not None
         assert successor.result["ok"] is True
 
         assert server.sessions.get(SESSION) is worker
@@ -379,10 +385,12 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
         ]
 
         if route == "process":
+            assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
             assert worker._process is resource
             assert resource.is_alive()
-            assert resource.pid == initial_identity
+            assert worker._process.pid == initial_identity
         else:
+            assert isinstance(worker, tt.RuntimeSessionWorker)
             assert worker._thread is resource
             assert resource.is_alive()
             assert resource.ident == initial_identity
@@ -428,6 +436,7 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
 
             assert record["request_id"] == job.request_id
 
+            assert context is not None
             assert record["turn_id"] == context.turn_id
             assert record["trace_id"] == context.trace_id
 
@@ -439,8 +448,12 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
                 server.daemon_instance_id
             )
 
+            assert job.result is not None
             assert job.result["synthetic_probe"] == record
 
+        assert first.turn_context is not None
+        assert expired.turn_context is not None
+        assert successor.turn_context is not None
         contexts = [
             first.turn_context,
             expired.turn_context,

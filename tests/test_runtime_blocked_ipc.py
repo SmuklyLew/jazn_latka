@@ -16,7 +16,8 @@ def test_stalled_pipe_does_not_hold_parent_consumer(operation):
     entered = threading.Event()
     unblock = threading.Event()
     worker = object.__new__(HardIsolatedRuntimeSessionWorker)
-    worker._process = SimpleNamespace(is_alive=lambda: True, pid=42, exitcode=None)
+    # Deliberately inject test doubles into a constructor-free worker.
+    setattr(worker, "_process", SimpleNamespace(is_alive=lambda: True, pid=42, exitcode=None))
     worker._private_scope = None
     worker._config = SimpleNamespace()
     worker._timeout_seconds = 0.3
@@ -24,7 +25,7 @@ def test_stalled_pipe_does_not_hold_parent_consumer(operation):
     worker._command = "pipe-test"
     worker._closed = worker._timed_out = False
     worker._turn_lock = threading.Lock()
-    worker._cancel_event = threading.Event()
+    setattr(worker, "_cancel_event", threading.Event())
     worker.worker_pid = 42
     worker._worker_id = "fixture-worker"
     worker._sequence = 0
@@ -49,7 +50,7 @@ def test_stalled_pipe_does_not_hold_parent_consumer(operation):
         entered.set()
         return parent.recv()
 
-    worker._connection = SimpleNamespace(send=send, poll=poll, recv=recv, close=parent.close)
+    setattr(worker, "_connection", SimpleNamespace(send=send, poll=poll, recv=recv, close=parent.close))
     try:
         with ThreadPoolExecutor(max_workers=1) as pool:
             future = pool.submit(worker.process_user_text, "probe", _turn_context=context)

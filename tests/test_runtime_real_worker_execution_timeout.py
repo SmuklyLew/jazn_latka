@@ -230,6 +230,7 @@ def test_started_execution_timeout_retires_real_worker(
         first = process(REQUEST_A, TEXT_A)
 
         assert first.status == "completed"
+        assert first.result is not None
         assert first.result["ok"] is True
 
         old_worker = server.sessions[SESSION]
@@ -239,7 +240,7 @@ def test_started_execution_timeout_retires_real_worker(
 
         old_resource = (
             old_worker._process
-            if route == "process"
+            if isinstance(old_worker, tt.HardIsolatedRuntimeSessionWorker)
             else old_worker._thread
         )
 
@@ -265,6 +266,7 @@ def test_started_execution_timeout_retires_real_worker(
 
             assert expired.status == "execution_timeout"
 
+            assert expired.result is not None
             assert expired.result["ok"] is False
 
             assert expired.result["error_code"] == (
@@ -277,6 +279,7 @@ def test_started_execution_timeout_retires_real_worker(
                 "worker_timeout_phase"
             ] == timeout_phases[0]
 
+            assert expired.turn_context is not None
             assert expired.turn_context.cancelled
 
             assert not old_worker.usable
@@ -336,6 +339,7 @@ def test_started_execution_timeout_retires_real_worker(
             if old_resource is not None:
                 old_resource.join(timeout=10.0)
 
+        assert old_resource is not None
         assert not old_resource.is_alive()
 
         if route == "thread":
@@ -350,6 +354,7 @@ def test_started_execution_timeout_retires_real_worker(
         # Late completion must not replace the timeout.
         assert expired.status == "execution_timeout"
 
+        assert expired.result is not None
         assert expired.result["ok"] is False
 
         assert expired.result.get(
@@ -369,6 +374,7 @@ def test_started_execution_timeout_retires_real_worker(
         successor = process(REQUEST_C, TEXT_C)
 
         assert successor.status == "completed"
+        assert successor.result is not None
         assert successor.result["ok"] is True
 
         new_worker = server.sessions[SESSION]
@@ -379,7 +385,7 @@ def test_started_execution_timeout_retires_real_worker(
 
         new_resource = (
             new_worker._process
-            if route == "process"
+            if isinstance(new_worker, tt.HardIsolatedRuntimeSessionWorker)
             else new_worker._thread
         )
 
@@ -407,6 +413,8 @@ def test_started_execution_timeout_retires_real_worker(
 
         assert records[1]["session_id"] == SESSION
 
+        assert successor.turn_context is not None
+        assert expired.turn_context is not None
         assert records[1]["turn_id"] == (
             successor.turn_context.turn_id
         )
@@ -477,5 +485,6 @@ def test_started_execution_timeout_retires_real_worker(
             tmp_path / "unexpected-late-commit"
         ).exists()
 
+    assert old_resource is not None
     assert not old_resource.is_alive()
     assert not new_resource.is_alive()

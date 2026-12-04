@@ -72,18 +72,19 @@ def ipc_worker(monkeypatch):
     worker._command = "cp10-a613"
 
     worker._turn_lock = threading.Lock()
-    worker._cancel_event = threading.Event()
+    # Deliberately inject test doubles into a constructor-free worker.
+    setattr(worker, "_cancel_event", threading.Event())
 
     worker._closed = False
     worker._timed_out = False
 
     alive = [True]
 
-    worker._process = SimpleNamespace(
+    setattr(worker, "_process", SimpleNamespace(
         is_alive=lambda: alive[0],
         pid=12345,
         exitcode=None,
-    )
+    ))
 
     worker.worker_pid = 12345
     worker._worker_id = "fixture-worker"
@@ -105,11 +106,11 @@ def ipc_worker(monkeypatch):
         received.append(True)
         return {**response, "lineage": sent[0]["lineage"]}
 
-    worker._connection = SimpleNamespace(
+    setattr(worker, "_connection", SimpleNamespace(
         send=sent.append,
         poll=lambda *args: True,
         recv=receive,
-    )
+    ))
 
     def terminate(*, reason):
         terminated.append({

@@ -173,7 +173,7 @@ def test_dispatch_lock_wait_respects_execution_deadline(
 
         lock = (
             worker._turn_lock
-            if route == "process"
+            if isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
             else worker._lifecycle_lock
         )
 

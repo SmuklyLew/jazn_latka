@@ -109,17 +109,19 @@ def test_expired_budget_is_not_dispatched(
     if worker_kind == "thread":
         worker = object.__new__(tt.RuntimeSessionWorker)
 
-        worker._lifecycle_lock = DelayedLock()
+        # Deliberately inject test doubles into a constructor-free worker.
+        setattr(worker, "_lifecycle_lock", DelayedLock())
         worker._closed = False
         worker._timed_out = False
         worker._timeout_seconds = local_budget
         worker._command = "cp10-a4-thread"
 
-        worker._requests = SimpleNamespace(
+        setattr(worker, "_requests", SimpleNamespace(
             put=unexpected_dispatch
-        )
+        ))
 
-        def operation():
+        def thread_operation():
+            assert isinstance(worker, tt.RuntimeSessionWorker)
             return worker._call(
                 "process_user_text",
                 {
@@ -129,6 +131,8 @@ def test_expired_budget_is_not_dispatched(
                 turn_context=context,
                 timeout_seconds=local_budget,
             )
+
+        operation = thread_operation
 
     else:
         worker = object.__new__(
@@ -143,8 +147,8 @@ def test_expired_budget_is_not_dispatched(
         worker._timeout_seconds = local_budget
         worker._cancel_grace_seconds = 0.5
         worker._command = "cp10-a4-process"
-        worker._turn_lock = DelayedLock()
-        worker._cancel_event = threading.Event()
+        setattr(worker, "_turn_lock", DelayedLock())
+        setattr(worker, "_cancel_event", threading.Event())
         worker._closed = False
         worker._timed_out = False
 
@@ -152,16 +156,16 @@ def test_expired_budget_is_not_dispatched(
         # belonging to the existing process lifecycle.
         worker._cancel_event.set()
 
-        worker._connection = SimpleNamespace(
+        setattr(worker, "_connection", SimpleNamespace(
             send=unexpected_dispatch,
             poll=lambda *args: False,
-        )
+        ))
 
-        worker._process = SimpleNamespace(
+        setattr(worker, "_process", SimpleNamespace(
             is_alive=lambda: True,
             pid=12345,
             exitcode=None,
-        )
+        ))
 
         worker.worker_pid = 12345
 
@@ -179,12 +183,15 @@ def test_expired_budget_is_not_dispatched(
 
         worker._terminate_child = unexpected_termination
 
-        def operation():
+        def process_operation():
+            assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
             return worker.process_user_text(
                 "deadline regression",
                 _turn_context=context,
                 _timeout_seconds_override=local_budget,
             )
+
+        operation = process_operation
 
     with pytest.raises(tt.RuntimeTurnTimeoutError):
         operation()
@@ -196,4 +203,5 @@ def test_expired_budget_is_not_dispatched(
     assert context.deadline_monotonic == 1010.0
 
     if worker_kind == "process":
+        assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
         assert worker._cancel_event.is_set()

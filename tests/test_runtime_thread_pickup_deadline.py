@@ -116,10 +116,11 @@ def test_thread_pickup_respects_execution_authority(
 
     # Real queue storage, nonblocking pickup in this test.
     # An unexpected additional get fails rather than hanging.
-    worker._requests = SimpleNamespace(
+    # Deliberately inject test doubles into a constructor-free worker.
+    setattr(worker, "_requests", SimpleNamespace(
         put=queued.put,
         get=queued.get_nowait,
-    )
+    ))
 
     def simulate_pickup():
         if pickups:

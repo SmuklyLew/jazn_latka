@@ -20,7 +20,9 @@ def test_parent_retires_channel_on_uncorrelated_reply(ipc_worker, kind, field):
         if field == "missing":
             del reply["lineage"]
         elif field == "pid":
-            reply["pid"] += 1
+            pid = reply["pid"]
+            assert isinstance(pid, int)
+            reply["pid"] = pid + 1
         else:
             lineage[field] = "foreign-value"
         return reply
@@ -39,9 +41,9 @@ def test_real_child_rejects_duplicate_sequence(tmp_path):
     original_send = worker._connection.send
     captured = []
 
-    def observe(message):
-        captured.append(message.copy())
-        original_send(message)
+    def observe(obj):
+        captured.append(obj.copy())
+        original_send(obj)
 
     worker._connection.send = observe
     try:

@@ -198,7 +198,7 @@ def test_runtime_stays_busy_until_durable_settlement(
 
         resource = (
             worker._process
-            if route == "process"
+            if isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
             else worker._thread
         )
 
@@ -361,6 +361,7 @@ def test_runtime_stays_busy_until_durable_settlement(
                 for row in records
             ] == [REQUEST_A]
 
+            assert job.result is not None
             assert job.result[
                 "worker_timeout_phase"
             ] == "worker_dispatch"

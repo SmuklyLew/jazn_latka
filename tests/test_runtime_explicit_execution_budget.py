@@ -47,6 +47,7 @@ def controlled_environment(monkeypatch):
             / (module.__name__.split(".")[-1] + ".py")
         )
 
+        assert module.__file__ is not None
         assert Path(module.__file__).resolve() == source
 
     for key in (
@@ -134,9 +135,10 @@ def make_dispatch_case(route):
         )
 
         worker._lifecycle_lock = threading.Lock()
-        worker._requests = SimpleNamespace(
+        # Deliberately inject test doubles into a constructor-free worker.
+        setattr(worker, "_requests", SimpleNamespace(
             put=capture,
-        )
+        ))
 
     else:
         worker = object.__new__(
@@ -144,18 +146,18 @@ def make_dispatch_case(route):
         )
 
         worker._turn_lock = threading.Lock()
-        worker._cancel_event = threading.Event()
+        setattr(worker, "_cancel_event", threading.Event())
         worker._cancel_grace_seconds = 0.5
 
-        worker._connection = SimpleNamespace(
+        setattr(worker, "_connection", SimpleNamespace(
             send=capture,
-        )
+        ))
 
-        worker._process = SimpleNamespace(
+        setattr(worker, "_process", SimpleNamespace(
             is_alive=lambda: True,
             pid=12345,
             exitcode=None,
-        )
+        ))
 
         worker.worker_pid = 12345
         worker._worker_id = "fixture-worker"
@@ -169,7 +171,7 @@ def make_dispatch_case(route):
     worker._session_id = context.session_id
     worker._source_client = "test"
     worker._no_carryover = True
-    worker._private_scope = None
+    setattr(worker, "_private_scope", None)
     worker._closed = False
     worker._timed_out = False
     worker._timeout_seconds = 10.0
@@ -183,6 +185,7 @@ def make_dispatch_case(route):
 
     def execute(budget):
         if route == "thread_internal":
+            assert isinstance(worker, tt.RuntimeSessionWorker)
             return worker._call(
                 "process_user_text",
                 {
@@ -287,6 +290,7 @@ def test_valid_worker_budget_is_not_extended(
     else:
         # Keep the existing 10% reserve and upper cap,
         # without an artificial one-millisecond minimum.
+        assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
         reserve = min(
             worker._cancel_grace_seconds,
             effective * 0.10,

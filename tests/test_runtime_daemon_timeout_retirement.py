@@ -147,13 +147,14 @@ def execute_case(
 
         worker._lifecycle_lock = threading.Lock()
 
-        worker._thread = SimpleNamespace(
+        # Deliberately inject test doubles into a constructor-free worker.
+        setattr(worker, "_thread", SimpleNamespace(
             is_alive=lambda: True,
-        )
+        ))
 
-        worker._requests = SimpleNamespace(
+        setattr(worker, "_requests", SimpleNamespace(
             put=unexpected_dispatch,
-        )
+        ))
 
     else:
         worker = object.__new__(
@@ -161,27 +162,27 @@ def execute_case(
         )
 
         worker._turn_lock = threading.Lock()
-        worker._cancel_event = threading.Event()
+        setattr(worker, "_cancel_event", threading.Event())
         worker._cancel_grace_seconds = 0.5
 
-        worker._process = SimpleNamespace(
+        setattr(worker, "_process", SimpleNamespace(
             is_alive=lambda: True,
             pid=12345,
             exitcode=None,
-        )
+        ))
 
         worker.worker_pid = 12345
 
-        worker._connection = SimpleNamespace(
+        setattr(worker, "_connection", SimpleNamespace(
             send=unexpected_dispatch,
             poll=lambda *args: False,
-        )
+        ))
 
         worker.last_termination = None
         worker.hard_termination_count = 0
 
     worker._config = server.config
-    worker._private_scope = None
+    setattr(worker, "_private_scope", None)
     worker._session_id = SESSION
     worker._source_client = "synthetic-client"
     worker._no_carryover = False

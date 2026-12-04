@@ -73,7 +73,8 @@ def test_thread_worker_wait_respects_parent_deadline(
     worker._timed_out = False
     worker._timeout_seconds = 10.0
     worker._command = "cp10-2-a3"
-    worker._requests = RequestQueue()
+    # Deliberately inject test doubles into a constructor-free worker.
+    setattr(worker, "_requests", RequestQueue())
 
     result = worker._call(
         "process_user_text",

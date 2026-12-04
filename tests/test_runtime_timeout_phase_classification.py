@@ -106,21 +106,23 @@ def test_undispatched_timeout_has_distinct_phase(
             tt.RuntimeSessionWorker
         )
 
-        worker._lifecycle_lock = ControlledLock()
+        # Deliberately inject test doubles into a constructor-free worker.
+        setattr(worker, "_lifecycle_lock", ControlledLock())
         worker._closed = False
         worker._timed_out = False
         worker._timeout_seconds = 10.0
         worker._command = "cp10-a611-thread"
 
-        worker._thread = SimpleNamespace(
+        setattr(worker, "_thread", SimpleNamespace(
             is_alive=lambda: True,
-        )
+        ))
 
-        worker._requests = SimpleNamespace(
+        setattr(worker, "_requests", SimpleNamespace(
             put=unexpected_dispatch,
-        )
+        ))
 
-        def operation():
+        def thread_operation():
+            assert isinstance(worker, tt.RuntimeSessionWorker)
             return worker._call(
                 "process_user_text",
                 {
@@ -130,6 +132,8 @@ def test_undispatched_timeout_has_distinct_phase(
                 turn_context=context,
                 timeout_seconds=10.0,
             )
+
+        operation = thread_operation
 
     else:
         worker = object.__new__(
@@ -145,22 +149,22 @@ def test_undispatched_timeout_has_distinct_phase(
         worker._timeout_seconds = 10.0
         worker._cancel_grace_seconds = 0.5
         worker._command = "cp10-a611-process"
-        worker._turn_lock = ControlledLock()
+        setattr(worker, "_turn_lock", ControlledLock())
         worker._closed = False
         worker._timed_out = False
-        worker._cancel_event = threading.Event()
+        setattr(worker, "_cancel_event", threading.Event())
         worker._cancel_event.set()
 
-        worker._process = SimpleNamespace(
+        setattr(worker, "_process", SimpleNamespace(
             is_alive=lambda: True,
             pid=12345,
             exitcode=None,
-        )
+        ))
 
-        worker._connection = SimpleNamespace(
+        setattr(worker, "_connection", SimpleNamespace(
             send=unexpected_dispatch,
             poll=lambda *args: False,
-        )
+        ))
 
         worker._terminate_child = unexpected_termination
         worker.worker_pid = 12345
@@ -170,12 +174,15 @@ def test_undispatched_timeout_has_distinct_phase(
             session_id=context.session_id,
         )
 
-        def operation():
+        def process_operation():
+            assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
             return worker.process_user_text(
                 "deadline regression",
                 _turn_context=context,
                 _timeout_seconds_override=10.0,
             )
+
+        operation = process_operation
 
     if expiry == "before_lock":
         clock[0] = 1010.0
@@ -201,6 +208,7 @@ def test_undispatched_timeout_has_distinct_phase(
         assert len(lock_entries) == 1
 
     if route == "process":
+        assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
         assert worker._cancel_event.is_set()
         assert worker.last_turn_context is None
 

@@ -154,8 +154,10 @@ def test_dispatch_timeout_recovery_never_replays(
             assert worker.usable
 
             if route == "process":
+                assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
                 assert worker._process.is_alive()
             else:
+                assert isinstance(worker, tt.RuntimeSessionWorker)
                 assert worker._thread.is_alive()
 
             original_operation = worker.process_user_text
@@ -364,8 +366,10 @@ def test_dispatch_timeout_recovery_never_replays(
             worker.close()
 
             if route == "process":
+                assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
                 assert not worker._process.is_alive()
             else:
+                assert isinstance(worker, tt.RuntimeSessionWorker)
                 assert not worker._thread.is_alive()
 
     # The first server is closed. Its ledger retains

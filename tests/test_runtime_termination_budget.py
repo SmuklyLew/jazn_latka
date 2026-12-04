@@ -8,7 +8,8 @@ from latka_jazn.core.turn_timeout import HardIsolatedRuntimeSessionWorker
 def test_contended_termination_returns_unconfirmed_without_claiming_exit():
     worker = object.__new__(HardIsolatedRuntimeSessionWorker)
     worker._termination_lock = threading.Lock()
-    worker._process = SimpleNamespace(pid=123, exitcode=None, is_alive=lambda: True)
+    # Deliberately inject test doubles into a constructor-free worker.
+    setattr(worker, "_process", SimpleNamespace(pid=123, exitcode=None, is_alive=lambda: True))
     worker._cancel_grace_seconds = 0.05
     with ThreadPoolExecutor(max_workers=1) as pool:
         with worker._termination_lock:

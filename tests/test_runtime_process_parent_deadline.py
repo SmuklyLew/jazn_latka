@@ -104,16 +104,17 @@ def test_process_parent_wait_does_not_restart_budget_after_ipc(
     worker._cancel_grace_seconds = 0.5
     worker._command = "cp10-2-a3-2"
     worker._turn_lock = threading.Lock()
-    worker._cancel_event = threading.Event()
+    # Deliberately inject test doubles into a constructor-free worker.
+    setattr(worker, "_cancel_event", threading.Event())
     worker._closed = False
     worker._timed_out = False
-    worker._connection = Connection()
+    setattr(worker, "_connection", Connection())
 
-    worker._process = SimpleNamespace(
+    setattr(worker, "_process", SimpleNamespace(
         is_alive=lambda: True,
         pid=12345,
         exitcode=None,
-    )
+    ))
 
     worker.worker_pid = 12345
     worker._worker_id = "fixture-worker"
