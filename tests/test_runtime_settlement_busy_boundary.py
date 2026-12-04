@@ -17,6 +17,7 @@ from test_stage05_f01_execution_settlement_fence import (
 
 from test_runtime_real_worker_reuse_after_dispatch_timeout import (
     _ReusableProbeSession,
+    _assert_resource_disposed,
     SESSION,
     REQUEST_A,
     REQUEST_B,
@@ -387,4 +388,4 @@ def test_runtime_stays_busy_until_durable_settlement(
             + repr(observed)
         )
 
-    assert not resource.is_alive()
+    _assert_resource_disposed(worker, resource)

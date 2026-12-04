@@ -7,6 +7,7 @@ import time
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -20,6 +21,93 @@ from test_stage05_f01_execution_settlement_fence import (
     _server,
     _pickup,
 )
+
+
+def _resource_is_alive(
+    worker: tt.RuntimeSessionWorker | tt.HardIsolatedRuntimeSessionWorker,
+    resource: Any,
+) -> bool:
+    if isinstance(worker, tt.HardIsolatedRuntimeSessionWorker):
+        assert resource is worker._process
+
+        # Serialize observation against actual process disposal.
+        if not worker._termination_lock.acquire(timeout=5.0):
+            raise AssertionError(
+                "Process lifecycle observation lock unavailable"
+            )
+
+        try:
+            if worker.process_resources_released:
+                outcome = worker.last_termination
+
+                assert outcome is not None
+                assert outcome["exit_confirmed"] is True
+                assert type(outcome["exitcode"]) is int
+                assert outcome["worker_pid"] == worker.worker_pid
+                assert not worker.usable
+
+                # Verify the actual CPython resource state.
+                # An arbitrary ValueError is not sufficient.
+                with pytest.raises(
+                    ValueError,
+                    match="^process object is closed$",
+                ):
+                    resource.is_alive()
+
+                return False
+
+            # An open process still requires its original
+            # physical liveness check.
+            alive = resource.is_alive()
+
+            if not alive:
+                assert resource.exitcode is not None
+
+            return bool(alive)
+
+        finally:
+            worker._termination_lock.release()
+
+    assert isinstance(worker, tt.RuntimeSessionWorker)
+    assert resource is worker._thread
+    return bool(resource.is_alive())
+
+
+def _assert_resource_disposed(
+    worker: tt.RuntimeSessionWorker | tt.HardIsolatedRuntimeSessionWorker,
+    resource: Any,
+) -> None:
+    assert not _resource_is_alive(worker, resource)
+
+    if isinstance(worker, tt.HardIsolatedRuntimeSessionWorker):
+        assert worker.process_resources_released
+        assert worker.cleanup_complete
+        assert not worker.usable
+
+
+def _wait_resource_exit(
+    worker: tt.RuntimeSessionWorker | tt.HardIsolatedRuntimeSessionWorker,
+    resource: Any,
+    *,
+    timeout: float,
+) -> None:
+    if isinstance(worker, tt.RuntimeSessionWorker):
+        resource.join(timeout=timeout)
+        return
+
+    # Process.join() is invalid after disposal.
+    # Preserve bounded waiting without touching a closed handle.
+    deadline = time.monotonic() + timeout
+
+    while _resource_is_alive(worker, resource):
+        remaining = deadline - time.monotonic()
+
+        if remaining <= 0:
+            raise AssertionError(
+                "Retired process did not exit within cleanup budget"
+            )
+
+        time.sleep(min(0.01, remaining))
 
 
 SESSION = "cp10-a631-session"
@@ -534,4 +622,4 @@ def test_real_worker_reused_after_confirmed_dispatch_refusal(
 
     # The canonical test server shutdown must close
     # the actual worker resources.
-    assert not resource.is_alive()
+    _assert_resource_disposed(worker, resource)

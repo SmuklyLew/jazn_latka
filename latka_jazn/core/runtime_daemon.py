@@ -1177,6 +1177,9 @@ class JaznDaemonServer(ThreadingHTTPServer):
         self._timestamp_refresh_thread: threading.Thread | None = None
         self._last_timestamp_refresh_started_monotonic = 0.0
         self._sessions_lock = threading.RLock()
+        self._retired_process_lock = threading.Lock()
+        self._retired_process_workers: dict[int, HardIsolatedRuntimeSessionWorker] = {}
+        self._retired_process_inflight: set[int] = set()
         self._session_last_used_monotonic: dict[str, float] = {}
         self._active_session_ids: set[str] = set()
         self.max_sessions = max(1, _env_int_value("JAZN_DAEMON_MAX_SESSIONS", DEFAULT_DAEMON_MAX_SESSIONS))
@@ -1398,6 +1401,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
         self,
         worker: RuntimeSessionWorker | HardIsolatedRuntimeSessionWorker,
     ) -> None:
+        if isinstance(worker, HardIsolatedRuntimeSessionWorker):
+            self._schedule_retired_process_cleanup(worker)
+            return
+
         def _close() -> None:
             try:
                 self._discard_session_worker(worker)
@@ -1410,6 +1417,66 @@ class JaznDaemonServer(ThreadingHTTPServer):
             daemon=True,
         ).start()
 
+    def _schedule_retired_process_cleanup(
+        self,
+        worker: HardIsolatedRuntimeSessionWorker,
+    ) -> None:
+        key = id(worker)
+
+        with self._retired_process_lock:
+            if key in self._retired_process_inflight:
+                return
+
+            if worker.cleanup_complete:
+                self._retired_process_workers.pop(key, None)
+                return
+
+            # Register ownership before submitting asynchronous cleanup.
+            self._retired_process_workers[key] = worker
+
+            # Bound physical cleanup submissions independently of
+            # the number of retained worker references.
+            if len(self._retired_process_inflight) >= 8:
+                return
+
+            # Rotate scheduled entries to avoid starving later workers.
+            self._retired_process_workers.pop(key)
+            self._retired_process_workers[key] = worker
+            self._retired_process_inflight.add(key)
+
+        def _close() -> None:
+            try:
+                self._discard_session_worker(worker)
+            except (RuntimeError, OSError, TimeoutError, ValueError):
+                pass
+            finally:
+                with self._retired_process_lock:
+                    self._retired_process_inflight.discard(key)
+                    if worker.cleanup_complete:
+                        self._retired_process_workers.pop(key, None)
+
+        try:
+            threading.Thread(
+                target=_close,
+                name="jazn-retired-session-worker-close",
+                daemon=True,
+            ).start()
+        except RuntimeError:
+            # Failed submission must not discard ownership.
+            with self._retired_process_lock:
+                self._retired_process_inflight.discard(key)
+
+    def _retry_retired_process_cleanup(self) -> None:
+        with self._retired_process_lock:
+            workers = [
+                worker
+                for key, worker in self._retired_process_workers.items()
+                if key not in self._retired_process_inflight
+            ][:8]
+
+        for worker in workers:
+            self._schedule_retired_process_cleanup(worker)
+
     def _retire_session_worker(
         self,
         worker: RuntimeSessionWorker | HardIsolatedRuntimeSessionWorker,
@@ -1420,7 +1487,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 self.sessions.pop(key, None)
                 self._session_last_used_monotonic.pop(key, None)
                 self._active_session_ids.discard(key)
-        self._close_session_worker_async(worker)
+            self._close_session_worker_async(worker)
 
     def _cleanup_idle_sessions_locked(self) -> None:
         now = time.monotonic()
@@ -1478,7 +1545,15 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 self._close_session_worker_async(existing)
                 existing = None
             if existing is None:
-                if len(self.sessions) >= self.max_sessions:
+                with self._retired_process_lock:
+                    retained_count = len(self._retired_process_workers)
+
+                # Keep the existing active-session limit. Reserve at
+                # most one additional active-session budget for recovery.
+                if (
+                    len(self.sessions) >= self.max_sessions
+                    or len(self.sessions) + retained_count >= 2 * self.max_sessions
+                ):
                     self.state.session_limit_rejection_count += 1
                     raise RuntimeError("daemon_session_limit_reached")
                 if self.hard_worker_process_isolation:
@@ -4453,8 +4528,8 @@ class JaznDaemonServer(ThreadingHTTPServer):
                         previous = self.sessions.pop(normalized_reset_id, None)
                         self._session_last_used_monotonic.pop(normalized_reset_id, None)
                         self._active_session_ids.discard(normalized_reset_id)
-                    if previous is not None:
-                        self._close_session_worker_async(previous)
+                        if previous is not None:
+                            self._close_session_worker_async(previous)
             startup_token = _daemon_session_startup_context.set(job.turn_context)
             try:
                 session, session_id_source = self.get_session(
@@ -5267,6 +5342,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
         def loop() -> None:
             while not self.shutdown_requested.is_set():
                 try:
+                    self._retry_retired_process_cleanup()
                     self.refresh_timestamp_contract(
                         reason="heartbeat_background", background=True
                     )
@@ -5368,6 +5444,9 @@ class JaznDaemonServer(ThreadingHTTPServer):
             self._session_last_used_monotonic.clear()
             self._active_session_ids.clear()
         for session in sessions:
+            if isinstance(session, HardIsolatedRuntimeSessionWorker):
+                self._schedule_retired_process_cleanup(session)
+                continue
             if worker_alive:
                 self._close_session_worker_async(session)
                 continue
@@ -5375,6 +5454,26 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 self._discard_session_worker(session)
             except (RuntimeError, OSError, TimeoutError):
                 continue
+
+        # Do not silently drop retired children at shutdown.
+        # This is a bounded recovery pass, not proof of process exit.
+        recovery_deadline = time.monotonic() + 2.0
+
+        while True:
+            with self._retired_process_lock:
+                remaining_workers = bool(self._retired_process_workers)
+
+            if not remaining_workers:
+                break
+
+            remaining = recovery_deadline - time.monotonic()
+
+            if remaining <= 0:
+                self.state.status = "shutdown_degraded"
+                break
+
+            self._retry_retired_process_cleanup()
+            time.sleep(min(0.05, remaining))
 
 
 

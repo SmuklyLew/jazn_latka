@@ -20,6 +20,11 @@ from test_stage05_f01_execution_settlement_fence import (
 )
 
 
+from test_runtime_real_worker_reuse_after_dispatch_timeout import (
+    _assert_resource_disposed,
+)
+
+
 REQUEST = "cp10-a625-original"
 SESSION = "cp10-a625-session"
 TEXT = "synthetic original input"
@@ -367,7 +372,7 @@ def test_dispatch_timeout_recovery_never_replays(
 
             if route == "process":
                 assert isinstance(worker, tt.HardIsolatedRuntimeSessionWorker)
-                assert not worker._process.is_alive()
+                _assert_resource_disposed(worker, worker._process)
             else:
                 assert isinstance(worker, tt.RuntimeSessionWorker)
                 assert not worker._thread.is_alive()

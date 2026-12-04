@@ -19,6 +19,9 @@ from test_stage05_f01_execution_settlement_fence import (
 
 from test_runtime_real_worker_reuse_after_dispatch_timeout import (
     _ReusableProbeSession,
+    _resource_is_alive,
+    _assert_resource_disposed,
+    _wait_resource_exit,
     SESSION,
     REQUEST_A,
     REQUEST_B,
@@ -319,7 +322,9 @@ def test_started_execution_timeout_retires_real_worker(
             if route == "process":
                 # A non-cooperative child must not
                 # remain a reusable execution resource.
-                assert not old_resource.is_alive()
+                assert not _resource_is_alive(
+                    old_worker, old_resource,
+                )
 
             print(
                 "EXECUTION TIMEOUT:",
@@ -327,7 +332,9 @@ def test_started_execution_timeout_retires_real_worker(
                     "route": route,
                     "phase": timeout_phases[0],
                     "old_worker_usable": old_worker.usable,
-                    "old_worker_alive": old_resource.is_alive(),
+                    "old_worker_alive": _resource_is_alive(
+                        old_worker, old_resource,
+                    ),
                 },
             )
 
@@ -337,10 +344,12 @@ def test_started_execution_timeout_retires_real_worker(
             release.touch()
 
             if old_resource is not None:
-                old_resource.join(timeout=10.0)
+                _wait_resource_exit(
+                    old_worker, old_resource, timeout=10.0,
+                )
 
         assert old_resource is not None
-        assert not old_resource.is_alive()
+        assert not _resource_is_alive(old_worker, old_resource)
 
         if route == "thread":
             assert (
@@ -486,5 +495,5 @@ def test_started_execution_timeout_retires_real_worker(
         ).exists()
 
     assert old_resource is not None
-    assert not old_resource.is_alive()
-    assert not new_resource.is_alive()
+    _assert_resource_disposed(old_worker, old_resource)
+    _assert_resource_disposed(new_worker, new_resource)

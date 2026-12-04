@@ -1045,6 +1045,11 @@ class HardIsolatedRuntimeSessionWorker:
         self._timed_out = False
         self._turn_lock = threading.Lock()
         self._termination_lock = threading.Lock()
+        self._close_lock = threading.Lock()
+        self._ipc_activity_lock = threading.Lock()
+        self._process_probe_lock = threading.Lock()
+        self._process_resources_released = False
+        self._connection_closed = False
         self.last_turn_context: TurnExecutionContext | None = None
         self.last_termination: dict[str, Any] | None = None
         self.hard_termination_count = 0
@@ -1093,8 +1098,11 @@ class HardIsolatedRuntimeSessionWorker:
                 raise _OperationExpired()
             return self._recv_message(error_code="runtime_worker_process_startup_failed")
 
+        startup_response_received = False
+
         try:
             startup = _bounded_operation(start_and_receive, ready_deadline, context=startup_context)
+            startup_response_received = True
             _check_ipc_lineage(startup, _ipc_lineage(self._worker_id, 0, "startup", session_id, self._startup_authority),
                                pid=self._process.pid)
             if startup.get("kind") != "ready" or not isinstance(startup.get("state"), dict):
@@ -1114,7 +1122,15 @@ class HardIsolatedRuntimeSessionWorker:
                 if started.is_set():
                     self._terminate_child(reason="session_startup_failed")
             finally:
-                self._connection.close()
+                if startup_response_received:
+                    try:
+                        self._close_connection_resources()
+                    finally:
+                        self._release_process_resources()
+                else:
+                    # Unfinished startup requires a separate
+                    # lifecycle and ownership acceptance case.
+                    self._connection.close()
             if isinstance(exc, _OperationExpired):
                 if startup_context is not None and startup_context.cancelled:
                     raise DaemonExecutionAuthorityDenied(startup_context.execution_revocation_reason() or "cancelled") from exc
@@ -1177,21 +1193,225 @@ class HardIsolatedRuntimeSessionWorker:
         _bounded_operation(self._signal_child_cancellation, time.monotonic() + self._cancel_grace_seconds,
                            slots=_CANCEL_SLOTS)
 
+    def _resource_locks(
+        self,
+    ) -> tuple[threading.Lock, threading.Lock, threading.Lock]:
+        # Preserve constructor-free test seams while using
+        # independent locks for each real worker.
+        with _OWNER_LOCK:
+            if not hasattr(self, "_close_lock"):
+                self._close_lock = threading.Lock()
+            if not hasattr(self, "_ipc_activity_lock"):
+                self._ipc_activity_lock = threading.Lock()
+            if not hasattr(self, "_process_probe_lock"):
+                self._process_probe_lock = threading.Lock()
+            return (
+                self._close_lock,
+                self._ipc_activity_lock,
+                self._process_probe_lock,
+            )
+
+    @property
+    def process_resources_released(self) -> bool:
+        with _OWNER_LOCK:
+            return bool(
+                getattr(self, "_process_resources_released", False)
+            )
+
+    @property
+    def cleanup_complete(self) -> bool:
+        with _OWNER_LOCK:
+            return (
+                bool(getattr(self, "_process_resources_released", False))
+                and bool(getattr(self, "_connection_closed", False))
+            )
+
+    def _run_ipc_operation(
+        self,
+        operation: Callable[[], T],
+        *,
+        allow_closed: bool = False,
+    ) -> T:
+        _, ipc_lock, _ = self._resource_locks()
+
+        if not ipc_lock.acquire(blocking=False):
+            raise RuntimeWorkerProcessError(
+                error_code="runtime_worker_capacity_exhausted",
+                message="Worker IPC operation is still active",
+            )
+
+        try:
+            if (
+                self.process_resources_released
+                or getattr(self, "_connection_closed", False)
+                or (
+                    not allow_closed
+                    and (self._closed or self._timed_out)
+                )
+            ):
+                raise RuntimeWorkerProcessError(
+                    error_code="runtime_worker_process_retired",
+                    message="Worker IPC is no longer available",
+                )
+
+            return operation()
+
+        finally:
+            # Release only when the physical operation ends,
+            # never merely because its caller timed out.
+            ipc_lock.release()
+
+    def _close_connection_resources(self) -> bool:
+        with _OWNER_LOCK:
+            if getattr(self, "_connection_closed", False):
+                return True
+
+        _, ipc_lock, _ = self._resource_locks()
+
+        def release_connection() -> bool:
+            if not ipc_lock.acquire(blocking=False):
+                return False
+
+            try:
+                # A previous physical close may have completed
+                # after its caller's deadline.
+                with _OWNER_LOCK:
+                    if getattr(self, "_connection_closed", False):
+                        return True
+
+                self._connection.close()
+
+                # Publish completion inside the actual operation.
+                # A waiting caller's timeout is not completion.
+                with _OWNER_LOCK:
+                    self._connection_closed = True
+
+                return True
+
+            finally:
+                ipc_lock.release()
+
+        try:
+            return _bounded_operation(
+                release_connection,
+                time.monotonic() + self._cancel_grace_seconds,
+                slots=_IPC_SLOTS,
+            )
+        except (
+            OSError,
+            ValueError,
+            RuntimeWorkerProcessError,
+            _OperationExpired,
+        ):
+            with _OWNER_LOCK:
+                return bool(
+                    getattr(self, "_connection_closed", False)
+                )
+
+    def _release_process_resources(self) -> bool:
+        if self.process_resources_released:
+            return True
+
+        with _OWNER_LOCK:
+            outcome = getattr(self, "last_termination", None)
+            if outcome is None or outcome.get("exit_confirmed") is not True:
+                return False
+
+        _, ipc_lock, probe_lock = self._resource_locks()
+
+        def release() -> bool:
+            if not self._turn_lock.acquire(blocking=False):
+                return False
+
+            try:
+                if not self._termination_lock.acquire(blocking=False):
+                    return False
+
+                try:
+                    if self.process_resources_released:
+                        return True
+
+                    if not ipc_lock.acquire(blocking=False):
+                        return False
+
+                    try:
+                        with _OWNER_LOCK:
+                            if not getattr(self, "_connection_closed", False):
+                                return False
+
+                        # Drain an existing liveness probe. A retired
+                        # worker cannot start another process probe.
+                        if not probe_lock.acquire(blocking=False):
+                            return False
+
+                        probe_lock.release()
+
+                        if (
+                            self._process.is_alive()
+                            or self._process.exitcode is None
+                        ):
+                            return False
+
+                        self._process.close()
+
+                        with _OWNER_LOCK:
+                            self._process_resources_released = True
+
+                        return True
+
+                    finally:
+                        ipc_lock.release()
+
+                finally:
+                    self._termination_lock.release()
+
+            finally:
+                self._turn_lock.release()
+
+        try:
+            return _bounded_operation(
+                release,
+                time.monotonic() + self._cancel_grace_seconds,
+                slots=_RECOVERY_SLOTS,
+            )
+        except (OSError, ValueError, RuntimeWorkerProcessError):
+            return self.process_resources_released
+
     def _terminate_child(self, *, reason: str) -> dict[str, Any]:
-        self._closed = True
         grace = self._cancel_grace_seconds
         deadline = time.monotonic() + 4 * grace
-        pending = {
-            "reason": reason, "worker_pid": self._process.pid, "parent_pid": os.getpid(),
-            "worker_reusable": False, "parent_process_alive": True, "cancel_grace_seconds": grace,
-            "cooperative_cancel_requested": False, "terminate_requested": False, "kill_requested": False,
-            "terminated": False, "killed": False, "exitcode": None, "exit_confirmed": False,
-        }
+
+        # Terminal evidence must remain available after Process.close().
+        # Capture the pending PID before disposal can become authorized.
+        with _OWNER_LOCK:
+            self._closed = True
+
+            previous = getattr(self, "last_termination", None)
+            if previous is not None and previous.get("exit_confirmed") is True:
+                return previous
+
+            pending = {
+                "reason": reason, "worker_pid": self._process.pid, "parent_pid": os.getpid(),
+                "worker_reusable": False, "parent_process_alive": True, "cancel_grace_seconds": grace,
+                "cooperative_cancel_requested": False, "terminate_requested": False, "kill_requested": False,
+                "terminated": False, "killed": False, "exitcode": None, "exit_confirmed": False,
+            }
+
+        def confirmed_or(fallback: dict[str, Any]) -> dict[str, Any]:
+            with _OWNER_LOCK:
+                latest = self.last_termination
+                if latest is not None and latest.get("exit_confirmed") is True:
+                    return latest
+                return fallback
 
         def reap() -> dict[str, Any]:
             if not self._termination_lock.acquire(timeout=min(grace, max(0.0, deadline - time.monotonic()))):
-                return pending
+                return confirmed_or(pending)
             try:
+                previous = confirmed_or(pending)
+                if previous.get("exit_confirmed") is True:
+                    return previous
+
                 outcome = dict(pending)
                 if self._process.is_alive():
                     try:
@@ -1211,18 +1431,24 @@ class HardIsolatedRuntimeSessionWorker:
                 confirmed = outcome["exitcode"] is not None and not self._process.is_alive()
                 outcome.update(exit_confirmed=confirmed, killed=confirmed and outcome["kill_requested"],
                                terminated=confirmed and outcome["terminate_requested"])
-                if outcome["terminated"] or outcome["killed"]:
-                    self.hard_termination_count += 1
-                self.last_termination = outcome
+                with _OWNER_LOCK:
+                    if outcome["terminated"] or outcome["killed"]:
+                        self.hard_termination_count += 1
+                    self.last_termination = outcome
                 return outcome
             finally:
                 self._termination_lock.release()
 
-        self.last_termination = pending
+        with _OWNER_LOCK:
+            previous = getattr(self, "last_termination", None)
+            if previous is not None and previous.get("exit_confirmed") is True:
+                return previous
+            self.last_termination = pending
         try:
-            return _bounded_operation(reap, deadline, slots=_RECOVERY_SLOTS)
+            outcome = _bounded_operation(reap, deadline, slots=_RECOVERY_SLOTS)
         except (OSError, ValueError, RuntimeWorkerProcessError):
-            return pending
+            outcome = pending
+        return confirmed_or(outcome)
 
     @property
     def timed_out(self) -> bool:
@@ -1230,7 +1456,17 @@ class HardIsolatedRuntimeSessionWorker:
 
     @property
     def usable(self) -> bool:
-        return not self._closed and not self._timed_out and self._process.is_alive()
+        if self._closed or self._timed_out:
+            return False
+
+        _, _, probe_lock = self._resource_locks()
+
+        with probe_lock:
+            return (
+                not self._closed
+                and not self._timed_out
+                and self._process.is_alive()
+            )
 
     def process_user_text(self, user_text: str, **kwargs: Any) -> dict[str, Any]:
         heartbeat_callback = kwargs.pop("_heartbeat_callback", None)
@@ -1361,7 +1597,12 @@ class HardIsolatedRuntimeSessionWorker:
                     time.sleep(min(0.025, remaining))
 
             try:
-                response = _bounded_operation(exchange, deadline, context=parent_context, heartbeat=heartbeat_callback)
+                response = _bounded_operation(
+                    lambda: self._run_ipc_operation(exchange),
+                    deadline,
+                    context=parent_context,
+                    heartbeat=heartbeat_callback,
+                )
                 _check_ipc_lineage(response, lineage, pid=self.worker_pid)
                 telemetry = response.get("turn_telemetry")
                 if response.get("kind") == "result" or telemetry is not None:
@@ -1481,33 +1722,80 @@ class HardIsolatedRuntimeSessionWorker:
         self.close(discard=True)
 
     def close(self, *, discard: bool = False) -> None:
-        graceful = not self._closed and not self._timed_out
-        self._closed = True
-        # The dispatch owner alone receives a turn result. Do not have a
-        # concurrent close read it from the pipe as a close acknowledgement.
-        acquired = self._turn_lock.acquire(blocking=False)
-        try:
-            if graceful and acquired and self._process.is_alive():
-                self._sequence += 1
-                lineage = _ipc_lineage(self._worker_id, self._sequence, "close", self._session_id, None)
+        close_lock, _, _ = self._resource_locks()
 
-                def close_exchange() -> None:
-                    self._connection.send({"op": "close", "discard": discard, "lineage": lineage})
-                    reply = self._recv_message(error_code="runtime_worker_process_close_failed")
-                    _check_ipc_lineage(reply, lineage, pid=self.worker_pid)
-                    if reply.get("kind") == "closed" and reply.get("pid") == self.worker_pid:
-                        self._process.join(timeout=self._cancel_grace_seconds)
+        # Concurrent cleanup is owned by one caller. A subsequent
+        # recovery attempt can retry an incomplete disposal.
+        if not close_lock.acquire(blocking=False):
+            return
+
+        try:
+            if (
+                self.process_resources_released
+                and getattr(self, "_connection_closed", False)
+            ):
+                return
+
+            with _OWNER_LOCK:
+                graceful = not self._closed and not self._timed_out
+                self._closed = True
+
+            # Never consume a turn result as a close acknowledgement.
+            acquired = self._turn_lock.acquire(blocking=False)
+
+            try:
+                if graceful and acquired and self._process.is_alive():
+                    self._sequence += 1
+                    lineage = _ipc_lineage(
+                        self._worker_id, self._sequence, "close",
+                        self._session_id, None,
+                    )
+
+                    def close_exchange() -> None:
+                        self._connection.send({
+                            "op": "close",
+                            "discard": discard,
+                            "lineage": lineage,
+                        })
+                        reply = self._recv_message(
+                            error_code="runtime_worker_process_close_failed",
+                        )
+                        _check_ipc_lineage(
+                            reply, lineage, pid=self.worker_pid,
+                        )
+
+                        if (
+                            reply.get("kind") == "closed"
+                            and reply.get("pid") == self.worker_pid
+                        ):
+                            self._process.join(
+                                timeout=self._cancel_grace_seconds,
+                            )
+
+                    try:
+                        _bounded_operation(
+                            lambda: self._run_ipc_operation(
+                                close_exchange, allow_closed=True,
+                            ),
+                            time.monotonic() + self._cancel_grace_seconds,
+                        )
+                    except (OSError, EOFError, RuntimeWorkerProcessError):
+                        pass
+
+                # Confirm exit even for an already stopped process.
+                # Previously confirmed evidence requires no new signals.
+                self._terminate_child(reason="worker_close")
+
+            finally:
+                if acquired:
+                    self._turn_lock.release()
 
                 try:
-                    _bounded_operation(close_exchange, time.monotonic() + self._cancel_grace_seconds)
-                except (OSError, EOFError, RuntimeWorkerProcessError):
-                    pass
-            if self._process.is_alive():
-                self._terminate_child(reason="worker_close")
+                    self._close_connection_resources()
+                finally:
+                    # Both IPC activity and physical connection
+                    # disposal must settle before process disposal.
+                    self._release_process_resources()
+
         finally:
-            if acquired:
-                self._turn_lock.release()
-            try:
-                self._connection.close()
-            except OSError:
-                pass
+            close_lock.release()
