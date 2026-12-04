@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.78",
-  "active_definition_count": 4262,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.79",
+  "active_definition_count": 4271,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -9082,7 +9082,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 51
+      "line": 52
     },
     "tests/test_chatgpt_mcp_two_phase_protocol.py::test_continuation_token_is_opaque_expiring_and_one_shot": {
       "path": "tests/test_chatgpt_mcp_two_phase_protocol.py",
@@ -28844,7 +28844,7 @@
       "targets": [],
       "status": "current",
       "description_source": "source_identity",
-      "line": 34
+      "line": 33
     },
     "tests/test_jazn_operator_pty_resize.py::test_windows_backend_resize_receives_rows_then_cols": {
       "path": "tests/test_jazn_operator_pty_resize.py",
@@ -28861,7 +28861,7 @@
       "targets": [],
       "status": "current",
       "description_source": "source_identity",
-      "line": 45
+      "line": 44
     },
     "tests/test_jazn_operator_pty_session.py::test_env_redacts_runtime_credentials": {
       "path": "tests/test_jazn_operator_pty_session.py",
@@ -40238,7 +40238,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 90
+      "line": 91
     },
     "tests/test_mcp_http_tasks_nonblocking_dispatch.py::test_task_backend_exception_remains_fail_closed_without_replay": {
       "path": "tests/test_mcp_http_tasks_nonblocking_dispatch.py",
@@ -40259,7 +40259,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 133
+      "line": 134
     },
     "tests/test_mcp_ingress_diagnostics.py::test_probe_rejects_public_plain_http_without_network": {
       "path": "tests/test_mcp_ingress_diagnostics.py",
@@ -63856,6 +63856,28 @@
       "description_source": "source_identity",
       "line": 259
     },
+    "tests/test_runtime_failed_startup_recovery.py::test_failed_real_startup_retains_recovery_owner": {
+      "path": "tests/test_runtime_failed_startup_recovery.py",
+      "name": "test_failed_real_startup_retains_recovery_owner",
+      "purpose": "Failed real startup retains recovery owner",
+      "expected": "Pytest completes this contract cleanly and all 24 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 24,
+      "expected_exceptions": [
+        "RuntimeWorkerProcessError",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 31
+    },
     "tests/test_runtime_feminine_voice_gate.py::test_masculine_narration_is_rejected_before_acceptance": {
       "path": "tests/test_runtime_feminine_voice_gate.py",
       "name": "test_masculine_narration_is_rejected_before_acceptance",
@@ -65650,7 +65672,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 9
+      "line": 10
     },
     "tests/test_runtime_process_startup_disposal.py::test_rejected_startup_releases_real_process_resources": {
       "path": "tests/test_runtime_process_startup_disposal.py",
@@ -66250,6 +66272,28 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 86
+    },
+    "tests/test_runtime_shutdown_pending_startup.py::test_shutdown_reports_physically_pending_real_startup": {
+      "path": "tests/test_runtime_shutdown_pending_startup.py",
+      "name": "test_shutdown_reports_physically_pending_real_startup",
+      "purpose": "Shutdown reports physically pending real startup",
+      "expected": "Pytest completes this contract cleanly and all 38 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 38,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 35
     },
     "tests/test_runtime_sqlite_existing_wal_gate.py::test_existing_wal_refused_before_sqlite_open_and_bytes_preserved": {
       "path": "tests/test_runtime_sqlite_existing_wal_gate.py",
@@ -69238,6 +69282,134 @@
       "description_source": "source_identity",
       "line": 544
     },
+    "tests/test_runtime_startup_shutdown_ownership.py::test_startup_exception_releases_process_object": {
+      "path": "tests/test_runtime_startup_shutdown_ownership.py",
+      "name": "test_startup_exception_releases_process_object",
+      "purpose": "Startup exception releases process object",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "OSError",
+        "RuntimeWorkerProcessError",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 45
+    },
+    "tests/test_runtime_startup_shutdown_ownership.py::test_shutdown_while_constructor_waits": {
+      "path": "tests/test_runtime_startup_shutdown_ownership.py",
+      "name": "test_shutdown_while_constructor_waits",
+      "purpose": "Shutdown while constructor waits",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [
+        "RuntimeError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 84
+    },
+    "tests/test_runtime_startup_shutdown_ownership.py::test_serialization_failure_preserves_native_child_evidence": {
+      "path": "tests/test_runtime_startup_shutdown_ownership.py",
+      "name": "test_serialization_failure_preserves_native_child_evidence",
+      "purpose": "Serialization failure preserves native child evidence",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 120
+    },
+    "tests/test_runtime_startup_shutdown_ownership.py::test_shutdown_reaps_real_children_after_capacity_returns": {
+      "path": "tests/test_runtime_startup_shutdown_ownership.py",
+      "name": "test_shutdown_reaps_real_children_after_capacity_returns",
+      "purpose": "Shutdown reaps real children after capacity returns",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 145
+    },
+    "tests/test_runtime_startup_shutdown_ownership.py::test_timed_out_physical_startup_receive_fences_handle_disposal": {
+      "path": "tests/test_runtime_startup_shutdown_ownership.py",
+      "name": "test_timed_out_physical_startup_receive_fences_handle_disposal",
+      "purpose": "Timed out physical startup receive fences handle disposal",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 8,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 169
+    },
+    "tests/test_runtime_startup_shutdown_ownership.py::test_final_marker_preserves_degraded_shutdown": {
+      "path": "tests/test_runtime_startup_shutdown_ownership.py",
+      "name": "test_final_marker_preserves_degraded_shutdown",
+      "purpose": "Final marker preserves degraded shutdown",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 200
+    },
     "tests/test_runtime_supervisor.py::test_supervisor_backoff_is_bounded_and_increases_before_cap": {
       "path": "tests/test_runtime_supervisor.py",
       "name": "test_supervisor_backoff_is_bounded_and_increases_before_cap",
@@ -69751,6 +69923,28 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 39
+    },
+    "tests/test_runtime_unfinished_startup_recovery.py::test_late_real_startup_retains_owner_when_recovery_exhausted": {
+      "path": "tests/test_runtime_unfinished_startup_recovery.py",
+      "name": "test_late_real_startup_retains_owner_when_recovery_exhausted",
+      "purpose": "Late real startup retains owner when recovery exhausted",
+      "expected": "Pytest completes this contract cleanly and all 33 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 33,
+      "expected_exceptions": [
+        "RuntimeTurnTimeoutError",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 34
     },
     "tests/test_runtime_worker_constructor_budgets.py::test_invalid_constructor_budget_rejected_before_resource": {
       "path": "tests/test_runtime_worker_constructor_budgets.py",

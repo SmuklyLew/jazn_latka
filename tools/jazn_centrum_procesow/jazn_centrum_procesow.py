@@ -449,7 +449,7 @@ class ProcessWindow:
             return
 
         try:
-            if WIN:
+            if sys.platform == "win32":
                 subprocess.run(
                     ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
                     capture_output=True, timeout=8, check=False

@@ -137,6 +137,7 @@ DAEMON_SESSION_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 DAEMON_SCHEMA_VERSION = schema_version("persistent_daemon_runtime", version=PACKAGE_VERSION_FULL)
 DAEMON_MARKER_STATUS_ACTIVE = "active_daemon_runtime"
 DAEMON_MARKER_STATUS_STOPPED = "stopped_daemon_runtime"
+_DAEMON_MARKER_WRITE_LOCK = threading.Lock()
 LOOPBACK_CLIENTS = {"127.0.0.1", "::1", "localhost"}
 DAEMON_CHAT_JOB_TERMINAL_STATES = {
     "completed",
@@ -1177,9 +1178,12 @@ class JaznDaemonServer(ThreadingHTTPServer):
         self._timestamp_refresh_thread: threading.Thread | None = None
         self._last_timestamp_refresh_started_monotonic = 0.0
         self._sessions_lock = threading.RLock()
+        self._session_admission = threading.Condition(self._sessions_lock)
+        self._session_starting = False
         self._retired_process_lock = threading.Lock()
         self._retired_process_workers: dict[int, HardIsolatedRuntimeSessionWorker] = {}
         self._retired_process_inflight: set[int] = set()
+        self._shutdown_recovery_thread: threading.Thread | None = None
         self._session_last_used_monotonic: dict[str, float] = {}
         self._active_session_ids: set[str] = set()
         self.max_sessions = max(1, _env_int_value("JAZN_DAEMON_MAX_SESSIONS", DEFAULT_DAEMON_MAX_SESSIONS))
@@ -1417,6 +1421,19 @@ class JaznDaemonServer(ThreadingHTTPServer):
             daemon=True,
         ).start()
 
+    def _retain_failed_startup_worker(
+        self,
+        worker: HardIsolatedRuntimeSessionWorker,
+    ) -> None:
+        # A rejected constructor cannot return the worker
+        # through get_session(). Retain incomplete cleanup
+        # in the existing bounded recovery lifecycle.
+        with self._retired_process_lock:
+            if worker.cleanup_complete:
+                self._retired_process_workers.pop(id(worker), None)
+            else:
+                self._retired_process_workers[id(worker)] = worker
+
     def _schedule_retired_process_cleanup(
         self,
         worker: HardIsolatedRuntimeSessionWorker,
@@ -1471,7 +1488,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
             workers = [
                 worker
                 for key, worker in self._retired_process_workers.items()
-                if key not in self._retired_process_inflight
+                if key not in self._retired_process_inflight and not worker.physical_start_pending
             ][:8]
 
         for worker in workers:
@@ -1530,7 +1547,11 @@ class JaznDaemonServer(ThreadingHTTPServer):
             # The canonical daemon creates sessions only after durable pickup.
             # Injected standalone test/extension factories retain the low-level seam.
             raise RuntimeError("daemon_worker_startup_grant_missing")
-        with self._sessions_lock:
+        with self._session_admission:
+            while self._session_starting and not self.shutdown_requested.is_set():
+                self._session_admission.wait()
+            if self.shutdown_requested.is_set():
+                raise RuntimeError("daemon_shutdown_execution_revoked")
             self._cleanup_idle_sessions_locked()
             existing = self.sessions.get(key)
             if existing is not None and reset_session:
@@ -1556,25 +1577,42 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 ):
                     self.state.session_limit_rejection_count += 1
                     raise RuntimeError("daemon_session_limit_reached")
-                if self.hard_worker_process_isolation:
-                    existing = HardIsolatedRuntimeSessionWorker(
-                        session_factory=self._session_factory, config=self.config,
-                        session_id=key, no_carryover=no_carryover, source_client=client,
-                        command=normalized_command, timeout_seconds=self.execution_timeout_seconds,
-                        cancel_grace_seconds=self.worker_process_cancel_grace_seconds,
-                        startup_timeout_seconds=self.worker_process_startup_timeout_seconds,
-                        startup_context=startup_context,
-                    )
-                else:
-                    existing = RuntimeSessionWorker(
-                        session_factory=self._session_factory, config=self.config,
-                        session_id=key, no_carryover=no_carryover, source_client=client,
-                        command=normalized_command, timeout_seconds=self.execution_timeout_seconds,
-                        startup_context=startup_context,
-                    )
+                self._session_starting = True
+            else:
+                self._session_last_used_monotonic[key] = time.monotonic()
+                return existing, "payload" if normalized else "generated"
+
+        # Preserve serialized admission, but let shutdown observe the
+        # reservation without waiting for the constructor's startup budget.
+        try:
+            if self.hard_worker_process_isolation:
+                existing = HardIsolatedRuntimeSessionWorker(
+                    session_factory=self._session_factory, config=self.config,
+                    session_id=key, no_carryover=no_carryover, source_client=client,
+                    command=normalized_command, timeout_seconds=self.execution_timeout_seconds,
+                    cancel_grace_seconds=self.worker_process_cancel_grace_seconds,
+                    startup_timeout_seconds=self.worker_process_startup_timeout_seconds,
+                    startup_context=startup_context,
+                    startup_recovery_owner=self._retain_failed_startup_worker,
+                )
+            else:
+                existing = RuntimeSessionWorker(
+                    session_factory=self._session_factory, config=self.config,
+                    session_id=key, no_carryover=no_carryover, source_client=client,
+                    command=normalized_command, timeout_seconds=self.execution_timeout_seconds,
+                    startup_context=startup_context,
+                )
+            with self._sessions_lock:
+                if self.shutdown_requested.is_set():
+                    self._close_session_worker_async(existing)
+                    raise RuntimeError("daemon_shutdown_execution_revoked")
                 self.sessions[key] = existing
-            self._session_last_used_monotonic[key] = time.monotonic()
-            return existing, "payload" if normalized else "generated"
+                self._session_last_used_monotonic[key] = time.monotonic()
+                return existing, "payload" if normalized else "generated"
+        finally:
+            with self._session_admission:
+                self._session_starting = False
+                self._session_admission.notify_all()
 
     @staticmethod
     def _chat_admission_identity_witness(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -5333,9 +5371,11 @@ class JaznDaemonServer(ThreadingHTTPServer):
     def write_marker(self, *, status: str | None = None, timestamp_contract: dict[str, Any] | None = None) -> dict[str, Any]:
         self.state.touch()
         payload = self.marker_payload(status=status, timestamp_contract=timestamp_contract)
-        write_json_atomic(self.marker_path, payload)
-        daemon_pid_path(self.config.root).parent.mkdir(parents=True, exist_ok=True)
-        daemon_pid_path(self.config.root).write_text(str(self.state.pid), encoding="utf-8")
+        with _DAEMON_MARKER_WRITE_LOCK:
+            if not self.shutdown_requested.is_set():
+                write_json_atomic(self.marker_path, payload)
+                daemon_pid_path(self.config.root).parent.mkdir(parents=True, exist_ok=True)
+                daemon_pid_path(self.config.root).write_text(str(self.state.pid), encoding="utf-8")
         return payload
 
     def start_heartbeat(self) -> None:
@@ -5438,14 +5478,17 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 for job in unsettled:
                     job.execution_settlement_pending = False
                     job.done_event.set()
-        with self._sessions_lock:
+        with self._session_admission:
+            self._session_admission.notify_all()
             sessions = list(self.sessions.values())
+            for session in sessions:
+                if isinstance(session, HardIsolatedRuntimeSessionWorker):
+                    self._schedule_retired_process_cleanup(session)
             self.sessions.clear()
             self._session_last_used_monotonic.clear()
             self._active_session_ids.clear()
         for session in sessions:
             if isinstance(session, HardIsolatedRuntimeSessionWorker):
-                self._schedule_retired_process_cleanup(session)
                 continue
             if worker_alive:
                 self._close_session_worker_async(session)
@@ -5459,22 +5502,36 @@ class JaznDaemonServer(ThreadingHTTPServer):
         # This is a bounded recovery pass, not proof of process exit.
         recovery_deadline = time.monotonic() + 2.0
 
-        while True:
-            with self._retired_process_lock:
-                remaining_workers = bool(self._retired_process_workers)
-
-            if not remaining_workers:
-                break
-
+        while self._process_cleanup_pending():
             remaining = recovery_deadline - time.monotonic()
 
             if remaining <= 0:
                 self.state.status = "shutdown_degraded"
+                self._continue_shutdown_recovery()
                 break
 
             self._retry_retired_process_cleanup()
             time.sleep(min(0.05, remaining))
 
+    def _process_cleanup_pending(self) -> bool:
+        # Match the order of the admission-to-recovery handoff.
+        with self._sessions_lock, self._retired_process_lock:
+            return self._session_starting or bool(self._retired_process_workers)
+
+    def _continue_shutdown_recovery(self) -> None:
+        # The heartbeat stops at shutdown. Drive the same bounded recovery
+        # queue while this host can still release the outstanding handles.
+        def drain() -> None:
+            while self._process_cleanup_pending():
+                self._retry_retired_process_cleanup()
+                time.sleep(0.1)
+
+        with self._retired_process_lock:
+            thread = self._shutdown_recovery_thread
+            if thread is None or not thread.is_alive():
+                thread = threading.Thread(target=drain, daemon=True, name="jazn-shutdown-recovery")
+                thread.start()
+                self._shutdown_recovery_thread = thread
 
 
 class JaznDaemonHandler(BaseHTTPRequestHandler):
@@ -6211,15 +6268,18 @@ def run_daemon(
         finally:
             with server._chat_jobs_lock:
                 server.shutdown_requested.set()
+            shutdown_complete = False
             try:
                 server.close_sessions()
+                shutdown_complete = server.state.status != "shutdown_degraded"
             finally:
                 try:
                     # The daemon has already left serve_forever. Rebuilding the full
                     # active marker here would re-verify thousands of files during
                     # the time-critical stop budget. Preserve the most recent
                     # marker evidence and change only the final lifecycle facts.
-                    server.state.status = DAEMON_MARKER_STATUS_STOPPED
+                    final_status = DAEMON_MARKER_STATUS_STOPPED if shutdown_complete else "shutdown_degraded"
+                    server.state.status = final_status
                     payload = read_json_file(marker_path) or {}
                     payload = dict(payload) if isinstance(payload, dict) else {}
                     payload.update({
@@ -6227,21 +6287,26 @@ def run_daemon(
                         "daemon_instance_id": server.daemon_instance_id,
                         "active_root": str(config.root),
                         "daemon_pid": server.state.pid,
-                        "daemon_status": DAEMON_MARKER_STATUS_STOPPED,
-                        "active_state": "inactive",
-                        "runtime_active_state": "inactive",
+                        "daemon_status": final_status,
+                        "active_state": "inactive" if shutdown_complete else final_status,
+                        "runtime_active_state": "inactive" if shutdown_complete else final_status,
                         "runtime_process_active": False,
                         "heartbeat_fresh": False,
-                        "stopped_at_utc": utc_now_iso(),
                     })
+                    if shutdown_complete:
+                        payload["stopped_at_utc"] = utc_now_iso()
+                    else:
+                        payload.pop("stopped_at_utc", None)
+                        payload["shutdown_degraded_at_utc"] = utc_now_iso()
                     nested = payload.get("runtime_daemon")
                     if isinstance(nested, dict):
                         payload["runtime_daemon"] = {
                             **nested,
-                            "status": DAEMON_MARKER_STATUS_STOPPED,
+                            "status": final_status,
                             "runtime_process_active": False,
                         }
-                    write_json_atomic(marker_path, payload)
+                    with _DAEMON_MARKER_WRITE_LOCK:
+                        write_json_atomic(marker_path, payload)
                 except (OSError, RuntimeError, ValueError, TypeError) as exc:
                     append_daemon_process_event(
                         config.root,
@@ -6249,14 +6314,14 @@ def run_daemon(
                         error=f"{type(exc).__name__}: {exc}",
                     )
                 finally:
-                    _emit_visible_daemon_event("stopped", root=str(config.root))
+                    _emit_visible_daemon_event("stopped" if shutdown_complete else "shutdown_degraded", root=str(config.root))
                     server.server_close()
                     try:
                         server.auth_token_path.unlink(missing_ok=True)
                     except OSError:
                         pass
                     _cleanup_owned_pid_file(config.root, os.getpid())
-        return 0
+        return 0 if shutdown_complete else 1
 
 
 def build_daemon_start_command(

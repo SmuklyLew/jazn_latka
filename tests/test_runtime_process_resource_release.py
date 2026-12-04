@@ -1,3 +1,4 @@
+import multiprocessing
 import threading
 from unittest.mock import Mock
 
@@ -29,7 +30,7 @@ def test_close_releases_already_exited_process_resources():
     worker.last_turn_context = None
     worker.last_termination = None
     worker.hard_termination_count = 0
-    worker._cancel_event = threading.Event()
+    worker._cancel_event = multiprocessing.get_context("spawn").Event()
 
     setattr(worker, "_process", process)
     setattr(worker, "_connection", connection)

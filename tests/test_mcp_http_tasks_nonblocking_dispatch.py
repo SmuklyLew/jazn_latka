@@ -17,6 +17,7 @@ import pytest
 pytest.importorskip("mcp")
 httpx = pytest.importorskip("httpx")
 import anyio
+from anyio.to_thread import run_sync
 
 from latka_jazn.mcp.http_gateway import build_public_mcp_gateway
 
@@ -109,7 +110,7 @@ async def test_tasks_backend_does_not_block_unrelated_healthz(tmp_path: Path) ->
             async with anyio.create_task_group() as group:
                 group.start_soon(task_call)
                 with anyio.fail_after(2):
-                    started = await anyio.to_thread.run_sync(backend.entered.wait, 1)
+                    started = await run_sync(backend.entered.wait, 1)
                     assert started, f"task backend did not start; early HTTP responses: {[str(response.text) for response in responses]}"
                 # The worker has not been released, yet the event loop must
                 # remain responsive to this independent HTTP request.

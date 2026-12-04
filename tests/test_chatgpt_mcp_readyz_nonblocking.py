@@ -10,6 +10,7 @@ import pytest
 pytest.importorskip("mcp")
 httpx = pytest.importorskip("httpx")
 import anyio
+from anyio.to_thread import run_sync
 
 from latka_jazn.mcp.http_gateway import build_public_mcp_gateway
 from latka_jazn.version import PACKAGE_VERSION_FULL
@@ -68,7 +69,7 @@ async def test_readyz_status_io_does_not_block_healthz(tmp_path: Path) -> None:
             async with anyio.create_task_group() as group:
                 group.start_soon(ready_call)
                 with anyio.fail_after(2):
-                    started = await anyio.to_thread.run_sync(backend.entered.wait, 1)
+                    started = await run_sync(backend.entered.wait, 1)
                     assert started, "readiness backend did not start"
                 # The backend is blocked in a worker; the event loop must
                 # still serve another HTTP endpoint without releasing it.

@@ -17,14 +17,13 @@ def test_resize_before_start_refuses_to_take_over_a_process(tmp_path: Path) -> N
 
 @pytest.mark.skipif(os.name == "nt", reason="Windows backend optional; manual ConPTY acceptance")
 def test_posix_start_and_resize_report_actual_tty_geometry(tmp_path: Path) -> None:
-    import termios
     s = PtySession(tmp_path)
     s.start(rows=33, cols=99)
     try:
         assert s.master is not None
-        assert termios.tcgetwinsize(s.master) == (33, 99)
+        assert os.get_terminal_size(s.master) == (99, 33)
         s.resize(42, 111)
-        assert termios.tcgetwinsize(s.master) == (42, 111)
+        assert os.get_terminal_size(s.master) == (111, 42)
     finally:
         s.close()
     with pytest.raises(StudioError):

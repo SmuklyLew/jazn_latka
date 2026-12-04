@@ -4,8 +4,10 @@ from concurrent.futures import Future
 import math
 import os
 import multiprocessing
+from multiprocessing.process import BaseProcess
 import queue
 import sqlite3
+import sys
 import threading
 import time
 import unicodedata
@@ -79,6 +81,28 @@ _AUDIT_SLOTS = threading.BoundedSemaphore(4)
 _CANCEL_SLOTS = threading.BoundedSemaphore(4)
 _RECOVERY_SLOTS = threading.BoundedSemaphore(8)
 _OWNER_LOCK = threading.Lock()
+
+
+if sys.platform == "win32":
+    from multiprocessing.context import SpawnProcess
+    from multiprocessing.popen_spawn_win32 import Popen as _WindowsPopen
+
+    class _OwnedWindowsPopen(_WindowsPopen):
+        def __init__(self, process_obj: Any) -> None:
+            try:
+                super().__init__(process_obj)
+            except BaseException:
+                # CPython has already created the child and installed its
+                # handle finalizer when serializing the bootstrap arguments.
+                # BaseProcess.start assigns _popen only on a successful return.
+                # Preserve the same Popen so normal join/terminate/close work.
+                if hasattr(self, "finalizer"):
+                    process_obj._popen = self
+                    process_obj._sentinel = self.sentinel
+                raise
+
+    class _OwnedWindowsSpawnProcess(SpawnProcess):
+        _Popen = staticmethod(_OwnedWindowsPopen)
 
 
 class _OperationExpired(TimeoutError):
@@ -1022,6 +1046,7 @@ class HardIsolatedRuntimeSessionWorker:
         cancel_grace_seconds: float = 0.5,
         startup_timeout_seconds: float = 30.0,
         startup_context: TurnExecutionContext | None = None,
+        startup_recovery_owner: Callable[[HardIsolatedRuntimeSessionWorker], None] | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._config = config
@@ -1058,7 +1083,9 @@ class HardIsolatedRuntimeSessionWorker:
         parent_connection, child_connection = context.Pipe(duplex=True)
         self._connection = parent_connection
         self._cancel_event = context.Event()
-        process_factory: Callable[..., multiprocessing.Process] = getattr(context, "Process")
+        process_factory: Callable[..., BaseProcess] = getattr(context, "Process")
+        if sys.platform == "win32":
+            process_factory = _OwnedWindowsSpawnProcess
         ready_deadline = min(
             time.monotonic() + self._startup_timeout_seconds,
             startup_deadline if startup_deadline is not None else math.inf,
@@ -1084,25 +1111,51 @@ class HardIsolatedRuntimeSessionWorker:
             name=f"jazn-{command}-session-process",
             daemon=False,
         )
-        started = threading.Event()
-        abandoned = threading.Event()
+        self._physical_start_pending = False
+        self._startup_without_handle = False
+        abandoned = False
+
+        def dispose_rejected_start() -> None:
+            try:
+                self.discard_close()
+            finally:
+                if startup_recovery_owner is not None:
+                    startup_recovery_owner(self)
 
         def start_and_receive() -> dict[str, Any]:
+            with _OWNER_LOCK:
+                if abandoned:
+                    raise _OperationExpired()
+                self._physical_start_pending = True
             try:
-                self._process.start()
+                try:
+                    self._process.start()
+                finally:
+                    child_connection.close()
             finally:
-                child_connection.close()
-            started.set()
-            if abandoned.is_set():
-                self._terminate_child(reason="late_process_start")
-                raise _OperationExpired()
-            return self._recv_message(error_code="runtime_worker_process_startup_failed")
+                with _OWNER_LOCK:
+                    self._startup_without_handle = self._process.pid is None
+                    self._physical_start_pending = False
+                    rejected = abandoned
+                if rejected:
+                    dispose_rejected_start()
 
-        startup_response_received = False
+            if rejected:
+                raise _OperationExpired()
+            try:
+                return self._run_ipc_operation(
+                    lambda: self._recv_message(error_code="runtime_worker_process_startup_failed")
+                )
+            finally:
+                # A constructor timeout may race a physical recv. The IPC
+                # lock fences disposal until that operation actually returns.
+                with _OWNER_LOCK:
+                    rejected = abandoned
+                if rejected:
+                    dispose_rejected_start()
 
         try:
             startup = _bounded_operation(start_and_receive, ready_deadline, context=startup_context)
-            startup_response_received = True
             _check_ipc_lineage(startup, _ipc_lineage(self._worker_id, 0, "startup", session_id, self._startup_authority),
                                pid=self._process.pid)
             if startup.get("kind") != "ready" or not isinstance(startup.get("state"), dict):
@@ -1115,22 +1168,22 @@ class HardIsolatedRuntimeSessionWorker:
                 reason = startup_context.check_daemon_execution_authority()
                 if reason is not None:
                     raise DaemonExecutionAuthorityDenied(reason)
+            self.worker_pid = int(startup.get("pid") or self._process.pid or 0)
+            self.state = SimpleNamespace(**startup["state"])
+            self.config = config
         except BaseException as exc:
-            self._closed = True
-            abandoned.set()
-            try:
-                if started.is_set():
-                    self._terminate_child(reason="session_startup_failed")
-            finally:
-                if startup_response_received:
-                    try:
-                        self._close_connection_resources()
-                    finally:
-                        self._release_process_resources()
-                else:
-                    # Unfinished startup requires a separate
-                    # lifecycle and ownership acceptance case.
-                    self._connection.close()
+            with _OWNER_LOCK:
+                self._closed = True
+                abandoned = True
+                pending = self._physical_start_pending
+                if not pending:
+                    self._startup_without_handle = self._process.pid is None
+
+            if not pending:
+                # The abandoned flag also fences a submitted operation that
+                # has not entered start_and_receive yet.
+                child_connection.close()
+            dispose_rejected_start()
             if isinstance(exc, _OperationExpired):
                 if startup_context is not None and startup_context.cancelled:
                     raise DaemonExecutionAuthorityDenied(startup_context.execution_revocation_reason() or "cancelled") from exc
@@ -1140,15 +1193,6 @@ class HardIsolatedRuntimeSessionWorker:
             raise
         finally:
             self._startup_authority = None
-        self.worker_pid = int(startup.get("pid") or self._process.pid or 0)
-        state_value = startup.get("state")
-        state_payload: dict[str, Any] = (
-            {str(key): value for key, value in state_value.items()}
-            if isinstance(state_value, dict)
-            else {}
-        )
-        self.state = SimpleNamespace(**state_payload)
-        self.config = config
 
     def _recv_message(self, *, error_code: str) -> dict[str, Any]:
         try:
@@ -1210,6 +1254,11 @@ class HardIsolatedRuntimeSessionWorker:
                 self._ipc_activity_lock,
                 self._process_probe_lock,
             )
+
+    @property
+    def physical_start_pending(self) -> bool:
+        with _OWNER_LOCK:
+            return getattr(self, "_physical_start_pending", False)
 
     @property
     def process_resources_released(self) -> bool:
@@ -1314,7 +1363,8 @@ class HardIsolatedRuntimeSessionWorker:
 
         with _OWNER_LOCK:
             outcome = getattr(self, "last_termination", None)
-            if outcome is None or outcome.get("exit_confirmed") is not True:
+            without_handle = getattr(self, "_startup_without_handle", False)
+            if not without_handle and (outcome is None or outcome.get("exit_confirmed") is not True):
                 return False
 
         _, ipc_lock, probe_lock = self._resource_locks()
@@ -1348,7 +1398,7 @@ class HardIsolatedRuntimeSessionWorker:
 
                         if (
                             self._process.is_alive()
-                            or self._process.exitcode is None
+                            or (not without_handle and self._process.exitcode is None)
                         ):
                             return False
 
@@ -1374,7 +1424,7 @@ class HardIsolatedRuntimeSessionWorker:
                 time.monotonic() + self._cancel_grace_seconds,
                 slots=_RECOVERY_SLOTS,
             )
-        except (OSError, ValueError, RuntimeWorkerProcessError):
+        except (OSError, ValueError, RuntimeWorkerProcessError, _OperationExpired):
             return self.process_resources_released
 
     def _terminate_child(self, *, reason: str) -> dict[str, Any]:
@@ -1724,6 +1774,9 @@ class HardIsolatedRuntimeSessionWorker:
     def close(self, *, discard: bool = False) -> None:
         close_lock, _, _ = self._resource_locks()
 
+        if self.physical_start_pending:
+            return
+
         # Concurrent cleanup is owned by one caller. A subsequent
         # recovery attempt can retry an incomplete disposal.
         if not close_lock.acquire(blocking=False):
@@ -1784,7 +1837,8 @@ class HardIsolatedRuntimeSessionWorker:
 
                 # Confirm exit even for an already stopped process.
                 # Previously confirmed evidence requires no new signals.
-                self._terminate_child(reason="worker_close")
+                if not getattr(self, "_startup_without_handle", False):
+                    self._terminate_child(reason="worker_close")
 
             finally:
                 if acquired:
