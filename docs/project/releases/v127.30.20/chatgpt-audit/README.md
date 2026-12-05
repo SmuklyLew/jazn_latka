@@ -23,3 +23,15 @@ and process ownership, owner-death containment, physical crash persistence/phase
 shared stop deadline, full frozen regression, full Pyright and release gates.
 
 No production data, credentials, MEMORY or runtime workspace is included.
+
+## Phase 2 — durable execution revocation
+
+Phase 1 runner evidence: run 47567823978, both jobs succeeded, 32/32 focused tests on each OS.
+The two immutable ZIPs are verified against their GitHub SHA-256 digests and sizes; JUnit IDs,
+archive provenance and the eight source blobs must agree and match independent regeneration.
+
+Patches 04–06 propose an additional isolated unit (.83): a recovery latch during shutdown
+must keep the terminal result degraded, even when individual row revocation was verified.
+RED expects four failures and one positive control; GREEN must retain the 32 phase-1 cases
+and all five new cases. These are fault-injection tests, not physical owner-death proofs.
+No code has been promoted into the active Git branch by this workflow. Formal CP10 remains PENDING.

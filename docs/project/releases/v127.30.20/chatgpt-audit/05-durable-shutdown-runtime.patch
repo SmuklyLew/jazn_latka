@@ -1,0 +1,23 @@
+diff --git a/latka_jazn/core/runtime_daemon.py b/latka_jazn/core/runtime_daemon.py
+--- a/latka_jazn/core/runtime_daemon.py
++++ b/latka_jazn/core/runtime_daemon.py
+@@ -5475,10 +5475,15 @@
+                     for job in unsettled:
+                         if job.result is not None:
+                             job.result.update(recovery_required=True, durable_revocation_verified=False)
+-                for job in unsettled:
+-                    job.execution_settlement_pending = False
+-                    job.done_event.set()
+-        with self._session_admission:
++                for job in unsettled:
++                    job.execution_settlement_pending = False
++                    job.done_event.set()
++            # A recovery latch denotes unresolved durable authority, not a
++            # clean shutdown. Even a verified single-row revocation cannot
++            # clear uncertainty about the rest of the ledger.
++            if self._chat_execution_recovery_required:
++                self.state.status = "shutdown_degraded"
++        with self._session_admission:
+             self._session_admission.notify_all()
+             sessions = list(self.sessions.values())
+             for session in sessions:
