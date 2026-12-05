@@ -1,0 +1,22 @@
+diff --git a/latka_jazn/core/runtime_daemon.py b/latka_jazn/core/runtime_daemon.py
+--- a/latka_jazn/core/runtime_daemon.py
++++ b/latka_jazn/core/runtime_daemon.py
+@@ -6313,10 +6313,14 @@
+                         }
+                     with _DAEMON_MARKER_WRITE_LOCK:
+                         write_json_atomic(marker_path, payload)
+-                except (OSError, RuntimeError, ValueError, TypeError) as exc:
+-                    append_daemon_process_event(
+-                        config.root,
+-                        "final_stopped_marker_write_failed",
++                except (OSError, RuntimeError, ValueError, TypeError) as exc:
++                    # No terminal publication acknowledgement: do not report
++                    # successful shutdown even if session disposal completed.
++                    shutdown_complete = False
++                    server.state.status = "shutdown_degraded"
++                    append_daemon_process_event(
++                        config.root,
++                        "final_stopped_marker_write_failed",
+                         error=f"{type(exc).__name__}: {exc}",
+                     )
+                 finally:

@@ -1,0 +1,107 @@
+diff --git a/tests/test_runtime_startup_shutdown_ownership.py b/tests/test_runtime_startup_shutdown_ownership.py
+--- a/tests/test_runtime_startup_shutdown_ownership.py
++++ b/tests/test_runtime_startup_shutdown_ownership.py
+@@ -197,21 +197,85 @@
+     assert worker.last_termination["exit_confirmed"] and worker._connection.closed
+ 
+ 
+-def test_final_marker_preserves_degraded_shutdown(isolated_server, monkeypatch):
+-    server, _ = isolated_server
+-    monkeypatch.setattr(daemon, "verify_package_integrity_manifest", lambda *_: {"ok": True})
+-    monkeypatch.setattr(daemon, "read_source_provenance", lambda *a, **k: SimpleNamespace(
+-        to_dict=lambda: {"status": "verified_export_without_git_history"}))
+-    for name in ("build_runtime_write_access_status", "write_active_runtime_marker", "_emit_visible_daemon_event"):
+-        monkeypatch.setattr(daemon, name, lambda *a, **k: None)
+-    for name in ("write_marker", "start_heartbeat", "refresh_timestamp_contract", "serve_forever"):
+-        monkeypatch.setattr(server, name, lambda *a, **k: None)
+-    monkeypatch.setattr(server, "close_sessions", lambda: setattr(server.state, "status", "shutdown_degraded"))
+-    monkeypatch.setattr(daemon, "JaznDaemonServer", lambda *a, **k: server)
+-    server.marker_path.parent.mkdir(parents=True, exist_ok=True)
+-    server.marker_path.write_text(json.dumps({"runtime_daemon": {"status": "running"}}), encoding="utf-8")
+-    result = daemon.run_daemon(server.config, port=0, marker_output=server.marker_path)
+-    marker = json.loads(server.marker_path.read_text(encoding="utf-8"))
+-    assert marker["daemon_status"] == marker["runtime_daemon"]["status"] == "shutdown_degraded"
+-    assert marker["active_state"] != "active" and not marker["heartbeat_fresh"]
+-    assert result != 0
++def _run_final_marker_scenario(tmp_path, monkeypatch, *, degraded, fail_terminal_write=False):
++    # No server or token may exist before the real predecessor admission gate.
++    config = daemon.JaznConfig(root=tmp_path, memory_mode="off",
++                               rest_cycle_enabled=False, memory_sync_mode="off")
++    marker_path = daemon.resolve_active_runtime_marker_path(config.root)
++    monkeypatch.setattr(daemon, "verify_package_integrity_manifest", lambda *_: {"ok": True})
++    monkeypatch.setattr(daemon, "read_source_provenance", lambda *a, **k: SimpleNamespace(
++        to_dict=lambda: {"status": "verified_export_without_git_history"}))
++    for name in ("build_runtime_write_access_status", "write_active_runtime_marker", "_emit_visible_daemon_event"):
++        monkeypatch.setattr(daemon, name, lambda *a, **k: None)
++
++    original_server = daemon.JaznDaemonServer
++    original_write = daemon.write_json_atomic
++    reached = []
++    servers = []
++
++    def build_server(*args, **kwargs):
++        server = original_server(*args, **kwargs)
++        servers.append(server)
++        reached.append("constructed")
++        monkeypatch.setattr(server, "memory_sync_controller", None)
++
++        def publish_running_marker():
++            original_write(marker_path, {
++                "daemon_status": "running", "runtime_daemon": {"status": "running"},
++            })
++
++        def serve_forever(*a, **k):
++            reached.append("serving")
++
++        def close_sessions():
++            reached.append("closed")
++            server.state.status = "shutdown_degraded" if degraded else "running"
++
++        monkeypatch.setattr(server, "write_marker", publish_running_marker)
++        monkeypatch.setattr(server, "serve_forever", serve_forever)
++        monkeypatch.setattr(server, "close_sessions", close_sessions)
++        for name in ("start_heartbeat", "refresh_timestamp_contract"):
++            monkeypatch.setattr(server, name, lambda *a, **k: None)
++        return server
++
++    def write_json(path, payload, **kwargs):
++        if (fail_terminal_write and path == marker_path
++                and payload.get("daemon_status") == daemon.DAEMON_MARKER_STATUS_STOPPED):
++            reached.append("terminal_write_failed")
++            raise OSError("injected terminal marker publication failure")
++        return original_write(path, payload, **kwargs)
++
++    monkeypatch.setattr(daemon, "JaznDaemonServer", build_server)
++    monkeypatch.setattr(daemon, "write_json_atomic", write_json)
++    try:
++        result = daemon.run_daemon(config, port=0, marker_output=marker_path)
++    finally:
++        for server in servers:
++            server.server_close()
++    expected = ["constructed", "serving", "closed"]
++    if fail_terminal_write:
++        expected.append("terminal_write_failed")
++    assert reached == expected
++    return result, json.loads(marker_path.read_text(encoding="utf-8"))
++
++
++def test_final_marker_preserves_degraded_shutdown(tmp_path, monkeypatch):
++    result, marker = _run_final_marker_scenario(tmp_path, monkeypatch, degraded=True)
++    assert marker["daemon_status"] == marker["runtime_daemon"]["status"] == "shutdown_degraded"
++    assert marker["active_state"] != "active" and not marker["heartbeat_fresh"]
++    assert result != 0
++
++
++def test_final_marker_records_clean_shutdown(tmp_path, monkeypatch):
++    result, marker = _run_final_marker_scenario(tmp_path, monkeypatch, degraded=False)
++    assert result == 0
++    assert marker["daemon_status"] == marker["runtime_daemon"]["status"] == daemon.DAEMON_MARKER_STATUS_STOPPED
++    assert marker["active_state"] == "inactive" and not marker["heartbeat_fresh"]
++    assert marker["stopped_at_utc"]
++
++
++def test_final_marker_write_failure_cannot_report_success(tmp_path, monkeypatch):
++    result, marker = _run_final_marker_scenario(tmp_path, monkeypatch, degraded=False, fail_terminal_write=True)
++    assert marker["daemon_status"] == marker["runtime_daemon"]["status"] == "running"
++    assert "stopped_at_utc" not in marker
++    assert result != 0
