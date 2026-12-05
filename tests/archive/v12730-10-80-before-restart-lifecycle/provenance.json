@@ -1,0 +1,16 @@
+{
+  "commit": "80bf342eb1c222eb1329f15506fb69fbc30d0231",
+  "version": "127.30.10.80",
+  "files": [
+    {
+      "path": "tests/test_cli_exit_and_audit_contract.py",
+      "git_blob": "1a21694732692bd1311dd7b83b254c0fe74de4d7",
+      "sha256": "8a8a20afc7b1d7a3a77e5962725ab4f8bbed443784ccfe19af8a2e815492e77d"
+    },
+    {
+      "path": "tests/test_jazn_run_studio_daemon_routing.py",
+      "git_blob": "ec500338acea7a490f242af085c0ec6f94e6854b",
+      "sha256": "f71b0a2151af973bfa395664b3931b41cbd498f50d396b4f432e70ecb30da507"
+    }
+  ]
+}

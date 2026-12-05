@@ -369,7 +369,8 @@ from typing import Any
 # v127.30.10.77: distinguish canonical defects and public uncertain-submit recovery.
 # v127.30.10.79: preserve worker ownership through physical startup and shutdown.
 # v127.30.10.80: bind successful stop to verified terminal evidence from the original daemon.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.80"
+# v127.30.10.81: use the canonical stop/start transaction for CLI restart.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.81"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

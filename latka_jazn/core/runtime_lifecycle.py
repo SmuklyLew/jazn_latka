@@ -16,6 +16,7 @@ from latka_jazn.core.runtime_daemon import (
     DEFAULT_HEARTBEAT_INTERVAL_SECONDS,
     DEFAULT_START_TIMEOUT_SECONDS,
     DEFAULT_STOP_TIMEOUT_SECONDS,
+    previous_daemon_start_error,
     start_daemon,
     status_daemon,
     stop_daemon,
@@ -174,6 +175,17 @@ def reload_daemon(
                     "before": before,
                 }
 
+            if not previous_was_active:
+                error = previous_daemon_start_error(
+                    JaznConfig(root=observation_root), marker_path=marker_path,
+                    host=host, port=port, observation=before,
+                )
+                if error:
+                    return {
+                        "schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False,
+                        "state": "stop_failed_no_handoff", "error_code": error,
+                        "marker_path": str(marker_path), "marker_changed": False, "before": before,
+                    }
             same_root = bool(previous_root and previous_root.resolve() == target.resolve())
             if previous_was_active and same_root and not restart_same_root:
                 return {
@@ -211,13 +223,16 @@ def reload_daemon(
                         "marker_changed": False,
                     }
 
+                # Rollback must preserve the terminal evidence produced by stop.
+                marker_before = _read_bytes(marker_path)
+
             # Once the old daemon is confirmed stopped, remove its marker before
             # publishing the target marker.  The legacy marker writer resolves an
             # existing trusted marker as authoritative; leaving the old marker in
             # place would therefore rewrite the old root instead of switching to
             # the explicit target.  The exact previous bytes are already captured
             # above for rollback.
-            marker_clear = _restore_marker(marker_path, None)
+            marker_clear = {"ok": True, "removed": False} if same_root else _restore_marker(marker_path, None)
             if marker_clear.get("ok") is not True:
                 rollback_marker = _restore_marker(marker_path, marker_before)
                 rollback_start = None
@@ -241,11 +256,12 @@ def reload_daemon(
                     "marker_clear": marker_clear,
                     "rollback": {"marker": rollback_marker, "start_previous": rollback_start},
                 }
-            marker_target = write_active_runtime_marker(
+            marker_target = {"path": str(marker_path), "changed": False} if same_root else write_active_runtime_marker(
                 target,
                 marker_output=marker_path,
                 action="runtime_reload_target_prestart",
             )
+            target_marker_before_start = _read_bytes(marker_path)
             start_result = start_daemon(
                 JaznConfig(root=target),
                 host=host,
@@ -276,6 +292,12 @@ def reload_daemon(
                         "rollback": None,
                     }
 
+            if _read_bytes(marker_path) != target_marker_before_start:
+                return {
+                    "schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False,
+                    "state": "target_start_unresolved", "error_code": "daemon_stop_unverified",
+                    "marker_path": str(marker_path), "start": start_result, "rollback": None,
+                }
             rollback_marker = _restore_marker(marker_path, marker_before)
             rollback_start: dict[str, Any] | None = None
             rollback_after: dict[str, Any] | None = None

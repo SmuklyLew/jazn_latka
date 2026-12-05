@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.80",
-  "active_definition_count": 4272,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.81",
+  "active_definition_count": 4275,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -12196,25 +12196,27 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn",
-        "latka_jazn.cli_commands"
+        "latka_jazn.cli_commands",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
       "line": 11
     },
-    "tests/test_cli_exit_and_audit_contract.py::test_restart_uses_final_status_not_stop_exit": {
+    "tests/test_cli_exit_and_audit_contract.py::test_restart_accepts_verified_cold_start": {
       "path": "tests/test_cli_exit_and_audit_contract.py",
-      "name": "test_restart_uses_final_status_not_stop_exit",
-      "purpose": "Restart uses final status not stop exit",
-      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "name": "test_restart_accepts_verified_cold_start",
+      "purpose": "Restart accepts verified cold start",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "contract",
       "tags": [],
       "markers": [],
-      "assertion_count": 1,
+      "assertion_count": 2,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn",
-        "latka_jazn.cli_commands"
+        "latka_jazn.cli_commands",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -12232,11 +12234,12 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn",
-        "latka_jazn.cli_commands"
+        "latka_jazn.cli_commands",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 29
+      "line": 40
     },
     "tests/test_cli_exit_and_audit_contract.py::test_audit_tail_reads_both_tables_without_mutating_schema": {
       "path": "tests/test_cli_exit_and_audit_contract.py",
@@ -12250,11 +12253,12 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn",
-        "latka_jazn.cli_commands"
+        "latka_jazn.cli_commands",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 45
+      "line": 56
     },
     "tests/test_cli_exit_and_audit_contract.py::test_audit_database_error_is_not_empty_success": {
       "path": "tests/test_cli_exit_and_audit_contract.py",
@@ -12268,11 +12272,12 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn",
-        "latka_jazn.cli_commands"
+        "latka_jazn.cli_commands",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 86
+      "line": 97
     },
     "tests/test_cli_nonblocking_stdout.py::test_emit_to_in_memory_stream_preserves_json_and_text": {
       "path": "tests/test_cli_nonblocking_stdout.py",
@@ -30520,7 +30525,8 @@
       "assertion_count": 5,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn"
+        "latka_jazn",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -30537,7 +30543,8 @@
       "assertion_count": 8,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn"
+        "latka_jazn",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -30556,7 +30563,8 @@
         "StudioError"
       ],
       "targets": [
-        "latka_jazn"
+        "latka_jazn",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -30577,7 +30585,8 @@
         "StudioError"
       ],
       "targets": [
-        "latka_jazn"
+        "latka_jazn",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -30594,7 +30603,8 @@
       "assertion_count": 2,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn"
+        "latka_jazn",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -30613,7 +30623,8 @@
         "StudioError"
       ],
       "targets": [
-        "latka_jazn"
+        "latka_jazn",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -30623,14 +30634,15 @@
       "path": "tests/test_jazn_run_studio_daemon_routing.py",
       "name": "test_restart_reuses_selected_endpoint_and_does_not_fall_back_to_8787",
       "purpose": "Restart reuses selected endpoint and does not fall back to 8787",
-      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [],
       "markers": [],
-      "assertion_count": 4,
+      "assertion_count": 3,
       "expected_exceptions": [],
       "targets": [
-        "latka_jazn"
+        "latka_jazn",
+        "latka_jazn.core"
       ],
       "status": "current",
       "description_source": "source_identity",
@@ -61913,6 +61925,26 @@
       "description_source": "source_identity",
       "line": 12
     },
+    "tests/test_restart_terminal_evidence.py::test_restart_requires_successful_stop_of_active_instance": {
+      "path": "tests/test_restart_terminal_evidence.py",
+      "name": "test_restart_requires_successful_stop_of_active_instance",
+      "purpose": "Restart requires successful stop of active instance",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 11
+    },
     "tests/test_root_local_workspace_layout.py::test_modern_versioned_roots_never_adopt_sibling_workspace": {
       "path": "tests/test_root_local_workspace_layout.py",
       "name": "test_modern_versioned_roots_never_adopt_sibling_workspace",
@@ -85113,6 +85145,26 @@
       "description_source": "source_identity",
       "line": 10
     },
+    "tests/test_start_previous_daemon_evidence.py::test_unresolved_previous_instance_preserves_evidence": {
+      "path": "tests/test_start_previous_daemon_evidence.py",
+      "name": "test_unresolved_previous_instance_preserves_evidence",
+      "purpose": "Unresolved previous instance preserves evidence",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 15
+    },
     "tests/test_startup_index_ollama_visible.py::test_local_renderer_preserves_polish_emoji_and_exact_bytes": {
       "path": "tests/test_startup_index_ollama_visible.py",
       "name": "test_local_renderer_preserves_polish_emoji_and_exact_bytes",
@@ -90777,6 +90829,29 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 141
+    },
+    "tests/test_worker_physical_parent_exit.py::test_worker_ends_when_its_owning_host_exits": {
+      "path": "tests/test_worker_physical_parent_exit.py",
+      "name": "test_worker_ends_when_its_owning_host_exits",
+      "purpose": "Worker ends when its owning host exits",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "host"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core",
+        "latka_jazn.core.turn_timeout"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 66
     },
     "tests/test_zip_resource_limits.py::test_normal_zip_passes_resource_validation": {
       "path": "tests/test_zip_resource_limits.py",

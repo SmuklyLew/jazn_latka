@@ -98,16 +98,13 @@ def test_restart_reuses_selected_endpoint_and_does_not_fall_back_to_8787(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from latka_jazn import cli
-    called: list[list[str]] = []
-    def fake_legacy(args: list[str], **kwargs: object) -> int:
-        called.append(args)
-        return 0
-    monkeypatch.setattr(cli, "_legacy_main", fake_legacy)
-    monkeypatch.setattr(cli.diagnostics, "status_payload",
-                        lambda root, **kwargs: {"ok": kwargs["daemon_port"] == 8877})
-    (tmp_path / "run.py").write_text("", encoding="utf-8")
-    assert cli.main(["restart", "--", "--daemon-host", "127.0.0.1",
-                         "--daemon-port", "8877"]) == 0
-    assert len(called) == 2
-    assert all("--daemon-port" in args and "8877" in args for args in called)
-    assert all("8787" not in args for args in called)
+    from latka_jazn.core import runtime_lifecycle
+    from unittest.mock import Mock
+
+    restart = Mock(return_value={"ok": True})
+    monkeypatch.setattr(runtime_lifecycle, "restart_daemon", restart)
+    assert cli.main(["restart", "--root", str(tmp_path), "--", "--daemon-host", "127.0.0.1",
+                     "--daemon-port", "8877"]) == 0
+    restart.assert_called_once()
+    assert restart.call_args.args[0].root == tmp_path
+    assert restart.call_args.kwargs == {"host": "127.0.0.1", "port": 8877}

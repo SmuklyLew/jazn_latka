@@ -6223,6 +6223,12 @@ def run_daemon(
         try:
             with runtime_memory_transition_lock(config.root):
                 require_restore_write_allowed(workspace_runtime_path(config.root))
+                previous_error = previous_daemon_start_error(
+                    config, marker_path=marker_path, host=host, port=port,
+                )
+                if previous_error:
+                    print(json.dumps({"ok": False, "started": False, "error_code": previous_error}), file=sys.stderr)
+                    return 4
                 # Every phase is an operator-owned local JSONL diagnostic, not an alternate
                 # readiness decision. Keep the original identity and integrity gates intact.
                 append_daemon_process_event(config.root, "boot_phase", phase="release_verified", daemon_pid=os.getpid())
@@ -6484,6 +6490,36 @@ def _daemon_degraded_recommendation(
     return None
 
 
+def previous_daemon_start_error(
+    config: JaznConfig, *, marker_path: Path, host: str, port: int,
+    observation: dict[str, Any] | None = None,
+) -> str | None:
+    """Check predecessor evidence before a new process or marker is published."""
+    marker = read_json_file(marker_path)
+    if not isinstance(marker, dict):
+        if marker_path.exists():
+            return "active_runtime_subject_unresolved"
+        marker = {}
+    if marker.get("daemon_status") == "shutdown_degraded":
+        return "daemon_shutdown_degraded"
+    if marker.get("daemon_status") == DAEMON_MARKER_STATUS_STOPPED:
+        status = observation if observation is not None else status_daemon(
+            config, host=host, port=port, marker_output=marker_path,
+        )
+        if status.get("stopped_confirmed") is True and status.get("marker") == marker:
+            return None
+        return "daemon_stop_unverified"
+    if any(marker.get(key) for key in ("daemon_pid", "daemon_instance_id", "daemon_status", "runtime_daemon")):
+        return "daemon_stop_unverified"
+    if any(path.exists() for path in (
+        daemon_pid_path(config.root), daemon_auth_token_path(config.root),
+        marker_path.with_name("daemon_chat_jobs.json"),
+        marker_path.with_name("daemon_chat_jobs.admission-established"),
+    )):
+        return "daemon_stop_unverified"
+    return None
+
+
 @sanitized_daemon_status
 def start_daemon(
     config: JaznConfig,
@@ -6684,6 +6720,12 @@ def start_daemon(
             pass
     except Exception:
         pass
+    previous_error = previous_daemon_start_error(
+        subject_config, marker_path=marker_path, host=host, port=port,
+    )
+    if previous_error:
+        return {"ok": False, "started": False, "error_code": previous_error,
+                "marker_path": str(marker_path), **subject_context}
     log_dir = daemon_log_dir(subject_root)
     try:
         log_dir.mkdir(parents=True, exist_ok=True)

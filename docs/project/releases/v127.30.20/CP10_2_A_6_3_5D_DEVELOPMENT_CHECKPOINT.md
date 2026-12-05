@@ -4,7 +4,13 @@ Date: 2026-12-04
 
 Status: DEVELOPMENT / NOT RELEASE READY
 
-## Current development result, v127.30.10.80
+## CP10.2-A.6.3.5d — lokalny kandydat .81, 2026-12-05
+
+Baza `80bf342eb1c222eb1329f15506fb69fbc30d0231`, źródła testowane w roboczym DEV na Windows, Python 3.14.4. Restart z cli.main przechodzi przez runtime_lifecycle.restart_daemon. Niezależny start, ensure, restart, reload i wejście procesu sprawdzono przy zdegradowanym markerze, aktywnym markerze po utracie hosta i brakującym markerze z pozostałym plikiem PID. RED restartu 1/2, GREEN 28/28, RED prób obejścia 15 niepowodzeń, kontrola celowana po synchronizacji 51/51. Zimny start sprawdzono na poziomie transakcji z podstawionym uruchomieniem procesu.
+
+Regresja roboczej wersji sprzed korekty dekoratora startu: 577/578. Test końcowego markera umieszcza marker running i tworzy serwer przed wywołaniem run_daemon; nowa kontrola odmawia wejścia, więc test nie dochodzi do finalizacji. Zachować obie asercje i warunek wejścia. Po korekcie dekoratora celowane 22/23 z tym samym błędem, Pyright 1.1.411: 1816 plików, zero diagnostyk. Dwa testy fizycznej utraty hosta RED: dziecko nadal żyło trzy sekundy po śmierci rodzica przy konstrukcji i wykonywaniu tury. Persistence, recovery, zakaz replayu po tej awarii i wspólny deadline stop wymagają dowodów. Sprawdzić również rollback i handoff między różnymi rootami przy niepewnym stanie celu. CP10 PENDING.
+
+## Historical development result, v127.30.10.80
 
 The stop-client candidate was tested in the DEV working tree based on
 `1ba8436671ba18c1941376654c88d6b739077e95`. The published .79

@@ -896,18 +896,13 @@ def main(
             return 2
         if restart_ns.daemon_host != "127.0.0.1" or not 1 <= restart_ns.daemon_port <= 65535:
             return 2
-        target = ["--daemon-host", restart_ns.daemon_host,
-                  "--daemon-port", str(restart_ns.daemon_port)]
-        # Both operations must target the same verified local daemon. Never
-        # fall through to the default 8787 when a different port was selected.
-        dispatch_legacy(["--root", str(root), "--daemon-stop", *target])
-        started = dispatch_legacy(["--root", str(root), "--daemon-start", *target])
-        if started != 0:
-            return started
-        payload = diagnostics.status_payload(
-            root, probe_endpoint=True,
-            daemon_host=restart_ns.daemon_host, daemon_port=restart_ns.daemon_port,
+        from latka_jazn.config import JaznConfig
+        from latka_jazn.core.runtime_lifecycle import restart_daemon
+
+        payload = restart_daemon(
+            JaznConfig(root=root), host=restart_ns.daemon_host, port=restart_ns.daemon_port,
         )
+        _emit(payload, as_json=True)
         return 0 if payload.get("ok") else 1
     if ns.command == "host-finalize":
         payload = host_commands.finalize_public_payload(ns)
