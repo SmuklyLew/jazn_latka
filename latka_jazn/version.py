@@ -370,7 +370,9 @@ from typing import Any
 # v127.30.10.79: preserve worker ownership through physical startup and shutdown.
 # v127.30.10.80: bind successful stop to verified terminal evidence from the original daemon.
 # v127.30.10.81: use the canonical stop/start transaction for CLI restart.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.81"
+# v127.30.10.82 candidate: fail closed on terminal marker publication failure.
+# v127.30.10.83 candidate: retain degraded shutdown on uncertain durable authority.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.83"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

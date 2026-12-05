@@ -1,10 +1,14 @@
-name: CP10 WIP audit - artifact verification and durable shutdown
+name: CP10 WIP audit - integrated .83 verification
 
 on:
   push:
     branches:
       - "wip/v12730-10-81-cp10-lifecycle-audit"
     paths:
+      - "latka_jazn/**"
+      - "tests/**"
+      - "tools/jazn_tests_studio/**"
+      - "deploy/chatgpt_mcp/**"
       - "docs/project/releases/v127.30.20/chatgpt-audit/**"
       - ".github/workflows/wip-cp10-audit-validation.yml"
 
@@ -13,8 +17,8 @@ permissions:
   actions: read
 
 jobs:
-  marker-prevalidation:
-    name: CP10 marker RED-GREEN / ${{ matrix.os }}
+  integration:
+    name: CP10 integrated source / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -27,157 +31,38 @@ jobs:
       JAZN_MEMORY_SYNC_MODE: "off"
       JAZN_REST_CYCLE_ENABLED: "0"
     steps:
-      - name: Checkout isolated WIP
+      - name: Checkout integrated WIP
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify base and archive original test
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="38426ff6a219c3c3b1c2362abdbbd2857c21e8ea"
-          git merge-base --is-ancestor "$base" HEAD
-          git diff --exit-code "$base" HEAD -- . ':(exclude)docs/project/releases/v127.30.20/chatgpt-audit/**' ':(exclude).github/workflows/wip-cp10-audit-validation.yml'
-          test "$(git rev-parse "$base:tests/test_runtime_startup_shutdown_ownership.py")" = "e3f3468be2133734f8f23dc912e9ea2cf55e7e19"
-          mkdir -p ci-cp10-audit
-          git rev-parse HEAD > ci-cp10-audit/checkout-sha.txt
-          mkdir -p tests/archive/v12730-10-81-before-audit-marker
-          git show "$base:tests/test_runtime_startup_shutdown_ownership.py" > tests/archive/v12730-10-81-before-audit-marker/test_runtime_startup_shutdown_ownership.py
-          test "$(git hash-object tests/archive/v12730-10-81-before-audit-marker/test_runtime_startup_shutdown_ownership.py)" = "e3f3468be2133734f8f23dc912e9ea2cf55e7e19"
       - name: Python 3.14.4
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.14.4"
-      - name: Verify phase-1 archive digests, test identities and candidate Git blobs
+      - name: Verify both original phase-2 ZIPs against the integrated source
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p ci-cp10-audit
-          for id in 15952782618 15953036752; do
+          mkdir -p ci-cp10-integrated
+          mkdir -p "$RUNNER_TEMP/cp10-phase2"
+          for id in 15953017496 15952908391; do
             curl --fail --silent --show-error --location --max-time 120 \
               -H "Authorization: Bearer $GH_TOKEN" \
               -H "Accept: application/vnd.github+json" \
               "https://api.github.com/repos/SmuklyLew/jazn_latka/actions/artifacts/$id/zip" \
-              -o "ci-cp10-audit/$id.zip"
+              -o "$RUNNER_TEMP/cp10-phase2/$id.zip"
           done
-          python "docs/project/releases/v127.30.20/chatgpt-audit/verify_phase1_artifacts.py"
+          python "docs/project/releases/v127.30.20/chatgpt-audit/verify_phase2_artifacts.py" "$RUNNER_TEMP/cp10-phase2" ci-cp10-integrated
       - name: Install existing project test dependencies
         run: python -m pip install -e ".[test-evidence,archive,mcp-http]"
-      - name: Archive provenance and apply proposed tests only
-        shell: bash
+      - name: Verify committed contracts and catalog without rewriting
         run: |
-          set -euo pipefail
-          python - <<'PY'
-          from hashlib import sha256
-          from pathlib import Path
-          import json
-          p = Path("tests/archive/v12730-10-81-before-audit-marker/test_runtime_startup_shutdown_ownership.py")
-          d = {"commit": "38426ff6a219c3c3b1c2362abdbbd2857c21e8ea", "version": "127.30.10.81", "files": [{"path": "tests/test_runtime_startup_shutdown_ownership.py", "git_blob": "e3f3468be2133734f8f23dc912e9ea2cf55e7e19", "sha256": sha256(p.read_bytes()).hexdigest()}]}
-          p.with_name("provenance.json").write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8")
-          PY
-          git apply --check "docs/project/releases/v127.30.20/chatgpt-audit/01-marker-tests.patch"
-          git apply "docs/project/releases/v127.30.20/chatgpt-audit/01-marker-tests.patch"
-          python -m pytest --collect-only -q "tests/test_runtime_startup_shutdown_ownership.py" tests/test_start_previous_daemon_evidence.py > ci-cp10-audit/collected.txt
-      - name: Require existing marker fixture GREEN and new write-failure RED
-        shell: bash
-        run: |
-          set -euo pipefail
-          rc=0
-          python -m pytest -q "tests/test_runtime_startup_shutdown_ownership.py::test_final_marker_preserves_degraded_shutdown" "tests/test_runtime_startup_shutdown_ownership.py::test_final_marker_records_clean_shutdown" "tests/test_runtime_startup_shutdown_ownership.py::test_final_marker_write_failure_cannot_report_success" --junitxml=ci-cp10-audit/red.xml || rc=$?
-          test "$rc" = 1
-          python - <<'PY'
-          from xml.etree import ElementTree as ET
-          tests = list(ET.parse("ci-cp10-audit/red.xml").iter("testcase"))
-          assert len(tests) == 3, len(tests)
-          failed = [t for t in tests if t.find("failure") is not None]
-          assert len(failed) == 1 and failed[0].get("name") == "test_final_marker_write_failure_cannot_report_success"
-          assert "assert 0 != 0" in (failed[0].find("failure").text or "")
-          assert not any(t.find("error") is not None or t.find("skipped") is not None for t in tests)
-          PY
-      - name: Apply proposed runtime correction and sync candidate version
-        shell: bash
-        run: |
-          set -euo pipefail
-          git apply --check "docs/project/releases/v127.30.20/chatgpt-audit/02-marker-runtime.patch"
-          git apply "docs/project/releases/v127.30.20/chatgpt-audit/02-marker-runtime.patch"
-          git apply --check "docs/project/releases/v127.30.20/chatgpt-audit/03-candidate-version.patch"
-          git apply "docs/project/releases/v127.30.20/chatgpt-audit/03-candidate-version.patch"
-          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
           python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
-          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
-      - name: Run focused GREEN regressions
-        run: >-
-          python -X utf8 -m pytest -q -ra --tb=short
-          tests/test_runtime_startup_shutdown_ownership.py
-          tests/test_start_previous_daemon_evidence.py
-          tests/test_stop_daemon_terminal_evidence.py
-          tests/test_restart_terminal_evidence.py
-          --junitxml=ci-cp10-audit/green.xml
-      - name: Verify GREEN includes every collected case without skips
-        shell: bash
-        run: |
-          python - <<'PY'
-          from xml.etree import ElementTree as ET
-          tests = list(ET.parse("ci-cp10-audit/green.xml").iter("testcase"))
-          assert tests
-          assert not any(t.find("failure") is not None or t.find("error") is not None or t.find("skipped") is not None for t in tests)
-          for name in ("test_final_marker_preserves_degraded_shutdown", "test_final_marker_records_clean_shutdown", "test_final_marker_write_failure_cannot_report_success"):
-              assert sum(t.get("name") == name for t in tests) == 1, name
-          print("FOCUSED_GREEN_CASES", len(tests))
-          PY
-      - name: Match independently regenerated phase-1 source blobs
-        shell: bash
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json, subprocess
-          from pathlib import Path
-          expected = json.loads(Path("ci-cp10-audit/verified-phase1-blobs.json").read_text())
-          subprocess.run(["git", "add", "--", *expected], check=True)
-          actual = {p: subprocess.check_output(["git", "rev-parse", ":"+p], text=True).strip() for p in expected}
-          assert actual == expected, {p: (expected[p], actual[p]) for p in expected if expected[p] != actual[p]}
-          print("PHASE1_REGENERATED_BLOBS_MATCH", len(actual))
-          PY
-          echo "CP10_PHASE1_PATCH_BEGIN"
-          git diff --cached --binary HEAD -- latka_jazn tests tools/jazn_tests_studio deploy
-          echo "CP10_PHASE1_PATCH_END"
-      - name: Apply durable shutdown test candidate and require targeted RED
-        shell: bash
-        run: |
-          set -euo pipefail
-          git apply --check "docs/project/releases/v127.30.20/chatgpt-audit/04-durable-shutdown-tests.patch"
-          git apply "docs/project/releases/v127.30.20/chatgpt-audit/04-durable-shutdown-tests.patch"
-          python -m pytest --collect-only -q "tests/test_shutdown_durable_revocation_evidence.py" > ci-cp10-audit/revocation-collected.txt
-          rc=0
-          python -m pytest -q "tests/test_shutdown_durable_revocation_evidence.py" --junitxml=ci-cp10-audit/revocation-red.xml || rc=$?
-          test "$rc" = 1
-          python - <<'PY'
-          from xml.etree import ElementTree as ET
-          tests = list(ET.parse("ci-cp10-audit/revocation-red.xml").iter("testcase"))
-          assert len(tests) == 5
-          failures = {t.get("name"): t.find("failure") for t in tests if t.find("failure") is not None}
-          expected = {"test_shutdown_requires_durable_execution_settlement[persist-failed]", "test_shutdown_requires_durable_execution_settlement[revocation-failed]", "test_shutdown_requires_durable_execution_settlement[latched-recovery]", "test_shutdown_preserves_recovery_latch_without_running_jobs"}
-          assert set(failures) == expected, set(failures)
-          assert all("shutdown_degraded" in (f.text or "") for f in failures.values())
-          assert not any(t.find("error") is not None or t.find("skipped") is not None for t in tests)
-          PY
-      - name: Apply durable shutdown runtime correction and sync source contracts
-        shell: bash
-        run: |
-          set -euo pipefail
-          git apply --check "docs/project/releases/v127.30.20/chatgpt-audit/05-durable-shutdown-runtime.patch"
-          git apply "docs/project/releases/v127.30.20/chatgpt-audit/05-durable-shutdown-runtime.patch"
-          git apply --check "docs/project/releases/v127.30.20/chatgpt-audit/06-durable-shutdown-version.patch"
-          git apply "docs/project/releases/v127.30.20/chatgpt-audit/06-durable-shutdown-version.patch"
-          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
-          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
-          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
-          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
-      - name: Run phase-2 focused GREEN including all phase-1 tests
+      - name: Run exact focused phase-2 suite on committed source
         run: >-
           python -X utf8 -m pytest -q -ra --tb=short
           tests/test_runtime_startup_shutdown_ownership.py
@@ -185,43 +70,80 @@ jobs:
           tests/test_stop_daemon_terminal_evidence.py
           tests/test_restart_terminal_evidence.py
           tests/test_shutdown_durable_revocation_evidence.py
-          --junitxml=ci-cp10-audit/revocation-green.xml
-      - name: Verify phase-2 test identity preservation and record candidate patch
+          --junitxml=ci-cp10-integrated/focused.xml
+      - name: Verify focused case identities against both original archives
         shell: bash
         run: |
-          set -euo pipefail
           python - <<'PY'
+          import json
+          from pathlib import Path
           from xml.etree import ElementTree as ET
-          def cases(path):
-              return list(ET.parse(path).iter("testcase"))
-          def ids(items):
-              return {(t.get("classname"), t.get("name")) for t in items}
-          first = cases("ci-cp10-audit/green.xml")
-          red = cases("ci-cp10-audit/revocation-red.xml")
-          final = cases("ci-cp10-audit/revocation-green.xml")
-          assert len(first) == 32 and len(red) == 5 and len(final) == 37
-          assert ids(first) | ids(red) == ids(final)
-          assert not any(t.find("failure") is not None or t.find("error") is not None or t.find("skipped") is not None for t in final)
-          print("PHASE2_FOCUSED_GREEN_CASES", len(final))
+          report = json.loads(Path("ci-cp10-integrated/verified-phase2.json").read_text())
+          items = list(ET.parse("ci-cp10-integrated/focused.xml").iter("testcase"))
+          assert len(items) == 37
+          assert sorted([t.get("classname"),t.get("name")] for t in items) == report["green_ids"]
+          assert not any(t.find("failure") is not None or t.find("error") is not None or t.find("skipped") is not None for t in items)
+          print("INTEGRATED_FOCUSED_GREEN_CASES", len(items))
           PY
-          git add -- latka_jazn/core/runtime_daemon.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json "tests/test_shutdown_durable_revocation_evidence.py"
-          git diff --cached --check
-          echo "CP10_PHASE2_PATCH_BEGIN"
-          git diff --cached --binary HEAD -- latka_jazn tests tools/jazn_tests_studio deploy
-          echo "CP10_PHASE2_PATCH_END"
-      - name: Preserve candidate changes without committing or publishing
-        if: always()
-        shell: bash
-        run: |
-          mkdir -p ci-cp10-audit
-          git add -- tests/archive/v12730-10-81-before-audit-marker
-          git diff --binary HEAD -- latka_jazn tests tools/jazn_tests_studio deploy > ci-cp10-audit/candidate.patch
-          git status --porcelain=v2 > ci-cp10-audit/status.txt
-      - name: Upload isolated validation evidence
+      - name: Expanded existing lifecycle regression before rollback work
+        run: >-
+          python -X utf8 -m pytest -q -ra --tb=short
+          tests/test_runtime_reload_daemon_lifecycle.py
+          tests/test_runtime_daemon_native_lifecycle.py
+          tests/test_daemon_shutdown_http_body.py
+          tests/test_persistent_runtime_lifecycle_transport.py
+          --junitxml=ci-cp10-integrated/lifecycle.xml
+      - name: Verify tracked sources unchanged by tests
+        run: git diff --exit-code HEAD -- latka_jazn tests tools/jazn_tests_studio deploy
+      - name: Preserve integration evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: cp10-durable-shutdown-audit-${{ matrix.os }}
-          path: ci-cp10-audit/
+          name: cp10-integrated-83-${{ matrix.os }}
+          path: ci-cp10-integrated/
+          if-no-files-found: error
+          retention-days: 7
+
+  pyright:
+    name: full active-tree Pyright 1.1.411
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install canonical audit dependencies
+        run: |
+          python -m pip install -e ".[memory-rebuild-ui,archive,mcp-http,run-studio]" pytest
+          npm install --global pyright@1.1.411
+          python -m pip check
+      - name: Check Actions Node24 contract
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Full Pyright audit
+        shell: bash
+        run: |
+          set -uo pipefail
+          test "$(pyright --version | awk '{print $2}')" = "1.1.411" || exit 1
+          rc=0
+          pyright --project pyrightconfig.json --outputjson > "$RUNNER_TEMP/pyright-active-tree.json" || rc=$?
+          cat "$RUNNER_TEMP/pyright-active-tree.json"
+          exit "$rc"
+      - name: Preserve Pyright report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp10-integrated-83-pyright
+          path: ${{ runner.temp }}/pyright-active-tree.json
           if-no-files-found: error
           retention-days: 7

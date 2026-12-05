@@ -5478,6 +5478,11 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 for job in unsettled:
                     job.execution_settlement_pending = False
                     job.done_event.set()
+            # A recovery latch denotes unresolved durable authority, not a
+            # clean shutdown. Even a verified single-row revocation cannot
+            # clear uncertainty about the rest of the ledger.
+            if self._chat_execution_recovery_required:
+                self.state.status = "shutdown_degraded"
         with self._session_admission:
             self._session_admission.notify_all()
             sessions = list(self.sessions.values())
@@ -6314,6 +6319,10 @@ def run_daemon(
                     with _DAEMON_MARKER_WRITE_LOCK:
                         write_json_atomic(marker_path, payload)
                 except (OSError, RuntimeError, ValueError, TypeError) as exc:
+                    # No terminal publication acknowledgement: do not report
+                    # successful shutdown even if session disposal completed.
+                    shutdown_complete = False
+                    server.state.status = "shutdown_degraded"
                     append_daemon_process_event(
                         config.root,
                         "final_stopped_marker_write_failed",

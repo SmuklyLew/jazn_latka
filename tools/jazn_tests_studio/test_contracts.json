@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.81",
-  "active_definition_count": 4275,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.83",
+  "active_definition_count": 4279,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -69440,7 +69440,45 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 200
+      "line": 262
+    },
+    "tests/test_runtime_startup_shutdown_ownership.py::test_final_marker_records_clean_shutdown": {
+      "path": "tests/test_runtime_startup_shutdown_ownership.py",
+      "name": "test_final_marker_records_clean_shutdown",
+      "purpose": "Final marker records clean shutdown",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 269
+    },
+    "tests/test_runtime_startup_shutdown_ownership.py::test_final_marker_write_failure_cannot_report_success": {
+      "path": "tests/test_runtime_startup_shutdown_ownership.py",
+      "name": "test_final_marker_write_failure_cannot_report_success",
+      "purpose": "Final marker write failure cannot report success",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 277
     },
     "tests/test_runtime_supervisor.py::test_supervisor_backoff_is_bounded_and_increases_before_cap": {
       "path": "tests/test_runtime_supervisor.py",
@@ -72098,6 +72136,42 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 132
+    },
+    "tests/test_shutdown_durable_revocation_evidence.py::test_shutdown_requires_durable_execution_settlement": {
+      "path": "tests/test_shutdown_durable_revocation_evidence.py",
+      "name": "test_shutdown_requires_durable_execution_settlement",
+      "purpose": "Shutdown requires durable execution settlement",
+      "expected": "Pytest completes this contract cleanly and all 10 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 10,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 20
+    },
+    "tests/test_shutdown_durable_revocation_evidence.py::test_shutdown_preserves_recovery_latch_without_running_jobs": {
+      "path": "tests/test_shutdown_durable_revocation_evidence.py",
+      "name": "test_shutdown_preserves_recovery_latch_without_running_jobs",
+      "purpose": "Shutdown preserves recovery latch without running jobs",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 62
     },
     "tests/test_sidecar_migration_contract.py::test_legacy_mixed_audit_sidecar_is_copied_without_mutating_source": {
       "path": "tests/test_sidecar_migration_contract.py",
