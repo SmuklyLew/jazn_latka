@@ -111,3 +111,9 @@ Commit testów M14/M15 `6c9ddea0b4a30db60187d72409a112213dd37d96` otrzymał bezp
 Proces potomny zapisał pierwszą turę przez ConversationRunner i zakończył się po zwykłym close. Przed drugą turą proces macierzysty stwierdził obecność jednego zapisu. Nowy ConversationRunner w tej samej sesji, z inną nazwą kanału, odtworzył dokładny tekst pytania poprzednika. Sprawdzono potwierdzenie persistence, ponowne użycie sesji, dwa zapisy i zero niepoprawnych rekordów. Adapter null, MEMORY off, dane syntetyczne. Rzeczywista inferencja dwóch modeli, restart trwałego daemona, aktywna izolowana MEMORY i recall po korekcie źródła nadal wymagają osobnego odbioru.
 
 W sandboxie przeszły oba testy ConversationRunner. Istniejący test HTTP loopback zatrzymał PermissionError podczas inicjalizacji SSLKEYLOGFILE w urllib. Cały moduł na hoście Windows dał **3 PASS, 0 SKIP**. Raporty identyfikuje sekcja t00_a_m28_process_dev w indeksie dowodów. Statusy bramek jak wyżej. Kolejnym ograniczonym zadaniem A-R1/R2 jest M05 z tabeli MEMORY_LINEAGE_CHECKPOINT_02: ustalić faktycznego właściciela zapisu rekordu L2 i łączenia źródeł, uruchomić przypisany test oraz porównać rekord i źródła po ponownym otwarciu izolowanego magazynu.
+
+## CP10.2-A.6.3.5d — klient stop, kandydat .80
+
+Bazą jest `1ba8436671ba18c1941376654c88d6b739077e95` na `update/v12730-10-to-v12730-20`. Testy wykonano na niezacommitowanych źródłach DEV. Wspólny raport i identyfikatory są w lokalnym checkpoincie `CP10_A635D_STOP_CLIENT_20261204_234205`. Kolejne kroki obejmują zabezpieczenie restartu po niepełnym shutdown i sprawdzenie recovery po fizycznym wyjściu hosta. Bramka CP10 pozostaje otwarta.
+
+Regresja CP10 objęła 505/505 unikalnych przypadków, Pyright 1813 plików bez diagnostyk, a test geometrii PTY przeszedł na Ubuntu WSL. Szczegóły zapisano w `docs/project/releases/v127.30.20/CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md`.

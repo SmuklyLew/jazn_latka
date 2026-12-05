@@ -79,8 +79,13 @@ def test_stop_client_uses_bodyless_post_after_identity_gate(
         "resolved_active_root": str(tmp_path),
         "endpoint_reported_active_root": str(tmp_path),
         "daemon_pid": 424242,
+        "daemon_instance_id": "shutdown-http",
     }
     after = {
+        "pid": 424242,
+        "marker_daemon_instance_id": "shutdown-http",
+        "resolved_active_root": str(tmp_path),
+        "stopped_confirmed": True,
         "active_state": "inactive",
         "endpoint_reachable": False,
         "pid_alive": False,

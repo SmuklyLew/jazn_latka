@@ -7911,25 +7911,45 @@ def stop_daemon(
     process_exit_observed = False
     while time.monotonic() < deadline:
         try:
-            http_json("GET", daemon_url(host, int(port), "/ready"), timeout=0.5)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            http_json("GET", daemon_url(host, int(port), "/ready"), timeout=min(0.5, remaining))
             endpoint_down_observed = False
         except Exception:
             endpoint_down_observed = True
         process_exit_observed = bool(expected_pid and not pid_is_alive(expected_pid))
         if endpoint_down_observed and process_exit_observed:
             break
-        time.sleep(0.2)
+        time.sleep(min(0.2, max(0.0, deadline - time.monotonic())))
 
     after = status_daemon(config, host=host, port=port, marker_output=marker_path)
-    stopped = bool(
-        after.get("active_state") == "inactive"
-        and after.get("endpoint_reachable") is False
-        and after.get("pid_alive") is False
+    expected_instance = before.get("daemon_instance_id")
+    same_subject = bool(
+        expected_pid and _daemon_pid_from_status(after) == expected_pid
+        and _same_runtime_path(after.get("resolved_active_root"), subject_root)
+        and (
+            after.get("marker_daemon_instance_id") == expected_instance if expected_instance
+            else process_fingerprint_matches(
+                before.get("expected_process_fingerprint"), after.get("expected_process_fingerprint"),
+            ) is True
+        )
     )
-    error_code = None if stopped else "daemon_stop_timeout"
-    error = None if stopped else (
-        "Daemon nie zakończył pełnego cyklu stop przed timeoutem: endpoint i PID muszą jednocześnie zniknąć."
-    )
+    if same_subject and after.get("pid_alive_os_probe") is False:
+        process_exit_observed = True
+    stopped = same_subject and after.get("stopped_confirmed") is True
+    marker = after.get("marker") or {}
+    error_code = error = None
+    if not stopped:
+        if same_subject and marker.get("daemon_status") == "shutdown_degraded":
+            error_code = "daemon_shutdown_degraded"
+            error = "Daemon zgłosił niepełne zamknięcie procesów lub zasobów."
+        elif process_exit_observed and after.get("endpoint_reachable") is False:
+            error_code = "daemon_stop_unverified"
+            error = "Brak potwierdzonego końcowego zapisu shutdown dla zatrzymywanej instancji."
+        else:
+            error_code = "daemon_stop_timeout"
+            error = "Nie potwierdzono zakończenia procesu i zamknięcia endpointu."
     return {
         "schema_version": DAEMON_SCHEMA_VERSION,
         "ok": stopped,
@@ -7945,7 +7965,7 @@ def stop_daemon(
         "after": after,
         "truth_boundary": (
             "Stop jest sukcesem tylko wtedy, gdy właściwy endpoint Daemona został wcześniej potwierdzony "
-            "przez zgodny root i PID, a po /shutdown proces nie żyje i endpoint nie odpowiada."
+            "i końcowy zapis pełnego shutdown dotyczy tej samej instancji, proces nie żyje i endpoint nie odpowiada."
         ),
     }
 

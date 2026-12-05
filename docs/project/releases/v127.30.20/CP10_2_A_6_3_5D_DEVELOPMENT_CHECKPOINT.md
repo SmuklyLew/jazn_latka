@@ -4,6 +4,38 @@ Date: 2026-12-04
 
 Status: DEVELOPMENT / NOT RELEASE READY
 
+## Current development result, v127.30.10.80
+
+The stop-client candidate was tested in the DEV working tree based on
+`1ba8436671ba18c1941376654c88d6b739077e95`. The published .79
+baseline passed all 500 migration regression cases. Earlier entries
+below describe the prepublication development history.
+
+The stop client now consumes the terminal confirmation from status_daemon
+and binds it to the original root, PID and daemon instance. Legacy identity
+requires matching process fingerprints. A degraded terminal record produces
+`daemon_shutdown_degraded`. Losing the terminal record after process exit
+leaves completion unverified. Only the polling phase uses the supplied stop
+timeout. Both status snapshots and the shutdown POST retain their own costs.
+
+| Evidence | Observed result |
+| --- | --- |
+| Permanent RED on .79 client | Three false successes for degraded, missing and foreign terminal records. Five controls passed. |
+| Focused Windows suite | 36 passed. The new cases use a real test-owned process, on-disk markers and simulated HTTP. Existing controls exercise the shutdown handler over loopback. |
+| Windows CP10 regression | 505 unique expected cases passed in 59 modules, including all 500 baseline identities. No failed, skipped or missing cases. |
+| Full Pyright 1.1.411 | 1813 files, zero diagnostics. |
+| Ubuntu WSL, Python 3.14.4 | Actual POSIX PTY geometry passed before and after resize. |
+
+Regression JUnit SHA-256 is `72FA406658C42408302E71F15B02248E4C9C32AB7F2B7F2FC28A1F43933F5EB8`.
+The checkpoint holds the pre-run test manifest, input hashes, RED and GREEN
+reports, Pyright JSON and POSIX JUnit.
+
+The public restart command currently discards the stop exit code. The reload
+path rejects a failed stop of an active daemon, but a separate invocation can
+observe an already inactive host. Verify both transitions, retention of the
+old marker and recovery ownership across physical host exit. Formal lifecycle
+acceptance, metadata publication and CI for the candidate remain pending.
+
 ## Git lineage
 
 - Development branch: update/v12730-10-to-v12730-20

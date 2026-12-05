@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.79",
-  "active_definition_count": 4271,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.80",
+  "active_definition_count": 4272,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -57543,7 +57543,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 189
+      "line": 191
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_control_operation_refuses_identity_mismatch_before_http_mutation": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -57565,7 +57565,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 250
+      "line": 252
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_healthy_subject_b_reports_persistent_daemon_reuse": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -57587,7 +57587,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 276
+      "line": 278
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_inactive_chatgpt_reports_host_diagnostic_without_fallback": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -57610,7 +57610,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 318
+      "line": 320
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_truth_boundary_failure_never_downgrades_to_one_shot": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -57634,7 +57634,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 348
+      "line": 350
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_explicit_ensure_failure_reports_no_one_shot_transport": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -57656,7 +57656,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 376
+      "line": 378
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_invalid_active_marker_is_ambiguous_and_never_allows_one_shot": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -57678,7 +57678,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 402
+      "line": 404
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_verified_jsonl_one_shot_never_preserves_a_persistent_fallback_reason": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -57702,7 +57702,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 445
+      "line": 447
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_chatgpt_main_binds_persistent_turn_to_resolved_subject_b": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -57724,7 +57724,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 463
+      "line": 465
     },
     "tests/test_persistent_runtime_lifecycle_transport.py::test_chatgpt_main_explicit_ensure_failure_never_calls_one_shot": {
       "path": "tests/test_persistent_runtime_lifecycle_transport.py",
@@ -57746,7 +57746,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 521
+      "line": 523
     },
     "tests/test_pipeline_port_truth_boundaries.py::test_memory_port_preserves_abstention_and_bound_lineage_without_promotion": {
       "path": "tests/test_pipeline_port_truth_boundaries.py",
@@ -85497,6 +85497,28 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 178
+    },
+    "tests/test_stop_daemon_terminal_evidence.py::test_stop_requires_terminal_evidence_from_original_instance": {
+      "path": "tests/test_stop_daemon_terminal_evidence.py",
+      "name": "test_stop_requires_terminal_evidence_from_original_instance",
+      "purpose": "Stop requires terminal evidence from original instance",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 9,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 17
     },
     "tests/test_studio_operator_paths.py::test_defaults_are_external_and_discovery_does_not_create_directories": {
       "path": "tests/test_studio_operator_paths.py",

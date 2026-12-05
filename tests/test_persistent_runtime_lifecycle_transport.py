@@ -140,6 +140,8 @@ def test_stop_uses_subject_b_capability_token_after_identity_confirmation(
         _status(requested_root, subject_root, state="active_trusted", identity_matches=True),
         _status(requested_root, subject_root, state="inactive", identity_matches=False),
     ]
+    statuses[0]["daemon_instance_id"] = "subject-b"
+    statuses[1].update(pid=4321, marker_daemon_instance_id="subject-b", stopped_confirmed=True)
     token_roots: list[Path] = []
     http_tokens: list[str | None] = []
     monkeypatch.setattr(
