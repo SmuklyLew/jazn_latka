@@ -96,6 +96,92 @@ def _target_preflight(root: Path) -> dict[str, Any]:
     }
 
 
+def _root_matches(value: Any, root: Path) -> bool:
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        return Path(value).expanduser().resolve() == root.resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
+
+
+def _started_runtime_matches(
+    root: Path, start: dict[str, Any], status: dict[str, Any],
+    *, previous_instance: Any = None,
+) -> bool:
+    """Bind the live observation to the particular successful spawn."""
+    instance = start.get("daemon_instance_id")
+    pid = start.get("pid")
+    return bool(
+        start.get("ok") is True
+        and start.get("started") is True
+        and start.get("already_running") is not True
+        and isinstance(instance, str) and instance
+        and instance != previous_instance
+        and type(pid) is int and pid > 0
+        and status.get("active_state") in {"active_trusted", "active_degraded"}
+        and status.get("endpoint_reachable") is True
+        and status.get("endpoint_probe_performed") is True
+        and status.get("endpoint_root_matches") is True
+        and status.get("endpoint_identity_matches") is True
+        and status.get("endpoint_instance_matches") is True
+        and status.get("endpoint_pid_matches") is True
+        and status.get("pid_alive_os_probe") is True
+        and status.get("process_identity_confirmed") is True
+        and status.get("process_fingerprint_match") is not False
+        and status.get("heartbeat_fresh") is True
+        and status.get("pid") == pid
+        and status.get("daemon_instance_id") == instance
+        and status.get("marker_daemon_instance_id") == instance
+        and status.get("endpoint_daemon_instance_id") == instance
+        and _root_matches(status.get("subject_runtime_root"), root)
+        and _root_matches(status.get("endpoint_reported_active_root"), root)
+    )
+
+
+def _target_rollback_evidence(
+    target: Path, marker_path: Path, marker_before_start: bytes | None,
+    start: dict[str, Any], *, host: str, port: int,
+) -> dict[str, Any]:
+    """Fail closed unless this invocation provably did not attempt a spawn.
+
+    A terminated direct child alone is insufficient while descendant ownership
+    and physical owner-death recovery are still unresolved. Never erase target
+    terminal or admission evidence in order to restore the previous marker.
+    """
+    if _read_bytes(marker_path) != marker_before_start:
+        return {"ok": False, "reason": "target_marker_changed"}
+    if (
+        start.get("ok") is not False or start.get("started") is not False
+        or start.get("process_spawn_attempted") is not False
+        or any(start.get(key) for key in (
+            "pid", "spawned_pid", "endpoint_pid", "daemon_instance_id",
+            "existing_pid", "existing_daemon_instance_id", "existing_status",
+            "process_cleanup", "pid_file_cleanup",
+        ))
+    ):
+        return {"ok": False, "reason": "target_no_spawn_unverified"}
+
+    config = JaznConfig(root=target)
+    observed = status_daemon(config, host=host, port=port, marker_output=marker_path)
+    if (
+        observed.get("active_state") != "inactive"
+        or observed.get("endpoint_probe_performed") is not True
+        or observed.get("endpoint_reachable") is not False
+        or observed.get("pid_alive_os_probe") is not False
+        or not _root_matches(observed.get("subject_runtime_root"), target)
+    ):
+        return {"ok": False, "reason": "target_activity_unresolved", "observation": observed}
+    error = previous_daemon_start_error(
+        config, marker_path=marker_path, host=host, port=port, observation=observed,
+    )
+    if error:
+        return {"ok": False, "reason": error, "observation": observed}
+    if _read_bytes(marker_path) != marker_before_start:
+        return {"ok": False, "reason": "target_marker_changed_during_probe", "observation": observed}
+    return {"ok": True, "reason": "no_spawn_and_no_active_evidence", "observation": observed}
+
+
 def reload_daemon(
     config: JaznConfig,
     *,
@@ -272,7 +358,9 @@ def reload_daemon(
             )
             if start_result.get("ok") is True:
                 after = status_daemon(JaznConfig(root=target), host=host, port=port, marker_output=marker_path)
-                success = after.get("active_state") in {"active_trusted", "active_degraded"} and after.get("endpoint_root_matches") is True
+                success = _started_runtime_matches(
+                    target, start_result, after, previous_instance=before.get("daemon_instance_id"),
+                )
                 if success:
                     return {
                         "schema_version": LIFECYCLE_SCHEMA_VERSION,
@@ -292,11 +380,15 @@ def reload_daemon(
                         "rollback": None,
                     }
 
-            if _read_bytes(marker_path) != target_marker_before_start:
+            rollback_evidence = _target_rollback_evidence(
+                target, marker_path, target_marker_before_start, start_result, host=host, port=port,
+            )
+            if rollback_evidence.get("ok") is not True:
                 return {
                     "schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False,
                     "state": "target_start_unresolved", "error_code": "daemon_stop_unverified",
                     "marker_path": str(marker_path), "start": start_result, "rollback": None,
+                    "target_rollback_evidence": rollback_evidence,
                 }
             rollback_marker = _restore_marker(marker_path, marker_before)
             rollback_start: dict[str, Any] | None = None
@@ -324,7 +416,11 @@ def reload_daemon(
                         isinstance(rollback_start, dict)
                         and rollback_start.get("ok") is True
                         and isinstance(rollback_after, dict)
-                        and rollback_after.get("active_state") in {"active_trusted", "active_degraded"}
+                        and previous_root is not None
+                        and _started_runtime_matches(
+                            previous_root, rollback_start, rollback_after,
+                            previous_instance=before.get("daemon_instance_id"),
+                        )
                     )
                 )
             )
@@ -342,6 +438,7 @@ def reload_daemon(
                 "marker_clear": marker_clear,
                 "marker_target": marker_target,
                 "start": start_result,
+                "target_rollback_evidence": rollback_evidence,
                 "rollback": {
                     "ok": rollback_ok,
                     "marker": rollback_marker,

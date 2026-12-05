@@ -18,8 +18,18 @@ from latka_jazn.core.runtime_daemon_lifecycle_hotfix import (
 )
 
 
-def _status(root: Path, *, active: bool) -> dict:
+def _status(root: Path, *, active: bool, instance_id: str | None = None) -> dict:
+    instance = (instance_id or root.name + "-instance") if active else None
     return {
+        "endpoint_probe_performed": True,
+        "endpoint_pid_matches": active,
+        "endpoint_instance_matches": active,
+        "heartbeat_fresh": active,
+        "pid": 42 if active else None,
+        "daemon_instance_id": instance,
+        "marker_daemon_instance_id": instance,
+        "endpoint_daemon_instance_id": instance,
+        "endpoint_reported_active_root": str(root) if active else None,
         "active_state": "active_trusted" if active else "inactive",
         "endpoint_reachable": active,
         "endpoint_root_matches": active,
@@ -33,6 +43,11 @@ def _status(root: Path, *, active: bool) -> dict:
         "requested_runtime_root": str(root),
         "marker": {"active_root": str(root)},
     }
+
+
+def _started(root: Path, *, instance_id: str | None = None) -> dict:
+    return {"ok": True, "started": True, "pid": 42,
+            "daemon_instance_id": instance_id or root.name + "-instance"}
 
 
 def _preflight(root: Path) -> dict:
@@ -128,7 +143,7 @@ def test_reload_commits_target_after_confirmed_stop(tmp_path: Path, monkeypatch)
     monkeypatch.setattr(runtime_lifecycle, "status_daemon", lambda *_a, **_k: next(statuses))
     monkeypatch.setattr(runtime_lifecycle, "stop_daemon", lambda *_a, **_k: {"ok": True, "stopped": True})
     monkeypatch.setattr(runtime_lifecycle, "write_active_runtime_marker", lambda root, **_k: {"active_root": str(root)})
-    monkeypatch.setattr(runtime_lifecycle, "start_daemon", lambda *_a, **_k: {"ok": True, "started": True})
+    monkeypatch.setattr(runtime_lifecycle, "start_daemon", lambda *_a, **_k: _started(target))
 
     result = runtime_lifecycle.reload_daemon(JaznConfig(root=old), target_root=target)
     assert result["ok"] is True
@@ -149,21 +164,35 @@ def test_reload_start_failure_restores_marker_and_restarts_previous_root(tmp_pat
 
     monkeypatch.setattr(runtime_lifecycle, "_target_preflight", lambda _root: _preflight(target))
     monkeypatch.setattr(runtime_lifecycle, "resolve_active_runtime_root", lambda *_a, **_k: SimpleNamespace(marker_found=True, marker_valid=True, root=old, error=None))
-    statuses = iter([_status(old, active=True), _status(old, active=True)])
-    monkeypatch.setattr(runtime_lifecycle, "status_daemon", lambda *_a, **_k: next(statuses))
-    monkeypatch.setattr(runtime_lifecycle, "stop_daemon", lambda *_a, **_k: {"ok": True, "stopped": True})
+    starts: list[Path] = []
+    terminal = json.dumps({"active_root": str(old), "daemon_status": "stopped",
+                           "daemon_pid": 42, "sentinel": "terminal"}, sort_keys=True).encode("utf-8")
+
+    def status(config: JaznConfig, **_kwargs):
+        root = Path(config.root)
+        if root == target:
+            return _status(target, active=False)
+        return _status(old, active=True, instance_id="old-rollback" if old in starts else None)
+
+    def stop(*_args, **_kwargs):
+        marker.write_bytes(terminal)
+        return {"ok": True, "stopped": True}
+
+    monkeypatch.setattr(runtime_lifecycle, "status_daemon", status)
+    monkeypatch.setattr(runtime_lifecycle, "stop_daemon", stop)
 
     def write_target(root: Path, **_kwargs):
         marker.write_text(json.dumps({"active_root": str(root), "target": True}), encoding="utf-8")
         return {"active_root": str(root)}
 
     monkeypatch.setattr(runtime_lifecycle, "write_active_runtime_marker", write_target)
-    starts: list[Path] = []
-
     def start(config: JaznConfig, **_kwargs):
         root = Path(config.root)
         starts.append(root)
-        return {"ok": root == old, "started": root == old, "error_code": None if root == old else "daemon_startup_not_ready"}
+        if root == old:
+            return _started(old, instance_id="old-rollback")
+        return {"ok": False, "started": False, "process_spawn_attempted": False,
+                "error_code": "package_integrity_verification_failed"}
 
     monkeypatch.setattr(runtime_lifecycle, "start_daemon", start)
 
@@ -171,7 +200,8 @@ def test_reload_start_failure_restores_marker_and_restarts_previous_root(tmp_pat
     assert result["ok"] is False
     assert result["state"] == "target_start_failed_rolled_back"
     assert starts == [target, old]
-    assert marker.read_bytes() == original
+    assert marker.read_bytes() == terminal
+    assert marker.read_bytes() != original
     assert result["rollback"]["ok"] is True
 
 

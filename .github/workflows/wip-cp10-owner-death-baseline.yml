@@ -1,0 +1,57 @@
+name: CP10 WIP diagnostic - physical worker owner death baseline
+
+on:
+  push:
+    branches:
+      - "wip/v12730-10-81-cp10-lifecycle-audit"
+    paths:
+      - ".github/workflows/wip-cp10-owner-death-baseline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  owner-death:
+    name: Physical owner-death baseline / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      JAZN_MEMORY_SYNC_MODE: "off"
+      JAZN_REST_CYCLE_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.14.4"
+      - name: Install existing project test dependencies
+        run: python -m pip install -e ".[test-evidence,archive,mcp-http]"
+      - name: Record immutable test input
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-owner-death
+          git rev-parse HEAD > ci-owner-death/checkout-sha.txt
+          git rev-parse HEAD:tests/test_worker_physical_parent_exit.py > ci-owner-death/test-blob.txt
+          git rev-parse HEAD:latka_jazn/core/turn_timeout.py > ci-owner-death/worker-blob.txt
+          python -m pytest --collect-only -q tests/test_worker_physical_parent_exit.py > ci-owner-death/collected.txt
+      - name: Run actual physical owner-death test without hiding failures
+        run: >-
+          python -X utf8 -m pytest -q -ra --tb=short
+          tests/test_worker_physical_parent_exit.py
+          --junitxml=ci-owner-death/physical.xml
+      - name: Preserve baseline evidence including RED
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp10-owner-death-baseline-${{ matrix.os }}
+          path: ci-owner-death/
+          if-no-files-found: warn
+          retention-days: 7

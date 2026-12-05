@@ -18,7 +18,7 @@ def test_restart_requires_successful_stop_of_active_instance(tmp_path: Path, mon
 
     def start(*args, **kwargs):
         operations.append(("start", kwargs["port"]))
-        return {"ok": True}
+        return {"ok": True, "started": True, "pid": 42, "daemon_instance_id": "new"}
 
     def legacy(args):
         endpoint = int(args[args.index("--daemon-port") + 1])
@@ -28,9 +28,18 @@ def test_restart_requires_successful_stop_of_active_instance(tmp_path: Path, mon
     monkeypatch.setattr(cli, "_legacy_main", legacy)
     monkeypatch.setattr(cli.diagnostics, "status_payload", Mock(return_value={"ok": True}))
     monkeypatch.setattr(lifecycle, "_target_preflight", Mock(return_value={"ok": True}))
-    monkeypatch.setattr(lifecycle, "status_daemon", Mock(return_value={
-        "active_state": "active_trusted", "endpoint_reachable": True, "endpoint_root_matches": True,
-    }))
+    def status(*args, **kwargs):
+        instance = "new" if ("start", port) in operations else "previous"
+        return {
+            "active_state": "active_trusted", "endpoint_reachable": True, "endpoint_root_matches": True,
+            "endpoint_probe_performed": True, "endpoint_identity_matches": True,
+            "endpoint_instance_matches": True, "endpoint_pid_matches": True, "heartbeat_fresh": True,
+            "process_identity_confirmed": True, "pid_alive_os_probe": True, "pid": 42,
+            "daemon_instance_id": instance, "marker_daemon_instance_id": instance,
+            "endpoint_daemon_instance_id": instance, "subject_runtime_root": str(tmp_path.resolve()),
+            "endpoint_reported_active_root": str(tmp_path.resolve()),
+        }
+    monkeypatch.setattr(lifecycle, "status_daemon", status)
     monkeypatch.setattr(lifecycle, "stop_daemon", stop)
     monkeypatch.setattr(lifecycle, "start_daemon", start)
     monkeypatch.setattr(lifecycle, "write_active_runtime_marker", Mock(return_value={}))

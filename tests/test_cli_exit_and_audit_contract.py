@@ -26,12 +26,19 @@ def test_restart_accepts_verified_cold_start(monkeypatch, tmp_path: Path) -> Non
     statuses = iter([
         {"endpoint_reachable": False, "endpoint_probe_performed": True, "pid_alive_os_probe": False,
          "active_state": "inactive", "marker": None},
-        {"active_state": "active_trusted", "endpoint_reachable": True, "endpoint_root_matches": True},
+        {"active_state": "active_trusted", "endpoint_reachable": True, "endpoint_root_matches": True,
+         "endpoint_probe_performed": True, "endpoint_identity_matches": True,
+         "endpoint_instance_matches": True, "endpoint_pid_matches": True, "heartbeat_fresh": True,
+         "process_identity_confirmed": True, "pid_alive_os_probe": True, "pid": 42,
+         "daemon_instance_id": "new", "marker_daemon_instance_id": "new", "endpoint_daemon_instance_id": "new",
+         "subject_runtime_root": str(tmp_path.resolve()), "endpoint_reported_active_root": str(tmp_path.resolve())},
     ])
     monkeypatch.setattr(lifecycle, "_target_preflight", lambda *_: {"ok": True})
     monkeypatch.setattr(lifecycle, "status_daemon", lambda *a, **kw: next(statuses))
     monkeypatch.setattr(lifecycle, "stop_daemon", lambda *a, **kw: calls.append("stop"))
-    monkeypatch.setattr(lifecycle, "start_daemon", lambda *a, **kw: calls.append("start") or {"ok": True})
+    monkeypatch.setattr(lifecycle, "start_daemon", lambda *a, **kw: calls.append("start") or {
+        "ok": True, "started": True, "pid": 42, "daemon_instance_id": "new",
+    })
     monkeypatch.setattr(lifecycle, "write_active_runtime_marker", lambda *a, **kw: {})
     assert cli.main(["restart", "--root", str(tmp_path)]) == 0
     assert calls == ["start"]

@@ -1,0 +1,21 @@
+{
+  "commit": "ae5aecf947479b98a4eb959507b2d8ac65a1c79c",
+  "version": "127.30.10.83",
+  "files": [
+    {
+      "path": "tests/test_runtime_reload_daemon_lifecycle.py",
+      "git_blob": "1ee786d471ed88aef26d5da6fdd62ed7a4473e60",
+      "sha256": "c70d946e462456a095312a36e5cbdecd9ef4bcdc7231402d9f3a9d283048b5b4"
+    },
+    {
+      "path": "tests/test_restart_terminal_evidence.py",
+      "git_blob": "a5800a603c00b7554d6a98a1a7bc7570d8f3682e",
+      "sha256": "5559bf2a91d37270a8db942573d8e56d24955e891325a3c3306c0505b23adcd0"
+    },
+    {
+      "path": "tests/test_cli_exit_and_audit_contract.py",
+      "git_blob": "b97a3d546d54caa61e73b30f7808e68e95d0b00d",
+      "sha256": "9690f67ce6935949f1e57bf001454cace14f1e23ed4be30ee53ba627d0ec5228"
+    }
+  ]
+}

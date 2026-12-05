@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.83",
-  "active_definition_count": 4279,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.84",
+  "active_definition_count": 4286,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -12239,7 +12239,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 40
+      "line": 47
     },
     "tests/test_cli_exit_and_audit_contract.py::test_audit_tail_reads_both_tables_without_mutating_schema": {
       "path": "tests/test_cli_exit_and_audit_contract.py",
@@ -12258,7 +12258,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 56
+      "line": 63
     },
     "tests/test_cli_exit_and_audit_contract.py::test_audit_database_error_is_not_empty_success": {
       "path": "tests/test_cli_exit_and_audit_contract.py",
@@ -12277,7 +12277,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 97
+      "line": 104
     },
     "tests/test_cli_nonblocking_stdout.py::test_emit_to_in_memory_stream_preserves_json_and_text": {
       "path": "tests/test_cli_nonblocking_stdout.py",
@@ -22357,6 +22357,138 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 95
+    },
+    "tests/test_handoff_rollback_terminal_evidence.py::test_unsafe_target_failure_must_not_rollback": {
+      "path": "tests/test_handoff_rollback_terminal_evidence.py",
+      "name": "test_unsafe_target_failure_must_not_rollback",
+      "purpose": "Unsafe target failure must not rollback",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 101
+    },
+    "tests/test_handoff_rollback_terminal_evidence.py::test_handoff_requires_live_spawn_identity": {
+      "path": "tests/test_handoff_rollback_terminal_evidence.py",
+      "name": "test_handoff_requires_live_spawn_identity",
+      "purpose": "Handoff requires live spawn identity",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 128
+    },
+    "tests/test_handoff_rollback_terminal_evidence.py::test_rollback_requires_live_spawn_identity": {
+      "path": "tests/test_handoff_rollback_terminal_evidence.py",
+      "name": "test_rollback_requires_live_spawn_identity",
+      "purpose": "Rollback requires live spawn identity",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 149
+    },
+    "tests/test_handoff_rollback_terminal_evidence.py::test_confirmed_no_spawn_allows_rollback": {
+      "path": "tests/test_handoff_rollback_terminal_evidence.py",
+      "name": "test_confirmed_no_spawn_allows_rollback",
+      "purpose": "Confirmed no spawn allows rollback",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 164
+    },
+    "tests/test_handoff_rollback_terminal_evidence.py::test_confirmed_new_instance_allows_handoff": {
+      "path": "tests/test_handoff_rollback_terminal_evidence.py",
+      "name": "test_confirmed_new_instance_allows_handoff",
+      "purpose": "Confirmed new instance allows handoff",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 173
+    },
+    "tests/test_handoff_rollback_terminal_evidence.py::test_changed_target_marker_preserved": {
+      "path": "tests/test_handoff_rollback_terminal_evidence.py",
+      "name": "test_changed_target_marker_preserved",
+      "purpose": "Changed target marker preserved",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 182
+    },
+    "tests/test_handoff_rollback_terminal_evidence.py::test_canonical_start_preflight_exposes_no_spawn_evidence": {
+      "path": "tests/test_handoff_rollback_terminal_evidence.py",
+      "name": "test_canonical_start_preflight_exposes_no_spawn_evidence",
+      "purpose": "Canonical start preflight exposes no spawn evidence",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 191
     },
     "tests/test_hard_process_isolation.py::test_hard_deadline_kills_only_the_child_process": {
       "path": "tests/test_hard_process_isolation.py",
@@ -65798,7 +65930,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 50
+      "line": 65
     },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_spawn_cleanup_terminates_owned_child": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
@@ -65820,7 +65952,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 61
+      "line": 76
     },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_owned_pid_file_cleanup_refuses_foreign_pid": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
@@ -65842,7 +65974,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 74
+      "line": 89
     },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_reload_stop_failure_never_switches_marker_or_starts_target": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
@@ -65864,7 +65996,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 90
+      "line": 105
     },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_reload_commits_target_after_confirmed_stop": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
@@ -65886,20 +66018,20 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 115
+      "line": 130
     },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_reload_start_failure_restores_marker_and_restarts_previous_root": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
       "name": "test_reload_start_failure_restores_marker_and_restarts_previous_root",
       "purpose": "Reload start failure restores marker and restarts previous root",
-      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
         "repository",
         "runtime"
       ],
       "markers": [],
-      "assertion_count": 5,
+      "assertion_count": 6,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
@@ -65908,7 +66040,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 139
+      "line": 154
     },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_reload_operator_exposes_explicit_target_root": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
@@ -65930,7 +66062,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 178
+      "line": 208
     },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_status_rejects_reused_pid_when_marker_fingerprint_differs": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
@@ -65952,7 +66084,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 188
+      "line": 218
     },
     "tests/test_runtime_retired_process_ownership.py::test_retired_process_retains_recovery_owner": {
       "path": "tests/test_runtime_retired_process_ownership.py",

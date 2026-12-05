@@ -6556,6 +6556,7 @@ def start_daemon(
     if subject_resolution.marker_found and not subject_resolution.marker_valid:
         return {
             "ok": False,
+            "process_spawn_attempted": False,
             "started": False,
             "error_code": "active_runtime_subject_unresolved",
             "fallback_reason": "ambiguous_subject_root",
@@ -6581,7 +6582,7 @@ def start_daemon(
     try:
         require_restore_write_allowed(workspace_runtime_path(subject_root))
     except MemoryRestoreWriteBlocked as exc:
-        return {"ok": False, "started": False, "error_code": str(exc),
+        return {"ok": False, "process_spawn_attempted": False, "started": False, "error_code": str(exc),
                 "marker_path": str(marker_path), **subject_context}
 
     try:
@@ -6635,6 +6636,7 @@ def start_daemon(
     if package_verification.get("ok") is not True:
         return {
             "ok": False,
+            "process_spawn_attempted": False,
             "started": False,
             "error_code": "package_integrity_verification_failed",
             "package_integrity_verification": package_verification,
@@ -6654,6 +6656,7 @@ def start_daemon(
     if not source_provenance_verified:
         return {
             "ok": False,
+            "process_spawn_attempted": False,
             "started": False,
             "error_code": "source_provenance_not_verified",
             "source_provenance": source_provenance,
@@ -6697,6 +6700,7 @@ def start_daemon(
             if existing.get("active_state") in {"active_trusted", "active_degraded"} and root_matches:
                 return {
                     "ok": False,
+                    "process_spawn_attempted": False,
                     "trusted": False,
                     "already_running": False,
                     "started": False,
@@ -6711,6 +6715,7 @@ def start_daemon(
             if not root_matches:
                 return {
                     "ok": False,
+                    "process_spawn_attempted": False,
                     "trusted": False,
                     "already_running": False,
                     "started": False,
@@ -6733,7 +6738,7 @@ def start_daemon(
         subject_config, marker_path=marker_path, host=host, port=port,
     )
     if previous_error:
-        return {"ok": False, "started": False, "error_code": previous_error,
+        return {"ok": False, "process_spawn_attempted": False, "started": False, "error_code": previous_error,
                 "marker_path": str(marker_path), **subject_context}
     log_dir = daemon_log_dir(subject_root)
     try:
@@ -6741,6 +6746,7 @@ def start_daemon(
     except OSError as exc:
         return {
             "ok": False,
+            "process_spawn_attempted": False,
             "started": False,
             "error_code": "runtime_workspace_unwritable",
             "error": f"{type(exc).__name__}: {exc}",
@@ -6770,6 +6776,7 @@ def start_daemon(
             pass
         return {
             "ok": False,
+            "process_spawn_attempted": False,
             "started": False,
             "error_code": "runtime_workspace_unwritable",
             "error": f"{type(exc).__name__}: {exc}",
@@ -6792,7 +6799,7 @@ def start_daemon(
                 writes_enabled=True,
             ).to_dict()
     except MemoryRestoreWriteBlocked as exc:
-        return {"ok": False, "started": False, "error_code": str(exc),
+        return {"ok": False, "process_spawn_attempted": False, "started": False, "error_code": str(exc),
                 "marker_path": str(marker_path), **subject_context}
     except RuntimeWorkspaceBusyError:
         return {
@@ -6809,6 +6816,7 @@ def start_daemon(
         )
         return {
             "ok": False,
+            "process_spawn_attempted": False,
             "started": False,
             "error_code": (
                 "runtime_memory_root_unwritable"
@@ -6828,6 +6836,7 @@ def start_daemon(
     if runtime_write_status.get("write_capable") is not True:
         return {
             "ok": False,
+            "process_spawn_attempted": False,
             "started": False,
             "error_code": "runtime_memory_initialization_failed",
             "runtime_write_access_status": runtime_write_status,
@@ -6891,6 +6900,7 @@ def start_daemon(
         permission_failure = isinstance(exc, PermissionError)
         return {
             "ok": False,
+            "process_spawn_attempted": True,
             "started": False,
             "error_code": (
                 "runtime_workspace_unwritable"
@@ -7024,6 +7034,7 @@ def start_daemon(
     )
     return {
         "ok": False,
+        "process_spawn_attempted": True,
         "started": False,
         "error_code": "daemon_startup_not_ready",
         "pid": proc.pid,

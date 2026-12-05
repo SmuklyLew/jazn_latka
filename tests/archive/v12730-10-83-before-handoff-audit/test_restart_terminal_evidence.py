@@ -1,0 +1,40 @@
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+from latka_jazn import cli
+from latka_jazn.core import runtime_lifecycle as lifecycle
+
+
+@pytest.mark.parametrize("stop_ok", [False, True], ids=["unresolved", "confirmed"])
+def test_restart_requires_successful_stop_of_active_instance(tmp_path: Path, monkeypatch, stop_ok):
+    operations = []
+    port = 28777
+
+    def stop(*args, **kwargs):
+        operations.append(("stop", kwargs["port"]))
+        return {"ok": stop_ok, "stopped": stop_ok, "error_code": None if stop_ok else "daemon_shutdown_degraded"}
+
+    def start(*args, **kwargs):
+        operations.append(("start", kwargs["port"]))
+        return {"ok": True}
+
+    def legacy(args):
+        endpoint = int(args[args.index("--daemon-port") + 1])
+        result = stop(port=endpoint) if "--daemon-stop" in args else start(port=endpoint)
+        return 0 if result["ok"] else 1
+
+    monkeypatch.setattr(cli, "_legacy_main", legacy)
+    monkeypatch.setattr(cli.diagnostics, "status_payload", Mock(return_value={"ok": True}))
+    monkeypatch.setattr(lifecycle, "_target_preflight", Mock(return_value={"ok": True}))
+    monkeypatch.setattr(lifecycle, "status_daemon", Mock(return_value={
+        "active_state": "active_trusted", "endpoint_reachable": True, "endpoint_root_matches": True,
+    }))
+    monkeypatch.setattr(lifecycle, "stop_daemon", stop)
+    monkeypatch.setattr(lifecycle, "start_daemon", start)
+    monkeypatch.setattr(lifecycle, "write_active_runtime_marker", Mock(return_value={}))
+    rc = cli.main(["restart", "--root", str(tmp_path), "--", "--daemon-port", str(port)])
+    expected = [("stop", port), ("start", port)] if stop_ok else [("stop", port)]
+    assert operations == expected
+    assert rc == (0 if stop_ok else 1)

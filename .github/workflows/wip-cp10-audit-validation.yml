@@ -1,4 +1,4 @@
-name: CP10 WIP audit - .83 integration and .84 handoff candidate
+name: CP10 WIP audit - integrated .84 verification
 
 on:
   push:
@@ -40,127 +40,29 @@ jobs:
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.14.4"
-      - name: Verify both original phase-2 ZIPs against the integrated source
+      - name: Verify both .84 candidate ZIPs against committed sources
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p ci-cp10-integrated
-          mkdir -p "$RUNNER_TEMP/cp10-phase2"
-          for id in 15953017496 15952908391; do
+          mkdir -p "$RUNNER_TEMP/cp10-handoff"
+          for id in 15958595584 15957778924; do
             curl --fail --silent --show-error --location --max-time 120 \
               -H "Authorization: Bearer $GH_TOKEN" \
               -H "Accept: application/vnd.github+json" \
               "https://api.github.com/repos/SmuklyLew/jazn_latka/actions/artifacts/$id/zip" \
-              -o "$RUNNER_TEMP/cp10-phase2/$id.zip"
+              -o "$RUNNER_TEMP/cp10-handoff/$id.zip"
           done
-          python "docs/project/releases/v127.30.20/chatgpt-audit/verify_phase2_artifacts.py" "$RUNNER_TEMP/cp10-phase2" ci-cp10-integrated
+          python "docs/project/releases/v127.30.20/chatgpt-audit/verify_handoff_artifacts.py" "$RUNNER_TEMP/cp10-handoff" ci-cp10-integrated
       - name: Install existing project test dependencies
         run: python -m pip install -e ".[test-evidence,archive,mcp-http]"
       - name: Verify committed contracts and catalog without rewriting
         run: |
           python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
-      - name: Run exact focused phase-2 suite on committed source
-        run: >-
-          python -X utf8 -m pytest -q -ra --tb=short
-          tests/test_runtime_startup_shutdown_ownership.py
-          tests/test_start_previous_daemon_evidence.py
-          tests/test_stop_daemon_terminal_evidence.py
-          tests/test_restart_terminal_evidence.py
-          tests/test_shutdown_durable_revocation_evidence.py
-          --junitxml=ci-cp10-integrated/focused.xml
-      - name: Verify focused case identities against both original archives
-        shell: bash
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          from xml.etree import ElementTree as ET
-          report = json.loads(Path("ci-cp10-integrated/verified-phase2.json").read_text())
-          items = list(ET.parse("ci-cp10-integrated/focused.xml").iter("testcase"))
-          assert len(items) == 37
-          assert sorted([t.get("classname"),t.get("name")] for t in items) == report["green_ids"]
-          assert not any(t.find("failure") is not None or t.find("error") is not None or t.find("skipped") is not None for t in items)
-          print("INTEGRATED_FOCUSED_GREEN_CASES", len(items))
-          PY
-      - name: Expanded existing lifecycle regression before rollback work
-        run: >-
-          python -X utf8 -m pytest -q -ra --tb=short
-          tests/test_runtime_reload_daemon_lifecycle.py
-          tests/test_runtime_daemon_native_lifecycle.py
-          tests/test_daemon_shutdown_http_body.py
-          tests/test_persistent_runtime_lifecycle_transport.py
-          --junitxml=ci-cp10-integrated/lifecycle.xml
-      - name: Verify tracked sources unchanged by tests
-        run: git diff --exit-code HEAD -- latka_jazn tests tools/jazn_tests_studio deploy
-      - name: Archive original active tests before the .84 candidate
-        shell: bash
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          from hashlib import sha256
-          from pathlib import Path
-          import json, subprocess
-          base = "ae5aecf947479b98a4eb959507b2d8ac65a1c79c"
-          items = [{"path":"tests/test_runtime_reload_daemon_lifecycle.py","blob":"1ee786d471ed88aef26d5da6fdd62ed7a4473e60","archive":"tests/archive/v12730-10-83-before-handoff-audit/test_runtime_reload_daemon_lifecycle.py"},{"path":"tests/test_restart_terminal_evidence.py","blob":"a5800a603c00b7554d6a98a1a7bc7570d8f3682e","archive":"tests/archive/v12730-10-83-before-handoff-audit/test_restart_terminal_evidence.py"},{"path":"tests/test_cli_exit_and_audit_contract.py","blob":"b97a3d546d54caa61e73b30f7808e68e95d0b00d","archive":"tests/archive/v12730-10-83-before-handoff-audit/test_cli_exit_and_audit_contract.py"}]
-          rows = []
-          for item in items:
-              blob = subprocess.check_output(["git", "rev-parse", base + ":" + item["path"]], text=True).strip()
-              assert blob == item["blob"]
-              raw = subprocess.check_output(["git", "show", base + ":" + item["path"]])
-              p = Path(item["archive"])
-              assert not p.exists()
-              p.parent.mkdir(parents=True, exist_ok=True)
-              p.write_bytes(raw)
-              assert subprocess.check_output(["git", "hash-object", str(p)], text=True).strip() == blob
-              rows.append({"path": item["path"], "git_blob": blob, "sha256": sha256(raw).hexdigest()})
-          Path("tests/archive/v12730-10-83-before-handoff-audit/provenance.json").write_text(json.dumps({"commit": base, "version": "127.30.10.83", "files": rows}, indent=2) + "\n", encoding="utf-8")
-          PY
-      - name: Apply proposed .84 tests and require targeted RED
-        shell: bash
-        run: |
-          set -euo pipefail
-          git apply --check "docs/project/releases/v127.30.20/chatgpt-audit/07-handoff-rollback-tests.patch"
-          git apply "docs/project/releases/v127.30.20/chatgpt-audit/07-handoff-rollback-tests.patch"
-          python -m pytest --collect-only -q "tests/test_handoff_rollback_terminal_evidence.py" > ci-cp10-integrated/handoff-collected.txt
-          rc=0
-          python -m pytest -q "tests/test_handoff_rollback_terminal_evidence.py" --junitxml=ci-cp10-integrated/handoff-red.xml || rc=$?
-          test "$rc" = 1
-          python - <<'PY'
-          from xml.etree import ElementTree as ET
-          items = list(ET.parse("ci-cp10-integrated/handoff-red.xml").iter("testcase"))
-          assert len(items) == 20
-          expected = (
-              {"test_unsafe_target_failure_must_not_rollback[" + x + "]" for x in
-               ["unknown-spawn","live-spawn","terminated-direct-child","endpoint-live","pid-live","probe-absent","foreign-subject","pid-residue"]}
-              | {"test_handoff_requires_live_spawn_identity[" + x + "]" for x in ["root","instance","pid","heartbeat","warm-reuse"]}
-              | {"test_rollback_requires_live_spawn_identity[" + x + "]" for x in ["root","instance","pid"]}
-              | {"test_canonical_start_preflight_exposes_no_spawn_evidence"}
-          )
-          failed = {t.get("name"): t.find("failure") for t in items if t.find("failure") is not None}
-          assert set(failed) == expected, (sorted(expected - set(failed)), sorted(set(failed) - expected))
-          assert not any(t.find("error") is not None or t.find("skipped") is not None for t in items)
-          for name, f in failed.items():
-              expected_text = ("process_spawn_attempted" if "canonical_start" in name else
-                               "target_start_failed_rollback_failed" if "rollback_requires" in name else "target_start_unresolved")
-              assert expected_text in (f.text or ""), name
-          print("HANDOFF_RED_EXACT", len(failed), "EXPECTED_FAILURES", len(items) - len(failed), "POSITIVE_CONTROLS")
-          PY
-      - name: Apply .84 runtime and synchronize version contracts
-        shell: bash
-        run: |
-          set -euo pipefail
-          git apply --check "docs/project/releases/v127.30.20/chatgpt-audit/08-handoff-rollback-runtime.patch"
-          git apply "docs/project/releases/v127.30.20/chatgpt-audit/08-handoff-rollback-runtime.patch"
-          git apply --check "docs/project/releases/v127.30.20/chatgpt-audit/09-handoff-rollback-version.patch"
-          git apply "docs/project/releases/v127.30.20/chatgpt-audit/09-handoff-rollback-version.patch"
-          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --sync-contracts
-          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
-          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --write
-          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
-      - name: Run .84 GREEN plus preserved .83 and CLI regressions
+      - name: Run exact .84 GREEN on committed source
         run: >-
           python -X utf8 -m pytest -q -ra --tb=short
           tests/test_runtime_startup_shutdown_ownership.py
@@ -173,36 +75,29 @@ jobs:
           tests/test_daemon_shutdown_http_body.py
           tests/test_persistent_runtime_lifecycle_transport.py
           tests/test_cli_exit_and_audit_contract.py
-          "tests/test_handoff_rollback_terminal_evidence.py"
+          tests/test_handoff_rollback_terminal_evidence.py
           --junitxml=ci-cp10-integrated/handoff-green.xml
-      - name: Verify preserved test identities and record the candidate patch
+      - name: Verify exact candidate identities and no source mutation
         shell: bash
         run: |
           set -euo pipefail
           python - <<'PY'
+          import json
+          from pathlib import Path
           from xml.etree import ElementTree as ET
-          def cases(name):
-              return list(ET.parse("ci-cp10-integrated/" + name + ".xml").iter("testcase"))
-          def ids(items):
-              return {(t.get("classname"), t.get("name")) for t in items}
-          first, lifecycle, red, green = map(cases, ("focused", "lifecycle", "handoff-red", "handoff-green"))
-          assert len(first) == 37 and len(lifecycle) == 34 and len(red) == 20
-          assert len(ids(green)) == len(green)
-          assert ids(first) | ids(lifecycle) | ids(red) <= ids(green)
-          assert not any(t.find("failure") is not None or t.find("error") is not None or t.find("skipped") is not None for t in green)
-          print("HANDOFF_GREEN_CASES", len(green))
+          report = json.loads(Path("ci-cp10-integrated/verified-handoff.json").read_text())
+          items = list(ET.parse("ci-cp10-integrated/handoff-green.xml").iter("testcase"))
+          assert len(items) == 96
+          assert sorted([t.get("classname"), t.get("name")] for t in items) == report["green_ids"]
+          assert not any(t.find("failure") is not None or t.find("error") is not None or t.find("skipped") is not None for t in items)
+          print("INTEGRATED_HANDOFF_GREEN_CASES", len(items))
           PY
-          git add -- latka_jazn/core/runtime_daemon.py latka_jazn/core/runtime_lifecycle.py latka_jazn/version.py latka_jazn/resources/startup_contract.json deploy/chatgpt_mcp/deployment.contract.json tools/jazn_tests_studio/test_contracts.json "tests/test_handoff_rollback_terminal_evidence.py" "tests/test_runtime_reload_daemon_lifecycle.py" "tests/test_restart_terminal_evidence.py" "tests/test_cli_exit_and_audit_contract.py" "tests/archive/v12730-10-83-before-handoff-audit"
-          git diff --cached --check
-          git diff --cached --binary --full-index HEAD -- latka_jazn tests tools/jazn_tests_studio deploy > ci-cp10-integrated/handoff-candidate.patch
-          echo "CP10_HANDOFF_PATCH_BEGIN"
-          cat ci-cp10-integrated/handoff-candidate.patch
-          echo "CP10_HANDOFF_PATCH_END"
+          git diff --exit-code HEAD -- latka_jazn tests tools/jazn_tests_studio deploy
       - name: Preserve integration evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: cp10-handoff-84-candidate-${{ matrix.os }}
+          name: cp10-integrated-84-${{ matrix.os }}
           path: ci-cp10-integrated/
           if-no-files-found: error
           retention-days: 7
@@ -246,7 +141,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: cp10-integrated-83-pyright
+          name: cp10-integrated-84-pyright
           path: ${{ runner.temp }}/pyright-active-tree.json
           if-no-files-found: error
           retention-days: 7

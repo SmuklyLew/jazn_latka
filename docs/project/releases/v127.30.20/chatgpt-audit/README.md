@@ -78,3 +78,24 @@ canonical tools, then run GREEN and previous focused/lifecycle cases.
 This is not physical multi-root process testing; that gate and full CP10
 regression remain pending. The .83 active source and .80 release metadata are
 unchanged until candidate validation and a separate integration.
+
+## Phase 5 — integrate .84 and measure the next physical blocker
+
+Run 47580132768 passed on both platforms. Each platform produced exactly
+17 intended RED failures, 3 positive controls, and 96 GREEN cases. The
+full-index candidate patches in the Windows and Ubuntu logs were identical.
+The 14 active and archive source blobs are integrated unchanged, including
+the canonical Test Studio catalog (4286 definitions). The new read-only
+integration workflow verifies both .84 ZIPs against their recorded SHA-256,
+CRC, exact source scope, full Git blob identity, archived test provenance
+and test lineage, and repeats all 96 cases against committed code.
+Full Pyright of .84 is pending this new run (the prior run checked .83).
+
+A separate read-only diagnostic workflow runs the existing physical worker
+owner-death test on Windows and Ubuntu using Python 3.14.4. This is a
+baseline measurement, not a fix. Failures are intentionally not suppressed.
+It preserves the exact checkout, worker/test blobs and JUnit evidence.
+Physical multi-root handoff, shutdown and process containment, persistence,
+phase-2/recovery, shared stop deadline and full frozen regression remain open.
+Release metadata still belongs to .80; do not activate or deploy this WIP.
+CP10.2-A.6.3.5d remains PENDING.

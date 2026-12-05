@@ -372,7 +372,8 @@ from typing import Any
 # v127.30.10.81: use the canonical stop/start transaction for CLI restart.
 # v127.30.10.82 candidate: fail closed on terminal marker publication failure.
 # v127.30.10.83 candidate: retain degraded shutdown on uncertain durable authority.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.83"
+# v127.30.10.84 candidate: require no-spawn rollback evidence and live handoff identity.
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.84"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (
