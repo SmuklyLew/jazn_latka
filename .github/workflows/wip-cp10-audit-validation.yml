@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
     env:
       PYTHONUTF8: "1"
       PYTHONUNBUFFERED: "1"
@@ -36,8 +36,8 @@ jobs:
         run: |
           set -euo pipefail
           base="38426ff6a219c3c3b1c2362abdbbd2857c21e8ea"
-          test "$(git rev-parse HEAD^)" = "$base"
-          git diff --exit-code "$base" HEAD -- latka_jazn tests tools/jazn_tests_studio
+          git merge-base --is-ancestor "$base" HEAD
+          git diff --exit-code "$base" HEAD -- . ':(exclude)docs/project/releases/v127.30.20/chatgpt-audit/**' ':(exclude).github/workflows/wip-cp10-audit-validation.yml'
           test "$(git rev-parse "$base:tests/test_runtime_startup_shutdown_ownership.py")" = "e3f3468be2133734f8f23dc912e9ea2cf55e7e19"
           mkdir -p ci-cp10-audit
           git rev-parse HEAD > ci-cp10-audit/checkout-sha.txt
