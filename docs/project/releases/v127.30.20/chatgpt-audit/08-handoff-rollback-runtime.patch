@@ -1,0 +1,263 @@
+diff --git a/latka_jazn/core/runtime_lifecycle.py b/latka_jazn/core/runtime_lifecycle.py
+--- a/latka_jazn/core/runtime_lifecycle.py
++++ b/latka_jazn/core/runtime_lifecycle.py
+@@ -96,6 +96,92 @@
+     }
+ 
+ 
++def _root_matches(value: Any, root: Path) -> bool:
++    if not isinstance(value, str) or not value:
++        return False
++    try:
++        return Path(value).expanduser().resolve() == root.resolve()
++    except (OSError, RuntimeError, ValueError):
++        return False
++
++
++def _started_runtime_matches(
++    root: Path, start: dict[str, Any], status: dict[str, Any],
++    *, previous_instance: Any = None,
++) -> bool:
++    """Bind the live observation to the particular successful spawn."""
++    instance = start.get("daemon_instance_id")
++    pid = start.get("pid")
++    return bool(
++        start.get("ok") is True
++        and start.get("started") is True
++        and start.get("already_running") is not True
++        and isinstance(instance, str) and instance
++        and instance != previous_instance
++        and type(pid) is int and pid > 0
++        and status.get("active_state") in {"active_trusted", "active_degraded"}
++        and status.get("endpoint_reachable") is True
++        and status.get("endpoint_probe_performed") is True
++        and status.get("endpoint_root_matches") is True
++        and status.get("endpoint_identity_matches") is True
++        and status.get("endpoint_instance_matches") is True
++        and status.get("endpoint_pid_matches") is True
++        and status.get("pid_alive_os_probe") is True
++        and status.get("process_identity_confirmed") is True
++        and status.get("process_fingerprint_match") is not False
++        and status.get("heartbeat_fresh") is True
++        and status.get("pid") == pid
++        and status.get("daemon_instance_id") == instance
++        and status.get("marker_daemon_instance_id") == instance
++        and status.get("endpoint_daemon_instance_id") == instance
++        and _root_matches(status.get("subject_runtime_root"), root)
++        and _root_matches(status.get("endpoint_reported_active_root"), root)
++    )
++
++
++def _target_rollback_evidence(
++    target: Path, marker_path: Path, marker_before_start: bytes | None,
++    start: dict[str, Any], *, host: str, port: int,
++) -> dict[str, Any]:
++    """Fail closed unless this invocation provably did not attempt a spawn.
++
++    A terminated direct child alone is insufficient while descendant ownership
++    and physical owner-death recovery are still unresolved. Never erase target
++    terminal or admission evidence in order to restore the previous marker.
++    """
++    if _read_bytes(marker_path) != marker_before_start:
++        return {"ok": False, "reason": "target_marker_changed"}
++    if (
++        start.get("ok") is not False or start.get("started") is not False
++        or start.get("process_spawn_attempted") is not False
++        or any(start.get(key) for key in (
++            "pid", "spawned_pid", "endpoint_pid", "daemon_instance_id",
++            "existing_pid", "existing_daemon_instance_id", "existing_status",
++            "process_cleanup", "pid_file_cleanup",
++        ))
++    ):
++        return {"ok": False, "reason": "target_no_spawn_unverified"}
++
++    config = JaznConfig(root=target)
++    observed = status_daemon(config, host=host, port=port, marker_output=marker_path)
++    if (
++        observed.get("active_state") != "inactive"
++        or observed.get("endpoint_probe_performed") is not True
++        or observed.get("endpoint_reachable") is not False
++        or observed.get("pid_alive_os_probe") is not False
++        or not _root_matches(observed.get("subject_runtime_root"), target)
++    ):
++        return {"ok": False, "reason": "target_activity_unresolved", "observation": observed}
++    error = previous_daemon_start_error(
++        config, marker_path=marker_path, host=host, port=port, observation=observed,
++    )
++    if error:
++        return {"ok": False, "reason": error, "observation": observed}
++    if _read_bytes(marker_path) != marker_before_start:
++        return {"ok": False, "reason": "target_marker_changed_during_probe", "observation": observed}
++    return {"ok": True, "reason": "no_spawn_and_no_active_evidence", "observation": observed}
++
++
+ def reload_daemon(
+     config: JaznConfig,
+     *,
+@@ -272,7 +358,9 @@
+             )
+             if start_result.get("ok") is True:
+                 after = status_daemon(JaznConfig(root=target), host=host, port=port, marker_output=marker_path)
+-                success = after.get("active_state") in {"active_trusted", "active_degraded"} and after.get("endpoint_root_matches") is True
++                success = _started_runtime_matches(
++                    target, start_result, after, previous_instance=before.get("daemon_instance_id"),
++                )
+                 if success:
+                     return {
+                         "schema_version": LIFECYCLE_SCHEMA_VERSION,
+@@ -292,11 +380,15 @@
+                         "rollback": None,
+                     }
+ 
+-            if _read_bytes(marker_path) != target_marker_before_start:
++            rollback_evidence = _target_rollback_evidence(
++                target, marker_path, target_marker_before_start, start_result, host=host, port=port,
++            )
++            if rollback_evidence.get("ok") is not True:
+                 return {
+                     "schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False,
+                     "state": "target_start_unresolved", "error_code": "daemon_stop_unverified",
+                     "marker_path": str(marker_path), "start": start_result, "rollback": None,
++                    "target_rollback_evidence": rollback_evidence,
+                 }
+             rollback_marker = _restore_marker(marker_path, marker_before)
+             rollback_start: dict[str, Any] | None = None
+@@ -324,7 +416,11 @@
+                         isinstance(rollback_start, dict)
+                         and rollback_start.get("ok") is True
+                         and isinstance(rollback_after, dict)
+-                        and rollback_after.get("active_state") in {"active_trusted", "active_degraded"}
++                        and previous_root is not None
++                        and _started_runtime_matches(
++                            previous_root, rollback_start, rollback_after,
++                            previous_instance=before.get("daemon_instance_id"),
++                        )
+                     )
+                 )
+             )
+@@ -342,6 +438,7 @@
+                 "marker_clear": marker_clear,
+                 "marker_target": marker_target,
+                 "start": start_result,
++                "target_rollback_evidence": rollback_evidence,
+                 "rollback": {
+                     "ok": rollback_ok,
+                     "marker": rollback_marker,
+diff --git a/latka_jazn/core/runtime_daemon.py b/latka_jazn/core/runtime_daemon.py
+--- a/latka_jazn/core/runtime_daemon.py
++++ b/latka_jazn/core/runtime_daemon.py
+@@ -6556,6 +6556,7 @@
+     if subject_resolution.marker_found and not subject_resolution.marker_valid:
+         return {
+             "ok": False,
++            "process_spawn_attempted": False,
+             "started": False,
+             "error_code": "active_runtime_subject_unresolved",
+             "fallback_reason": "ambiguous_subject_root",
+@@ -6581,7 +6582,7 @@
+     try:
+         require_restore_write_allowed(workspace_runtime_path(subject_root))
+     except MemoryRestoreWriteBlocked as exc:
+-        return {"ok": False, "started": False, "error_code": str(exc),
++        return {"ok": False, "process_spawn_attempted": False, "started": False, "error_code": str(exc),
+                 "marker_path": str(marker_path), **subject_context}
+ 
+     try:
+@@ -6635,6 +6636,7 @@
+     if package_verification.get("ok") is not True:
+         return {
+             "ok": False,
++            "process_spawn_attempted": False,
+             "started": False,
+             "error_code": "package_integrity_verification_failed",
+             "package_integrity_verification": package_verification,
+@@ -6654,6 +6656,7 @@
+     if not source_provenance_verified:
+         return {
+             "ok": False,
++            "process_spawn_attempted": False,
+             "started": False,
+             "error_code": "source_provenance_not_verified",
+             "source_provenance": source_provenance,
+@@ -6697,6 +6700,7 @@
+             if existing.get("active_state") in {"active_trusted", "active_degraded"} and root_matches:
+                 return {
+                     "ok": False,
++                    "process_spawn_attempted": False,
+                     "trusted": False,
+                     "already_running": False,
+                     "started": False,
+@@ -6711,6 +6715,7 @@
+             if not root_matches:
+                 return {
+                     "ok": False,
++                    "process_spawn_attempted": False,
+                     "trusted": False,
+                     "already_running": False,
+                     "started": False,
+@@ -6733,7 +6738,7 @@
+         subject_config, marker_path=marker_path, host=host, port=port,
+     )
+     if previous_error:
+-        return {"ok": False, "started": False, "error_code": previous_error,
++        return {"ok": False, "process_spawn_attempted": False, "started": False, "error_code": previous_error,
+                 "marker_path": str(marker_path), **subject_context}
+     log_dir = daemon_log_dir(subject_root)
+     try:
+@@ -6741,6 +6746,7 @@
+     except OSError as exc:
+         return {
+             "ok": False,
++            "process_spawn_attempted": False,
+             "started": False,
+             "error_code": "runtime_workspace_unwritable",
+             "error": f"{type(exc).__name__}: {exc}",
+@@ -6770,6 +6776,7 @@
+             pass
+         return {
+             "ok": False,
++            "process_spawn_attempted": False,
+             "started": False,
+             "error_code": "runtime_workspace_unwritable",
+             "error": f"{type(exc).__name__}: {exc}",
+@@ -6792,7 +6799,7 @@
+                 writes_enabled=True,
+             ).to_dict()
+     except MemoryRestoreWriteBlocked as exc:
+-        return {"ok": False, "started": False, "error_code": str(exc),
++        return {"ok": False, "process_spawn_attempted": False, "started": False, "error_code": str(exc),
+                 "marker_path": str(marker_path), **subject_context}
+     except RuntimeWorkspaceBusyError:
+         return {
+@@ -6809,6 +6816,7 @@
+         )
+         return {
+             "ok": False,
++            "process_spawn_attempted": False,
+             "started": False,
+             "error_code": (
+                 "runtime_memory_root_unwritable"
+@@ -6828,6 +6836,7 @@
+     if runtime_write_status.get("write_capable") is not True:
+         return {
+             "ok": False,
++            "process_spawn_attempted": False,
+             "started": False,
+             "error_code": "runtime_memory_initialization_failed",
+             "runtime_write_access_status": runtime_write_status,
+@@ -6891,6 +6900,7 @@
+         permission_failure = isinstance(exc, PermissionError)
+         return {
+             "ok": False,
++            "process_spawn_attempted": True,
+             "started": False,
+             "error_code": (
+                 "runtime_workspace_unwritable"
+@@ -7024,6 +7034,7 @@
+     )
+     return {
+         "ok": False,
++        "process_spawn_attempted": True,
+         "started": False,
+         "error_code": "daemon_startup_not_ready",
+         "pid": proc.pid,

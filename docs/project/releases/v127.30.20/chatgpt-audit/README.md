@@ -55,3 +55,26 @@ Release metadata intentionally remains from .80; do not treat this WIP as a
 verified SYSTEM distribution. No production deploy, merge or runtime activation.
 CP10 stays PENDING: rollback/handoff, physical owner-death, persistence/phase2/recovery,
 shared deadline, frozen full regression and formal acceptance remain open.
+
+## Phase 4 — handoff and rollback (.84 candidate, not integrated)
+
+Integrated .83 evidence: run 47577681804 completed successfully on both OSes,
+with exact verification of both prior ZIPs and nine source blobs; each OS passed
+37 focused and 34 additional lifecycle cases. Full Pyright 1.1.411: 1817 files,
+zero errors, warnings or information diagnostics.
+
+Patches 07–09 introduce a conservative rollback gate and bind successful
+handoff/rollback to the newly started instance and live endpoint observation.
+Automatic rollback is permitted only with explicit no-spawn evidence from the
+canonical start invocation, a fresh inactive observation of the requested root,
+unchanged marker and no predecessor admission error. Even confirmed exit of
+a direct child alone is insufficient while descendant containment is unresolved.
+No success from warm reuse, foreign root/instance/PID, or stale heartbeat.
+The 20 new fault-injection cases expect 17 RED failures and 3 controls; the
+existing positive transaction fixtures now report actual stop-marker and
+start/observation evidence. Preserve the three old test blobs before applying
+the proposed test changes, synchronize version contracts and catalog using
+canonical tools, then run GREEN and previous focused/lifecycle cases.
+This is not physical multi-root process testing; that gate and full CP10
+regression remain pending. The .83 active source and .80 release metadata are
+unchanged until candidate validation and a separate integration.
