@@ -1,4 +1,4 @@
-name: CP10 WIP audit - integrated .85 verification
+name: CP10 WIP audit - .85 DEV continuation verification
 
 on:
   push:
@@ -10,6 +10,11 @@ on:
       - "tools/jazn_tests_studio/**"
       - "deploy/chatgpt_mcp/**"
       - "docs/project/releases/v127.30.20/chatgpt-audit/verify_integrated_owner_death.py"
+      - "docs/project/releases/v127.30.20/chatgpt-audit/verify_85_dev_continuation.py"
+      - "docs/project/releases/v127.30.20/chatgpt-audit/test_handoff_admission_sidecar_gate.py"
+      - "docs/project/releases/v127.30.20/chatgpt-audit/CONTINUATION_64e29d4f.md"
+      - "tools/verify_checkpoint.py"
+      - ".github/workflows/dev-checkpoint-contracts.yml"
       - ".github/workflows/wip-cp10-audit-validation.yml"
 
 permissions:
@@ -18,7 +23,7 @@ permissions:
 
 jobs:
   integration:
-    name: CP10 integrated .85 / ${{ matrix.os }}
+    name: CP10 .85 DEV continuation / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -44,16 +49,16 @@ jobs:
         run: |
           python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
-      - name: Verify accepted artifact receipt and run committed .85 GREEN
+      - name: Verify historical receipt, exact DEV delta and current regression
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -X utf8 docs/project/releases/v127.30.20/chatgpt-audit/verify_integrated_owner_death.py
+        run: python -X utf8 docs/project/releases/v127.30.20/chatgpt-audit/verify_85_dev_continuation.py
       - name: Preserve integration evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: cp10-integrated-85-${{ matrix.os }}
-          path: ci-cp10-integrated-85/
+          name: cp10-85-dev-continuation-${{ matrix.os }}
+          path: ci-cp10-85-dev-continuation/
           if-no-files-found: error
           retention-days: 7
 
@@ -96,7 +101,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: cp10-integrated-85-pyright
+          name: cp10-85-dev-continuation-pyright
           path: ${{ runner.temp }}/pyright-active-tree.json
           if-no-files-found: error
           retention-days: 7
