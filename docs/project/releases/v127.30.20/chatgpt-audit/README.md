@@ -153,3 +153,27 @@ Follow-up: parse the exact changed-path set from Git stdout only, so Windows
 CRLF warnings on stderr cannot be confused with source paths. Keep the scope
 assertion unchanged. Artifact download errors omit the Authorization command
 from tracebacks. No runtime patch or test assertion changed in this follow-up.
+
+## Phase 8 — integrate accepted .85 candidate
+
+Run 47592169755: all three integrated .84 jobs passed, including original ZIP
+verification and 96 GREEN per OS. Run 47592169825: all four .85 jobs passed.
+Each physical job observed four intended RED failures and one passing control;
+GREEN 5 + 96 + 71 = 172 per OS, no skips. Full Pyright 1.1.411: 1820 files,
+0 errors, 0 warnings, 0 information diagnostics. Independent artifact gate
+verified all three original ZIPs, 7 exact source blobs, JUnit and candidate tree
+90d9ee64ac243561b81627f9ac86c8380e5dc766. The seven source objects were
+reconstructed from the verified full-index patch, with exact Git hashes and
+candidate tree; the original physical test is unchanged. The generated Test
+Studio catalog contains 4288 definitions. The active WIP is now .85.
+
+The old .84 integration workflow is succeeded by the .85 integration workflow
+on this WIP branch (historical run and verifier retained). The new gate checks
+the prior accepted verification receipt ZIP by fixed ID/size/SHA256/CRC, exact
+candidate tree, seven active blobs, exact infrastructure delta and 172 JUnit
+identities per platform, then reruns full active-tree Pyright. Its results are
+pending until CI completes. This is not a release or CP10 closure. The remaining
+physical multi-root handoff, wider containment limitations, persistence/phase2/
+recovery, shared stop deadline and full frozen regression remain open.
+Release metadata remains .80. Do not activate, merge or deploy this WIP.
+CP10.2-A.6.3.5d remains PENDING.

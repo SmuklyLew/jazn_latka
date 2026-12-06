@@ -1,4 +1,4 @@
-name: CP10 WIP audit - integrated .84 verification
+name: CP10 WIP audit - integrated .85 verification
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - "tests/**"
       - "tools/jazn_tests_studio/**"
       - "deploy/chatgpt_mcp/**"
-      - "docs/project/releases/v127.30.20/chatgpt-audit/**"
+      - "docs/project/releases/v127.30.20/chatgpt-audit/verify_integrated_owner_death.py"
       - ".github/workflows/wip-cp10-audit-validation.yml"
 
 permissions:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   integration:
-    name: CP10 integrated source / ${{ matrix.os }}
+    name: CP10 integrated .85 / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -31,74 +31,29 @@ jobs:
       JAZN_MEMORY_SYNC_MODE: "off"
       JAZN_REST_CYCLE_ENABLED: "0"
     steps:
-      - name: Checkout integrated WIP
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Python 3.14.4
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.14.4"
-      - name: Verify both .84 candidate ZIPs against committed sources
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p ci-cp10-integrated
-          mkdir -p "$RUNNER_TEMP/cp10-handoff"
-          for id in 15958595584 15957778924; do
-            curl --fail --silent --show-error --location --max-time 120 \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/SmuklyLew/jazn_latka/actions/artifacts/$id/zip" \
-              -o "$RUNNER_TEMP/cp10-handoff/$id.zip"
-          done
-          python "docs/project/releases/v127.30.20/chatgpt-audit/verify_handoff_artifacts.py" "$RUNNER_TEMP/cp10-handoff" ci-cp10-integrated
       - name: Install existing project test dependencies
         run: python -m pip install -e ".[test-evidence,archive,mcp-http]"
-      - name: Verify committed contracts and catalog without rewriting
+      - name: Verify contracts and Test Studio without rewriting
         run: |
           python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
-      - name: Run exact .84 GREEN on committed source
-        run: >-
-          python -X utf8 -m pytest -q -ra --tb=short
-          tests/test_runtime_startup_shutdown_ownership.py
-          tests/test_start_previous_daemon_evidence.py
-          tests/test_stop_daemon_terminal_evidence.py
-          tests/test_restart_terminal_evidence.py
-          tests/test_shutdown_durable_revocation_evidence.py
-          tests/test_runtime_reload_daemon_lifecycle.py
-          tests/test_runtime_daemon_native_lifecycle.py
-          tests/test_daemon_shutdown_http_body.py
-          tests/test_persistent_runtime_lifecycle_transport.py
-          tests/test_cli_exit_and_audit_contract.py
-          tests/test_handoff_rollback_terminal_evidence.py
-          --junitxml=ci-cp10-integrated/handoff-green.xml
-      - name: Verify exact candidate identities and no source mutation
-        shell: bash
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          from xml.etree import ElementTree as ET
-          report = json.loads(Path("ci-cp10-integrated/verified-handoff.json").read_text())
-          items = list(ET.parse("ci-cp10-integrated/handoff-green.xml").iter("testcase"))
-          assert len(items) == 96
-          assert sorted([t.get("classname"), t.get("name")] for t in items) == report["green_ids"]
-          assert not any(t.find("failure") is not None or t.find("error") is not None or t.find("skipped") is not None for t in items)
-          print("INTEGRATED_HANDOFF_GREEN_CASES", len(items))
-          PY
-          git diff --exit-code HEAD -- latka_jazn tests tools/jazn_tests_studio deploy
+      - name: Verify accepted artifact receipt and run committed .85 GREEN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -X utf8 docs/project/releases/v127.30.20/chatgpt-audit/verify_integrated_owner_death.py
       - name: Preserve integration evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: cp10-integrated-84-${{ matrix.os }}
-          path: ci-cp10-integrated/
+          name: cp10-integrated-85-${{ matrix.os }}
+          path: ci-cp10-integrated-85/
           if-no-files-found: error
           retention-days: 7
 
@@ -141,7 +96,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: cp10-integrated-84-pyright
+          name: cp10-integrated-85-pyright
           path: ${{ runner.temp }}/pyright-active-tree.json
           if-no-files-found: error
           retention-days: 7
