@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from latka_jazn.core import daemon_handoff
 from latka_jazn.dependencies.process_handoff import managed_python_command
 from latka_jazn.core.daemon_process_control import pid_is_alive
 from latka_jazn.core.daemon_status_sanitizer import (
@@ -6184,6 +6185,7 @@ def run_daemon(
     execution_timeout_seconds: float | None = None,
     daemon_instance_id: str | None = None,
 ) -> int:
+    handoff_key = os.environ.pop(daemon_handoff.CHILD_KEY_ENV, None)
     marker_path = resolve_active_runtime_marker_path(config.root, marker_output)
     package_verification = verify_package_integrity_manifest(config.root)
     source_provenance = read_source_provenance(config.root, profile="system_smoke").to_dict()
@@ -6218,6 +6220,9 @@ def run_daemon(
     with ExitStack() as owner:
         try:
             owner.enter_context(runtime_sqlite_write_guard(
+                marker_path.with_name(marker_path.name + ".daemon-owner"), timeout_ms=100,
+            ))
+            owner.enter_context(runtime_sqlite_write_guard(
                 workspace_runtime_path(config.root) / ".locks" / "daemon-lifecycle",
                 timeout_ms=EXECUTION_FENCE_TIMEOUT_MS,
             ))
@@ -6228,12 +6233,27 @@ def run_daemon(
         try:
             with runtime_memory_transition_lock(config.root):
                 require_restore_write_allowed(workspace_runtime_path(config.root))
+                current = read_json_file(marker_path) or {}
+                if current.get("active_root") and not _same_runtime_path(current["active_root"], config.root):
+                    return 4
+                grant = None
+                if handoff_key is not None:
+                    binding = current.get("handoff")
+                    if not isinstance(binding, dict) or not daemon_instance_id:
+                        return 4
+                    grant = daemon_handoff.LaunchGrant(str(binding.get("transaction") or ""),
+                                                      daemon_instance_id, handoff_key)
                 previous_error = previous_daemon_start_error(
-                    config, marker_path=marker_path, host=host, port=port,
+                    config, marker_path=marker_path, host=host, port=port, grant=grant, child=True,
                 )
                 if previous_error:
                     print(json.dumps({"ok": False, "started": False, "error_code": previous_error}), file=sys.stderr)
                     return 4
+                if grant is not None:
+                    try:
+                        daemon_handoff.consume_entry(marker_path, grant)
+                    except (OSError, ValueError):
+                        return 4
                 # Every phase is an operator-owned local JSONL diagnostic, not an alternate
                 # readiness decision. Keep the original identity and integrity gates intact.
                 append_daemon_process_event(config.root, "boot_phase", phase="release_verified", daemon_pid=os.getpid())
@@ -6243,7 +6263,8 @@ def run_daemon(
                 append_daemon_process_event(config.root, "boot_phase", phase="runtime_write_ready", daemon_pid=os.getpid())
                 # Write the normal active-runtime marker first; then the daemon marker extends it.
                 append_daemon_process_event(config.root, "boot_phase", phase="active_marker_write", daemon_pid=os.getpid())
-                write_active_runtime_marker(config.root, marker_output=marker_path, action="daemon_run_start")
+                if grant is None:
+                    write_active_runtime_marker(config.root, marker_output=marker_path, action="daemon_run_start")
                 append_daemon_process_event(config.root, "boot_phase", phase="http_bind", daemon_pid=os.getpid())
                 server = JaznDaemonServer(
                     (host, int(port)),
@@ -6499,12 +6520,40 @@ def _daemon_degraded_recommendation(
     return None
 
 
+def _handoff_start_error(
+    config: JaznConfig, marker_path: Path, marker: dict[str, Any], host: str, port: int,
+    grant: daemon_handoff.LaunchGrant | None, *, child: bool = False, rollback: bool = False,
+) -> str | None:
+    if grant is None and not rollback:
+        return "handoff_authorization_required"
+    try:
+        terminal = daemon_handoff.validate(marker_path, marker, config.root, host, port,
+                                          grant=grant, child=child, rollback=rollback)
+        archive = marker_path.with_name(marker_path.name + ".predecessor")
+        source = Path(terminal["active_root"])
+        observed = status_daemon(replace(config, root=source), host=host, port=port, marker_output=archive)
+        if (terminal.get("daemon_status") != DAEMON_MARKER_STATUS_STOPPED
+                or observed.get("stopped_confirmed") is not True or observed.get("marker") != terminal
+                or observed.get("marker_daemon_instance_id") != terminal["daemon_instance_id"]
+                or not _same_runtime_path(observed.get("subject_runtime_root"), source)
+                or any(path.exists() for root in (source, config.root) for path in
+                       (daemon_pid_path(root), daemon_auth_token_path(root)))
+                or read_json_file(marker_path) != marker):
+            return "daemon_stop_unverified"
+    except (OSError, ValueError, TypeError, KeyError):
+        return "handoff_authorization_unverified"
+    return None
+
+
 def previous_daemon_start_error(
     config: JaznConfig, *, marker_path: Path, host: str, port: int,
-    observation: dict[str, Any] | None = None,
+    observation: dict[str, Any] | None = None, grant: daemon_handoff.LaunchGrant | None = None,
+    child: bool = False,
 ) -> str | None:
     """Check predecessor evidence before a new process or marker is published."""
     marker = read_json_file(marker_path)
+    if grant is not None or (isinstance(marker, dict) and "handoff" in marker):
+        return _handoff_start_error(config, marker_path, marker or {}, host, port, grant, child=child)
     if not isinstance(marker, dict):
         if marker_path.exists():
             return "active_runtime_subject_unresolved"
@@ -6524,6 +6573,7 @@ def previous_daemon_start_error(
         daemon_pid_path(config.root), daemon_auth_token_path(config.root),
         marker_path.with_name("daemon_chat_jobs.json"),
         marker_path.with_name("daemon_chat_jobs.admission-established"),
+        marker_path.with_name(marker_path.name + ".predecessor"),
     )):
         return "daemon_stop_unverified"
     return None
@@ -6538,6 +6588,7 @@ def start_daemon(
     marker_output: Path | None = None,
     heartbeat_interval: float = DEFAULT_HEARTBEAT_INTERVAL_SECONDS,
     startup_timeout: float = DEFAULT_START_TIMEOUT_SECONDS,
+    handoff_grant: daemon_handoff.LaunchGrant | None = None,
     execution_timeout_seconds: float | None = None,
 ) -> dict[str, Any]:
     requested_root = Path(config.root).expanduser().resolve()
@@ -6568,6 +6619,9 @@ def start_daemon(
             ),
         }
     subject_root = subject_resolution.root
+    if handoff_grant is not None and subject_root != requested_root:
+        return {"ok": False, "started": False, "process_spawn_attempted": False,
+                "error_code": "handoff_target_root_mismatch", **subject_context}
     subject_config = replace(config, root=subject_root)
     runtime_base_version, runtime_version_full = _runtime_versions(
         subject_root,
@@ -6735,7 +6789,7 @@ def start_daemon(
     except Exception:
         pass
     previous_error = previous_daemon_start_error(
-        subject_config, marker_path=marker_path, host=host, port=port,
+        subject_config, marker_path=marker_path, host=host, port=port, grant=handoff_grant,
     )
     if previous_error:
         return {"ok": False, "process_spawn_attempted": False, "started": False, "error_code": previous_error,
@@ -6846,7 +6900,7 @@ def start_daemon(
             **subject_context,
         }
     event_path = daemon_process_event_path(subject_root)
-    daemon_instance_id = str(uuid.uuid4())
+    daemon_instance_id = handoff_grant.instance if handoff_grant else str(uuid.uuid4())
     cmd = build_daemon_start_command(
         subject_root,
         host=host,
@@ -6857,6 +6911,14 @@ def start_daemon(
         daemon_instance_id=daemon_instance_id,
     )
     cmd, daemon_env = managed_python_command(sys.executable, cmd[1:])
+    daemon_env.pop(daemon_handoff.CHILD_KEY_ENV, None)
+    if handoff_grant is not None:
+        try:
+            daemon_handoff.reserve_spawn(marker_path, handoff_grant)
+        except (OSError, ValueError):
+            return {"ok": False, "started": False, "process_spawn_attempted": False,
+                    "error_code": "handoff_spawn_reservation_failed", **subject_context}
+        daemon_env[daemon_handoff.CHILD_KEY_ENV] = handoff_grant.key
     creationflags = 0
     popen_kwargs: dict[str, Any] = {}
     if os.name == "nt":

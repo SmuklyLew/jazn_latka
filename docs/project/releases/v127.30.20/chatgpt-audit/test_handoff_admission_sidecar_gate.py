@@ -55,13 +55,15 @@ def test_prestart_marker_with_shared_admission_evidence_is_refused(
 @pytest.mark.parametrize("evidence", ["matching_terminal", "unconfirmed_terminal", "foreign_marker"])
 def test_terminal_predecessor_requires_exact_confirmed_observation(isolated, evidence: str):
     config, marker = isolated
-    payload = {"active_root": str(config.root), "daemon_status": "stopped",
+    payload = {"active_root": str(config.root), "daemon_status": daemon.DAEMON_MARKER_STATUS_STOPPED,
                "daemon_instance_id": "synthetic-old", "daemon_pid": 1234}
     marker.write_text(json.dumps(payload), encoding="utf-8")
     marker_bytes = marker.read_bytes()
     sidecar = marker.with_name("daemon_chat_jobs.admission-established")
     sidecar.write_bytes(b"synthetic durable admission evidence\n")
-    observation = {"marker": payload, "stopped_confirmed": True}
+    observed_marker = daemon.read_json_file(marker)
+    assert observed_marker == payload
+    observation = {"marker": observed_marker, "stopped_confirmed": True}
     if evidence == "unconfirmed_terminal":
         observation["stopped_confirmed"] = False
     elif evidence == "foreign_marker":

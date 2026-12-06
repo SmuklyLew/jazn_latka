@@ -1,0 +1,106 @@
+name: CP10 .86 candidate handoff
+
+on:
+  push:
+    branches:
+      - "wip/v12730-10-81-cp10-lifecycle-audit"
+
+permissions:
+  contents: read
+
+jobs:
+  physical-handoff:
+    name: .86 ${{ matrix.suite }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        suite: [prior, candidate]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      JAZN_MEMORY_MODE: "off"
+      JAZN_MEMORY_SYNC_MODE: "off"
+      JAZN_REST_CYCLE_ENABLED: "0"
+      JAZN_MODEL_ADAPTER: "null"
+      JAZN_ALLOW_NETWORK: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.14.4"
+      - name: Install existing project test dependencies
+        run: python -m pip install -e ".[test-evidence,archive,mcp-http]"
+      - name: Verify pinned CI action contract
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Check contracts and catalog
+        run: |
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
+      - name: Freeze collection and execute on this source
+        env:
+          CP10_SOURCE_SHA: ${{ github.sha }}
+          CP10_EVIDENCE_DIR: ${{ runner.temp }}/cp10-evidence
+        run: python -X utf8 docs/project/releases/v127.30.20/chatgpt-audit/verify_86_handoff.py ${{ matrix.suite }}
+      - name: Preserve JUnit, frozen identities and synthetic witnesses
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp10-86-${{ matrix.suite }}-${{ matrix.os }}
+          path: ${{ runner.temp }}/cp10-evidence/
+          if-no-files-found: error
+          retention-days: 7
+
+  pyright:
+    name: Pyright 1.1.411 / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install canonical audit dependencies
+        run: |
+          python -m pip install -e ".[memory-rebuild-ui,archive,mcp-http,run-studio]" pytest
+          npm install --global pyright@1.1.411
+          python -m pip check
+      - name: Check Actions Node24 contract
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Full Pyright audit
+        shell: bash
+        run: |
+          set -uo pipefail
+          test "$(pyright --version | awk '{print $2}')" = "1.1.411" || exit 1
+          if [[ "$RUNNER_OS" == Windows ]]; then RUNNER_TEMP="$(cygpath -u "$RUNNER_TEMP")"; fi
+          rc=0
+          pyright --project pyrightconfig.json --outputjson > "$RUNNER_TEMP/pyright-active-tree.json" || rc=$?
+          cat "$RUNNER_TEMP/pyright-active-tree.json"
+          exit "$rc"
+      - name: Preserve Pyright report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp10-86-pyright-${{ matrix.os }}
+          path: ${{ runner.temp }}/pyright-active-tree.json
+          if-no-files-found: error
+          retention-days: 7

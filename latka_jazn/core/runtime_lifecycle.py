@@ -4,9 +4,12 @@ from pathlib import Path
 from typing import Any
 import json
 import os
+import sqlite3
 import time
 
+from latka_jazn.core import daemon_handoff
 from latka_jazn.config import JaznConfig
+from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
 from latka_jazn.core.runtime_daemon_lifecycle_hotfix import install_runtime_daemon_lifecycle_hotfix
 
 install_runtime_daemon_lifecycle_hotfix()
@@ -16,6 +19,7 @@ from latka_jazn.core.runtime_daemon import (
     DEFAULT_HEARTBEAT_INTERVAL_SECONDS,
     DEFAULT_START_TIMEOUT_SECONDS,
     DEFAULT_STOP_TIMEOUT_SECONDS,
+    _handoff_start_error,
     previous_daemon_start_error,
     start_daemon,
     status_daemon,
@@ -29,7 +33,7 @@ from latka_jazn.core.runtime_root import (
     runtime_workspace_transition_lock,
 )
 from latka_jazn.core.source_provenance import read_source_provenance
-from latka_jazn.tools.active_extraction_cache import write_active_runtime_marker
+from latka_jazn.tools.active_extraction_cache import publish_reload_target as write_active_runtime_marker
 from latka_jazn.tools.package_integrity import verify_package_integrity_manifest
 from latka_jazn.version import PACKAGE_VERSION_FULL, schema_version
 
@@ -59,6 +63,12 @@ def _restore_marker(path: Path, payload: bytes | None) -> dict[str, Any]:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(tmp, path)
+            if os.name == "posix":
+                directory = os.open(path.parent, os.O_RDONLY)
+                try:
+                    os.fsync(directory)
+                finally:
+                    os.close(directory)
         finally:
             try:
                 tmp.unlink(missing_ok=True)
@@ -162,6 +172,12 @@ def _target_rollback_evidence(
     ):
         return {"ok": False, "reason": "target_no_spawn_unverified"}
 
+    return _inactive_target_evidence(target, marker_path, marker_before_start, host=host, port=port)
+
+
+def _inactive_target_evidence(
+    target: Path, marker_path: Path, marker_before_start: bytes | None, *, host: str, port: int,
+) -> dict[str, Any]:
     config = JaznConfig(root=target)
     observed = status_daemon(config, host=host, port=port, marker_output=marker_path)
     if (
@@ -172,9 +188,13 @@ def _target_rollback_evidence(
         or not _root_matches(observed.get("subject_runtime_root"), target)
     ):
         return {"ok": False, "reason": "target_activity_unresolved", "observation": observed}
-    error = previous_daemon_start_error(
-        config, marker_path=marker_path, host=host, port=port, observation=observed,
-    )
+    marker = json.loads(marker_before_start) if marker_before_start else {}
+    if isinstance(marker, dict) and "handoff" in marker:
+        error = _handoff_start_error(config, marker_path, marker, host, port, None, rollback=True)
+    else:
+        error = previous_daemon_start_error(
+            config, marker_path=marker_path, host=host, port=port, observation=observed,
+        )
     if error:
         return {"ok": False, "reason": error, "observation": observed}
     if _read_bytes(marker_path) != marker_before_start:
@@ -218,7 +238,11 @@ def reload_daemon(
         }
 
     try:
-        with runtime_workspace_transition_lock(target, "daemon-reload", stale_after_seconds=max(60.0, stop_timeout + startup_timeout + 15.0)):
+        with (
+            runtime_sqlite_write_guard(marker_path, timeout_ms=100),
+            runtime_workspace_transition_lock(target, "daemon-reload",
+                stale_after_seconds=max(60.0, stop_timeout + startup_timeout + 15.0)),
+        ):
             marker_before = _read_bytes(marker_path)
             resolution = resolve_active_runtime_root(operator_root, marker_path=marker_path)
             if resolution.marker_found and not resolution.marker_valid:
@@ -261,6 +285,28 @@ def reload_daemon(
                     "before": before,
                 }
 
+            pending = before.get("marker") or {}
+            binding = pending.get("handoff") if isinstance(pending, dict) else None
+            if isinstance(binding, dict) and not previous_was_active and _root_matches(binding.get("source"), target):
+                # The operator that issued the grant is gone (we own the marker
+                # transaction lock). Only an unreserved launch may be cancelled.
+                with runtime_sqlite_write_guard(marker_path.with_name(marker_path.name + ".daemon-owner"), timeout_ms=100):
+                    recovery = _inactive_target_evidence(observation_root, marker_path, marker_before,
+                                                         host=host, port=port)
+                    if recovery.get("ok") is not True:
+                        return {"ok": False, "state": "target_start_unresolved", "target_rollback_evidence": recovery}
+                    previous = marker_path.with_name(marker_path.name + ".predecessor").read_bytes()
+                    daemon_handoff.cancel_unspawned(marker_path, pending)
+                    restored = _restore_marker(marker_path, previous)
+                    if not restored["ok"]:
+                        return {"ok": False, "state": "target_marker_restore_failed", "rollback": restored}
+                restarted = start_daemon(JaznConfig(root=target), host=host, port=port,
+                    marker_output=marker_path, startup_timeout=startup_timeout, heartbeat_interval=heartbeat_interval)
+                after = status_daemon(JaznConfig(root=target), host=host, port=port, marker_output=marker_path)
+                recovered = _started_runtime_matches(target, restarted, after,
+                                                     previous_instance=binding.get("predecessor_instance"))
+                return {"ok": recovered, "state": "unspawned_handoff_recovered" if recovered else "rollback_unverified",
+                        "start": restarted, "after": after, "target_rollback_evidence": recovery}
             if not previous_was_active:
                 error = previous_daemon_start_error(
                     JaznConfig(root=observation_root), marker_path=marker_path,
@@ -312,41 +358,31 @@ def reload_daemon(
                 # Rollback must preserve the terminal evidence produced by stop.
                 marker_before = _read_bytes(marker_path)
 
-            # Once the old daemon is confirmed stopped, remove its marker before
-            # publishing the target marker.  The legacy marker writer resolves an
-            # existing trusted marker as authoritative; leaving the old marker in
-            # place would therefore rewrite the old root instead of switching to
-            # the explicit target.  The exact previous bytes are already captured
-            # above for rollback.
-            marker_clear = {"ok": True, "removed": False} if same_root else _restore_marker(marker_path, None)
-            if marker_clear.get("ok") is not True:
-                rollback_marker = _restore_marker(marker_path, marker_before)
-                rollback_start = None
-                if previous_was_active and previous_root is not None and rollback_marker.get("ok") is True:
-                    rollback_start = start_daemon(
-                        JaznConfig(root=previous_root),
-                        host=host,
-                        port=port,
-                        marker_output=marker_path,
-                        heartbeat_interval=heartbeat_interval,
-                        startup_timeout=startup_timeout,
-                    )
-                return {
-                    "schema_version": LIFECYCLE_SCHEMA_VERSION,
-                    "ok": False,
-                    "state": "target_marker_clear_failed",
-                    "error_code": "active_runtime_marker_transition_failed",
-                    "target_root": str(target),
-                    "previous_root": str(previous_root) if previous_root else None,
-                    "marker_path": str(marker_path),
-                    "marker_clear": marker_clear,
-                    "rollback": {"marker": rollback_marker, "start_previous": rollback_start},
-                }
-            marker_target = {"path": str(marker_path), "changed": False} if same_root else write_active_runtime_marker(
-                target,
-                marker_output=marker_path,
-                action="runtime_reload_target_prestart",
-            )
+            marker_clear = {"ok": True, "removed": False}
+            if previous_was_active and marker_before is None:
+                return {"schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False,
+                        "state": "target_marker_publication_failed", "error_code": "terminal_marker_missing",
+                        "stop": stop_result, "marker_path": str(marker_path)}
+            terminal = (stop_result or {}).get("after") if previous_was_active else before
+            grant = (daemon_handoff.LaunchGrant() if not same_root and
+                     (previous_was_active or (terminal or {}).get("stopped_confirmed") is True) else None)
+            try:
+                if same_root:
+                    marker_target = {"path": str(marker_path), "changed": False}
+                else:
+                    with runtime_sqlite_write_guard(marker_path.with_name(marker_path.name + ".daemon-owner"), timeout_ms=100):
+                        marker_target = write_active_runtime_marker(
+                            target, marker_output=marker_path, action="runtime_reload_target_prestart",
+                            previous_marker=marker_before, grant=grant, observation=terminal,
+                            expected_instance=before.get("daemon_instance_id") or "", host=host, port=port,
+                        )
+            except (OSError, ValueError) as exc:
+                # A directory sync can fail after replacement. Preserve both
+                # files and return without guessing which state is durable.
+                return {"schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False,
+                        "state": "target_marker_publication_failed", "error_code": "active_runtime_marker_transition_failed",
+                        "target_root": str(target), "marker_path": str(marker_path), "error": str(exc),
+                        "stop": stop_result, "rollback": None}
             target_marker_before_start = _read_bytes(marker_path)
             start_result = start_daemon(
                 JaznConfig(root=target),
@@ -355,6 +391,7 @@ def reload_daemon(
                 marker_output=marker_path,
                 heartbeat_interval=heartbeat_interval,
                 startup_timeout=startup_timeout,
+                handoff_grant=grant,
             )
             if start_result.get("ok") is True:
                 after = status_daemon(JaznConfig(root=target), host=host, port=port, marker_output=marker_path)
@@ -380,17 +417,27 @@ def reload_daemon(
                         "rollback": None,
                     }
 
-            rollback_evidence = _target_rollback_evidence(
-                target, marker_path, target_marker_before_start, start_result, host=host, port=port,
-            )
-            if rollback_evidence.get("ok") is not True:
-                return {
-                    "schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False,
-                    "state": "target_start_unresolved", "error_code": "daemon_stop_unverified",
-                    "marker_path": str(marker_path), "start": start_result, "rollback": None,
-                    "target_rollback_evidence": rollback_evidence,
-                }
-            rollback_marker = _restore_marker(marker_path, marker_before)
+            if (start_result.get("started") is not False or start_result.get("process_spawn_attempted") is not False):
+                return {"schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False,
+                        "state": "target_start_unresolved", "error_code": "daemon_stop_unverified",
+                        "marker_path": str(marker_path), "start": start_result, "rollback": None,
+                        "target_rollback_evidence": {"ok": False, "reason": "target_no_spawn_unverified"}}
+            with runtime_sqlite_write_guard(marker_path.with_name(marker_path.name + ".daemon-owner"), timeout_ms=100):
+                rollback_evidence = _target_rollback_evidence(
+                    target, marker_path, target_marker_before_start, start_result, host=host, port=port,
+                )
+                if rollback_evidence.get("ok") is not True:
+                    return {
+                        "schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False,
+                        "state": "target_start_unresolved", "error_code": "daemon_stop_unverified",
+                        "marker_path": str(marker_path), "start": start_result, "rollback": None,
+                        "target_rollback_evidence": rollback_evidence,
+                    }
+                if target_marker_before_start:
+                    pending_marker = json.loads(target_marker_before_start)
+                    if "handoff" in pending_marker:
+                        daemon_handoff.cancel_unspawned(marker_path, pending_marker)
+                rollback_marker = _restore_marker(marker_path, marker_before)
             rollback_start: dict[str, Any] | None = None
             rollback_after: dict[str, Any] | None = None
             if previous_was_active and previous_root is not None and rollback_marker.get("ok") is True:
@@ -446,7 +493,10 @@ def reload_daemon(
                     "after": rollback_after,
                 },
             }
-    except RuntimeWorkspaceBusyError as exc:
+    except (OSError, ValueError) as exc:
+        return {"schema_version": LIFECYCLE_SCHEMA_VERSION, "ok": False, "state": "handoff_evidence_unresolved",
+                "error_code": "handoff_evidence_unverified", "error": str(exc), "marker_path": str(marker_path)}
+    except (RuntimeWorkspaceBusyError, sqlite3.OperationalError) as exc:
         return {
             "schema_version": LIFECYCLE_SCHEMA_VERSION,
             "ok": False,

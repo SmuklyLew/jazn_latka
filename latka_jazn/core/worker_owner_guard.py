@@ -101,6 +101,8 @@ class WindowsWorkerJob:
 
 
 def _kill_own_group(group: int) -> None:
+    if sys.platform == "win32":
+        raise RuntimeError("POSIX worker guard unavailable on Windows")
     # The observer is itself a member: it cannot target a recycled group.
     if group <= 1 or os.getpgrp() != group or os.getsid(0) != group:
         os._exit(125)
@@ -109,6 +111,8 @@ def _kill_own_group(group: int) -> None:
 
 
 def _observe(group: int, owner_fd: int, worker_fd: int, control_fd: int) -> None:
+    if sys.platform == "win32":
+        raise RuntimeError("POSIX worker guard unavailable on Windows")
     if group <= 1 or os.getpgrp() != group or os.getsid(0) != group:
         raise RuntimeError("invalid private worker group")
     control = socket.socket(fileno=control_fd)
@@ -140,6 +144,8 @@ def _observe(group: int, owner_fd: int, worker_fd: int, control_fd: int) -> None
 
 @contextlib.contextmanager
 def _posix_owner(owner: Any, deadline: float) -> Iterator[None]:
+    if sys.platform == "win32":
+        raise RuntimeError("POSIX worker guard unavailable on Windows")
     os.setsid()
     group = os.getpgrp()
     if group != os.getpid() or os.getsid(0) != group:
