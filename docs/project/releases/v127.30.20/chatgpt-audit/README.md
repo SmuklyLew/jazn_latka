@@ -99,3 +99,30 @@ Physical multi-root handoff, shutdown and process containment, persistence,
 phase-2/recovery, shared stop deadline and full frozen regression remain open.
 Release metadata still belongs to .80; do not activate or deploy this WIP.
 CP10.2-A.6.3.5d remains PENDING.
+
+## Phase 6 — physical owner loss (.85 candidate, not integrated)
+
+Integrated .84: run 47584313261 verified 96/96 per OS and full Pyright without
+diagnostics. Physical owner-death baseline 47584313434 measured two failures per
+OS (startup and execution): the original worker survived its owner. The active
+runtime and existing test blobs are unchanged.
+
+Patches 10–12 propose a Windows native, unnamed kill-on-close Job Object,
+assigned using the actual process handle before a child can begin its runtime
+session, and a POSIX private process group with an independent observer.
+The observer watches original process lifetime descriptors (Linux pidfd when
+available, otherwise multiprocessing sentinel/control socket); it does not depend
+on the worker Python GIL. The additional tests exercise native GIL-held startup
+and execution with a synthetic descendant, plus a healthy-owner positive control.
+RED requires exactly four assertion failures and one passing control, GREEN
+requires all five, the previous 96, additional worker regression and full Pyright.
+No existing test is removed or rewritten. Candidate-only source changes, version
+synchronization, catalog and exact patch are generated within read-only CI.
+
+Limits: POSIX descendants that deliberately leave the private session/group,
+pre-guard bootstrap, independent observer failure, and descendants surviving a
+graceful exit require further verification; the fallback is not Linux pidfd
+evidence. Windows nested-job assignment restrictions must fail closed. No claim
+of physical multi-root handoff, durable recovery, shared deadline, release
+readiness or complete containment. Do not activate, merge or deploy this WIP.
+CP10.2-A.6.3.5d remains PENDING until separate verified integration and gates.

@@ -1,0 +1,10 @@
+diff --git a/latka_jazn/version.py b/latka_jazn/version.py
+--- a/latka_jazn/version.py
++++ b/latka_jazn/version.py
+@@ -374,5 +374,5 @@
+ # v127.30.10.83 candidate: retain degraded shutdown on uncertain durable authority.
+ # v127.30.10.84 candidate: require no-spawn rollback evidence and live handoff identity.
+-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.84"
++PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.85"
+ DISTRIBUTION_VERSION = PACKAGE_VERSION
+ PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
