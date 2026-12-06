@@ -21,6 +21,7 @@ from latka_jazn.core.daemon_execution_authority import (
 )
 from latka_jazn.core.turn_execution import TurnExecutionContext, worker_startup_scope
 from latka_jazn.core.session_cleanup import session_cleanup_scope
+from latka_jazn.core.worker_owner_guard import WindowsWorkerJob, armed_worker_owner
 from latka_jazn.core.dedicated_private_context import (
     DEDICATED_OWNER_ENV, dedicated_context_enabled, dedicated_context_root,
 )
@@ -1020,6 +1021,13 @@ def _hard_worker_child_main(
         connection.close()
 
 
+def _owned_hard_worker_child_main(
+    *args: Any, owner_gate: Any, owner_deadline: float, **kwargs: Any,
+) -> None:
+    with armed_worker_owner(owner_gate, owner_deadline):
+        _hard_worker_child_main(*args, **kwargs)
+
+
 class HardIsolatedRuntimeSessionWorker:
     """Run a persistent runtime session in a replaceable spawned process.
 
@@ -1083,6 +1091,8 @@ class HardIsolatedRuntimeSessionWorker:
         parent_connection, child_connection = context.Pipe(duplex=True)
         self._connection = parent_connection
         self._cancel_event = context.Event()
+        self._owner_job: WindowsWorkerJob | None = None
+        self._owner_job_ready = context.Event() if sys.platform == "win32" else None
         process_factory: Callable[..., BaseProcess] = getattr(context, "Process")
         if sys.platform == "win32":
             process_factory = _OwnedWindowsSpawnProcess
@@ -1093,7 +1103,7 @@ class HardIsolatedRuntimeSessionWorker:
         self._worker_id = uuid.uuid4().hex
         self._sequence = 0
         self._process = process_factory(
-            target=_hard_worker_child_main,
+            target=_owned_hard_worker_child_main,
             args=(
                 child_connection,
                 self._cancel_event,
@@ -1107,7 +1117,8 @@ class HardIsolatedRuntimeSessionWorker:
                 startup_deadline,
                 ready_deadline,
             ),
-            kwargs={"worker_id": self._worker_id},
+            kwargs={"worker_id": self._worker_id, "owner_gate": self._owner_job_ready,
+                    "owner_deadline": ready_deadline},
             name=f"jazn-{command}-session-process",
             daemon=False,
         )
@@ -1129,7 +1140,16 @@ class HardIsolatedRuntimeSessionWorker:
                 self._physical_start_pending = True
             try:
                 try:
+                    if sys.platform == "win32":
+                        self._owner_job = WindowsWorkerJob()
                     self._process.start()
+                    if self._owner_job is not None:
+                        self._owner_job.assign(self._process.sentinel)
+                        with _OWNER_LOCK:
+                            grant = not abandoned and time.monotonic() < ready_deadline
+                        if grant:
+                            assert self._owner_job_ready is not None
+                            self._owner_job_ready.set()
                 finally:
                     child_connection.close()
             finally:
@@ -1402,6 +1422,10 @@ class HardIsolatedRuntimeSessionWorker:
                         ):
                             return False
 
+                        job = getattr(self, "_owner_job", None)
+                        if job is not None:
+                            job.close()
+                            self._owner_job = None
                         self._process.close()
 
                         with _OWNER_LOCK:
