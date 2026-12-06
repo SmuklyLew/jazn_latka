@@ -1,0 +1,65 @@
+name: CP10 WIP diagnostic - physical multi-root handoff .85
+
+on:
+  push:
+    branches:
+      - "wip/v12730-10-81-cp10-lifecycle-audit"
+    paths:
+      - "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_multiroot_handoff.py"
+      - ".github/workflows/wip-cp10-multiroot-baseline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  physical-handoff:
+    name: .85 physical multi-root baseline / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      JAZN_MEMORY_MODE: "off"
+      JAZN_MEMORY_SYNC_MODE: "off"
+      JAZN_REST_CYCLE_ENABLED: "0"
+      JAZN_MODEL_ADAPTER: "null"
+      JAZN_ALLOW_NETWORK: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.14.4"
+      - name: Install existing project test dependencies
+        run: python -m pip install -e ".[test-evidence,archive,mcp-http]"
+      - name: Verify pinned CI action contract
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Freeze baseline identities before execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-cp10-multiroot
+          git rev-parse HEAD > ci-cp10-multiroot/checkout.txt
+          git rev-parse 64878691d51bba49072748bade191454bc4032a8 > ci-cp10-multiroot/source.txt
+          git hash-object docs/project/releases/v127.30.20/chatgpt-audit/test_physical_multiroot_handoff.py > ci-cp10-multiroot/test-blob.txt
+          python -X utf8 -m pytest --collect-only -q docs/project/releases/v127.30.20/chatgpt-audit/test_physical_multiroot_handoff.py > ci-cp10-multiroot/collected.txt
+          cat ci-cp10-multiroot/collected.txt
+      - name: Execute physical baseline (failures are not suppressed)
+        run: >-
+          python -X utf8 -m pytest -q -ra --tb=short
+          docs/project/releases/v127.30.20/chatgpt-audit/test_physical_multiroot_handoff.py
+          --junitxml=ci-cp10-multiroot/physical-handoff.xml
+      - name: Preserve synthetic physical evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp10-multiroot-85-${{ matrix.os }}
+          path: ci-cp10-multiroot/
+          if-no-files-found: error
+          retention-days: 7

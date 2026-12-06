@@ -177,3 +177,34 @@ physical multi-root handoff, wider containment limitations, persistence/phase2/
 recovery, shared stop deadline and full frozen regression remain open.
 Release metadata remains .80. Do not activate, merge or deploy this WIP.
 CP10.2-A.6.3.5d remains PENDING.
+
+## Phase 9 — physical multi-root handoff baseline on accepted .85
+
+Integrated .85 run 47593108800 passed on Windows and Ubuntu, with 172 GREEN
+cases per platform, exact seven source blobs and full Pyright 1.1.411 (1820
+files, no diagnostics). The active .85 source is accepted in that scope.
+
+The next diagnostic pins the actual integrated source commit
+64878691d51bba49072748bade191454bc4032a8. Each case creates two disposable
+local Git worktrees and generates release metadata using the canonical tool
+in the runner only. It verifies both roots, uses their independent modern
+ROOT-contained workspaces and an explicit shared handoff marker, a random
+loopback port, synthetic state, null model and disabled network/MEMORY sync.
+There is no production deployment or private MEMORY. No tracked release
+metadata or SYSTEM source changes in this audit commit.
+
+The four cases call actual lifecycle services: bidirectional handoff with
+physical process exit before new start, invalid target preflight while the
+old daemon remains alive, target integrity failure injected immediately before
+real start (no-spawn rollback), and physical termination of a test-owned
+operator after confirmed stop but before target marker publication. The last
+case requires preservation of the prior terminal marker across the interruption.
+The fault-injection wrappers delegate to actual lifecycle services; no mocked
+daemon status or synthetic success is used. Setup, process cleanup and real
+test failures are not suppressed. Collection, exact checkout/source identity,
+JUnit and compact synthetic witnesses are retained by CI. Results pending;
+a fixture failure is not a valid runtime RED. No .86 runtime patch yet.
+
+Concurrent cross-root transition ownership, other crash boundaries, persistence
+and finalization/recovery, shared stop deadline and full frozen regression remain
+open. CP10.2-A.6.3.5d remains PENDING.
