@@ -255,3 +255,39 @@ def test_handle_timestamp_change_blocks(tmp_path, monkeypatch):
     monkeypatch.setattr(os, "fstat", changed)
     with pytest.raises(cp.CheckpointError, match="changed during reading"):
         cp.read_regular(tmp_path, cp.NOTE, cp.MAX_JSON)
+
+
+@pytest.mark.parametrize(("branch", "accepted"), [
+    ("wip/v12730-10-81-cp10-lifecycle-audit", True),
+    ("wip/other", False),
+    ("wip/v12730-10-81-cp10-lifecycle-audi", False),
+    ("wip/v12730-10-81-cp10-lifecycle-audit-extra", False),
+    ("wip/v12730-10-81-cp10-lifecycle-audit/child", False),
+    ("WIP/v12730-10-81-cp10-lifecycle-audit", False),
+    ("master", False),
+    ("main", False),
+    ("production", False),
+])
+def test_checkpoint_branch_policy(checkout, capsys, branch, accepted):
+    root, folder, head = checkout
+    git(root, "branch", "-m", branch)
+    git(root, "update-ref", f"refs/remotes/origin/{branch}", head)
+    git(root, "branch", f"--set-upstream-to=origin/{branch}")
+    options = ["--root", str(root), "--checkpoint", str(folder), "--branch", branch,
+               "--expected-python", sys.executable, "--json"]
+    result = cp.main(options + ["--checkpoint-head", head, "--next-step", ".86",
+                                "--junit", "test.xml"], create=True)
+    report = json.loads(capsys.readouterr().out)
+    if not accepted:
+        assert result == 2 and report["status"] == "BLOCKED"
+        assert report["error"] == "explicit non-production DEV branch required"
+        assert not (folder / cp.MANIFEST).exists()
+        return
+
+    assert result == 0 and report["created"] is True, report
+    verify = options + ["--expected-manifest-sha256", report["manifest_sha256"]]
+    assert cp.main(verify) == 0
+    assert json.loads(capsys.readouterr().out)["repo"]["branch"] == branch
+    git(root, "branch", "--set-upstream-to=origin/fix/dev")
+    assert cp.main(verify) == 2
+    assert json.loads(capsys.readouterr().out)["error"] == "wrong upstream"

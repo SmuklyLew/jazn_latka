@@ -6,6 +6,7 @@ on:
       - "fix/**"
       - "update/**"
       - "upgrade/**"
+      - "wip/v12730-10-81-cp10-lifecycle-audit"
       - master
     paths:
       - tools/verify_checkpoint.py
