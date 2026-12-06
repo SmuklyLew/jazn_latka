@@ -176,7 +176,10 @@ def main() -> None:
     snapshot = patch_snapshot()
     assert snapshot
     (OUT / "candidate.patch").write_bytes(snapshot)
-    changed = run("git", "diff", "--name-only", "HEAD").splitlines()
+    # Parse only stdout: Git may emit CRLF diagnostics on stderr on Windows.
+    changed = subprocess.check_output(
+        ["git", "diff", "--name-only", "--no-renames", "HEAD"], cwd=ROOT,
+    ).decode("utf-8").splitlines()
     expected_paths = {
         "latka_jazn/core/worker_owner_guard.py", "latka_jazn/core/turn_timeout.py",
         "latka_jazn/version.py", "tests/test_worker_native_owner_guard.py",

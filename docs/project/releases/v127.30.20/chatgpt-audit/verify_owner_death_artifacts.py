@@ -60,7 +60,11 @@ def curl(url, dest=None):
            "-H", "Accept: application/vnd.github+json", url]
     if dest is not None:
         cmd += ["-o", str(dest)]
-    return subprocess.check_output(cmd)
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        # Never include the Authorization argument in exception diagnostics.
+        raise RuntimeError(f"GitHub artifact request failed (curl exit {proc.returncode})")
+    return proc.stdout
 
 
 def sha(raw):

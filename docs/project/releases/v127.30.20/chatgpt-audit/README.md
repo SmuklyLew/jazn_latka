@@ -148,3 +148,8 @@ full-index patch, exact authored source blobs, generated source agreement
 and candidate tree identity across all three jobs. Only complete success
 permits a separate integration commit. No active SYSTEM files are modified
 by this phase. CP10 remains PENDING; the existing POSIX/Windows limits remain.
+
+Follow-up: parse the exact changed-path set from Git stdout only, so Windows
+CRLF warnings on stderr cannot be confused with source paths. Keep the scope
+assertion unchanged. Artifact download errors omit the Authorization command
+from tracebacks. No runtime patch or test assertion changed in this follow-up.
