@@ -126,3 +126,25 @@ evidence. Windows nested-job assignment restrictions must fail closed. No claim
 of physical multi-root handoff, durable recovery, shared deadline, release
 readiness or complete containment. Do not activate, merge or deploy this WIP.
 CP10.2-A.6.3.5d remains PENDING until separate verified integration and gates.
+
+## Phase 7 — .85 typing correction and independent evidence gate
+
+Run 47588573531: both physical jobs passed (four intended RED failures,
+one positive control; GREEN 5 + 96 + 71 = 172 per OS, no skips).
+Pyright 1.1.411 reported five attribute-access diagnostics in the new
+WindowsWorkerJob; no other diagnostics. Retain the original failed run.
+The candidate correction declares concrete callable interfaces for native
+assignment/close/error functions, the handle, and finalizer without disabling
+any diagnostic. The version remains .85 because it has not been integrated.
+Historical .84 revalidation 47588573509 failed before regression on both OSes:
+the new .85 workflow was included in the old source-scope comparison.
+Pin historical comparison to the exact .84 integration SHA and reject any
+post-.84 changes outside a specifically enumerated infrastructure set.
+
+The new workflow repeats all RED/GREEN tests and full Pyright, then
+independently downloads its three artifact ZIPs by immutable ID, verifies
+size, SHA-256, CRC, exact member scope, run/commit provenance, JUnit identities,
+full-index patch, exact authored source blobs, generated source agreement
+and candidate tree identity across all three jobs. Only complete success
+permits a separate integration commit. No active SYSTEM files are modified
+by this phase. CP10 remains PENDING; the existing POSIX/Windows limits remain.

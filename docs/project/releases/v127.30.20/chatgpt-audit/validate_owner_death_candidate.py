@@ -164,7 +164,7 @@ def main() -> None:
         physical = collect("physical-before", PHYSICAL)
         previous = collect("regression-before", REGRESSION)
         expanded = collect("expanded-before", EXPANDED)
-        assert len(physical) == 5 and len(previous) == 96
+        assert len(physical) == 5 and len(previous) == 96 and len(expanded) == 71
         red = verify_red(pytest("owner-red", PHYSICAL, expected=1))
     apply(PATCHES[1])
     apply(PATCHES[2])
@@ -176,6 +176,14 @@ def main() -> None:
     snapshot = patch_snapshot()
     assert snapshot
     (OUT / "candidate.patch").write_bytes(snapshot)
+    changed = run("git", "diff", "--name-only", "HEAD").splitlines()
+    expected_paths = {
+        "latka_jazn/core/worker_owner_guard.py", "latka_jazn/core/turn_timeout.py",
+        "latka_jazn/version.py", "tests/test_worker_native_owner_guard.py",
+        "latka_jazn/resources/startup_contract.json", "deploy/chatgpt_mcp/deployment.contract.json",
+        "tools/jazn_tests_studio/test_contracts.json",
+    }
+    assert set(changed) == expected_paths, changed
     if mode == "tests":
         assert collect("physical-after", PHYSICAL) == physical
         assert collect("regression-after", REGRESSION) == previous
@@ -184,8 +192,7 @@ def main() -> None:
         assert set(green) == red
         success(pytest("regression-green", REGRESSION), 96)
         report = pytest("expanded-green", EXPANDED)
-        extra = cases(report)
-        assert extra and all(item.find("failure") is None and item.find("error") is None for item in extra.values())
+        extra = success(report, 71)
         print("EXPANDED_CASES", len(extra), "SKIPS", sum(item.find("skipped") is not None for item in extra.values()))
     else:
         version = run("pyright", "--version")
@@ -193,6 +200,8 @@ def main() -> None:
         python("tools/github_actions_node24_audit.py", "--root", ".", "--json")
         run("pyright", "--project", "pyrightconfig.json", "--outputjson",
             output=OUT / "pyright.json")
+        summary = json.loads((OUT / "pyright.json").read_text(encoding="utf-8"))["summary"]
+        assert all(summary[key] == 0 for key in ("errorCount", "warningCount", "informationCount"))
     assert patch_snapshot() == snapshot, "candidate source changed during validation"
 
 

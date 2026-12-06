@@ -12,6 +12,19 @@ import zipfile
 
 BASE = "ae5aecf947479b98a4eb959507b2d8ac65a1c79c"
 TESTED = "3e86249509e3cd3ed3cb8c38287104119bb66ac7"
+INTEGRATED = "d17cfbb372552d60d965125f2b20632a64f17923"
+# Only enumerated infrastructure may change after the verified .84 integration.
+LATER_INFRASTRUCTURE = {
+    ".github/workflows/wip-cp10-owner-death-candidate.yml",
+    ".github/workflows/wip-cp10-audit-validation.yml",
+    "docs/project/releases/v127.30.20/chatgpt-audit/10-owner-death-native-tests.patch",
+    "docs/project/releases/v127.30.20/chatgpt-audit/11-owner-death-native-runtime.patch",
+    "docs/project/releases/v127.30.20/chatgpt-audit/12-owner-death-native-version.patch",
+    "docs/project/releases/v127.30.20/chatgpt-audit/README.md",
+    "docs/project/releases/v127.30.20/chatgpt-audit/validate_owner_death_candidate.py",
+    "docs/project/releases/v127.30.20/chatgpt-audit/verify_handoff_artifacts.py",
+    "docs/project/releases/v127.30.20/chatgpt-audit/verify_owner_death_artifacts.py",
+}
 EXPECTED = {
     "deploy/chatgpt_mcp/deployment.contract.json": "ee5b10cf6179b170a12e6748b708b0e598af7771",
     "latka_jazn/core/runtime_daemon.py": "7d414392fb4a868002587b084f06934a51c14b9c",
@@ -130,7 +143,10 @@ def verify_one(path, digest, size):
 if __name__ == "__main__":
     artifact_dir = Path(sys.argv[1])
     out = Path(sys.argv[2])
-    actual_scope = set(git("diff", "--name-only", BASE, "HEAD", "--", ".",
+    require(subprocess.run(["git", "merge-base", "--is-ancestor", INTEGRATED, "HEAD"]).returncode == 0, ".84 integration ancestry")
+    later = set(git("diff", "--name-only", "--no-renames", INTEGRATED, "HEAD").decode().splitlines())
+    require(later <= LATER_INFRASTRUCTURE, f"unexpected post-.84 scope: {sorted(later - LATER_INFRASTRUCTURE)}")
+    actual_scope = set(git("diff", "--name-only", BASE, INTEGRATED, "--", ".",
         ":(exclude)docs/project/releases/v127.30.20/chatgpt-audit/**", ":(exclude).github/workflows/wip-cp10-audit-validation.yml",
         ":(exclude).github/workflows/wip-cp10-owner-death-baseline.yml").decode().splitlines())
     require(actual_scope == set(EXPECTED), f"active source scope: {sorted(actual_scope)}")

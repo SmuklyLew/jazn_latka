@@ -9,6 +9,7 @@ on:
       - "docs/project/releases/v127.30.20/chatgpt-audit/11-owner-death-native-runtime.patch"
       - "docs/project/releases/v127.30.20/chatgpt-audit/12-owner-death-native-version.patch"
       - "docs/project/releases/v127.30.20/chatgpt-audit/validate_owner_death_candidate.py"
+      - "docs/project/releases/v127.30.20/chatgpt-audit/verify_owner_death_artifacts.py"
       - ".github/workflows/wip-cp10-owner-death-candidate.yml"
 
 permissions:
@@ -82,4 +83,33 @@ jobs:
           name: cp10-owner-death-85-pyright
           path: ci-cp10-owner-death/
           if-no-files-found: error
+          retention-days: 7
+
+  verify-artifacts:
+    name: .85 independent byte-level artifact verification
+    needs: [owner-death, pyright]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.14.4"
+      - name: Verify all three ZIPs, JUnit, source blobs and candidate tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -X utf8 docs/project/releases/v127.30.20/chatgpt-audit/verify_owner_death_artifacts.py ci-cp10-owner-verified
+      - name: Preserve independent verification evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp10-owner-death-85-verified
+          path: ci-cp10-owner-verified/
+          if-no-files-found: warn
           retention-days: 7
