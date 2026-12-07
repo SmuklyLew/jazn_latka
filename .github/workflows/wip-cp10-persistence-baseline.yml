@@ -29,8 +29,6 @@ jobs:
       JAZN_REST_CYCLE_ENABLED: "0"
       JAZN_MODEL_ADAPTER: "null"
       JAZN_ALLOW_NETWORK: "0"
-      CP10_SOURCE_SHA: ${{ github.sha }}
-      CP10_EVIDENCE_DIR: ${{ runner.temp }}/cp10-persistence
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -48,6 +46,9 @@ jobs:
           python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
           python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
       - name: Execute frozen controls and physical persistence boundaries
+        env:
+          CP10_SOURCE_SHA: ${{ github.sha }}
+          CP10_EVIDENCE_DIR: ${{ runner.temp }}/cp10-persistence
         run: python -B -X utf8 docs/project/releases/v127.30.20/chatgpt-audit/run_physical_persistence_baseline.py
       - name: Preserve original JUnit and physical witnesses
         if: always()
