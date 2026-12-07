@@ -1,0 +1,59 @@
+name: CP10 physical finalization persistence baseline
+
+on:
+  push:
+    branches:
+      - "wip/v12730-10-81-cp10-lifecycle-audit"
+    paths:
+      - "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_finalization_persistence.py"
+      - "docs/project/releases/v127.30.20/chatgpt-audit/run_physical_persistence_baseline.py"
+      - ".github/workflows/wip-cp10-persistence-baseline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  physical:
+    name: CP10 physical persistence / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      JAZN_MEMORY_MODE: "off"
+      JAZN_MEMORY_SYNC_MODE: "off"
+      JAZN_REST_CYCLE_ENABLED: "0"
+      JAZN_MODEL_ADAPTER: "null"
+      JAZN_ALLOW_NETWORK: "0"
+      CP10_SOURCE_SHA: ${{ github.sha }}
+      CP10_EVIDENCE_DIR: ${{ runner.temp }}/cp10-persistence
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.14.4"
+      - name: Install existing project test dependencies
+        run: python -m pip install -e ".[test-evidence,archive,mcp-http]"
+      - name: Check Actions Node24 contract
+        run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
+      - name: Check current contracts and catalog
+        run: |
+          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
+          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
+      - name: Execute frozen controls and physical persistence boundaries
+        run: python -B -X utf8 docs/project/releases/v127.30.20/chatgpt-audit/run_physical_persistence_baseline.py
+      - name: Preserve original JUnit and physical witnesses
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp10-persistence-baseline-${{ matrix.os }}
+          path: ${{ runner.temp }}/cp10-persistence/
+          if-no-files-found: error
+          retention-days: 30
