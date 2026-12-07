@@ -246,8 +246,11 @@ def identities(archive, name, count, failure=None):
     if failure is None:
         require(not failed, "unexpected failed JUnit: " + name)
     else:
-        require(len(failed) == 1 and failed[0].attrib["name"] == failure and
-                "terminal_marker_missing" in archive.read(name).decode("utf-8"), "historical restart RED")
+        # The JUnit assertion and the captured diagnostic log are different
+        # evidence surfaces. Require the exact failed case here and the
+        # terminal_marker_missing diagnostic in its authenticated job log.
+        require(len(failed) == 1 and failed[0].attrib["name"] == failure,
+                "historical restart RED case: " + repr([row.attrib["name"] for row in failed]))
     return keys
 
 
@@ -317,6 +320,26 @@ def preserve(api, out):
                                  "jobs": [{"id": j["id"], "name": j["name"], "conclusion": j["conclusion"]}
                                           for j in jobs], "artifacts": results}
     return observed
+
+
+def verify_restart_red_logs(api, out):
+    jobs = {"windows-latest": 146217673185, "ubuntu-24.04": 146217673483}
+    previous = next(row[1] for row in RUNS if row[0] == RED)
+    result = {}
+    for os_name, identifier in jobs.items():
+        job = json.loads(curl(f"{api}/actions/jobs/{identifier}"))
+        require(job["id"] == identifier and job["run_id"] == RED and job["head_sha"] == previous
+                and job["name"] == f".86 prior / {os_name}" and job["status"] == "completed"
+                and job["conclusion"] == "failure", "RED job identity")
+        path = out / str(RED) / f"prior-{os_name}-job.log"
+        curl(f"{api}/actions/jobs/{identifier}/logs", path)
+        raw = path.read_bytes()
+        log = raw.decode("utf-8")
+        require(0 < len(raw) < 10_000_000 and "terminal_marker_missing" in log
+                and "FAILED tests/test_restart_terminal_evidence.py::test_restart_requires_successful_stop_of_active_instance[confirmed]" in log
+                and "1 failed, 95 passed" in log, "historical restart RED diagnostic log")
+        result[os_name] = {"job_id": identifier, "sha256": sha(raw), "size": len(raw)}
+    return result
 
 
 def historical(out):
@@ -445,11 +468,13 @@ def main():
             == git("rev-parse", previous + ":tests/test_restart_terminal_evidence.py"), "restart archive identity")
     api = "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"]
     observed = preserve(api, out)
+    red_logs = verify_restart_red_logs(api, out)
     prior = historical(out)
     results = current(out, prior)
     receipt = {"schema": "cp10-86-acceptance-receipt/v1", "tested_commit": SOURCE,
                "tested_tree": SOURCE_TREE, "verifier_checkout": os.environ["GITHUB_SHA"],
                "historical_integrated_85": INTEGRATED, "runs": observed, "results": results,
+               "restart_red_diagnostic_logs": red_logs,
                "scope": "handoff and frozen regression only; CP10 remains PENDING",
                "archive_count": sum(len(r["artifacts"]) for r in observed.values())}
     path = out / "verified-acceptance.json"

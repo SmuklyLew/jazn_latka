@@ -22,3 +22,7 @@ No runtime tests were run by this host in this turn. Local executor unavailable,
 ## Next step
 
 After the pinned receipt, verify physical crash persistence and recovery using the canonical contracts in docs/runtime/TURN_FINALIZATION_CONTRACTS.md, not a second finalizer. Add new isolated real-process tests at the pre-commit, accepted-before-projection and partial-projection boundaries, with exact lineage and no replay. Distinguish lower-level persistence from real daemon authority; do not treat synthetic unit success as full physical daemon acceptance. Retain all prior tests and complete stop deadline, full frozen CP10 regression and formal CP10 acceptance.
+
+## Receipt attempt 1 — 47913911101
+
+All 24 original ZIPs passed pinned metadata, byte size, SHA-256, CRC and ZIP bounds checks. They were preserved in artifact 16102482379, SHA-256 c074a1d35c73a86d77078fde3ebe27120e45ba46208270a2b963ba91e313a104, 472896 bytes, expiration 2027-03-07T20:39:26Z. The receipt job then failed on the historical restart RED assertion, because the diagnostic marker was required inside the JUnit XML rather than in the authenticated job log. The source verifier is preserved under history/verify_86_acceptance_receipt-first-attempt.py; the successor requires the exact failed JUnit identity and separately checks the original job IDs 146217673185 and 146217673483 for the diagnostic, failing case and count. Raw diagnostic logs are preserved separately. No historical or runtime assertion is changed; formal acceptance remains pending until this new receipt succeeds.
