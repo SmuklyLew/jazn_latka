@@ -1,10 +1,11 @@
+import json
 from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 
 from latka_jazn import cli
-from latka_jazn.core import runtime_lifecycle as lifecycle
+from latka_jazn.core import runtime_daemon, runtime_lifecycle as lifecycle
 
 
 @pytest.mark.parametrize("stop_ok", [False, True], ids=["unresolved", "confirmed"])
@@ -14,6 +15,13 @@ def test_restart_requires_successful_stop_of_active_instance(tmp_path: Path, mon
 
     def stop(*args, **kwargs):
         operations.append(("stop", kwargs["port"]))
+        if stop_ok:
+            marker = kwargs["marker_output"]
+            terminal = {"active_root": str(tmp_path.resolve()), "daemon_instance_id": "previous",
+                        "daemon_pid": 42, "daemon_status": runtime_daemon.DAEMON_MARKER_STATUS_STOPPED,
+                        "runtime_process_active": False, "active_state": "inactive",
+                        "stopped_at_utc": "2026-01-01T00:00:00+00:00"}
+            marker.write_text(json.dumps(terminal), encoding="utf-8")
         return {"ok": stop_ok, "stopped": stop_ok, "error_code": None if stop_ok else "daemon_shutdown_degraded"}
 
     def start(*args, **kwargs):

@@ -62094,7 +62094,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 11
+      "line": 12
     },
     "tests/test_root_local_workspace_layout.py::test_modern_versioned_roots_never_adopt_sibling_workspace": {
       "path": "tests/test_root_local_workspace_layout.py",
