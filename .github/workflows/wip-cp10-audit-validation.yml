@@ -1,69 +1,24 @@
-name: CP10 WIP audit - .85 DEV continuation verification
+name: CP10 historical .85 and .86 evidence acceptance
 
+# Historical evidence has a pinned source, not the evolving WIP checkout.
+# The separate wip-cp10-handoff-86.yml validates the active WIP.
+# Original .85 gate is preserved exactly in chatgpt-audit/history.
 on:
   push:
     branches:
       - "wip/v12730-10-81-cp10-lifecycle-audit"
     paths:
-      - "latka_jazn/**"
-      - "tests/**"
-      - "tools/jazn_tests_studio/**"
-      - "deploy/chatgpt_mcp/**"
-      - "docs/project/releases/v127.30.20/chatgpt-audit/verify_integrated_owner_death.py"
-      - "docs/project/releases/v127.30.20/chatgpt-audit/verify_85_dev_continuation.py"
-      - "docs/project/releases/v127.30.20/chatgpt-audit/test_handoff_admission_sidecar_gate.py"
-      - "docs/project/releases/v127.30.20/chatgpt-audit/CONTINUATION_64e29d4f.md"
-      - "tools/verify_checkpoint.py"
-      - ".github/workflows/dev-checkpoint-contracts.yml"
       - ".github/workflows/wip-cp10-audit-validation.yml"
+      - "docs/project/releases/v127.30.20/chatgpt-audit/verify_86_acceptance_receipt.py"
+      - "docs/project/releases/v127.30.20/chatgpt-audit/history/wip-cp10-audit-validation-526563df.yml"
 
 permissions:
   contents: read
   actions: read
 
 jobs:
-  integration:
-    name: CP10 .85 DEV continuation / ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-latest]
-    env:
-      PYTHONUTF8: "1"
-      PYTHONUNBUFFERED: "1"
-      JAZN_MEMORY_SYNC_MODE: "off"
-      JAZN_REST_CYCLE_ENABLED: "0"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: "3.14.4"
-      - name: Install existing project test dependencies
-        run: python -m pip install -e ".[test-evidence,archive,mcp-http]"
-      - name: Verify contracts and Test Studio without rewriting
-        run: |
-          python -X utf8 -m latka_jazn.tools.version_consistency_audit --root . --check-contracts
-          python -X utf8 tools/jazn_tests_studio/sync_contract_catalog.py --check
-      - name: Verify historical receipt, exact DEV delta and current regression
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -X utf8 docs/project/releases/v127.30.20/chatgpt-audit/verify_85_dev_continuation.py
-      - name: Preserve integration evidence
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: cp10-85-dev-continuation-${{ matrix.os }}
-          path: ci-cp10-85-dev-continuation/
-          if-no-files-found: error
-          retention-days: 7
-
-  pyright:
-    name: full active-tree Pyright 1.1.411
+  historical-receipt:
+    name: CP10 historical evidence / pinned .85 and .86
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -76,32 +31,18 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
-          python-version: "3.12"
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-        with:
-          node-version: "24"
-          package-manager-cache: false
-      - name: Install canonical audit dependencies
-        run: |
-          python -m pip install -e ".[memory-rebuild-ui,archive,mcp-http,run-studio]" pytest
-          npm install --global pyright@1.1.411
-          python -m pip check
+          python-version: "3.14.4"
       - name: Check Actions Node24 contract
         run: python -X utf8 tools/github_actions_node24_audit.py --root . --json
-      - name: Full Pyright audit
-        shell: bash
-        run: |
-          set -uo pipefail
-          test "$(pyright --version | awk '{print $2}')" = "1.1.411" || exit 1
-          rc=0
-          pyright --project pyrightconfig.json --outputjson > "$RUNNER_TEMP/pyright-active-tree.json" || rc=$?
-          cat "$RUNNER_TEMP/pyright-active-tree.json"
-          exit "$rc"
-      - name: Preserve Pyright report
+      - name: Verify and preserve historical and current artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -X utf8 docs/project/releases/v127.30.20/chatgpt-audit/verify_86_acceptance_receipt.py "${{ runner.temp }}/cp10-86-acceptance"
+      - name: Preserve original archives and verified receipt
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: cp10-85-dev-continuation-pyright
-          path: ${{ runner.temp }}/pyright-active-tree.json
+          name: cp10-86-acceptance-receipt-1827cea8
+          path: ${{ runner.temp }}/cp10-86-acceptance/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
