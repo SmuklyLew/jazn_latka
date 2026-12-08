@@ -1,0 +1,151 @@
+# Rejestr identyfikowalności wymagań (DOC-003)
+
+Stan: initial trace map, UNRECONCILED dla pełnego zakresu. Nie jest pełną macierzą zweryfikowanych testów. Źródłowy commit rewizji 353e45d3811f6aa0f8302f314505afb5a65c2f47. Każdy wiersz wskazuje źródło wymagania, przypisany obszar właścicielski do potwierdzenia, gate i dowód docelowy; istniejący test to kandydat dowodu, nie automatyczny PASS. Zasada NASA SWE-052: śledzenie w obie strony. Nie tworzyć drugiego rejestru runtime.
+
+## SYS — powiązanie zakresu z realizacją
+| ID | Źródło nadrzędne | Właściciel / kod do potwierdzenia | Test/odbiór docelowy |
+|---|---|---|---|
+| SYS-01 | plan §1/05 | main.py, cli.py, runtime_daemon/supervisor | ST05-CLOSE/OR04, brak LLM/transportu, restart |
+| SYS-02 | plan §1/09/10, J-008/012 | MCP gateway, host contract, readiness | AUD-004/006, live ChatGPT, no bootstrap |
+| SYS-03 | plan §03/04/11 | pending store, finalization service, task_resume | AUD-007–010/012, OR06–07 |
+| SYS-04 | plan §08/09, F01-D.4 | MEMORY registry, restore, tier, retriever | CP5-B0/B, fault matrix, Test04 |
+| SYS-05 | private context contracts | tool gate/execution, path policy, TPA | AUD-006, cross-owner, OR03 |
+| SYS-06 | audyt §4 | embedding_provider, vector_index, hybrid_retriever, canonical recall | A3, LongMemEval/PL-MTEB, private Test04 |
+| SYS-07 | J-005, audyt §5/7 | NLP adapters, reasoning, truth gate | A4, controlled Polish corpus |
+| SYS-08 | audyt §5 | cognitive coordinator, learning, affect/rest | A5, ablation/persistence/live |
+| SYS-09 | plan §9, autonomiczne acceptance | canonical daemon scheduler/goal execution (symbol UNRESOLVED) | AUTONOMY_CONTRACT, A5/A7 |
+| SYS-10 | J-003/004/007 | conversation state/checkpoint, runtime identity | Stage04, OR07, A5 |
+| SYS-11 | plan §11, migration | Studio services, RunStore/TPA | A6, OR03, 12/12 parity |
+| SYS-12 | plan §01/12–14, AUD-013/015/016 | architecture map, CI, packaging | CP6/7, A1/2/7 |
+| SYS-13 | AUD-012, voice boundary | voice_e2e_verification | CP5-C, host/native separation |
+| SYS-14 | audyt §6 | native voice adapters | operator decision O (2026-12-02); actual audio end-to-end if enabled; SYS-13 M |
+| SYS-15 | plan §9, cloud contract | memory-cloud/transport capabilities | conditional positive/negative, unavailable truthful |
+| SYS-16 | uzgodniony dalszy research | nieprzypisany do produkcji | separate experiment, no automatic integration |
+
+## AUD — mapowanie usterek na testy
+Pełne kryteria zamknięcia w DEFECT_REGISTER.md; kod poniżej względny do latka_jazn/. Wszystkie planowane testy mają NOT_RUN. Nie zakładać, że istniejący test pokrywa cały AUD.
+| ID | Kod / właściciel | Gate | Case ID / wymagana nowa lub rozszerzona regresja |
+|---|---|---|---|
+| AUD-001 | memory/vector_index.py | CP5-B | TC-AUD-001: cardinality/dimension/finite/rollback |
+| AUD-002 | memory/hybrid_retriever.py | CP5-B | TC-AUD-002: same generation/text hash, crash/read race |
+| AUD-003 | memory/hybrid_retriever.py | CP5-B | TC-AUD-003: actual FTS SQL external-content rebuild |
+| AUD-004 | runtime/capability_matrix.py | CP5-A | TC-AUD-004: explicit readiness/auth/unknown matrix |
+| AUD-005 | core/process_identity.py | CP5-A | TC-AUD-005: access denied, PID reuse, unknown, child exit |
+| AUD-006 | core/tool_access_gate.py; core/tool_execution_controller.py | CP5-A | TC-AUD-006: entrypoint reachability, registered effect, argument binding |
+| AUD-007 | mcp/task_resume.py | CP5-C | TC-AUD-007: same terminal status different payload and race |
+| AUD-008 | mcp/task_resume.py | CP5-C | TC-AUD-008: temporary poll failure/reconcile same request |
+| AUD-009 | core/finalization_projection_recovery.py | CP5-C | TC-AUD-009: canonical payload recompute/tamper/legacy |
+| AUD-010 | core/epistemic_decision_ledger.py | CP5-C | TC-AUD-010: direct append length/Unicode/collision |
+| AUD-011 | core/operational_learning_memory.py | CP5-C | TC-AUD-011: strict verified bool/confidence/provenance |
+| AUD-012 | core/voice_e2e_verification.py | CP5-C | TC-AUD-012: all repeated IDs consistent and missing/foreign fail |
+| AUD-013 | memory/vector_index.py | CP6 | TC-AUD-013: scaling 1k/10k/100k, recall/RSS |
+| AUD-014 | memory/hybrid_retriever.py | CP5-B | TC-AUD-014: LIKE/FTS explicit modes and failure |
+| AUD-015 | core/module_responsibility_map.py | CP6 | TC-AUD-015: tracked graph + actual dynamic trace |
+| AUD-016 | core/finalization_projection_recovery.py | CP6 | TC-AUD-016: long history, stale rebuildable index |
+
+## Dziedziczone rodziny — nie zamykać przez agregację
+| ID | Źródło i gate | Dowód wymagany |
+|---|---|---|
+| J-001 | Stage02 | hotspot <=150 i semantics |
+| J-002 | Stage03 | local/deterministic/host finalize |
+| J-003 | Stage04 | loaded_from semantics |
+| J-004 | Stage04 | session_reused semantics |
+| J-005 | Stage06 | Polish subject/author grounding |
+| J-006 | Stage07 | selected venv process/imports A/B/C |
+| J-007 | Stage04 | daemon restart continuity |
+| J-008 | Stage09 | live remote, real auth |
+| J-009 | Stage08 | private recall with consent, provenance |
+| J-010 | Stage11 | public E2E actual evidence |
+| J-011 | Stage08 | SQLite build/journal matrix |
+| J-012 | Stage09/10 | actual remote-only loader parity |
+| F01 | ST05-CLOSE | admission and idempotent settlement, F01-D.4 |
+| F02 | ST05-CLOSE | actual model fault classification |
+| F03 | ST05-CLOSE | CLI projection of accepted final |
+| F04 | ST05-CLOSE | grounding/truncation |
+| F05 | ST05-CLOSE | response_write_error evidence |
+| F06 | ST05-CLOSE | WAL-reset and real integrity |
+| F07 | ST05-CLOSE | preflight/interpreter |
+| F08 | ST05-CLOSE | no false endpoint repair after stop |
+| F01-D.4/CP1–CP9 | CP5-B0/B, ST05-CLOSE | every source subfinding, authority/mutator/sink/lock/domain and recovery evidence; expand individually, not a single PASS |
+| OR-F01 | OR03/05 | journal mitigation on target |
+| OR-F02 | OR03 | git/pip capability status |
+| OR-F03 | OR02 | manifest contract |
+| OR-F04 | OR03 | env isolation |
+| OR-F05 | OR03 | real table/layout/DPI |
+| OR-F06 | OR03 | Windows long path TPA |
+| OR-F07 | OR03 | Git reason evidence |
+| OR-F08 | OR03 | Qt actual font/render |
+| OR-F09 | OR03 | operator path separation |
+| OR-F10 | OR03 | redacted helper reasons |
+| OR-F11 | OR03 | owner cleanup/no foreign stop |
+| OR-B01 | OR06 | optional MCP/HTTP actual capability |
+| Stage00–14 | original IMPLEMENTATION_PLAN §3, GATE_DEPENDENCIES | individual requirements and test evidence by stage |
+| PC OR01–06 | STAGE05_PC_ACCEPTANCE | repeat on candidate, not newer OR |
+| OR-01–07 | ACCEPTANCE_MATRIX | all seven live operator gates |
+| A–F | original Stage14 | independent acceptance at CP7 and A7 |
+
+## Existing regression evidence — exact paths confirmed at revision base
+These are source fixtures, not a new execution. Historical CI is separately recorded in IMPLEMENTATION_PROGRESS; do not infer each case ran from workflow success. Use JUnit/log case IDs to promote only specific evidence.
+| File under tests/ | Confirmed case symbol | Related obligation |
+|---|---|---|
+| test_stage05_f01_memory_generation_registry.py | test_missing_registry_is_not_created_by_read_or_reserve; test_committed_reservation_survives_abrupt_process_exit; test_memory_replacement_does_not_replace_registry | SYS-04, CP5-B0 |
+| test_cp5_durable_recovery.py | test_artifact_fsync_failure_preserves_previous_bytes; test_dead_owner_cannot_overwrite_newer_committed_revision; test_explicit_recovery_refuses_unverified_revision_binding | SYS-04/05, OR03, AUD-005 partial |
+| test_cp5_finalization_and_memory_recovery.py | test_missing_event_bytes_cannot_be_certified_by_receipt; test_epistemic_recovery_refuses_trace_conflict_for_existing_turn; test_memory_transaction_recovers_after_real_child_exit | SYS-03/04, AUD-009/010 partial |
+| test_cp5_host_settlement_durability.py | test_claim_refuses_changed_binding_with_original_hash; test_failure_after_acceptance_rename_does_not_replay_turn | SYS-03 |
+| test_cp5_historical_host_settlement.py | test_historical_binding_readable_without_rehashing_or_replay; test_missing_or_foreign_projection_hash_cannot_be_repaired_by_replay | SYS-03, AUD-009 partial |
+| test_process_identity.py | test_process_fingerprint_rejects_forged_creation_identity | AUD-005 partial |
+| test_operational_learning_memory.py | test_verified_operational_lesson_is_retrieved_without_self_modifying_code | SYS-08; strict bool still TC-AUD-011 |
+
+## Wymagany zapis szczegółowy przed zamknięciem T00
+Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/source path+section+SHA, scope class, owner symbol/caller, test IDs i pole reverse link test→requirement, fixture/environment, exact expected, actual execution_status/full_gate_status, source/final SHA, artifact/hash, reviewer, limitation, next gate. Wymóg bez testu pozostaje UNRECONCILED; test bez wymogu klasyfikować jako pomocniczy lub powiązać. Rozwinąć wiersze grupowe do poszczególnych obowiązków w F01-D.4 i historycznym progress; nie wpisywać wymyślonych symboli. T00-E nie przechodzi, dopóki ten rejestr pozostaje niekompletny. Używać kanonicznego EVIDENCE_MANIFEST i RunStore, nie ręcznych PASS. 
+
+## T00-A checkpoint 01
+
+[IC-01–IC-12 and inverse test mapping](T00_A_IDENTITY_CONTINUITY_CHECKPOINT_01.md), source 19f2cf32b8af0aa3623916748aebcf015b1c0939: child requirements, current gate PARTIAL, all new execution NOT_RUN, coverage UNRECONCILED. IC-Q01–04 are questions, not confirmed defects. Complete remaining source inventory and reverse mapping before T00-E.
+
+## T00-A checkpoint 02 — MEMORY lineage
+
+[ M01–M28 / B0-01–05 ](T00_A_MEMORY_LINEAGE_CHECKPOINT_02.md) (pinned 74997228763892d94092a8c9590e62bd6c2f3d75) extend F01-D.4 CP1–CP9, SYS-02/03/04/10 and IC obligations. All rows current execution NOT_RUN / coverage UNRECONCILED; F01-D.4 OPEN. Historical CI is retained separately. No inferred permission from reserve, FENCED, hashes or record match. Remaining full sink/call graph and evidence mapping before T00-E.
+
+## T00-A checkpoint 03 — mutation boundaries and unresolved obligations
+
+[MU-01–22](T00_A_MUTATION_BOUNDARIES_CHECKPOINT_03.md) and [pinned inventory](T00_A_SOURCE_INVENTORY_03.json), source f24661eafc956de0c5adc8b5bfbaaafd779c2c72, extend F01-D.4/SYS-04/06/08/10/J/F/AUD coverage. All new execution NOT_RUN / coverage UNRECONCILED; 781 path inventory entries are not 781 audited modules. Remaining J/F/OR/AUD/SYS/Stage/EV/AUT/ADR/DOC and operator evidence groups explicitly tracked. T00-A remains PARTIAL. No inferred release authority or closure.
+
+## T00-A checkpoint 04 — actual selected caller/lock and historical evidence mapping
+
+[R04-01–13 / LK04-01–09 and test candidates](T00_A_CALLER_LOCK_EVIDENCE_CHECKPOINT_04.md), [structured source/evidence references](T00_A_RECONCILIATION_04.json), source d41d9d43ab85a62cf9e05d58921049af3a42d23f. These extend, not replace, IC/M/MU and inherited J/F/OR/AUD/SYS obligations; all new execution NOT_RUN, coverage UNRECONCILED except specifically stated source observations. Original PC evidence and three indexed .65 operator sources recorded with distinct historical scope; no private logs published. Full source/lock/call graph and individual historical requirements remain incomplete. T00-A PARTIAL; T00-B–E NOT_RUN; release blocked.
+
+## T00-A checkpoint 05 — MEMORY content flow
+
+[MF05-01–16 and MF-T01–07](T00_A_MEMORY_FLOW_CHECKPOINT_05.md), source 733065ec8b7bdc96b41ca1626b278fc64a1082af, extend SYS-03/04/06/08/10, J-005/009, IC/M/MU/R04, F01-D.4 and AUD-001–004/011/013/014. Selected code/test references, all new execution NOT_RUN / coverage UNRECONCILED. KnowledgeFabric direct retrieval and context projection differ; preserve actual content, typed provenance and independent readiness/continuity. Remaining inherited atomization and owner/caller coverage mandatory; T00-A PARTIAL.
+
+## T00-A checkpoint 06 — consolidated index and exit review
+
+[Consolidated register](T00_A_CONSOLIDATED_REGISTER_06.json) and [exit review](T00_A_EXIT_REVIEW_06.md), source b206950b8591ea7f5af8c2bbca947dd7e88eeb83. 100 prior rows, 165 parent entries, 874 indexed inherited blocks/pointers, 80 test-file reverse links. All new execution NOT_RUN. Location coverage is not semantic completeness; exact remaining owners/cases/evidence and full graph remain UNRECONCILED. T00-A PARTIAL; no change to gate dependencies or operator approval. Use the consolidated index rather than duplicate audits.
+
+## T00-A remaining links / T00-B read-only triage
+
+[Overlay](T00_A_RESOLUTION_OVERLAY.json) adds explicit parent-level destinations, source/test-file candidates and reverse links while preserving register 06. All 165 rows remain UNRECONCILED/NOT_RUN. 150 candidate code/test rows each, 100 distinct test files; 130/148 F01-D.4 blocks range-linked, not full atomization. [AUD-006 triage](T00_B_AUD006_TRIAGE.md) documents static defect and UNKNOWN external reachability, planned negative cases. [Exit review](T00_A_B_RECONCILIATION_REVIEW.md): T00-A/B PARTIAL, original gate dependencies unchanged. No inferred approval.
+
+## Targeted A/B remaining entry review
+
+[H59-01–20, AUTH-01–12 and C/D proposals](T00_AB_ENTRYPOINT_REVIEW_AND_CD_PROPOSALS.md) at 3c62a5205fb3192224882261e35c77dc6e770b39. All 18 unlinked historical locations individually classified; H59 rows preserve source and test candidate links, no new execution or complete owner graph. AUTH cases extend TC-AUD-006, actual unauthorized effect UNKNOWN. SYS-14 and EV thresholds pending approval. Previous registry/overlay and gate order retained. T00-A/B PARTIAL; no runtime changes.
+
+## T00-E execution plan draft
+
+[Bounded A/B exit work, scope/metrics decisions and B0-P1–P5](T00_E_EXECUTION_PLAN_FOR_APPROVAL.md), source 336e8b4bbde5b5406c8041cd0fe6cc7830f52b5d. Existing overlay candidate references verified for path/blob stability, not semantic or runtime proof. Existing gates and IDs unchanged. All new execution NOT_RUN, plan not approved; no gate promotion.
+
+## Operator decisions and targeted exit links — 2026-12-02
+
+[T00 operator decisions](T00_OPERATOR_DECISIONS_20261202.md): SYS-14 O, SYS-13 M, EV candidate protocol/targets approved pending baseline freeze, B0-P1–P5 approved. AUD-015 and selected AUTH-04/05/06/08/09/10/11/12 existing named test anchors and limitations added; reverse links in the same table, no current individual PASS. T00-A/B PARTIAL, C scope approved but gate blocked, D baseline NOT_RUN, E plan approved but gate blocked. Remaining exact atomic obligations/full effect graph/case evidence retained.
+
+## CP10 — overlay dowodowy 2026-12-08 (nie zamyka wymagań nadrzędnych)
+
+| Obowiązki nadrzędne | Dowód lokalny | Zakres i stan |
+|---|---|---|
+| SYS-01, AUD-005, J-007, OR-04 | tests/test_daemon_crash_exit_identity.py::test_native_exit_requires_the_observed_process_to_end; tests/test_daemon_crash_restart_admission_v89.py::test_crash_probe_has_separate_timeout_and_requires_refusal | PASS w celowanym Windows .90; pełne process/unknown/fault/OR nadal UNRECONCILED |
+| SYS-03/10, F01, AUD-009, J-007, OR-07 | tests/test_daemon_crash_restart_lineage_v90.py::test_crash_entry_preserves_committed_execution_lineage[direct/recovered]; local physical test_verified_successor_recovers_committed_turn and test_two_verified_successors_recover_same_committed_turn | PASS w zakresie local .90; jedna odpowiedź/zdarzenie per przebieg, historyczny binding, brak finalizacji przez następcę. Nie dowodzi pełnej autoryzacji między instancjami, model switch ani prywatnego recall |
+| SYS-02/03/05, AUD-004/005/006/009 | test_invalid_historical_lineage_cannot_reserve_successor (missing/foreign/malformed executor, nonterminal history, missing recovery disposition, wrong trace/contract); test_immediate_predecessor_still_required; test_unsettled_turn_cannot_reserve_successor; test_tampered_stored_binding_cannot_reserve_successor; test_child_rejects_changed_ledger_after_reservation | lokalna regresja .90 PASS; wymagane pełne effect/authority, cross-instance i phase-2 fault gate |
+| SYS-02, J-012 | aktualny AGENTS.chatgpt.md hybrid/adaptive vs historyczny remote-only | OPEN — decyzja i live proof, nie zmieniać klasy M |
+
+Reverse link: wskazane testy .89/.90 w tych wierszach odnoszą się tylko do wymienionych wymagań; dokładne środowisko, źródło, status i ograniczenia: [EVIDENCE_MANIFEST](EVIDENCE_MANIFEST.json), [IMPLEMENTATION_PROGRESS](IMPLEMENTATION_PROGRESS.md). Nazwy lokalnych testów nie oznaczają ich obecności na MASTER. T00-A/B PARTIAL, formalny CP10 PENDING; nie zastępować skonsolidowanego rejestru 06 ani wcześniejszych ID.
