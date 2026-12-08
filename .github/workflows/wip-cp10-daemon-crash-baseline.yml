@@ -1,0 +1,59 @@
+name: CP10 physical daemon crash baseline
+
+on:
+  push:
+    branches: ["wip/v12730-10-81-cp10-lifecycle-audit"]
+    paths:
+      - "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_crash_after_commit.py"
+      - ".github/workflows/wip-cp10-daemon-crash-baseline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  physical-finalization:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.14.4"
+
+      - name: Audit workflow pins
+        run: python tools/github_actions_node24_audit.py --root .
+
+      - name: Install existing project dependencies
+        run: python -m pip install -e ".[test-evidence,archive,mcp-http]"
+
+      - name: Physical crash and offline recovery baseline
+        env:
+          CP10_SOURCE_SHA: ${{ github.sha }}
+          CP10_EVIDENCE_DIR: ${{ runner.temp }}/cp10-daemon-crash-baseline
+          PYTHONDONTWRITEBYTECODE: "1"
+          JAZN_MEMORY_MODE: "off"
+          JAZN_MEMORY_SYNC_MODE: "off"
+          JAZN_MODEL_ADAPTER: "null"
+          JAZN_ALLOW_NETWORK: "0"
+
+        run: |
+          python -c "import os; from pathlib import Path; Path(os.environ['CP10_EVIDENCE_DIR']).mkdir()"
+          python -B -X utf8 -m pytest -v -s -p no:cacheprovider --tb=line --junitxml="${{ runner.temp }}/cp10-daemon-crash-baseline/results.xml" "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_crash_after_commit.py"
+
+      - name: Preserve physical witnesses
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cp10-daemon-crash-baseline-${{ matrix.os }}
+          path: ${{ runner.temp }}/cp10-daemon-crash-baseline/
+          if-no-files-found: error
+          retention-days: 30
