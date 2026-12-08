@@ -54,7 +54,7 @@ from latka_jazn.core.memory_recall_observability import (
     memory_recall_truth_boundary_violation,
 )
 from latka_jazn.core.turn_timeout import RuntimeTurnTimeoutError
-from latka_jazn.version import PACKAGE_VERSION_FULL, schema_version
+from latka_jazn.version import PACKAGE_VERSION, PACKAGE_VERSION_FULL, schema_version
 
 ACCEPTED_CHATGPT_INPUT_FIELDS = ("message", "text", "user_text", "content", "prompt")
 CHATGPT_BRIDGE_PROTOCOL = schema_version("chatgpt_bridge_jsonl")
@@ -957,6 +957,12 @@ def build_chatgpt_host_bridge_turn_contract(
     daemon_job = json_object(result.get("daemon_job"))
     daemon_request_id = str(daemon.get("request_id") or daemon_job.get("request_id") or "").strip()
     daemon_instance_id = str(daemon.get("daemon_instance_id") or daemon_job.get("daemon_instance_id") or "").strip()
+    # The engine reports its numeric configuration version. Bind this daemon
+    # turn to the producer's exact release before hashing and persisting it.
+    if (requires_host and daemon_request_id and daemon_instance_id
+            and runtime_version == PACKAGE_VERSION
+            and result.get("runtime_version") in (None, "", PACKAGE_VERSION, PACKAGE_VERSION_FULL)):
+        runtime_version = PACKAGE_VERSION_FULL
     runtime_summary = {
         "route": runtime_route,
         "detected_intent": detected_intent,

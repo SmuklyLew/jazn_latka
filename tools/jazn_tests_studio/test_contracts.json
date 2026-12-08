@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.86",
-  "active_definition_count": 4289,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+  "active_definition_count": 4290,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -57910,6 +57910,28 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 523
+    },
+    "tests/test_phase1_daemon_release_binding.py::test_durable_phase1_records_producer_release": {
+      "path": "tests/test_phase1_daemon_release_binding.py",
+      "name": "test_durable_phase1_records_producer_release",
+      "purpose": "Durable phase1 records producer release",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.chat_command_contract",
+        "latka_jazn.core.chatgpt_host_pending_store",
+        "latka_jazn.version"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 19
     },
     "tests/test_pipeline_port_truth_boundaries.py::test_memory_port_preserves_abstention_and_bound_lineage_without_promotion": {
       "path": "tests/test_pipeline_port_truth_boundaries.py",
