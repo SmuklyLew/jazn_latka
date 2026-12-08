@@ -1,13 +1,13 @@
 {
   "schema_version": "package_integrity_manifest/v2",
-  "version": "16.3.25.5.116.0.34.94.6.127.30.10.80-jss-v104-v80-convergence",
-  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.80-jss-v104-v80-convergence",
-  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.80-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-05T14:56:37+00:00",
-  "updated_at_utc": "2026-12-05T14:56:37+00:00",
+  "version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
+  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
+  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
+  "generated_at_utc": "2026-12-08T17:58:00+00:00",
+  "updated_at_utc": "2026-12-08T17:58:00+00:00",
   "start_file": "run.py",
-  "file_count": 4314,
-  "static_file_count": 4314,
+  "file_count": 4393,
+  "static_file_count": 4393,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -193,8 +193,8 @@
     },
     {
       "path": ".github/workflows/dev-checkpoint-contracts.yml",
-      "size_bytes": 1933,
-      "sha256": "7d2d4fd5cae2c0420c2acedcd7f0ec5c7437c66454a0cf78859bd17f01f6ac95",
+      "size_bytes": 1981,
+      "sha256": "76c967903bed216832788e597cd14a4a99d55aad3bf47cd7797e91e9669b33c8",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -417,6 +417,105 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": ".github/workflows/wip-cp10-accepted-phase2.yml",
+      "size_bytes": 2064,
+      "sha256": "32aa650189066c1ef52cde8ec5b63e82f1164f43942081d4269ea1e022f0c236",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-audit-validation.yml",
+      "size_bytes": 1864,
+      "sha256": "6bae812014c8d35a4f208dd10acb0f3311f24175afee67c835efab2019f71a42",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-daemon-crash-baseline.yml",
+      "size_bytes": 2088,
+      "sha256": "9261b87dabf147f202c2d1288ac004756a2302d49a84ae35aa1b016f40931fc3",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-daemon-crash-before-commit.yml",
+      "size_bytes": 2116,
+      "sha256": "2b9e39283f0d5f9dd9d1a575eec43be2e42c9ec351c024b547bffae281df9edc",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-daemon-finalization.yml",
+      "size_bytes": 2198,
+      "sha256": "4a6d5d77f117bf7ce6c6527b9a13ca8fd30cd6b8b5f8c48906b14f981deaa9a3",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-handoff-86.yml",
+      "size_bytes": 3916,
+      "sha256": "2b6ef93daa4b0a30d26b4e7e031065a34b077ed591fe3651579eef9a06b4a5bc",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-multiroot-baseline.yml",
+      "size_bytes": 2609,
+      "sha256": "05cef461c2f3f0e831a8e2cac789613e17c934c53a5c71be3b60105c24e18d51",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-owner-death-baseline.yml",
+      "size_bytes": 2075,
+      "sha256": "eccc15e172242473fc18956fc5ca04373f3d2fec6dc27cdfb10b0d09c42399c6",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-owner-death-candidate.yml",
+      "size_bytes": 4361,
+      "sha256": "ffbd3d544592792509a1159dbbc4b0788dd962ed9b9a57165426af2288477e90",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-persistence-baseline.yml",
+      "size_bytes": 2318,
+      "sha256": "889cc6be1863c6149ba2f3861ff817893f8045a12a92f775bc1b14bea96b0123",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": ".github/workflows/wip-cp10-phase2-wire.yml",
+      "size_bytes": 2113,
+      "sha256": "c2f6aba08067c63f2d3fb2ae42b5576daadf63c50fc4a7668b44852441a28edd",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": ".gitignore",
       "size_bytes": 7121,
       "sha256": "eb4f574e029b34dd3ad6a031b76e46fbc17385974ddc0e5ab44af217a39e8dfc",
@@ -572,7 +671,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3013,
-      "sha256": "724807a52869437baa888853f913704216bf2bc5e5534ed8960850e804755794",
+      "sha256": "7b6b9232f7f32e36c7ef92c314de20fa73da621dd6d096a8de837a091916ef3c",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -608,7 +707,7 @@
     {
       "path": "deploy/chatgpt_mcp/deployment.contract.json",
       "size_bytes": 1954,
-      "sha256": "94d5eae695125eb7402a9ac6793554de3c48732f6b589a26bdfc9366a7bf75fe",
+      "sha256": "2e4c24a62abc9978944bfb64fa2fe866c07af58582cd5a602ca6a6675c6b4284",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2830,8 +2929,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.10/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 312691,
-      "sha256": "f93763f9cf87468f888747c935fcbdee2e9dc7a89af80e0e2a1934dc88354789",
+      "size_bytes": 314032,
+      "sha256": "c61731da38ec764e150de1f59dff171c43571ec99b4cb0d9f3de6a956687c1fd",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -2947,8 +3046,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md",
-      "size_bytes": 4525,
-      "sha256": "d67f36320b0874dc02ce4f58a934fef862bb48c6d2ad9e8a82561813e006349b",
+      "size_bytes": 5869,
+      "sha256": "2889fe7146573eba11d919cdef4687fb8f9ea3eef8eb8e85106cd87a74f56c47",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3001,8 +3100,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 22768,
-      "sha256": "b8faba012e2f6997caaa413a094840955d96bcebe351af871315a60e9e3f26f3",
+      "size_bytes": 24109,
+      "sha256": "faeaeef995f42fb43bca19efb5ae5f34f78514a577bfb99b1ab09cf281c64428",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3228,6 +3327,429 @@
       "path": "docs/project/releases/v127.30.20/audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md",
       "size_bytes": 27819,
       "sha256": "2e286b8a177859c90dc221f3cf99f596aa6f5448f3df6ffa60bdf24a74da728e",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/01-marker-tests.patch",
+      "size_bytes": 5860,
+      "sha256": "520eeeb3b24ad7f1ba0f586ab94d0f357157503377f2ab8e602cc44916d9211c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/02-marker-runtime.patch",
+      "size_bytes": 1169,
+      "sha256": "ecf0e096533e3a0b0115513c634d482dc3ce0d97375d6dce6ab6883cd4dceb91",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/03-candidate-version.patch",
+      "size_bytes": 702,
+      "sha256": "537c81128a208dbba53c13c75499cfe28dda9be9a0a07bf00719271104e56a92",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/04-durable-shutdown-tests.patch",
+      "size_bytes": 2900,
+      "sha256": "ec76460daca0c2c17754a4d3a647db56655fcbb98b0fdfd26a215310035cfb4d",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/05-durable-shutdown-runtime.patch",
+      "size_bytes": 1221,
+      "sha256": "c3fe6a8d1d50c707f6b61ea3ffaaaefdbed7a92d58b39b2c8d89f7bc84e15e12",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/06-durable-shutdown-version.patch",
+      "size_bytes": 704,
+      "sha256": "3c2fde92eee5252d3b4b5da3c3d86b128453e99aae9d6d2302c2e412035ab3cb",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/07-handoff-rollback-tests.patch",
+      "size_bytes": 17607,
+      "sha256": "4173a41de4db2df9f3751c02a58f69b17d27c7374664878fcbaca5657feba364",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/08-handoff-rollback-runtime.patch",
+      "size_bytes": 11576,
+      "sha256": "cd61ae1d544b1a169f77eb787ce57406a308d6a273a816c360fa7032685a5319",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/09-handoff-rollback-version.patch",
+      "size_bytes": 699,
+      "sha256": "a56db90b9101b90c14f3fa5c122ce6155633ae974f01f0b20fb0cd159f449499",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/10-owner-death-native-tests.patch",
+      "size_bytes": 6735,
+      "sha256": "71fa93df1c99e28db9f473ea7b433ec11750d8444017abd11ef171d13dd7d820",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/11-owner-death-native-runtime.patch",
+      "size_bytes": 13123,
+      "sha256": "b0d19c8cfc6303ddc42f8a1807d6cc493bfa55e6c6d079d4616b970055fddba2",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/12-owner-death-native-version.patch",
+      "size_bytes": 517,
+      "sha256": "be7ea060e500932fe34841493f7ee0d98ba1d77cc7e14e7ce7f1b5e11c7b101f",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_86_1827cea8.md",
+      "size_bytes": 8348,
+      "sha256": "7c3eaa7ace41db0d100118d95946c716535d923004c0be5be31f0d290a1948bc",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_87_CRASH_BEFORE_COMMIT_MULTIPLATFORM.md",
+      "size_bytes": 1805,
+      "sha256": "065817b40741452a1926857f9795c0bfc9a5f6e09cb8e946e90656bed0de7597",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_87_PHASE2_MULTIPLATFORM.md",
+      "size_bytes": 3086,
+      "sha256": "bd2f1abdec0aa000f0e8a3be35a8206954f26e76aa2754090170b3330781a2d2",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_87_PHASE2_WINDOWS.md",
+      "size_bytes": 2057,
+      "sha256": "1871fbf153c7a9d5df48142a8a8ab1cb87a6f86588741618395cca08c48058a4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/CONTINUATION_64e29d4f.md",
+      "size_bytes": 3859,
+      "sha256": "ec38a7bd61bb1fd58d2299115c552f06e9821cefd0cbb4773561343d740fbd50",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/EVIDENCE_87_48054875652.md",
+      "size_bytes": 1657,
+      "sha256": "f50ffe31af2703be5b18ada298e8c1e7ca863e00b31b186b0baa874b1f54e34c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/EVIDENCE_87_PHYSICAL_DAEMON_CRASH.md",
+      "size_bytes": 1579,
+      "sha256": "539cbbf4fbedec1f0b2ed882d0b8382bcb66d3dab59c62eafa1363d6678db65c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/EVIDENCE_87_PHYSICAL_DAEMON_CRASH_BEFORE_COMMIT.md",
+      "size_bytes": 1928,
+      "sha256": "a53fbe22de518aa64db299b8fd2c53ba0d7897948e24cf4c2d781833b09b49bd",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/HANDOFF_DAEMON_PHASE1_ce753070.md",
+      "size_bytes": 2173,
+      "sha256": "9bb64c14d12162b3d693a7132dd4f577faec7cab617957fd340327e3eac2117f",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/README.md",
+      "size_bytes": 13292,
+      "sha256": "09a8fa1b36dc56057452c1a281d484fdb674e2435322da92c2d81754ba0fafeb",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/history/verify_86_acceptance_receipt-first-attempt.py",
+      "size_bytes": 20852,
+      "sha256": "43dc563fb784739c75890e1e7c1fdd60640247604508c34441f32694ded19615",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/history/wip-cp10-audit-validation-526563df.yml",
+      "size_bytes": 4062,
+      "sha256": "4df252ad0cd1e0da7e0f922a956ec3e8fd364accdb145693d50c758f808ee260",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/history/wip-cp10-daemon-finalization-8cc4e565.yml",
+      "size_bytes": 2151,
+      "sha256": "f214aecbf83a3e8b8290f90c5fb8843b96cdc694e3ae5942f22b93b61bbb9d13",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/run_physical_persistence_baseline.py",
+      "size_bytes": 3277,
+      "sha256": "c8d1288492a685052266e6060f895484c61c95d59a1c4516f89906a8b25bbc59",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_handoff_admission_sidecar_gate.py",
+      "size_bytes": 3461,
+      "sha256": "d24789c6f5371150bac556e3fcb868c2c010bc11afb6a8be38cbbe24419efb9f",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_handoff_grant.py",
+      "size_bytes": 6770,
+      "sha256": "ad6c4d8418bfed51ab97d05f49d755ed3faac1708cf983085f38c684740988f4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_phase2_wire_diagnostic.py",
+      "size_bytes": 5762,
+      "sha256": "ae2811aa155407c0a0e2298aa789f4ffb6276a4a4956400eda075c153e809714",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_authority.py",
+      "size_bytes": 4291,
+      "sha256": "2693660618b1f548188ff268d4fdf8a2dc545e4b85622e7b3257c70bdbfc39e3",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_crash_after_commit.py",
+      "size_bytes": 18600,
+      "sha256": "fa27b31856af93ccf7cfae0a3d22a7588c4c37d23ba699483589d910fe91d452",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_crash_before_commit.py",
+      "size_bytes": 20131,
+      "sha256": "012761e8d85791c4c7770112a93de0d4bf9e59e91292a80fb2f7d4b47a732665",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_finalization.py",
+      "size_bytes": 8284,
+      "sha256": "a838ddd82caa55114be90ec428fd70a7c7b3fec716d9e621073b36649f5fc7eb",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_finalization_accepted.py",
+      "size_bytes": 14001,
+      "sha256": "bbec99a063c86ce035012f24e60699557a7cfe95a5eef9f0ad0d70792b88d899",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_finalization_persistence.py",
+      "size_bytes": 16175,
+      "sha256": "648c472bc94fd0445d854045bfd05ffe50d16634d4a7ea11c3703a72386ebe12",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_multiroot_candidate.py",
+      "size_bytes": 9158,
+      "sha256": "80d2a82f960475116b96bc70f28f857e11ad7f8cf10ab643c4801e0ef4e84e91",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_physical_multiroot_handoff.py",
+      "size_bytes": 18225,
+      "sha256": "7e46cb181bf56dd6f628787f3ba5b47365ef2a00e392975f0185a648d425f978",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/test_reload_marker_publication.py",
+      "size_bytes": 2121,
+      "sha256": "265bfb4dbef1dba322b7aac51c882fb184e8578e91dcd7f14a6674a07376d203",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/validate_owner_death_candidate.py",
+      "size_bytes": 9149,
+      "sha256": "dd3b8678e7938bd10133bd1cdf3883d1bf44b875520c0f6d5021a436e684f379",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/verify_85_dev_continuation.py",
+      "size_bytes": 10374,
+      "sha256": "f90ac3f2c637e3cfcde78847e5c2a91f83b9565d7a6660d4f4093b255d7a74c0",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/verify_86_acceptance_receipt.py",
+      "size_bytes": 22337,
+      "sha256": "d4a989be10e82b232282b3b0bbe5ce4b1b9b0d49e0f3e8973b06c3a952818a0b",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/verify_86_handoff.py",
+      "size_bytes": 2783,
+      "sha256": "42a895efdd0744757fc197a733c48e2e4664af8e05d8cf3f3564095cba17736d",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/verify_handoff_artifacts.py",
+      "size_bytes": 9856,
+      "sha256": "cadfc0c918925694315b71c29e27c7f4d59c4d6d7003849e77e0023ab674fa2a",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/verify_integrated_owner_death.py",
+      "size_bytes": 6128,
+      "sha256": "b533af2c95efd6334a7520b537ecfc284c4422b05937cb07679a2603ee872994",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/verify_owner_death_artifacts.py",
+      "size_bytes": 10333,
+      "sha256": "9223163a84645956a25836ca8b0ea7ff071f42e0719bff135b5e03a7b753aa4a",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/verify_phase1_artifacts.py",
+      "size_bytes": 4746,
+      "sha256": "a1ce8a2e49f52b5bfa325fe25fbfee539f1ec4fa3616ca174d29e407c584050e",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/chatgpt-audit/verify_phase2_artifacts.py",
+      "size_bytes": 6459,
+      "sha256": "a5b5e622e4672a4a7036edd451326ea2a45c99cc69332091250249b2e0bf66f8",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -5764,8 +6286,8 @@
     },
     {
       "path": "latka_jazn/cli.py",
-      "size_bytes": 52352,
-      "sha256": "e3deaef78eee6f65b24fe958f9dde5e5d84ad69b5cd252166bc0f58a814045a5",
+      "size_bytes": 51979,
+      "sha256": "a6c676999d37655ba354c2fc6efdae0f43c64ae37ec28dfde425548d54c24798",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -6151,8 +6673,8 @@
     },
     {
       "path": "latka_jazn/core/chat_command_contract.py",
-      "size_bytes": 96944,
-      "sha256": "0d11d4c2a9ef8880e1387ce0e6975f0a2434c96447ebe461a9a521e22b194da2",
+      "size_bytes": 97381,
+      "sha256": "dc87677b1ae1216997c04b35cd1e5bee4d5f70b98ab029fc5c97e6d618109944",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -6540,6 +7062,15 @@
       "path": "latka_jazn/core/daemon_execution_authority.py",
       "size_bytes": 8333,
       "sha256": "c31317899fda1657e507e5326738981a4b446fd352d2d80f94204f99cdb6d0ac",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "latka_jazn/core/daemon_handoff.py",
+      "size_bytes": 5385,
+      "sha256": "2b88ae4bbd1be3e2c2a8c81d48391e22e75b4341906cf7e478e7b90af6e6a718",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -7852,8 +8383,8 @@
     },
     {
       "path": "latka_jazn/core/runtime_daemon.py",
-      "size_bytes": 396667,
-      "sha256": "0f8295c7706c3203dc36dc52271f2f34a5850657d6f2106bd21e534deb7dccb5",
+      "size_bytes": 403660,
+      "sha256": "1dc5dae5d1ed5c27e128682ce205424ba71c568cc988cf5f983e1de2f350c95a",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -7888,8 +8419,8 @@
     },
     {
       "path": "latka_jazn/core/runtime_lifecycle.py",
-      "size_bytes": 15961,
-      "sha256": "69999530a8ef4fd8af547de03a5e30875874a57463c217a01f27797bc79f8e59",
+      "size_bytes": 25895,
+      "sha256": "6becbab0c687ececaad49fb8c0ce770743ee5b21f133d31027b24b0b003528f6",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -8437,8 +8968,8 @@
     },
     {
       "path": "latka_jazn/core/turn_timeout.py",
-      "size_bytes": 79673,
-      "sha256": "bbbccb55c39d604f6074e5415662b34ea413bdd7e05b42d4af75fb57950629e4",
+      "size_bytes": 80940,
+      "sha256": "497f0203de75a35168c3888a5bfbfa4c76cdd11949f664fb506fa22a0e2f3280",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -8538,6 +9069,15 @@
       "path": "latka_jazn/core/windows_supervisor.py",
       "size_bytes": 12075,
       "sha256": "49e9414f74c8c1225223b5cac6fa5b0a2041405ce035b92d567d4fcf7642a25f",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "latka_jazn/core/worker_owner_guard.py",
+      "size_bytes": 9457,
+      "sha256": "14db219d24dbdadf0fa6a6130e853aca44e1091a02d54e0b57ff43421e45d91f",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -11084,7 +11624,7 @@
     {
       "path": "latka_jazn/resources/startup_contract.json",
       "size_bytes": 8705,
-      "sha256": "e03e252181e5babc4f6909fdb85b15ca840d922d3ed13b51dd3a6a7f141d63cf",
+      "sha256": "18af8e30fe8d69c68c4afa682b1a837a4aa38cf66fbf38e0426a348ff604bffd",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -11236,8 +11776,8 @@
     },
     {
       "path": "latka_jazn/tools/active_extraction_cache.py",
-      "size_bytes": 1378,
-      "sha256": "8c168ebdf364255b5c168b0e684095ef24f409b9b4eda2a7e649ba847e664995",
+      "size_bytes": 4125,
+      "sha256": "c0bd38b37f24f24fefa184b694b3511935012f8e33bab2d25744bbf17c2867b9",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -12712,8 +13252,8 @@
     },
     {
       "path": "latka_jazn/version.py",
-      "size_bytes": 40272,
-      "sha256": "b82673a389aa3c10d09e196a093c9184d791e694033cba5a3831fb65c7be63ee",
+      "size_bytes": 40599,
+      "sha256": "c519b4ac72a4d5123f3d8b80dec5db127bc1f710c1c93cafd93facbc628bfbf7",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -20361,6 +20901,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/archive/test_dev_checkpoint_v127_30_10_85_dbb9fde.py",
+      "size_bytes": 9945,
+      "sha256": "154765b327a311858decf24473329d959140da2234674fa25b3bf29e9a6649ca",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/archive/test_fast_bootstrap_persistent_runtime__pre_count_fix_v16_3_25_5_116_0_34_15.py",
       "size_bytes": 9080,
       "sha256": "e75db9ac0a73fe713eda3094ba83a32023374104d45c9674ef4e4e93fb284243",
@@ -22164,6 +22713,105 @@
       "path": "tests/archive/v12730-10-44-before-worker-type-narrowing/test_runtime_daemon_security_contract.py",
       "size_bytes": 15716,
       "sha256": "84465c1f3c37ffdb33962c9579a27fb60decfcc97b97113b29fb8e6151c2f27f",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-80-before-restart-lifecycle/provenance.json",
+      "size_bytes": 542,
+      "sha256": "0f1872863466286d9b219f90aff08f0a46754b1813570f5234f0db1aefbd5b48",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-80-before-restart-lifecycle/test_cli_exit_and_audit_contract.py",
+      "size_bytes": 3284,
+      "sha256": "8a8a20afc7b1d7a3a77e5962725ab4f8bbed443784ccfe19af8a2e815492e77d",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-80-before-restart-lifecycle/test_jazn_run_studio_daemon_routing.py",
+      "size_bytes": 4992,
+      "sha256": "f71b0a2151af973bfa395664b3931b41cbd498f50d396b4f432e70ecb30da507",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-81-before-audit-marker/provenance.json",
+      "size_bytes": 329,
+      "sha256": "5a6d39153c6756b5dc02d54221dce2368d4b75076c9554af7087137219965383",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-81-before-audit-marker/test_runtime_startup_shutdown_ownership.py",
+      "size_bytes": 9849,
+      "sha256": "88783ed76b55f4dd111d5f3a220d6962f1fa98eda58c1944c3014318095c62d0",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-83-before-handoff-audit/provenance.json",
+      "size_bytes": 758,
+      "sha256": "23f3df24db9e09407fe47ca124241482cae0023dd425907a01a24ef452c9a55e",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-83-before-handoff-audit/test_cli_exit_and_audit_contract.py",
+      "size_bytes": 3929,
+      "sha256": "9690f67ce6935949f1e57bf001454cace14f1e23ed4be30ee53ba627d0ec5228",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-83-before-handoff-audit/test_restart_terminal_evidence.py",
+      "size_bytes": 1772,
+      "sha256": "5559bf2a91d37270a8db942573d8e56d24955e891325a3c3306c0505b23adcd0",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-83-before-handoff-audit/test_runtime_reload_daemon_lifecycle.py",
+      "size_bytes": 11452,
+      "sha256": "c70d946e462456a095312a36e5cbdecd9ef4bcdc7231402d9f3a9d283048b5b4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-85-before-admission-fixture/test_handoff_admission_sidecar_gate.py",
+      "size_bytes": 3337,
+      "sha256": "51a0c9cff95f7d0b8e84d54a83d1120bf5bef16c9ba66fd671d07a83c9f865c5",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v12730-10-86-before-restart-fixture/test_restart_terminal_evidence.py",
+      "size_bytes": 2472,
+      "sha256": "d84d734259d4809cb725a72ed0fc1507c87c010536e515b8918b6f06eca65ab8",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -30199,8 +30847,8 @@
     },
     {
       "path": "tests/test_cli_exit_and_audit_contract.py",
-      "size_bytes": 3284,
-      "sha256": "8a8a20afc7b1d7a3a77e5962725ab4f8bbed443784ccfe19af8a2e815492e77d",
+      "size_bytes": 4490,
+      "sha256": "da8587b574fe17521dbbc0847e85635b33d1a89b8612b72186245681521a6c46",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -30748,8 +31396,8 @@
     },
     {
       "path": "tests/test_dev_checkpoint.py",
-      "size_bytes": 9945,
-      "sha256": "154765b327a311858decf24473329d959140da2234674fa25b3bf29e9a6649ca",
+      "size_bytes": 11642,
+      "sha256": "0e3cd6c19341156ab055c3946abb343f6b2a236c9494c5eb4910cd9fb82ffa3c",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -30966,6 +31614,15 @@
       "path": "tests/test_github_actions_node24_convergence.py",
       "size_bytes": 3940,
       "sha256": "ae086091d6a033742fc5a4471a41d9d61a7848355509068bb38a0c52cddc12fe",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_handoff_rollback_terminal_evidence.py",
+      "size_bytes": 8865,
+      "sha256": "4290447929718cad04c153038112aed0dd6d7ba152266e8d154c2feb54806888",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -31756,8 +32413,8 @@
     },
     {
       "path": "tests/test_jazn_run_studio_daemon_routing.py",
-      "size_bytes": 4992,
-      "sha256": "f71b0a2151af973bfa395664b3931b41cbd498f50d396b4f432e70ecb30da507",
+      "size_bytes": 4814,
+      "sha256": "eabdfb1237ac038aca4275a6571495cdfd44de769d6539a5fc6fb11155be70e8",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -34302,6 +34959,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_phase1_daemon_release_binding.py",
+      "size_bytes": 1562,
+      "sha256": "1d74efe04649ab9d52d3248d8b58d264d8847d2470d9e52ff6438271bf61798d",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_pipeline_port_truth_boundaries.py",
       "size_bytes": 2807,
       "sha256": "ad32411a06e1514249afff17ad10e72396930ffc474a170d419f533c7bd259fd",
@@ -34692,6 +35358,15 @@
       "path": "tests/test_rest_without_dream.py",
       "size_bytes": 1918,
       "sha256": "15a2b57823c5f2dd0099efd54481ef9cc2d3996775c028659d87ef187cda67ce",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_restart_terminal_evidence.py",
+      "size_bytes": 2993,
+      "sha256": "2c14e5acc2bfd92a6067582404b3b3bca5ddf7cab6890fb8ff1ec2602de1bb42",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -35140,8 +35815,8 @@
     },
     {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",
-      "size_bytes": 11452,
-      "sha256": "c70d946e462456a095312a36e5cbdecd9ef4bcdc7231402d9f3a9d283048b5b4",
+      "size_bytes": 12713,
+      "sha256": "d97ca509b97d83b2b8a7d09b3b568af720ed801a5c9fa5c335ff853d080da24b",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -35275,8 +35950,8 @@
     },
     {
       "path": "tests/test_runtime_startup_shutdown_ownership.py",
-      "size_bytes": 9849,
-      "sha256": "88783ed76b55f4dd111d5f3a220d6962f1fa98eda58c1944c3014318095c62d0",
+      "size_bytes": 12402,
+      "sha256": "18cba64963e90ac573a61bca5f4791139ef0ad5a9aff3ea0b575e650b4fdda73",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -35520,6 +36195,15 @@
       "path": "tests/test_shard_manifest_fail_closed.py",
       "size_bytes": 5354,
       "sha256": "17b6abca72557c1edc4b44e92e9ee065eb4212ea3957f064a583782702d57e0c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_shutdown_durable_revocation_evidence.py",
+      "size_bytes": 2605,
+      "sha256": "880f86c18ce4fded274ffe862b0943b49fa2c3a033c8f44d7ca0c875e7839e1f",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -36615,6 +37299,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_start_previous_daemon_evidence.py",
+      "size_bytes": 2760,
+      "sha256": "7cff76453d493566d8faf115364411d1914a804c79044f278bff7b7948a5b6d4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_startup_index_ollama_visible.py",
       "size_bytes": 7503,
       "sha256": "c1793bc1938dfe563b252d208b445faa88ae517b8c4e918c6e16d39e83ddb96c",
@@ -37194,6 +37887,24 @@
       "path": "tests/test_windows_supervisor_host.py",
       "size_bytes": 6630,
       "sha256": "3bcc72da81dbc7468944f2c7cb1faf998260fca2f6b74caf20a1e462ee729100",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_worker_native_owner_guard.py",
+      "size_bytes": 6369,
+      "sha256": "d54e5a0ea76d099ae778bba8912f642eb2a1b901ef0352af37e475241c1c02f4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/test_worker_physical_parent_exit.py",
+      "size_bytes": 3218,
+      "sha256": "e64616584102cf2057402c5a1a2acfe946481acb551b96dc18c30b957e6142e8",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -38614,8 +39325,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3798764,
-      "sha256": "3115b54b838e8f7eb80a755c8667cc551456015adcbc5de404a6221f7b2d48ff",
+      "size_bytes": 3812759,
+      "sha256": "621e944616204033dbd9e2b97c03f1f136c231b91e6195f1c45aff33a43a0e0d",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -38812,8 +39523,8 @@
     },
     {
       "path": "tools/verify_checkpoint.py",
-      "size_bytes": 21357,
-      "sha256": "2fb28e9df8daccf5f546af4f1f62c4380bf54c23a75c69c26330ef72e63eaf72",
+      "size_bytes": 21425,
+      "sha256": "629861b3af3c283a0382e53bad42a7121ed650aadec0ea58461fa33509620589",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -39281,11 +39992,11 @@
       "migration_target": "package_integrity_manifest/v2"
     }
   },
-  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.80-jss-v104-v80-convergence",
+  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "artifact_identity": {
-    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.80-jss-v104-v80-convergence",
-    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.80-jss-v104-v80-convergence",
-    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.80-jss-v104-v80-convergence"
+    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
+    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
+    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence"
   },
   "legacy_aliases": {
     "version": "release_version"
