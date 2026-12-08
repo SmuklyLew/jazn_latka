@@ -137,3 +137,7 @@ remote alignment. This does not close gates, replace a fresh CI review,
 or authorize a change to the approved plan. If synchronization produced more
 than one child commit, review the complete diff; do not use the single
 metadata-child rule as an automatic bypass.
+
+## Documentation continuity prerequisite
+
+Before closing a development stage or sealing a new checkpoint, update the canonical release records on the current authorized DEV branch under [DEVELOPMENT_CONTINUITY.md](../project/DEVELOPMENT_CONTINUITY.md). Record the real tested SHA or working tree, all outcomes including RED/NOT_RUN, evidence references, limitations and the next step. A local CHECKPOINT.md or chat report complements but does not replace these records. On resume compare the latest DEV and approved MASTER documentation with the sealed checkpoint. If missing or stale, record BLOCKED for formal stage closure and reconcile without relabelling historical tests. Existing checkpoint tools do not enforce this policy automatically; CHECKS_OK remains only a structural verification result.

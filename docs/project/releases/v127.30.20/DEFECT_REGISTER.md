@@ -70,3 +70,12 @@ Format zamknięcia: ID, wersja/SHA, reprodukcja przed, kod po, test case/komenda
 | DOC-006 | RELEASE_SCOPE: M/O/E/D/U, SYS-14 wymaga decyzji | PARTIAL |
 | DOC-007 | ARCHITECTURE_DECISIONS: conditional generation choice, migration/recovery | SPECIFIED / ADR decisions pending |
 Nie przenosić stanu SPECIFIED na PASS testów, AUD lub pełnego T00. Zmiana dokumentacji nie zamyka usterki wykonawczej.
+
+## CP10 — nowe ustalenia lokalne .88–.90, 2026-12-08
+
+| ID roboczy | Usterka | Zakres aktualnego wyniku |
+|---|---|---|
+| CP10-RST-01 | .88: odmowa potwierdzonego crash restart; problem krótkiego TCP probe odtworzony, inicjalizacja write przed autoryzacją; wspólny kod odmowy | .89/.90 celowane GREEN, .89 single i .90 single/double GREEN. Dokładna historyczna pierwsza przyczyna odmowy .88 nie została zarejestrowana. Nie zamyka AUD-005 ani CP10 |
+| CP10-RST-02 | .89: błędne utożsamienie pierwotnego wykonawcy z bezpośrednim poprzednikiem po odzyskaniu tury | .89 RED, .90 celowane i fizyczne GREEN; zaakceptowany binding pozostaje historyczny. Pełny gate cross-instance i phase-2 PENDING |
+
+Źródła: [rejestr postępu](IMPLEMENTATION_PROGRESS.md), [manifest dowodów](EVIDENCE_MANIFEST.json). Nie zmieniać stanu wszystkich AUD z powodu tych wyników. J-012 OPEN. DOC-006 decyzja SYS-14 O z 2026-12-02 jest zapisana; DOC-004 kandydackie progi zaakceptowane przed freeze, baseline/freeze niezaliczone. T00 pozostaje PARTIAL/BLOCKED wg DAG.

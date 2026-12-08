@@ -138,3 +138,14 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 ## Operator decisions and targeted exit links — 2026-12-02
 
 [T00 operator decisions](T00_OPERATOR_DECISIONS_20261202.md): SYS-14 O, SYS-13 M, EV candidate protocol/targets approved pending baseline freeze, B0-P1–P5 approved. AUD-015 and selected AUTH-04/05/06/08/09/10/11/12 existing named test anchors and limitations added; reverse links in the same table, no current individual PASS. T00-A/B PARTIAL, C scope approved but gate blocked, D baseline NOT_RUN, E plan approved but gate blocked. Remaining exact atomic obligations/full effect graph/case evidence retained.
+
+## CP10 — overlay dowodowy 2026-12-08 (nie zamyka wymagań nadrzędnych)
+
+| Obowiązki nadrzędne | Dowód lokalny | Zakres i stan |
+|---|---|---|
+| SYS-01, AUD-005, J-007, OR-04 | tests/test_daemon_crash_exit_identity.py::test_native_exit_requires_the_observed_process_to_end; tests/test_daemon_crash_restart_admission_v89.py::test_crash_probe_has_separate_timeout_and_requires_refusal | PASS w celowanym Windows .90; pełne process/unknown/fault/OR nadal UNRECONCILED |
+| SYS-03/10, F01, AUD-009, J-007, OR-07 | tests/test_daemon_crash_restart_lineage_v90.py::test_crash_entry_preserves_committed_execution_lineage[direct/recovered]; local physical test_verified_successor_recovers_committed_turn and test_two_verified_successors_recover_same_committed_turn | PASS w zakresie local .90; jedna odpowiedź/zdarzenie per przebieg, historyczny binding, brak finalizacji przez następcę. Nie dowodzi pełnej autoryzacji między instancjami, model switch ani prywatnego recall |
+| SYS-02/03/05, AUD-004/005/006/009 | test_invalid_historical_lineage_cannot_reserve_successor (missing/foreign/malformed executor, nonterminal history, missing recovery disposition, wrong trace/contract); test_immediate_predecessor_still_required; test_unsettled_turn_cannot_reserve_successor; test_tampered_stored_binding_cannot_reserve_successor; test_child_rejects_changed_ledger_after_reservation | lokalna regresja .90 PASS; wymagane pełne effect/authority, cross-instance i phase-2 fault gate |
+| SYS-02, J-012 | aktualny AGENTS.chatgpt.md hybrid/adaptive vs historyczny remote-only | OPEN — decyzja i live proof, nie zmieniać klasy M |
+
+Reverse link: wskazane testy .89/.90 w tych wierszach odnoszą się tylko do wymienionych wymagań; dokładne środowisko, źródło, status i ograniczenia: [EVIDENCE_MANIFEST](EVIDENCE_MANIFEST.json), [IMPLEMENTATION_PROGRESS](IMPLEMENTATION_PROGRESS.md). Nazwy lokalnych testów nie oznaczają ich obecności na MASTER. T00-A/B PARTIAL, formalny CP10 PENDING; nie zastępować skonsolidowanego rejestru 06 ani wcześniejszych ID.

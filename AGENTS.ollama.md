@@ -102,3 +102,7 @@ Raportuj oddzielnie stan daemona systemu, stan adaptera, dostępność endpointu
 Domyślnie daemon może działać z ukrytą konsolą, a stdout/stderr i audyt uruchomień trafiają do host-level `workspace_runtime/daemon/`. Jawna konsola diagnostyczna nie zmienia kontraktu lifecycle: `run.py start` jest publicznym starterem, a `main.py` pozostaje właścicielem lifecycle procesu.
 
 Nie uruchamiaj Ollamy ani modelu jako substytutu brakującego persistent daemona Jaźni. Backend językowy i lifecycle systemu są oddzielnymi capability.
+
+## 7. Ciągłość prac integracyjnych
+
+Przy autoryzowanym programowaniu, testach lub aktualizacji dokumentacji integracji Ollamy stosuj AGENTS.codex.md i [kontrakt ciągłości rozwoju](docs/project/DEVELOPMENT_CONTINUITY.md). Zapisuj stan, źródło, wyniki, ograniczenia i następny krok na aktualnej gałęzi roboczej; brak aktualnej dokumentacji blokuje formalne zamknięcie etapu. Nie stosuj tych instrukcji jako promptu modelu ani dowodu runtime continuity.

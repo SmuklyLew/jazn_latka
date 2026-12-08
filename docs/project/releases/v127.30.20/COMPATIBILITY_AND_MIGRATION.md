@@ -1,5 +1,7 @@
 # Kompatybilność, migracja i rollback
 
+**Uzupełnienie 2026-12-08:** oddzielny merge docs/* nie jest migracją runtime, MEMORY, kontraktów deployment ani zmianą wersji. Przed dystrybucją rozliczyć ewentualny wpływ docs na manifest statycznego pakietu kanonicznymi narzędziami. J-012 pozostaje otwarty (historyczny remote-only vs aktualny hybrid/adaptive); brak zgody na zmianę polityki hosta w tym PR. Zob. [CONSOLIDATION_STATUS](CONSOLIDATION_STATUS.md).
+
 SYS-04/10/12. Dokument wymaga planu, nie uprawnia do migracji produkcji. Przed zmianą schema/config/protocol: inwentaryzacja aktualnych formatów, canonical readers/writers, version/manifest/provenance, feature gates i zależności; rozdziel SYSTEM, MEMORY, operator state, runtime workspace, .settings i prywatne .settings_local. Zidentyfikować formaty legacy, current, forward-unknown; unknown nie interpretować jako poprawne. Każda migracja ma dry-run z syntetycznymi danymi, backup/restore test, lock order/authority i decyzję operatora.
 
 | Obszar | Kryterium kompatybilności / rollback |

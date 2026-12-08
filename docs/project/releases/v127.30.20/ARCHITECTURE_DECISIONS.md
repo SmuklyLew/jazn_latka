@@ -27,3 +27,11 @@ A user-managed bez instalacji, B kontrolowane dodatki, C jawna polityka full-aut
 Jedna ścieżka RunStore/TPA i kanoniczne evidence. Artefakt z SHA/test/environment, redakcja, immutable snapshot; odróżnienie dowodu integralności od autentyczności. Nie wynajdywać nowych mechanizmów persistence tylko na potrzeby raportu. Przy braku executora lub niepełnym grafie UNKNOWN/NOT_RUN.
 
 Decyzja SYS-14 zapisana w [T00_OPERATOR_DECISIONS_20261202.md](T00_OPERATOR_DECISIONS_20261202.md). Pozostałe zagadnienia ADR-006 nie są automatycznie rozstrzygnięte ani wdrożone.
+
+## ADR-009 — oddzielna historia dokumentacji (CONTRACT, decyzja operatora 2026-12-08)
+
+Dokumentacja powstaje na docs/* z aktualnego MASTER i jest scalana niezależnie przez zweryfikowany docs-only PR; niedokończony SYSTEM pozostaje na fix/wip/update. Odrzucono mechaniczne scalanie całych gałęzi rozwojowych w celu aktualizacji dokumentów. Zachować źródłowe SHA, historię, test evidence i niezależny odbiór kodu. Zob. [CONSOLIDATION_STATUS](CONSOLIDATION_STATUS.md). Rollback dokumentacji przez zweryfikowany revert docs-only; żadnego rollback MEMORY, force-push ani zmiany wersji.
+
+## ADR-010 — historyczna finalizacja i aktualny właściciel recovery (CANDIDATE_EVIDENCE, .90)
+
+Autor accepted binding pozostaje pierwotnym wykonawcą tury; aktualny właściciel runtime jest odrębną rolą uprawnioną jedynie do zgodnego odczytu po autoryzacji recovery. Nie usuwać kontroli bindingu i nie przepisywać tożsamości autora, nie przekazywać phase-2. .89 RED przy drugim restarcie i .90 lokalne GREEN 26 + 2 opisano w [rejestrze postępu](IMPLEMENTATION_PROGRESS.md). Zakres CP10 i pełna macierz bezpieczeństwa pozostają PENDING. ADR-007/SYS-02/J-012: rozbieżność remote-only/hybrid pozostaje OPEN do odrębnej decyzji i live testów.

@@ -77,6 +77,13 @@ Nie rekonstruuj ani nie imituj niedostępnej wypowiedzi runtime.
 
 ## 6. Aktualizacje repozytorium
 
+### Ciągłość rozwoju — warunek ukończenia etapu
+
+- Każdy etap prac, również RED/BLOCKED/NOT_RUN, zapisuj na aktualnej gałęzi roboczej w kanonicznym rejestrze wydania razem z kodem, testami, źródłem, dowodami i następnym krokiem. Brak aktualizacji dokumentacji blokuje formalne zamknięcie etapu.
+- Przy wznowieniu sprawdź dokumentację, branch/HEAD, checkpoint i zgodność z MASTER; nie polegaj wyłącznie na pamięci rozmowy.
+- Zatwierdzoną dokumentację synchronizuj osobno przez docs/* z MASTER, bez merge niedokończonego SYSTEMU. Stosuj [kontrakt ciągłości rozwoju](docs/project/DEVELOPMENT_CONTINUITY.md) i AGENTS.codex.md; nie zmienia to autoryzacji runtime ani zasad odbioru.
+
+
 - Każdy patch SYSTEM wymaga zgodnego podniesienia wersji; sama redakcja instrukcji nie wdraża nowej funkcji ani nie jest dowodem patcha runtime.
 - Metadane release synchronizuj wyłącznie kanonicznym mechanizmem.
 - Nie edytuj ręcznie manifestu ani provenance.

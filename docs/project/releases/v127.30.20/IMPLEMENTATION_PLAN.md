@@ -42,3 +42,11 @@ Wszystkie odziedziczone wymagania rozliczone według [INHERITED_REQUIREMENTS.md]
 
 ## 5. Rewizja 2 — obowiązujące uzupełnienia
 [GATE_DEPENDENCIES.md](GATE_DEPENDENCIES.md) rozstrzyga kolejność P0 i etapów; [RELEASE_SCOPE.md](RELEASE_SCOPE.md) definiuje M/O/E/D/U; [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) wiąże wymagania z kodem i testami; [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) rejestruje decyzje i kryteria wyboru; [CAPABILITY_EVALUATION.md](CAPABILITY_EVALUATION.md) oraz [AUTONOMY_CONTRACT.md](AUTONOMY_CONTRACT.md) uszczegóławiają odbiór; [COMPATIBILITY_AND_MIGRATION.md](COMPATIBILITY_AND_MIGRATION.md) określa rollback. Nie modyfikować kodu zależnego od nierozstrzygniętej decyzji. T00 pozostaje PARTIAL.
+
+## 6. Decyzja operatora 2026-12-08 — cykl dokumentacyjny i aktualny punkt pracy
+
+[CONSOLIDATION_STATUS.md](CONSOLIDATION_STATUS.md) definiuje zatwierdzony model docs/* z aktualnego MASTER, docs-only PR i niezależne scalenie dokumentacji po weryfikacji. Nie zmienia kolejności bramek, wersji SYSTEMU ani warunków release. Numeracja stabilizacji .88–.90 nie oznacza wydania 127.30.20. Zachować rozbieżność J-012/SYS-02 między historycznym wymaganiem remote-only a aktualnym runbookiem hybrid/adaptive; rozstrzygnąć jawnie przed odbiorem polityki, nie zmieniać runtime lub hosta tym PR. SYS-14 O i SYS-13 M wg [decyzji 2026-12-02](T00_OPERATOR_DECISIONS_20261202.md); metodyka i cele EV zaakceptowane przed freeze, freeze nadal BLOCKED. T00-E wymaga wszystkich pozostałych dowodów. CP10 PENDING pomimo lokalnych GREEN A→B i A→B→C.
+
+## Uzupełnienie procesu — ciągłość dokumentacji na DEV (2026-12-08)
+
+Decyzja operatora: dokumentacja musi być aktualizowana na gałęzi, na której powstaje kod, przy każdym istotnym etapie i przed wznowieniem kolejnego. Zatwierdzone dokumenty przenosić przez osobną gałąź docs/* z MASTER. Szczegóły: [DEVELOPMENT_CONTINUITY](../../DEVELOPMENT_CONTINUITY.md). Brak aktualnego zapisu blokuje formalny odbiór etapu; nie zmienia DAG ani nie zastępuje testów. Automatyczna kontrola ciągłości/docs-only CI pozostaje PENDING do osobnego projektu.

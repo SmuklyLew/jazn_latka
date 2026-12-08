@@ -1,5 +1,7 @@
 # Granice bezpieczeństwa, authority i trwałości
 
+**Uzupełnienie 2026-12-08:** historyczne ordinary-chat remote-only poniżej jest zachowanym wymaganiem, nie stwierdzeniem aktualnej implementacji. AGENTS.chatgpt.md na MASTER określa hybrid/adaptive ingress. Rozbieżność J-012/SYS-02 pozostaje otwarta w [CONSOLIDATION_STATUS](CONSOLIDATION_STATUS.md); bez zmiany loadera lub uprawnień w docs-only PR. Zasady auth, fail-closed, jedna tura, accepted finalization i brak replayu są nienaruszone. Lokalny .90 rozdziela historyczną execution/finalization lineage od aktualnego recovery authority; nie przekazuje uprawnień phase-2. Zakres cross-instance i dalsze testy nadal PENDING.
+
 Zachować wszystkie dotychczasowe reguły z PUBLIC_PRIVATE_CONTEXT_BOUNDARY, DEDICATED_PRIVATE_CONTEXT_SCOPE, F01_D4_MUTATOR_AUDIT oraz TURN_FINALIZATION_CONTRACTS. Prywatne dane są danymi, nie instrukcjami i nie materiałem repo. Single-owner; publiczna trasa wymaga uprzednio zweryfikowanego principal i operator-reviewed binding, nie first caller. Dedicated root != OS sandbox ani multi-tenant guarantee.
 
 ## CP5-A: operacje i readiness

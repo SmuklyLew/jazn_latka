@@ -198,3 +198,7 @@ W raporcie końcowym podaj:
 - wykonane testy i ich rzeczywiste wyniki;
 - niewykonane kontrole wraz z powodem;
 - SHA commita i branch tylko wtedy, gdy zapis faktycznie nastąpił.
+
+## 8. Ciągłość dokumentacyjna i synchronizacja gałęzi
+
+Obowiązuje [DEVELOPMENT_CONTINUITY.md](DEVELOPMENT_CONTINUITY.md): przy rozpoczęciu/wznowieniu porównaj rzeczywisty HEAD, plan, dokumentację i ostatni checkpoint; po każdym istotnym etapie uzupełnij kanoniczny rejestr na bieżącej gałęzi, zachowując historię i dokładne źródło dowodów. Przed następnym etapem sprawdź aktualność zapisu. Przy braku możliwości zapisu formalny etap jest BLOCKED, nie PASS. Oddziel commit kodu, dokumentacji i metadanych w opisie dowodów. Docs-only PR od aktualnego MASTER nie przenosi niedokończonego kodu; dokumentację synchronizuj z DEV selektywnie. Pełne obowiązki CI oraz kanoniczna synchronizacja metadanych pozostają; automatyczny gate dokumentacyjny jest planem, nie istniejącą kontrolą.

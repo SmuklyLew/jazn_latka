@@ -71,6 +71,15 @@ Oszczędność tokenów jest celem pomocniczym, nigdy ważniejszym od integralno
 
 ## 7. Raport i dowody
 
+### Obowiązkowy gate ciągłości dokumentacyjnej
+
+- Stosuj pełny [kontrakt ciągłości rozwoju](docs/project/DEVELOPMENT_CONTINUITY.md). Na początku i przy wznowieniu sprawdź kanoniczny plan, rejestr postępu, manifest dowodów, checkpoint i rzeczywisty stan gałęzi. Nie rozpoczynaj zależnej pracy przy nierozstrzygniętej rozbieżności.
+- W trakcie każdego istotnego etapu i przed kolejnym etapem/końcem sesji aktualizuj dokumentację na tej samej gałęzi roboczej. Wpis obejmuje wymaganie, źródło i wersję, zmiany, wyniki RED/GREEN/NOT_RUN, środowisko, dowody, ograniczenia i następny krok. Nie zastępuj głównego rejestru raportem pobocznym lub rozmową. Zachowuj append-only i oddziel tested SHA od final metadata SHA.
+- Brak zgodnej dokumentacji = BLOCKED dla formalnego zamknięcia etapu. Bez capability zapisu zgłoś ograniczenie; nie udawaj commita ani pushu. Nie zatrzymuj bez zapisania osiągniętego spójnego stanu, jeśli zapis jest dozwolony.
+- Dokumentację zatwierdzoną do publikacji przenoś niezależnie przez docs/* od aktualnego MASTER, selektywnie i po kontroli zakresu/CI, bez niedokończonego kodu. Synchronizuj z aktywnym DEV, zachowując nowsze wpisy. Nie modyfikuj workflow/branch protection i nie omijaj gate bez odrębnej zgody.
+- Zmiana samych runbooków nie jest patchem runtime; obowiązuje kanoniczna synchronizacja metadanych dla objętych nią statycznych plików.
+
+
 - Modernizacja JSS wymaga niezmiennego manifestu wszystkich scenariuszy danego zakresu przed wykonaniem, oddzielnych TXT/JSON, JUnit pytest oraz jawnego źródła i środowiska. Niezebrane i niewykonane testy pozostają widoczne; nie wolno zastępować ich PASS.
 - Do trwałej rejestracji pytest służy jawnie włączany `tools.jazn_run_studio.test_evidence_plugin` i zewnętrzny `JAZN_TEST_EVIDENCE_DIR`; dla TPA używaj istniejącego RunStore. Kontrakt i ograniczenia: `docs/uiux/JSS_TEST_EVIDENCE_ARCHIVE.md`. Sama obecność adaptera nie potwierdza integracji wszystkich CI.
 - Oddzielaj `execution_status`, `full_gate_status`, realny odbiór i aktualność SHA. Końcowy odbiór wymaga pełnej wymaganej macierzy; testy celowane, zapis commita i screenshoty jej nie zastępują.

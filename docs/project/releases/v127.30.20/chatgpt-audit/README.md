@@ -1,5 +1,7 @@
 # CP10.2-A.6.3.5d — isolated ChatGPT audit candidate, phase 1
 
+**Continuation 2026-12-08 (documentation only):** this directory retains the historical .82–.87 narrative. Original executable test harnesses, workflows and patches remain in the pinned source commit and are listed in [HISTORICAL_ARTIFACT_INDEX.md](../HISTORICAL_ARTIFACT_INDEX.md). They are not active code on the documentation branch or MASTER. Local .88 RED, .89 single GREEN/double RED and .90 single/double GREEN are recorded in [IMPLEMENTATION_PROGRESS.md](../IMPLEMENTATION_PROGRESS.md) and [EVIDENCE_MANIFEST.json](../EVIDENCE_MANIFEST.json). Full CP10 PENDING. Do not merge or deploy runtime candidates on the basis of these reports.
+
 Status: HISTORICAL PATCH PREVALIDATION / ACTIVE WIP .83 INTEGRATION / NOT RELEASE READY.
 
 Immutable base: 38426ff6a219c3c3b1c2362abdbbd2857c21e8ea

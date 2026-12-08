@@ -1,5 +1,7 @@
 # Zakres i wymagania systemowe v127.30.20 — rewizja 2
 
+**Uzupełnienie 2026-12-08:** zatwierdzony niezależny workflow dokumentacji opisano w [CONSOLIDATION_STATUS.md](CONSOLIDATION_STATUS.md). Nie zmienia klas M/O/E/D, wymaganych bramek ani release. SYS-02 M pozostaje otwarty co do J-012: historyczny remote-only oraz bieżący hybrid/adaptive runbook nie są tożsame; wymagana decyzja operatora i live proof. SYS-14 O i SYS-13 M pozostają wg decyzji 2026-12-02. Nie traktować .90 jako wydania 127.30.20.
+
 Stan: PLAN / RELEASE_BLOCKED. Nie jest to deklaracja działającego runtime. Baza kodu .74, SHA 1bde4846a25535b35806568a9fc6ff5d71eec867; punkt rewizji dokumentacji 353e45d3811f6aa0f8302f314505afb5a65c2f47. Operator zaakceptował dopracowanie dokumentacji; nie jest to zgoda na instalację, zmianę danych, płatne API, produkcję ani odroczenie wymagania.
 
 ## Klasy zakresu

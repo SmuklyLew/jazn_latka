@@ -1,5 +1,7 @@
 # Kanoniczna kolejność bramek i decyzje blokujące (DOC-001/002)
 
+**Aktualizacja 2026-12-08:** konsolidacja docs nie jest nowym gate ani zmianą DAG. CP10.2-A.6.3.5d pozostaje PENDING mimo lokalnych fizycznych GREEN A→B i A→B→C. Pozostałe warunki CP10 oraz obowiązki T00, F01–08, F01-D.4, ST05-CLOSE i kolejne bramki rozliczać według istniejących zależności; nie wnioskować PASS z zakończenia pojedynczego testu. Stan i następne kroki: [CONSOLIDATION_STATUS](CONSOLIDATION_STATUS.md).
+
 Stan: plan, żaden nowy gate niezaliczony na podstawie tego dokumentu. Ta tabela precyzuje IMPLEMENTATION_PLAN i ACCEPTANCE_MATRIX, nie zastępuje wymagań źródłowych.
 
 | Gate | Wymagane poprzedniki | Warunek wyjścia |

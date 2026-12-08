@@ -1,5 +1,7 @@
 # MEMORY, język i zdolności poznawcze — plan techniczny
 
+**Aktualizacja decyzji 2026-12-08:** SYS-14 nie jest już U: O zgodnie z [decyzją operatora 2026-12-02](T00_OPERATOR_DECISIONS_20261202.md). SYS-13 M. Native audio, jeśli włączone, wymaga consent, bezpieczeństwa, lineage i rzeczywistego odbioru. Starsze wzmianki U poniżej zachowują historię. Cele EV zatwierdzone warunkowo przed freeze; brak pomiaru nie jest PASS. Lokalny test syntetycznej projekcji .90 nie dowodzi autobiograficznej MEMORY ani semantycznego recall.
+
 ## Obecny stan
 LocalHashEmbeddingProvider mapuje tokeny BLAKE2b do domyślnie 256 wymiarów; to cechy haszowane, nie wyuczony embedding. MEMORY zawiera też faktyczne teksty, provenance, FTS, tiers, sesje i chronologię. Nie zastępować tekstu hashami ani nie traktować podobieństwa jako prawdziwości. SHA-256 zachować dla integralności i provenance. KnowledgeFabric() bez retrievera w engine_construction wymaga dowodu, czy opcjonalny retrieval jest osiągalny. Nie zakładać, że problem występuje w każdej turze.
 

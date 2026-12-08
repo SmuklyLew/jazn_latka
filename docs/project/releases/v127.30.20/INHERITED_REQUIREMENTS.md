@@ -1,5 +1,7 @@
 # Dziedziczone wymagania i dowody
 
+**Uzupełnienie 2026-12-08:** oryginalne wymagania i wszystkie dziesięć kopii inherited/v127.30.10 zachowano bez zmian. Rozbieżność J-012 między odziedziczonym remote-only a aktualnym hybrid/adaptive nie jest skreśleniem wymagania; konieczne jawne rozstrzygnięcie i live proof. T00 nadal PARTIAL/BLOCKED, CP10 PENDING, żadnego domniemanego zamknięcia odziedziczonych wpisów. Zob. [CONSOLIDATION_STATUS](CONSOLIDATION_STATUS.md).
+
 Zachowano wszystkie dziesięć oryginalnych plików jako niezmienione Git blob z 1bde4846a25535b35806568a9fc6ff5d71eec867. Oryginalny katalog v127.30.10 nie jest zmieniany. Kopie mają status historycznego źródła, nie nowej certyfikacji. Linki relatywne do zewnętrznych części repo w historycznych kopiach należy rozwiązywać względem ich oryginalnej ścieżki; nie poprawiać kopii. Pełny manifest w EVIDENCE_MANIFEST.json.
 
 | Dokument | Wymaganie przeniesione | Gate |

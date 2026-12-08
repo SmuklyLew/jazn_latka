@@ -1,5 +1,7 @@
 # Macierz bramek odbioru
 
+**Aktualizacja 2026-12-08 — zakres dowodu, nie promocja bramki:** lokalne 26 celowanych PASS (working tree .90 przed commitem) oraz fizyczne A→B i A→B→C PASS na `16d0ba44dd3cfb5049913e4024c3eb1b6929d937` są wpisane do [EVIDENCE_MANIFEST](EVIDENCE_MANIFEST.json). Formalny CP10 pozostaje PENDING. Brak pełnego odbioru cross-instance, fault w trakcie phase-2, wspólnego monotonicznego stop deadline, pełnej aktualnej regresji Windows/Ubuntu, Pyright i finalnego metadata SHA/CI. Historyczne .87 CI nie jest CI .90 ani MASTER. Obowiązuje pełna macierz poniżej.
+
 Wszystkie poniższe bramki na nowej linii początkowo NOT_RUN, z wyjątkiem historycznej bazy CI wskazanej w EVIDENCE_MANIFEST. Przed każdym przebiegiem ustalić manifest testów, platformę, interpreter/SQLite/model, source SHA, target root, izolację i operator consent. Brak wymaganej capability = BLOCKED, a nie PASS. SKIP ma przyczynę, nie jest dowodem realizacji.
 
 | Gate | Dowody wymagane / warunek PASS |

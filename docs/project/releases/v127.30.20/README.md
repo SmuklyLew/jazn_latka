@@ -1,5 +1,7 @@
 # JAŹŃ v127.30.20 — dokumentacja kontynuacji
 
+> **Aktualizacja 2026-12-08 — konsolidacja:** bieżący punkt wejścia to [CONSOLIDATION_STATUS.md](CONSOLIDATION_STATUS.md). Zdalne źródło dokumentów .87, lokalny kandydat .90 (26 celowanych + 2 fizyczne PASS), formalny CP10 PENDING, wydanie 127.30.20 RELEASE_BLOCKED. Poniżej zachowano historyczną bazę i wszystkie wcześniejsze wymagania. MASTER ma zawierać zatwierdzoną dokumentację niezależnie od niedokończonego SYSTEMU; proces docs/* w dokumencie konsolidacji. Historyczne patche i harnessy: [HISTORICAL_ARTIFACT_INDEX](HISTORICAL_ARTIFACT_INDEX.md); pełny [inwentarz źródła](SOURCE_INVENTORY_20261208.json).
+
 **Status: PLAN / RELEASE BLOCKED / brak wdrożenia.** Data: 2026-12-01.
 Bazą jest v127.30.10.74, commit 1bde4846a25535b35806568a9fc6ff5d71eec867, tree 5d4be7833c6575048c0e0a70a1a9701784a92ac8. Gałąź robocza: fix/v12730-10-to-v12730-20.
 Wersja docelowa 127.30.20 nie jest deklaracją aktywnego runtime. Niniejsza zmiana jest dokumentacyjna; nie podnosi numeru w version.py. Kod i kontrakty źródłowe pozostają bazowe. Pierwszy patch SYSTEM w nowej linii musi podnieść i zsynchronizować wersję zgodnie z AGENTS.
@@ -28,3 +30,7 @@ Dokumenty są dla programisty/operatora, nie promptem tożsamości. Wykonanie wy
 - [Decyzje architektoniczne](ARCHITECTURE_DECISIONS.md): kontrakty i warunkowe decyzje, nie pozorne wdrożenie.
 - [Ewaluacja](CAPABILITY_EVALUATION.md), [autonomia](AUTONOMY_CONTRACT.md), [migracja](COMPATIBILITY_AND_MIGRATION.md).
 T00 pozostaje PARTIAL; kolejnym zadaniem jest rozliczenie źródłowych wpisów i akceptacja progów oraz zakresu głosu, a nie patch SYSTEM. W razie sprzeczności stosować nadrzędne wymagania operatora i szczegółowy DAG, odnotować konflikt przed pracą. Historyczne kopie i audyt pozostają niezmienione.
+
+## Ciągłość prac rozwojowych — decyzja 2026-12-08
+
+Obowiązuje [kontrakt ciągłości rozwoju](../../DEVELOPMENT_CONTINUITY.md). Każdy etap implementacji, diagnostyki i odbioru dokumentuj na bieżącej gałęzi DEV, niezależnie od docs-only PR do MASTER. Brak zapisu blokuje zamknięcie etapu. Nie zmienia to planu, numeracji, wymaganych bramek ani statusu CP10.

@@ -1,5 +1,7 @@
 # CP10.2-A.6.3.5d - Development checkpoint
 
+> **Continuation 2026-12-08:** this file retains historical .78–.81 checkpoint entries. See [chatgpt-audit/README](chatgpt-audit/README.md) for .82–.87 and [IMPLEMENTATION_PROGRESS](IMPLEMENTATION_PROGRESS.md) for local .88–.90. Local .90 source `16d0ba44dd3cfb5049913e4024c3eb1b6929d937`: physical A→B→C and A→B PASS; full CP10 still PENDING. Historical next steps below are not current gate promotions. See [CONSOLIDATION_STATUS](CONSOLIDATION_STATUS.md) and [EVIDENCE_MANIFEST](EVIDENCE_MANIFEST.json).
+
 Date: 2026-12-04
 
 Status: DEVELOPMENT / NOT RELEASE READY

@@ -1,5 +1,7 @@
 # Raport końcowy v127.30.20 — NOT_RUN
 
+> **Stan bieżący 2026-12-08:** nadal RELEASE_BLOCKED / NOT_RUN dla pełnego odbioru. Lokalny .90 ma 26/26 targeted i 2/2 physical PASS w ograniczonym zakresie, bez formalnej akceptacji CP10 i bez publikacji. Poniżej zachowano historyczny raport otwarcia. SYS-14 O, SYS-13 M od decyzji 2026-12-02; protokół i cele EV zaakceptowane warunkowo, freeze niezaliczony. Aktualny stan: [CONSOLIDATION_STATUS](CONSOLIDATION_STATUS.md), [IMPLEMENTATION_PROGRESS](IMPLEMENTATION_PROGRESS.md). Zgoda na merge zweryfikowanej dokumentacji nie jest zgodą na merge kodu, release ani deployment.
+
 **RELEASE BLOCKED.** Dokument otwarcia, nie potwierdzenie wykonania aktualizacji. Baza 1bde4846a25535b35806568a9fc6ff5d71eec867, docelowa gałąź fix/v12730-10-to-v12730-20. Aktualny numer kodu w punkcie bazowym v127.30.10.74.
 
 | Gate | Status |

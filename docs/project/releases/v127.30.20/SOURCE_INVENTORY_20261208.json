@@ -1,0 +1,720 @@
+{
+  "schema": "jazn_documentation_source_inventory/v1",
+  "date": "2026-12-08",
+  "source_commit": "d5ce0e6c30994edb010bccd985f77858b011d318",
+  "source_tree": "2a2fdedcc7e03a0356c86eb6aaae28a700befb83",
+  "master_base": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+  "scope": "documentation_only",
+  "source_blob_count": 101,
+  "document_count": 61,
+  "artifact_reference_count": 40,
+  "files": [
+    {
+      "path": "ACCEPTANCE_MATRIX.md",
+      "git_blob_sha": "3004e1f8e7f8e0dbe5640fd487200a8d270e3983",
+      "bytes": 6518,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/ACCEPTANCE_MATRIX.md"
+    },
+    {
+      "path": "ARCHITECTURE_AUDIT.md",
+      "git_blob_sha": "b2cccdb8c38169a7609f6a078b60fb1128f56800",
+      "bytes": 4370,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/ARCHITECTURE_AUDIT.md"
+    },
+    {
+      "path": "ARCHITECTURE_DECISIONS.md",
+      "git_blob_sha": "57cff9e6c97a6a5162854ee0c93dd5364d4b8804",
+      "bytes": 4110,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md"
+    },
+    {
+      "path": "AUTONOMY_CONTRACT.md",
+      "git_blob_sha": "bef0be42cd355af76b3b2276bfab6825640dc5a2",
+      "bytes": 3836,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/AUTONOMY_CONTRACT.md"
+    },
+    {
+      "path": "CAPABILITY_EVALUATION.md",
+      "git_blob_sha": "71f959bb41e83eaab4935cec27a9f2485fea09c9",
+      "bytes": 6827,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/CAPABILITY_EVALUATION.md"
+    },
+    {
+      "path": "COMPATIBILITY_AND_MIGRATION.md",
+      "git_blob_sha": "8ad1c1d19593c97844558e6b385f29ecf758a4d0",
+      "bytes": 2513,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/COMPATIBILITY_AND_MIGRATION.md"
+    },
+    {
+      "path": "CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md",
+      "git_blob_sha": "578777489236571ce07f71a7aa49d3bc14b1b104",
+      "bytes": 5869,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md"
+    },
+    {
+      "path": "DEFECT_REGISTER.md",
+      "git_blob_sha": "611cc7c5459c94a58558d135c07fd8e67e0a2bf8",
+      "bytes": 8666,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/DEFECT_REGISTER.md"
+    },
+    {
+      "path": "EVIDENCE_MANIFEST.json",
+      "git_blob_sha": "424fb2d62925e79bab1bb8aeed82e044ebe323f2",
+      "bytes": 13309,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json"
+    },
+    {
+      "path": "FINAL_REPORT.md",
+      "git_blob_sha": "fdca1694c422e95b178fee6553d05be992e21651",
+      "bytes": 1522,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/FINAL_REPORT.md"
+    },
+    {
+      "path": "GATE_DEPENDENCIES.md",
+      "git_blob_sha": "48c52833e713057c8e979cfaac364fb350d42253",
+      "bytes": 4070,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/GATE_DEPENDENCIES.md"
+    },
+    {
+      "path": "IMPLEMENTATION_PLAN.md",
+      "git_blob_sha": "0e6228e80b5862ecacef45b6a1859ccbbd1e9fac",
+      "bytes": 9153,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/IMPLEMENTATION_PLAN.md"
+    },
+    {
+      "path": "IMPLEMENTATION_PROGRESS.md",
+      "git_blob_sha": "e8f65a11329faf9fb1afc0d042c95331f5efced1",
+      "bytes": 24109,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md"
+    },
+    {
+      "path": "INHERITED_REQUIREMENTS.md",
+      "git_blob_sha": "de89ca2056e2223e6914430321e4d52ced29c1b5",
+      "bytes": 5823,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/INHERITED_REQUIREMENTS.md"
+    },
+    {
+      "path": "MEMORY_AND_COGNITION.md",
+      "git_blob_sha": "1f3bc204d6ba6d7253e05afd8f487156f8e415a9",
+      "bytes": 5763,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/MEMORY_AND_COGNITION.md"
+    },
+    {
+      "path": "MEMORY_REBUILD_AND_RESEARCH_ROADMAP.md",
+      "git_blob_sha": "399ba01c224ec82287aa218becba08192cc7d88b",
+      "bytes": 22117,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/MEMORY_REBUILD_AND_RESEARCH_ROADMAP.md"
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha": "9e351caabfa8f7653807b60cf06cc38e1ca2e0e8",
+      "bytes": 3983,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/README.md"
+    },
+    {
+      "path": "RELEASE_SCOPE.md",
+      "git_blob_sha": "da373f5a25ce0eb3592ff752a7085df9eb5c51ee",
+      "bytes": 4901,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/RELEASE_SCOPE.md"
+    },
+    {
+      "path": "REQUIREMENTS_TRACEABILITY.md",
+      "git_blob_sha": "747197f25771c1ea2dfbd1b01d385b192c5fd63d",
+      "bytes": 14653,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md"
+    },
+    {
+      "path": "RESEARCH_SOURCES.md",
+      "git_blob_sha": "a1202a9fb6a9e0f8151a2300fea7eb85bd579120",
+      "bytes": 8272,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/RESEARCH_SOURCES.md"
+    },
+    {
+      "path": "SECURITY_AND_AUTHORITY.md",
+      "git_blob_sha": "d43e30e57f9710cc609a13c622040ef65aa8832d",
+      "bytes": 5878,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/SECURITY_AND_AUTHORITY.md"
+    },
+    {
+      "path": "STUDIO_PARITY.md",
+      "git_blob_sha": "e451017d0419c95cbb8ce0f9e07fd0dba3e9fb95",
+      "bytes": 3085,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/STUDIO_PARITY.md"
+    },
+    {
+      "path": "T00_AB_ENTRYPOINT_REVIEW_AND_CD_PROPOSALS.md",
+      "git_blob_sha": "9b4c2e0e2b6a2e2e24ac9752c36bcb158488084f",
+      "bytes": 40996,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_AB_ENTRYPOINT_REVIEW_AND_CD_PROPOSALS.md"
+    },
+    {
+      "path": "T00_A_B_RECONCILIATION_REVIEW.md",
+      "git_blob_sha": "c3262e3fefe17becba151eecabb3c23ec4c951ab",
+      "bytes": 4792,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_B_RECONCILIATION_REVIEW.md"
+    },
+    {
+      "path": "T00_A_CALLER_LOCK_EVIDENCE_CHECKPOINT_04.md",
+      "git_blob_sha": "3631a6281dd268f7770fb88ca1776c450f04e0b2",
+      "bytes": 33854,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_CALLER_LOCK_EVIDENCE_CHECKPOINT_04.md"
+    },
+    {
+      "path": "T00_A_CONSOLIDATED_REGISTER_06.json",
+      "git_blob_sha": "3c2073968e9844173e0596fbd11d8b4ec9aeb35a",
+      "bytes": 601622,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_CONSOLIDATED_REGISTER_06.json"
+    },
+    {
+      "path": "T00_A_EXIT_REVIEW_06.md",
+      "git_blob_sha": "5f680617353a3e571c90d5a4919472392f5623be",
+      "bytes": 5851,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_EXIT_REVIEW_06.md"
+    },
+    {
+      "path": "T00_A_IDENTITY_CONTINUITY_CHECKPOINT_01.md",
+      "git_blob_sha": "5903dff51e44bfccc48231f3d08f2d966550510f",
+      "bytes": 13489,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_IDENTITY_CONTINUITY_CHECKPOINT_01.md"
+    },
+    {
+      "path": "T00_A_MEMORY_FLOW_CHECKPOINT_05.md",
+      "git_blob_sha": "2a5814f1c272ad71319411b4a8166918c871dd88",
+      "bytes": 26435,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_MEMORY_FLOW_CHECKPOINT_05.md"
+    },
+    {
+      "path": "T00_A_MEMORY_LINEAGE_CHECKPOINT_02.md",
+      "git_blob_sha": "b6744afc392425510b6413454483e526472ab376",
+      "bytes": 31779,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_MEMORY_LINEAGE_CHECKPOINT_02.md"
+    },
+    {
+      "path": "T00_A_MUTATION_BOUNDARIES_CHECKPOINT_03.md",
+      "git_blob_sha": "737d8702a932c7e1094fccfe8f752d9d2d40dc86",
+      "bytes": 26803,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_MUTATION_BOUNDARIES_CHECKPOINT_03.md"
+    },
+    {
+      "path": "T00_A_RECONCILIATION_04.json",
+      "git_blob_sha": "27083f3fe52e72d63a6a3ac924ac9f4deac8dd44",
+      "bytes": 26402,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_RECONCILIATION_04.json"
+    },
+    {
+      "path": "T00_A_RESOLUTION_OVERLAY.json",
+      "git_blob_sha": "0a6e04880eeed8216bef3fa8cea9ceb6feb9dac0",
+      "bytes": 355137,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_RESOLUTION_OVERLAY.json"
+    },
+    {
+      "path": "T00_A_SOURCE_INVENTORY_03.json",
+      "git_blob_sha": "407126895f3cd17565ba8b132dcb38f654e6c149",
+      "bytes": 168325,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_A_SOURCE_INVENTORY_03.json"
+    },
+    {
+      "path": "T00_B_AUD006_TRIAGE.md",
+      "git_blob_sha": "2496b3263175121a472ad9f00c7819789c7f94e9",
+      "bytes": 10170,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_B_AUD006_TRIAGE.md"
+    },
+    {
+      "path": "T00_E_EXECUTION_PLAN_FOR_APPROVAL.md",
+      "git_blob_sha": "86d8109860c51c6176e3965fa504ebe49a057fae",
+      "bytes": 26266,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_E_EXECUTION_PLAN_FOR_APPROVAL.md"
+    },
+    {
+      "path": "T00_OPERATOR_DECISIONS_20261202.md",
+      "git_blob_sha": "4c1fdf82269327e112cb827313a4ea1f1b41fcc9",
+      "bytes": 12566,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/T00_OPERATOR_DECISIONS_20261202.md"
+    },
+    {
+      "path": "audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md",
+      "git_blob_sha": "9fdb695f962cf8e79ae132810ade741788da51fd",
+      "bytes": 27819,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md"
+    },
+    {
+      "path": "chatgpt-audit/01-marker-tests.patch",
+      "git_blob_sha": "930f339f80af4054376585b4dff3545abd30cf51",
+      "bytes": 5860,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/01-marker-tests.patch"
+    },
+    {
+      "path": "chatgpt-audit/02-marker-runtime.patch",
+      "git_blob_sha": "a645ca03a1a68b526bca3495778ec355fe80ea24",
+      "bytes": 1169,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/02-marker-runtime.patch"
+    },
+    {
+      "path": "chatgpt-audit/03-candidate-version.patch",
+      "git_blob_sha": "6e9bbb256bce01ceaf428ef02262fe22f6ce9653",
+      "bytes": 702,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/03-candidate-version.patch"
+    },
+    {
+      "path": "chatgpt-audit/04-durable-shutdown-tests.patch",
+      "git_blob_sha": "99d8f06aadd6bb0eb8efff66ec0a03d82848a999",
+      "bytes": 2900,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/04-durable-shutdown-tests.patch"
+    },
+    {
+      "path": "chatgpt-audit/05-durable-shutdown-runtime.patch",
+      "git_blob_sha": "04a1189865387a96eea7a3582d284db666df6a36",
+      "bytes": 1221,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/05-durable-shutdown-runtime.patch"
+    },
+    {
+      "path": "chatgpt-audit/06-durable-shutdown-version.patch",
+      "git_blob_sha": "c051a465a382b83c87cbbd30363089942113d10a",
+      "bytes": 704,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/06-durable-shutdown-version.patch"
+    },
+    {
+      "path": "chatgpt-audit/07-handoff-rollback-tests.patch",
+      "git_blob_sha": "c7f8b2872f3c76db70291d1cc359ee6e7ff6a266",
+      "bytes": 17607,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/07-handoff-rollback-tests.patch"
+    },
+    {
+      "path": "chatgpt-audit/08-handoff-rollback-runtime.patch",
+      "git_blob_sha": "afefad8a08c5170d80be7a3fb33f842f563e4eb7",
+      "bytes": 11576,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/08-handoff-rollback-runtime.patch"
+    },
+    {
+      "path": "chatgpt-audit/09-handoff-rollback-version.patch",
+      "git_blob_sha": "c0c0e9de0e2c4c5497c9a317474404431f45fae9",
+      "bytes": 699,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/09-handoff-rollback-version.patch"
+    },
+    {
+      "path": "chatgpt-audit/10-owner-death-native-tests.patch",
+      "git_blob_sha": "6b3a2dc7129508c0df0e2a7a6c017875c7af80a3",
+      "bytes": 6735,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/10-owner-death-native-tests.patch"
+    },
+    {
+      "path": "chatgpt-audit/11-owner-death-native-runtime.patch",
+      "git_blob_sha": "873f59fb34c97384ebd73ca8933b999c44459b9f",
+      "bytes": 13123,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/11-owner-death-native-runtime.patch"
+    },
+    {
+      "path": "chatgpt-audit/12-owner-death-native-version.patch",
+      "git_blob_sha": "ff5123719192633ebb1f4d919f394b7f736882e3",
+      "bytes": 517,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/12-owner-death-native-version.patch"
+    },
+    {
+      "path": "chatgpt-audit/ACCEPTANCE_86_1827cea8.md",
+      "git_blob_sha": "d86071633bd564af49c6aba16863b9471f1aacef",
+      "bytes": 8348,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_86_1827cea8.md"
+    },
+    {
+      "path": "chatgpt-audit/ACCEPTANCE_87_CRASH_BEFORE_COMMIT_MULTIPLATFORM.md",
+      "git_blob_sha": "1e8d0cc14a65629f01091f1a58c2b77294a76f44",
+      "bytes": 1805,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_87_CRASH_BEFORE_COMMIT_MULTIPLATFORM.md"
+    },
+    {
+      "path": "chatgpt-audit/ACCEPTANCE_87_PHASE2_MULTIPLATFORM.md",
+      "git_blob_sha": "8a5c86709ed1937eb79a139cff81fcd89a4a4361",
+      "bytes": 3086,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_87_PHASE2_MULTIPLATFORM.md"
+    },
+    {
+      "path": "chatgpt-audit/ACCEPTANCE_87_PHASE2_WINDOWS.md",
+      "git_blob_sha": "6f5cb7ad5256c2ccbc5c9a950f5052c34121545a",
+      "bytes": 2057,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_87_PHASE2_WINDOWS.md"
+    },
+    {
+      "path": "chatgpt-audit/CONTINUATION_64e29d4f.md",
+      "git_blob_sha": "04aa015ad14074c53b3b278d18e434e8bccd17b6",
+      "bytes": 3859,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/CONTINUATION_64e29d4f.md"
+    },
+    {
+      "path": "chatgpt-audit/EVIDENCE_87_48054875652.md",
+      "git_blob_sha": "97cca327fb7f99095587899893686a2125b89be7",
+      "bytes": 1657,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/EVIDENCE_87_48054875652.md"
+    },
+    {
+      "path": "chatgpt-audit/EVIDENCE_87_PHYSICAL_DAEMON_CRASH.md",
+      "git_blob_sha": "944b768af16dbee3269c9214f0fa553c5a3fcafe",
+      "bytes": 1579,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/EVIDENCE_87_PHYSICAL_DAEMON_CRASH.md"
+    },
+    {
+      "path": "chatgpt-audit/EVIDENCE_87_PHYSICAL_DAEMON_CRASH_BEFORE_COMMIT.md",
+      "git_blob_sha": "9e55fdc97cd8f3b9da4fc0ebd61420a95715407a",
+      "bytes": 1928,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/EVIDENCE_87_PHYSICAL_DAEMON_CRASH_BEFORE_COMMIT.md"
+    },
+    {
+      "path": "chatgpt-audit/HANDOFF_DAEMON_PHASE1_ce753070.md",
+      "git_blob_sha": "411083764f3f1ff8065ec69f22e2832107e93c21",
+      "bytes": 2173,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/HANDOFF_DAEMON_PHASE1_ce753070.md"
+    },
+    {
+      "path": "chatgpt-audit/README.md",
+      "git_blob_sha": "e2d39de0960b749fd185f5e1189117c2d0d6f391",
+      "bytes": 13292,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/README.md"
+    },
+    {
+      "path": "chatgpt-audit/history/verify_86_acceptance_receipt-first-attempt.py",
+      "git_blob_sha": "4309efedad227a7d4529bd3e84982248ee44d2a6",
+      "bytes": 20852,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/history/verify_86_acceptance_receipt-first-attempt.py"
+    },
+    {
+      "path": "chatgpt-audit/history/wip-cp10-audit-validation-526563df.yml",
+      "git_blob_sha": "32252319d9ce07db361882065ebf0f2185c2d9e3",
+      "bytes": 4062,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/history/wip-cp10-audit-validation-526563df.yml"
+    },
+    {
+      "path": "chatgpt-audit/history/wip-cp10-daemon-finalization-8cc4e565.yml",
+      "git_blob_sha": "2f1427fcf4721420f935aa86e38880e3851606c8",
+      "bytes": 2151,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/history/wip-cp10-daemon-finalization-8cc4e565.yml"
+    },
+    {
+      "path": "chatgpt-audit/run_physical_persistence_baseline.py",
+      "git_blob_sha": "8c16d578c7f762afc8a081d96fb2aa7a9bbd03bd",
+      "bytes": 3277,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/run_physical_persistence_baseline.py"
+    },
+    {
+      "path": "chatgpt-audit/test_handoff_admission_sidecar_gate.py",
+      "git_blob_sha": "00c7baea96e62fab32e7dcc35b63ef7156136209",
+      "bytes": 3461,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_handoff_admission_sidecar_gate.py"
+    },
+    {
+      "path": "chatgpt-audit/test_handoff_grant.py",
+      "git_blob_sha": "cadb0fd7b62a8535c26b1409401b75adff871d4a",
+      "bytes": 6770,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_handoff_grant.py"
+    },
+    {
+      "path": "chatgpt-audit/test_phase2_wire_diagnostic.py",
+      "git_blob_sha": "b8814c19e742a8469767542dfe8f3aafe6fd09dc",
+      "bytes": 5762,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_phase2_wire_diagnostic.py"
+    },
+    {
+      "path": "chatgpt-audit/test_physical_daemon_authority.py",
+      "git_blob_sha": "8653bb8cc8cc2f1ad1a6a32c29041178bdf8c94b",
+      "bytes": 4291,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_authority.py"
+    },
+    {
+      "path": "chatgpt-audit/test_physical_daemon_crash_after_commit.py",
+      "git_blob_sha": "82390a7710556a617169911ff35970cf04564880",
+      "bytes": 18600,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_crash_after_commit.py"
+    },
+    {
+      "path": "chatgpt-audit/test_physical_daemon_crash_before_commit.py",
+      "git_blob_sha": "bd84db92e9ee64406b5f8fff79e0d5d325c1a96e",
+      "bytes": 20131,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_crash_before_commit.py"
+    },
+    {
+      "path": "chatgpt-audit/test_physical_daemon_finalization.py",
+      "git_blob_sha": "bf178617a38cc387756ad6a5d161ed1a56017185",
+      "bytes": 8284,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_finalization.py"
+    },
+    {
+      "path": "chatgpt-audit/test_physical_daemon_finalization_accepted.py",
+      "git_blob_sha": "bbe27750614599675b39c4586d0f1ce909ac7dd0",
+      "bytes": 14001,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_physical_daemon_finalization_accepted.py"
+    },
+    {
+      "path": "chatgpt-audit/test_physical_finalization_persistence.py",
+      "git_blob_sha": "41e03ae52ec51f7cb0899bc2fdae9e44cff92c76",
+      "bytes": 16175,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_physical_finalization_persistence.py"
+    },
+    {
+      "path": "chatgpt-audit/test_physical_multiroot_candidate.py",
+      "git_blob_sha": "1fafb80b2e07c461185bc194fdd7de2adf414ce3",
+      "bytes": 9158,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_physical_multiroot_candidate.py"
+    },
+    {
+      "path": "chatgpt-audit/test_physical_multiroot_handoff.py",
+      "git_blob_sha": "e8419bba2dea38018ad034ca48d66ed0874fa46e",
+      "bytes": 18225,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_physical_multiroot_handoff.py"
+    },
+    {
+      "path": "chatgpt-audit/test_reload_marker_publication.py",
+      "git_blob_sha": "1dd295b5b38773c5e2c30551018a7fc45b1a9049",
+      "bytes": 2121,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/test_reload_marker_publication.py"
+    },
+    {
+      "path": "chatgpt-audit/validate_owner_death_candidate.py",
+      "git_blob_sha": "4239cf0488cb0e55d69dbf0add0a6050349b38e4",
+      "bytes": 9149,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/validate_owner_death_candidate.py"
+    },
+    {
+      "path": "chatgpt-audit/verify_85_dev_continuation.py",
+      "git_blob_sha": "e0ed80edfbb3bcf603bcb2155652a13af98aa5d4",
+      "bytes": 10374,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/verify_85_dev_continuation.py"
+    },
+    {
+      "path": "chatgpt-audit/verify_86_acceptance_receipt.py",
+      "git_blob_sha": "336b228ac9d92522dc844c727de080d1edf41507",
+      "bytes": 22337,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/verify_86_acceptance_receipt.py"
+    },
+    {
+      "path": "chatgpt-audit/verify_86_handoff.py",
+      "git_blob_sha": "5cc471948679e4bed69335ae66fae9c24b9f07d5",
+      "bytes": 2783,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/verify_86_handoff.py"
+    },
+    {
+      "path": "chatgpt-audit/verify_handoff_artifacts.py",
+      "git_blob_sha": "41aa9f2aec9d5573b93a2073b96f74ebb50df953",
+      "bytes": 9856,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/verify_handoff_artifacts.py"
+    },
+    {
+      "path": "chatgpt-audit/verify_integrated_owner_death.py",
+      "git_blob_sha": "cab819fa64b2bfe1bfd7d4177acdd5546e9a41f9",
+      "bytes": 6128,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/verify_integrated_owner_death.py"
+    },
+    {
+      "path": "chatgpt-audit/verify_owner_death_artifacts.py",
+      "git_blob_sha": "01a57383c017ee10c8a72b05769f7d16f805332f",
+      "bytes": 10333,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/verify_owner_death_artifacts.py"
+    },
+    {
+      "path": "chatgpt-audit/verify_phase1_artifacts.py",
+      "git_blob_sha": "e4592b6e97b8781bfa8d1e017ce76b13e7cd669c",
+      "bytes": 4746,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/verify_phase1_artifacts.py"
+    },
+    {
+      "path": "chatgpt-audit/verify_phase2_artifacts.py",
+      "git_blob_sha": "b1e0259ab058f411944a92789f09bf5d0c257f8a",
+      "bytes": 6459,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/chatgpt-audit/verify_phase2_artifacts.py"
+    },
+    {
+      "path": "cp9-candidate/FULL_PRECOMMIT.md",
+      "git_blob_sha": "8c23c4897326b9f150b8b6348b15121d1ec88345",
+      "bytes": 3828,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/cp9-candidate/FULL_PRECOMMIT.md"
+    },
+    {
+      "path": "cp9-candidate/README.md",
+      "git_blob_sha": "58fbffbaebb4b71d98515203dd325f3105de9721",
+      "bytes": 4631,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/cp9-candidate/README.md"
+    },
+    {
+      "path": "cp9-candidate/TYPED_EXCEPTIONS.md",
+      "git_blob_sha": "4eaab90f41d8c9f6bc7a0f44a9166204b8f6d49f",
+      "bytes": 3255,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/cp9-candidate/TYPED_EXCEPTIONS.md"
+    },
+    {
+      "path": "cp9-candidate/overlay-boundary.patch",
+      "git_blob_sha": "2b3bb403eabb6d7e74dd3c83644edd18a1f91c4c",
+      "bytes": 27834,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/cp9-candidate/overlay-boundary.patch"
+    },
+    {
+      "path": "cp9-candidate/submit-ack.patch",
+      "git_blob_sha": "e23f4d3052f46c24a043c9d09ae159140a7a6ecc",
+      "bytes": 17212,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/cp9-candidate/submit-ack.patch"
+    },
+    {
+      "path": "cp9-candidate/typed-exceptions.patch",
+      "git_blob_sha": "d3c44a43d13acae10d5daf96061c6cd999d544d4",
+      "bytes": 8580,
+      "disposition": "reference_only_non_document_artifact",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/cp9-candidate/typed-exceptions.patch"
+    },
+    {
+      "path": "inherited/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md",
+      "git_blob_sha": "a2b6105120745514d0f002d377f9082c906b627c",
+      "bytes": 4729,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md"
+    },
+    {
+      "path": "inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+      "git_blob_sha": "8e67088364b2abb0ee3ef7457f64c0214a137877",
+      "bytes": 100511,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md"
+    },
+    {
+      "path": "inherited/v127.30.10/IMPLEMENTATION_PLAN.md",
+      "git_blob_sha": "9304b947854af12cef5ab6cb96d8b3c0e76dc1a4",
+      "bytes": 24085,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PLAN.md"
+    },
+    {
+      "path": "inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md",
+      "git_blob_sha": "6d5f40cf5f1564281b153baa7116cd7ddb586864",
+      "bytes": 311998,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md"
+    },
+    {
+      "path": "inherited/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md",
+      "git_blob_sha": "0f64fb9475b4300d60641acdd74921a66914e78c",
+      "bytes": 3089,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md"
+    },
+    {
+      "path": "inherited/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md",
+      "git_blob_sha": "7556eaf308e0fed34ae7452d8a97c49326f2129f",
+      "bytes": 36801,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md"
+    },
+    {
+      "path": "inherited/v127.30.10/STAGE05_PC_ACCEPTANCE.md",
+      "git_blob_sha": "692e5c0cc45c7e796cc9caa3fee804d3a7383982",
+      "bytes": 8465,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_ACCEPTANCE.md"
+    },
+    {
+      "path": "inherited/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json",
+      "git_blob_sha": "ad9429da60a59eb8adcb1e9f11af9bc255602c85",
+      "bytes": 4415,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json"
+    },
+    {
+      "path": "inherited/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json",
+      "git_blob_sha": "e3cdceedf52c7413ccd87c81c0929e5bcba668ba",
+      "bytes": 7498,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json"
+    },
+    {
+      "path": "inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
+      "git_blob_sha": "b5907638a63239d5690bb9417553901cd299a910",
+      "bytes": 34941,
+      "disposition": "import_document_or_revise_with_original_retained_at_source",
+      "source_url": "https://github.com/SmuklyLew/jazn_latka/blob/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md"
+    }
+  ]
+}

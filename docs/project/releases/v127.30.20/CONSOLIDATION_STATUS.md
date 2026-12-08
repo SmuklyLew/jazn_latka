@@ -1,0 +1,75 @@
+# Konsolidacja dokumentacji 127.30.20 — stan i zasady pracy
+
+**Data:** 2026-12-08. **Zakres:** wyłącznie dokumentacja; **RELEASE_BLOCKED**, CP10 PENDING. Nie jest to deklaracja zamknięcia T00, uruchomienia runtime ani publikacji SYSTEMU.
+
+## 1. Kanoniczne źródło i rozdzielenie wersji
+
+- Baza gałęzi docs: MASTER `5adef1d6e3c911f9ccd0bf884b32c0364c866481`; PACKAGE_VERSION tego kodu: `16.3.25.5.116.0.34.94.6.74`.
+- Najnowszy sprawdzony zdalny zbiór dokumentów z gałęzi audytu CP10: [`d5ce0e6c30994edb010bccd985f77858b011d318`](https://github.com/SmuklyLew/jazn_latka/tree/d5ce0e6c30994edb010bccd985f77858b011d318/docs/project/releases/v127.30.20); kod źródłowy tam ma wersję `16.3.25.5.116.0.34.94.6.127.30.10.87`.
+- Lokalny kandydat `16.3.25.5.116.0.34.94.6.127.30.10.90`, commit `16d0ba44dd3cfb5049913e4024c3eb1b6929d937`, według raportu operatora. Nie jest opublikowanym kodem MASTER ani zdalnym odbiorem CI.
+- Docelowa modernizacja `127.30.20` pozostaje zgodna z [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md), [GATE_DEPENDENCIES](GATE_DEPENDENCIES.md) i [RELEASE_SCOPE](RELEASE_SCOPE.md). Dokumentacyjna konsolidacja nie zmienia PACKAGE_VERSION ani nie daje uprawnienia do dystrybucji. Kolejne poprawki SYSTEMU na linii stabilizacyjnej mają wersję zgodną z rzeczywistym źródłem i AGENTS; pełne wydanie wymaga wszystkich bramek do A7.
+
+## 2. Pochodzenie, porównanie i zachowanie danych
+
+Przegląd gałęzi odnalazł dziewięć starszych źródeł dokumentacji w historii gałęzi audytowej, z następującymi przypiętymi HEAD:
+
+| Gałąź | Commit |
+|---|---|
+| fix/v12730-10-to-v12730-20 | `19f2cf32b8af0aa3623916748aebcf015b1c0939` |
+| fix/dev-checkpoint-tools-20261202 | `e93f620b98ee4604f4f4385806868e7af5f70d8e` |
+| fix/v12730-10-to-v12730-20-01 | `74a2668e0bf3d768f44f5914721887813e87ce89` |
+| fix/cp9-submit-ack-recovery-20261203 | `63895e496be65cba5c4deeef86ed2c0ce7783b26` |
+| fix/v12730-10-78-runtime-resilience-hardening-20261203 | `8a5f7172c557d3aca13a1602a763b1f7cccc3a82` |
+| wip/v12730-10-78-cp10-codex-checkpoint-20261204 | `0003f80dfc88dc5147febc15305c1e664f670313` |
+| wip/v12730-10-79-pyright-cp10-20261204 | `01048cc827f7cd9218b52632225919bf8a7842cd` |
+| update/v12730-10-to-v12730-20 | `80bf342eb1c222eb1329f15506fb69fbc30d0231` |
+| wip/v12730-10-81-cp10-lifecycle | `38426ff6a219c3c3b1c2362abdbbd2857c21e8ea` |
+
+W sprawdzonych wykazach katalogu żadna z wcześniejszych pozycji głównych nie została usunięta. Plan, DAG i macierz odbioru zachowują poprzednie wymagania. Cztery wcześniejsze rewizje IMPLEMENTATION_PROGRESS są pełnymi prefiksami źródłowej wersji .87; zmiana nazwy historycznej sekcji .80 w checkpoint nie zmienia jej treści. Zmienione rewizje ADR, zakresu, ewaluacji i traceability zachowują decyzję 2026-12-02 o SYS-14 O, SYS-13 M oraz zatwierdzeniu kandydackich celów EV przed zamrożeniem baseline. Nie ma podstaw do przywracania wcześniejszego U ani ogłoszenia freeze.
+
+[Inwentarz źródła](SOURCE_INVENTORY_20261208.json) obejmuje wszystkie 101 blobów katalogu (61 dokumentów MD/JSON i 40 historycznych artefaktów innych typów). Dokumenty MD/JSON są przeniesione jako oryginalne bloby albo uzupełnione z zachowaniem przypiętego oryginału. Dziesięć odziedziczonych dokumentów v127.30.10 zachować dokładnie. [Indeks artefaktów](HISTORICAL_ARTIFACT_INDEX.md) zachowuje ścieżkę, SHA i link do każdego z 40 oryginałów, bez dołączania wykonywalnych skryptów i patchy do MASTER. Odwołania w dawnych raportach do tych ścieżek odnoszą się do wskazanego źródłowego commita.
+
+Zakres przeglądu: 647 zdalnych gałęzi po utworzeniu docs; sprawdzono wskazane gałęzie rozwojowe, wcześniejsze docs/* i MASTER. Nie sprawdzono osobno drzewa każdego z setek historycznych HEAD; nie ma dowodu pełnego audytu semantycznego każdej historycznej rewizji ani aktualnego kodu. Każdy nowo odkryty unikalny obowiązek należy dołączyć bez utraty oryginału. Kopiowanie oryginalnych blobów nie jest dowodem rozliczenia wymagań T00.
+
+## 3. Zasada operatora — niezależny cykl dokumentacji (2026-12-08)
+
+MASTER jest kanonicznym źródłem zatwierdzonej dokumentacji oraz oddzielnie odbieranego stabilnego kodu. Dla każdej kolejnej aktualizacji dokumentacji:
+1. Utwórz nową gałąź `docs/<temat>` bezpośrednio z aktualnego MASTER. Nie twórz jej przez merge gałęzi wip/fix/update ani przez kopiowanie całego ich drzewa.
+2. Przypnij SHA źródłowych dokumentów oraz zakres. Zmieniaj wyłącznie uzgodnioną dokumentację; historyczne dowody pozostają immutable, rejestr postępu append-only. Zmiany normatywne wymagają zapisanej decyzji operatora.
+3. Porównaj drzewo/PR względem aktualnego MASTER; wyklucz kod SYSTEMU, testy wykonywalne, workflow, konfigurację, version.py, MEMORY, sekrety i nieautoryzowane metadane. Sprawdź spójność linków, schematy JSON, zachowanie inherited, źródła, statusy i CI. Jeżeli docs należą do static_package, rozlicz integralność przez kanoniczne narzędzia przed dystrybucją; nie edytuj manifestów ręcznie ani nie omijaj nieudanych kontroli.
+4. Scal do MASTER przez PR dopiero po weryfikacji zgodności, aktualnego HEAD, wymaganych checks i zgody operatora. Zgoda z 2026-12-08 obejmuje tę konsolidację dokumentacji po pozytywnej weryfikacji, nie merge kodu .90, publikację SYSTEMU ani zmianę ochrony gałęzi. Nie wymuszać merge/force push i nie zatwierdzać własnego PR w imieniu operatora.
+5. Uzgodnij aktualną dokumentację z gałęziami implementacji przez oddzielny docs-only merge/cherry-pick po weryfikacji zmian, bez przeniesienia starszego kodu MASTER do DEV na ślepo. Przy konflikcie dokumentacji użyj rejestru decyzji i dokładnych blobów, nie automatycznego wyboru wersji.
+6. Gałęzie fix/*, wip/* i update/* rozwijają kod; scalenie kodu wymaga osobnego odbioru. Każdy checkpoint dowodowy rozróżnia MASTER, zdalny source SHA, lokalne testowane drzewo i final metadata SHA.
+
+## 4. Aktualny stan CP10
+
+Szczegóły dowodów i kolejnych wersji: [IMPLEMENTATION_PROGRESS](IMPLEMENTATION_PROGRESS.md) oraz [EVIDENCE_MANIFEST](EVIDENCE_MANIFEST.json). Ostatni GREEN dotyczy lokalnej regresji i fizycznego restartu, nie pełnego CP10.
+
+| Obszar | Stan |
+|---|---|
+| .87 — historyczna phase-2 i awaria przed COMMIT | zachowane osobne odbiory CI, CP10 PENDING |
+| .88 — fizyczny A → B | RED |
+| .89 — celowane 12/12, native exit 1/1, A → B | GREEN w badanym zakresie |
+| .89 — A → B → C | RED: crash_committed_binding_unverified |
+| .90 — celowane 26/26, Windows | GREEN, working tree przed commitem |
+| .90 — A → B → C i A → B, Windows | GREEN, commit `16d0ba44dd3cfb5049913e4024c3eb1b6929d937` |
+| Cross-instance authorization / awaria podczas phase-2 | pełny zakres PENDING, historycznych PASS .87 nie przenosić automatycznie |
+| Wspólny monotoniczny deadline stop | PENDING |
+| Pełna zamrożona regresja Windows/Ubuntu, Pyright, metadata/CI dla aktualnego SHA | NOT_RUN lub brak aktualnego dowodu |
+| CP10 formalny, CP5/Stage05, T00, CP7, A1–A7 | niezakończone; obowiązuje pełna macierz i DAG |
+
+Nie rozpoczynać dalszej zmiany kodu na podstawie tego zestawienia zamiast rozliczenia obowiązków. Bez zmian numeracji 127.30.20 i bez przenoszenia .90 na MASTER. Następne kroki: zamknąć dokumentacyjny przegląd i sprawdzić wymagane kontrole, potem zgodnie z DAG rozliczyć T00 i pozostałe obowiązki CP10, zachowując wyniki RED/GREEN; nie promować CP10 do PASS bez pełnej macierzy.
+
+## 5. Rozbieżności pozostawione jawnie
+
+- J-012 / SYS-02: wymóg docelowego ordinary-chat remote-only z zatwierdzonej korekty 2026-11-24 jest nadal zapisany w planie i Security. Bieżące AGENTS.chatgpt.md na MASTER określa hybrid/adaptive ingress (remote-first, verified local, bounded bootstrap, fail-closed). To różne stany kontraktu; nie nadpisujemy po cichu historycznej decyzji. Obowiązujące instrukcje hosta stosować w ich zakresie. Przed zamknięciem SYS-02/J-012 operator musi jednoznacznie uzgodnić docelową politykę, a jej zgodność sprawdzić w rzeczywistych testach. Bez zmiany loadera, auth, produkcji ani scope przez ten PR.
+- SYS-14 O / SYS-13 M: decyzja 2026-12-02 obowiązuje, mimo starych sformułowań U w historycznych raportach. Progi EV są kandydackie zaakceptowane, freeze nie nastąpił.
+- T00-A/B nadal PARTIAL; T00-C decyzja zakresu przyjęta, gate BLOCKED; T00-D baseline i freeze NOT_RUN/BLOCKED; T00-E plan przyjęty z warunkami, gate BLOCKED. Wymagania atomowe, reverse mapping i actual owner/effect graph pozostają otwarte. Pełne A7 i dystrybucja nadal RELEASE_BLOCKED.
+
+## 6. Granice weryfikacji
+
+Praca przez GitHub API, bez dostępu do lokalnego Windows worktree i bez uruchamiania Jaźni. Raporty .88–.90 pochodzą z przekazanych przez operatora wyników PowerShell; nie wszystkie oryginalne JUnit/JSON i SHA-256 są dostępne zdalnie. Pinned local SHA nie jest dowodem zdalnego commita. Przed formalnym odbiorem zachować i niezależnie zweryfikować oryginalne artefakty (redacted), środowisko, manifest przypadków i source/final SHA. Nie umieszczać prywatnej MEMORY, workspace, tokenów ani surowych prywatnych logów w Git.
+
+## 7. Uzupełnienie — aktualizacja dokumentacji na aktywnym DEV
+
+Decyzja operatora 2026-12-08: wzmocnić ciągłość przez obowiązkowy zapis każdego etapu także na gałęzi, na której powstaje kod. [DEVELOPMENT_CONTINUITY.md](../../DEVELOPMENT_CONTINUITY.md) jest ogólnym kontraktem operacyjnym. Gałąź update/127.30.10-to-127.30.20-wzmocnienie-ciągłości oparta jest na .87, importuje dokumenty z PR #487 bez zastępowania historycznych artefaktów wykonywalnych już istniejących w DEV. Opis wykluczenia skryptów z MASTER w sekcji 2 pozostaje właściwy dla docs-only PR. Nowa gałąź nie zawiera lokalnego kodu .90; formalny CP10 PENDING. Nie zmienia polityki ingress, wersji ani kolejności gate.

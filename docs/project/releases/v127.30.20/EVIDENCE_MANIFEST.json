@@ -289,5 +289,126 @@
       "CAPABILITY_EVALUATION.md",
       "COMPATIBILITY_AND_MIGRATION.md"
     ]
+  },
+  "cp10_local_20261208": {
+    "date": "2026-12-08",
+    "scope": "documentation_only_operator_console_evidence",
+    "remote_documentation_source": "d5ce0e6c30994edb010bccd985f77858b011d318",
+    "master_base": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "local_code_published": false,
+    "platform": "Windows win32; CPython 3.14.4; pytest 9.1.1; isolated synthetic fixtures; MEMORY off, null adapter, network disabled per operator script",
+    "formal_cp10_accepted": false,
+    "full_gate_status": "PENDING",
+    "raw_artifacts_independently_verified": false,
+    "limitations": [
+      "Operator-supplied console output only; original files/hash manifests are local, not independently fetched in this documentation session.",
+      "Targeted tests were executed in working trees before pinning source commits; physical .90 tests ran on pinned local commit.",
+      "No Ubuntu .90, full Pyright, frozen full regression or release metadata/CI evidence; no production MEMORY, actual model, power-loss proof or deployment."
+    ],
+    "candidates": [
+      {
+        "version": "127.30.10.88",
+        "commit": "0066f6944482504a5ee3d303f249e01cd658ee00",
+        "physical_single": "FAIL",
+        "reason": "daemon_stop_unverified",
+        "checkpoint": "CP10-88-RESTART-V2-38b82f92688b"
+      },
+      {
+        "version": "127.30.10.89",
+        "commit": "3a88989424187fa9eed7b6036da6608f824d2c34",
+        "parent": "0066f6944482504a5ee3d303f249e01cd658ee00",
+        "patch_sha256": "9a03d4f0a70842c4607c450a86475a9215b22ad0b18bf5ecc5c8a9acb58f3359",
+        "targeted": {
+          "passed": 12,
+          "seconds": 2.26,
+          "checkpoint": "CP10-89-STAGE1-8827ec205274"
+        },
+        "native": {
+          "passed": 1
+        },
+        "single": {
+          "passed": 1,
+          "seconds": 323.1,
+          "checkpoint": "CP10-89-RESTART-ae950b2642bc"
+        },
+        "double": {
+          "execution_status": "FAIL",
+          "reason": "crash_committed_binding_unverified",
+          "checkpoint": "CP10-89-DOUBLE-CRASH-c36686a0e45b"
+        }
+      },
+      {
+        "version": "127.30.10.90",
+        "commit": "16d0ba44dd3cfb5049913e4024c3eb1b6929d937",
+        "parent": "3a88989424187fa9eed7b6036da6608f824d2c34",
+        "patch_sha256": "22ec3da1e7f35813670ba8ef7ce6a220f6468bdd21c7200d32672f87a48036c0",
+        "targeted": {
+          "execution_status": "PASS",
+          "tested_tree_parent": "3a88989424187fa9eed7b6036da6608f824d2c34",
+          "source_commit_at_test": "uncommitted_working_tree",
+          "passed": 26,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 3.59,
+          "checkpoint": "CP10-90-LINEAGE-87b7c424fc6c",
+          "report": "lineage-regression.xml"
+        },
+        "physical": {
+          "tested_commit": "16d0ba44dd3cfb5049913e4024c3eb1b6929d937",
+          "checkpoint": "CP10-90-PHYSICAL-117df417b394",
+          "cases": [
+            {
+              "id": "double-crash",
+              "test": "test_two_verified_successors_recover_same_committed_turn",
+              "harness_sha256": "652d6f4573c8c14cfcbeedc79abe033b9c1746585e3ba58e0ea84f4a83c87330",
+              "started_utc": "2026-12-08T20:50:23.0780257+00:00",
+              "finished_utc": "2026-12-08T20:58:44.4186333+00:00",
+              "pytest_seconds": 495.03,
+              "passed": 1,
+              "first_recovery": true,
+              "second_recovery": true,
+              "assistant_count": 1,
+              "event_count": 1,
+              "canonical_memory_root_verified": true,
+              "stopped_confirmed": true,
+              "final_text_sha256": "11d0e4baaba5a066cb6d305c7f4c14f1f66a64a8f1c50619190897b70be7a8c4"
+            },
+            {
+              "id": "single-crash",
+              "test": "test_verified_successor_recovers_committed_turn",
+              "harness_sha256": "d8d1f9961da62e3c17050641120b0b144b16e46e3359c081c481b0eeecbeedaa",
+              "started_utc": "2026-12-08T20:58:44.5172623+00:00",
+              "finished_utc": "2026-12-08T21:05:46.7550898+00:00",
+              "pytest_seconds": 421.61,
+              "passed": 1,
+              "single_recovery": true,
+              "assistant_count": 1,
+              "event_count": 1,
+              "canonical_memory_root_verified": true,
+              "stopped_confirmed": true,
+              "final_text_sha256": "6bdc410c86e8b62d94cb42625f5630a6b207369cabf379cf8d032f9559a48bb7"
+            }
+          ],
+          "each_report_files": [
+            "physical.xml",
+            "daemon-finalization.json",
+            "RESULT.json",
+            "SHA256.json"
+          ],
+          "report_sha256": "not_provided_to_documentation_session"
+        }
+      }
+    ],
+    "remaining": [
+      "cross_instance_authorization",
+      "crash_during_phase2",
+      "monotonic_stop_deadline",
+      "full_frozen_windows_ubuntu_regression",
+      "full_pyright",
+      "release_metadata_and_ci",
+      "formal_cp10_acceptance"
+    ],
+    "new_system_tests_in_docs": "NOT_RUN"
   }
 }

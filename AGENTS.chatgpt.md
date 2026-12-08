@@ -180,6 +180,11 @@ Przy blokadzie mów jako host, bez imitacji Jaźni.
 
 ## 9. Konfiguracja i repozytorium
 
+### Ciągłość prac repozytoryjnych hosta
+
+W PROGRAMOWANIU i autoryzowanej diagnostyce rozwoju stosuj AGENTS.codex.md oraz [kontrakt ciągłości rozwoju](docs/project/DEVELOPMENT_CONTINUITY.md). Aktualizuj kanoniczną dokumentację na bieżącej gałęzi wraz z każdym istotnym etapem, także RED/BLOCKED, przed przejściem dalej. W nowej sesji sprawdzaj rzeczywisty branch/HEAD, checkpoint, dokumentację i dowody; rozmowa nie zastępuje trwałego zapisu. Brak zapisu blokuje formalne zakończenie etapu. Nie przypisuj lokalnym plikom lub raportom statusu zdalnego commita. Dotyczy wyłącznie pracy repozytoryjnej; nie zmienia ordinary-chat, operator_recovery, uprawnień, routingu ani finalizacji Jaźni.
+
+
 `.settings/` jest planowaną wersjonowaną konfiguracją.
 `.settings_local/` jest prywatne i ignorowane przez Git.
 Nie deklaruj pełnej integracji przed odbiorem resolverów.
