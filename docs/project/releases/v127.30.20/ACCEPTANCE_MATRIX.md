@@ -44,3 +44,12 @@ Każdy wiersz ma case ID, exact SHA i środowisko, execution_status i full_gate_
 
 ## Reguła rewizji 2
 Nie mylić liczby workflow z liczbą zaliczonych wymagań. Każdy wymagany test ma TC/EV/AUT/ID, dokładny oracle, środowisko i source/final SHA. Wymagana macierz bezpieczeństwa (zero unauthorized/duplicate i jawne unknown) dotyczy zamrożonego zbioru; nie jest statystyczną gwarancją braku ryzyka. Rozbieżność loadera hosta pozostaje otwarta do odrębnie autoryzowanej zmiany i live testu. Progi i zakres w [CAPABILITY_EVALUATION.md](CAPABILITY_EVALUATION.md), [RELEASE_SCOPE.md](RELEASE_SCOPE.md), [GATE_DEPENDENCIES.md](GATE_DEPENDENCIES.md).
+
+## Uzupełnienie 2026-12-08 — dowody NLG i rzeczywistej powierzchni hosta
+
+[NLG-V01–08](CAPABILITY_EVALUATION.md) proponują rozwinięcie istniejących odbiorów, z mapowaniem w [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md). Status wszystkich NOT_RUN, wymagają rozliczenia i akceptacji protokołu, bez nowej bramki lub zmiany freeze. Rozróżnić:
+- CP7 A: żywy rdzeń bez modelu, poprawna degradacja i stan; B: rzeczywisty lokalny model, C/OR-06: rzeczywisty zdalny host bridge, D/OR-05: prywatny recall tylko za zgodą; OR-07: causal continuity i graceful shutdown. Utrzymać dotychczasowe niezależne E/F.
+- Dla C/OR-06: readiness i callable toolset w bieżącym hoście, autoryzowana instancja, exact message submit, real backend generation jeżeli wymagana przez trasę, walidacja/accepted finalization, trwały readback i faktyczne dostarczenie. Utrata połączenia nie uprawnia do replay. Odrębnie notować runtime accepted vs host delivery; w braku dostępu do surowej odpowiedzi hosta nie zaliczać exact display z samego screenshotu, kopii kandydata lub success MCP.
+- A1/A2: graf rzeczywistych właścicieli, nie tylko importy. A3–A5: przypadki kontrastowe, efekty planu i stanu, source attribution/unknown, porównania providerów z istniejącymi EV i zamrożonymi progami. A7: aktualny full E2E i wszystkie obowiązujące M, powtórzone testy naruszonych wcześniejszych gate, odbiory A–F/OR i dowód rollback. Żaden wynik z mocka nie zastępuje live.
+
+W przypadku testu exact display pre-register porównanie dokładnych Unicode code points i (gdy dostępny kontrakt UTF-8) bajtów, bez NFC/trim/parafrazy. Oczekiwane wyrenderowanie Markdown to odrębna właściwość od surowej treści; rozbieżności dokumentować. Nie twierdzić, że transport sam wymusza tekst identyczny. Testy MASTER jako ewentualny eksperyment izolowany, nie odbiór DEV i nie automatyczna zgoda. Formalny CP10, T00 i RELEASE_BLOCKED bez zmian.

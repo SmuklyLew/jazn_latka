@@ -149,3 +149,20 @@ Każdy atomowy wymóg otrzymuje unikalny ID (historyczne zachować), parent/sour
 | SYS-02, J-012 | aktualny AGENTS.chatgpt.md hybrid/adaptive vs historyczny remote-only | OPEN — decyzja i live proof, nie zmieniać klasy M |
 
 Reverse link: wskazane testy .89/.90 w tych wierszach odnoszą się tylko do wymienionych wymagań; dokładne środowisko, źródło, status i ograniczenia: [EVIDENCE_MANIFEST](EVIDENCE_MANIFEST.json), [IMPLEMENTATION_PROGRESS](IMPLEMENTATION_PROGRESS.md). Nazwy lokalnych testów nie oznaczają ich obecności na MASTER. T00-A/B PARTIAL, formalny CP10 PENDING; nie zastępować skonsolidowanego rejestru 06 ani wcześniejszych ID.
+
+## Rozszerzenie dowodów NLG — mapowanie do już istniejących wymagań (2026-12-08)
+
+NLG-V01–08 to proponowane identyfikatory przypadków w [CAPABILITY_EVALUATION](CAPABILITY_EVALUATION.md), nie nowe SYS/AUD/EV ani potwierdzone defekty. Wszystkie NOT_RUN / UNRECONCILED. Reverse mapping obejmuje obecnie parent IDs i kandydackie obszary, nie przypisuje nieistniejących nazw testów.
+
+| Przypadek | Wymagania nadrzędne | Gate i obszar do potwierdzenia |
+|---|---|---|
+| NLG-V01 | SYS-04/06/07, J-005/009, EV-01/02/04 | Stage06/08 i CP7-D w obowiązującym zakresie; A3/A4/A7, canonical recall → plan NLG |
+| NLG-V02 | SYS-07/08, EV-03/04/06 | A1 mapowanie, A4/A5/A7; model_guided_response_synthesizer, response_pipeline |
+| NLG-V03 | SYS-01/02/03, F02, EV-04/08/13 | ST05-CLOSE, CP7-B/C, A7; model_executor_preflight i istniejące pipeline/finalization |
+| NLG-V04 | SYS-02/07/10, J-007/008/012, EV-08/13 | CP7 OR-06/07 i B/C, A5/A7; backend adapters + runtime continuity |
+| NLG-V05 | SYS-03/10, J-002/010/012, EV-08/13 | CP5-C/Stage11/CP7 OR-06/07, A7; settlement, envelope i rzeczywisty host |
+| NLG-V06 | SYS-04/05/08/09, AUD-006/011, EV-02/04/09/13 | T00-B read-only triage, CP5-A/C, A3–A5/A7; canonical gates i promotion |
+| NLG-V07 | SYS-08/10, EV-05/06/07/08 | A1/A5/A7; cognitive owner i trwałość |
+| NLG-V08 | SYS-03/07/12, F02/F04, AUD-015/016, EV-04/10/13 | CP6/A1/A4/A7; trace etapów pipeline, canonical ledger |
+
+Przed T00-E zweryfikować istniejące obowiązki i testy w skonsolidowanym rejestrze, ująć w T00-D szczegółowy protokół i zatwierdzenie kandydackich doprecyzowań. Rzeczywiste terminy wykonania zgodnie z DAG, bez przesuwania odbiorów Stage05/CP7, bez zmian klas M/O/E. Zapis wyniku w tym rejestrze i istniejącym evidence index, nie w drugim systemie raportowania. Źródło analityczne i pinned bloby: [ARCHITECTURE_AUDIT](ARCHITECTURE_AUDIT.md).

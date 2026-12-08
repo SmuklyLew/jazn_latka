@@ -410,5 +410,69 @@
       "formal_cp10_acceptance"
     ],
     "new_system_tests_in_docs": "NOT_RUN"
+  },
+  "nlg_documentation_candidate_20261208": {
+    "date": "2026-12-08",
+    "scope": "docs-only NLG/semantic evidence candidate; no execution",
+    "base_documentation_sha": "0701f5f690a6e99f44bb66a92f88b63df679fa2a",
+    "master_reference_sha": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "remote_branch": "update/127.30.10-to-127.30.20-wzmocnienie-ciągłości",
+    "runtime_version_at_base": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "source_analysis": {
+      "name": "JAZN_Analiza_MASTER_DEV_NLG_2026-12-08.md",
+      "revision": "1.0",
+      "sha256": "905e2ac5aa861770fe0b03cd5c582eb91df9c9cbb44e8c105aa257929b5f531d",
+      "size_bytes": 17014,
+      "original_read": true,
+      "source_copy_in_repo": false
+    },
+    "sources": [
+      "R14",
+      "R27",
+      "R28",
+      "R29",
+      "R30",
+      "R31",
+      "R32",
+      "R33",
+      "R34",
+      "R35"
+    ],
+    "proposed_adr": "ADR-011",
+    "candidate_case_ids": [
+      "NLG-V01",
+      "NLG-V02",
+      "NLG-V03",
+      "NLG-V04",
+      "NLG-V05",
+      "NLG-V06",
+      "NLG-V07",
+      "NLG-V08"
+    ],
+    "execution_status": "NOT_RUN",
+    "coverage": "UNRECONCILED",
+    "full_gate_status": "BLOCKED",
+    "tested_system_sha": null,
+    "new_system_tests": {
+      "passed": 0,
+      "failed": 0,
+      "executed": 0
+    },
+    "ci": "NOT_RUN",
+    "local_worktree": "UNKNOWN",
+    "account_usage": "UNKNOWN",
+    "review": "PENDING",
+    "release_status": "RELEASE_BLOCKED",
+    "formal_cp10_status": "PENDING",
+    "runtime_or_memory_modified": false,
+    "limits": [
+      "Source analysis and selected pinned blob IDs; not a new full code audit.",
+      "External sources inspected as publication pages or relevant technical sections.",
+      "Local .90 code and original test evidence not independently obtained; no new PASS.",
+      "Case IDs are proposals within existing EV; baseline/freeze/owner/test mapping pending.",
+      "Repository application, canonical metadata sync and CI not evidenced by this candidate.",
+      "No routing change, phase-2 transfer, or production/paid API authorization."
+    ],
+    "next": "Reconcile local .90 and original artifacts with authorized DEV; resolve CI and remaining CP10; review NLG proposals in existing T00 plan."
   }
 }

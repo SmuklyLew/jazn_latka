@@ -35,3 +35,11 @@ Dokumentacja powstaje na docs/* z aktualnego MASTER i jest scalana niezależnie 
 ## ADR-010 — historyczna finalizacja i aktualny właściciel recovery (CANDIDATE_EVIDENCE, .90)
 
 Autor accepted binding pozostaje pierwotnym wykonawcą tury; aktualny właściciel runtime jest odrębną rolą uprawnioną jedynie do zgodnego odczytu po autoryzacji recovery. Nie usuwać kontroli bindingu i nie przepisywać tożsamości autora, nie przekazywać phase-2. .89 RED przy drugim restarcie i .90 lokalne GREEN 26 + 2 opisano w [rejestrze postępu](IMPLEMENTATION_PROGRESS.md). Zakres CP10 i pełna macierz bezpieczeństwa pozostają PENDING. ADR-007/SYS-02/J-012: rozbieżność remote-only/hybrid pozostaje OPEN do odrębnej decyzji i live testów.
+
+## ADR-011 — właściciel semantycznej intencji i realizacji NLG (PROPOSED, 2026-12-08)
+
+Uściślenie ADR-001/003/004/005/008, nie zmiana ich kontraktów. Kierunek: niezależny od konkretnego LLM kanoniczny właściciel stanu, decyzji uprawnień, planu i finalizacji, z wymiennymi adapterami językowymi; rozumowanie może być wspomagane przez model w granicach kontraktu. Alternatywy: wyłącznie persona/prompt jako właściciel stanu (nie spełnia istniejących kontraktów); wyłącznie szablony (nie spełniają wszystkich celów generatywnych); drugi niezależny runtime/finalizer (odrzucony przez ADR-001/004). Preferowany kierunek nie oznacza wdrożenia nowego silnika NLG ani zakazu wszystkich szablonów.
+
+Przed decyzją szczegółową ustalić faktyczny owner/call graph, tryby i degradację, zależność od backendu, wpływ planu NLG i source-grounded semantics, koszty, security, istniejące możliwości reuse. Awaria modelu lub niedostępna powierzchnia nie może tworzyć fikcyjnej tury ani zmieniać trasy już przyjętej. Porównania model switch tylko w autoryzowanym nowym przebiegu, nie transfer phase-2. Zmiany po uzgodnieniu planu i po odpowiednich poprzednikach; migracja ewentualna wyłącznie według COMPATIBILITY_AND_MIGRATION, rollback do zweryfikowanej konfiguracji/adaptera bez cofania MEMORY/authority i bez replay.
+
+Dowód: NLG-V01–08 / EV-01–08/10/13, powiązanie SYS-01–10/12 według traceability, rzeczywiste A–F/OR, aktualne CI. Status PROPOSED: wymaga rozliczenia i review operatora; brak zgody na instalację, trening, płatne API, nowy model lub routing. R27–R35 są uzasadnieniem metod, nie certyfikacją. Zob. [ARCHITECTURE_AUDIT](ARCHITECTURE_AUDIT.md).

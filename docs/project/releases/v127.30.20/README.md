@@ -34,3 +34,9 @@ T00 pozostaje PARTIAL; kolejnym zadaniem jest rozliczenie źródłowych wpisów 
 ## Ciągłość prac rozwojowych — decyzja 2026-12-08
 
 Obowiązuje [kontrakt ciągłości rozwoju](../../DEVELOPMENT_CONTINUITY.md). Każdy etap implementacji, diagnostyki i odbioru dokumentuj na bieżącej gałęzi DEV, niezależnie od docs-only PR do MASTER. Brak zapisu blokuje zamknięcie etapu. Nie zmienia to planu, numeracji, wymaganych bramek ani statusu CP10.
+
+## Uzupełnienie architektury NLG i dowodów zdolności — 2026-12-08 (kandydat dokumentacyjny)
+
+Przed dalszą implementacją uwzględnić rozdzielenie właściciela stanu, planowania wypowiedzi, modelowej realizacji językowej i kanonicznej finalizacji. [ARCHITECTURE_AUDIT](ARCHITECTURE_AUDIT.md) zawiera przypięty przekrój MASTER/DEV i mapę do audytu; [MEMORY_AND_COGNITION](MEMORY_AND_COGNITION.md) uściśla przepływ treści, [CAPABILITY_EVALUATION](CAPABILITY_EVALUATION.md) proponuje przypadki NLG-V01–08 jako rozszerzenia istniejących EV, a [ACCEPTANCE_MATRIX](ACCEPTANCE_MATRIX.md), [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md), [SECURITY_AND_AUTHORITY](SECURITY_AND_AUTHORITY.md) i [RESEARCH_SOURCES](RESEARCH_SOURCES.md) wiążą je z dotychczasowymi wymaganiami.
+
+To uzupełnienie nie zastępuje planu, nie zmienia DAG ani klas SYS, nie zamraża nowych progów i nie nadaje uprawnień do eksperymentu na MASTER. Pełny odbiór CP10 nadal PENDING; T00 niezamknięty. RELEASE_BLOCKED. Następny krok pozostaje uzgodnieniem lokalnego .90 i oryginalnych dowodów z autoryzowanym DEV oraz rozliczeniem CI.
