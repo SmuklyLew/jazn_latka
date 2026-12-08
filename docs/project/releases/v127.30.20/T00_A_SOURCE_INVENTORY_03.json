@@ -1,0 +1,4742 @@
+{
+  "schema": "jazn_t00_a_source_inventory/v1",
+  "source_sha": "f24661eafc956de0c5adc8b5bfbaaafd779c2c72",
+  "tree_sha": "4301af6894ea8a218c3f0c5ef1763396d4c7be9a",
+  "scope": "tracked latka_jazn/**/*.py, including functional archive package; not all external tools, scripts, tests, SQL/native extensions or dynamic sinks",
+  "method": "complete Git tree; path inventory only, selected source file text fetched and reviewed at selected boundaries; no AST/callgraph execution",
+  "counts": {
+    "tracked": 781,
+    "selected_source_files": 23,
+    "path_only": 758
+  },
+  "files": [
+    {
+      "path": "latka_jazn/__init__.py",
+      "git_blob_sha": "bf60979a9a4b8b385bad64b45bc38e65f80e0b71",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/adapters/__init__.py",
+      "git_blob_sha": "b8742e2fd8b3c365aae47851f77c26e9ee2761ee",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/adapters/chatgpt_adapter.py",
+      "git_blob_sha": "0a9906898555d476d6c4c414cfe99a7816fbeefc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/adapters/codex_session_bridge.py",
+      "git_blob_sha": "ef7b32b2a551fb84c8dc97fbc67859e833f4e3b0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/archive/__init__.py",
+      "git_blob_sha": "4efa1062407764c05d17ead5526cf11f3503e7ef",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/archive/backend_convergence.py",
+      "git_blob_sha": "207f865660010c33452ff682cce3a7f86ae216e5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/archive/capabilities.py",
+      "git_blob_sha": "9aa916eca73f051c5cd70c65015670f0f8932156",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/archive/hardened_service.py",
+      "git_blob_sha": "fe4abd1278654779410e548f63dc0179d73f1f40",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/archive/rar_backend.py",
+      "git_blob_sha": "fdebb18e83e76c738926d5df79c503566af504a1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/archive/resource_policy.py",
+      "git_blob_sha": "d2f406109b7f34caf58b258c507f620db1ab3d2d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/archive/service.py",
+      "git_blob_sha": "9adce608fa3d23603f93f6683392c5260b42e0bd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/archive/transport_convergence.py",
+      "git_blob_sha": "c129691a38c5d6449d2d614004161f0ff3c6c3cd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/audit/__init__.py",
+      "git_blob_sha": "438d6421401360bf0cb193239ceb6825895b0c8e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/audit/audit_context_store.py",
+      "git_blob_sha": "676a3a0f3274b30f629f838c3786ed5b7963053b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/__init__.py",
+      "git_blob_sha": "129135caf06cf6f74c223222c8f2957a1840aa14",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_bootstrap_progress.py",
+      "git_blob_sha": "43df8a8d9ae4f544f5c3a777a5b6bdaf57a7e55d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_host_discovery_evidence.py",
+      "git_blob_sha": "687dce4c2050ba7c08c247809b828787ec9417e4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_host_preflight_attachment.py",
+      "git_blob_sha": "26bcaf2aafc0f9a458fd64433304a52487099f5a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_host_preflight_attachments_parse.py",
+      "git_blob_sha": "3135e4ee176780f82ff2427a3e1599e647948cb0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_host_preflight_cli.py",
+      "git_blob_sha": "cb6d89870e35d105e0359911c0d5b1dd34f9fc93",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_host_preflight_parse.py",
+      "git_blob_sha": "4202757fc080f2e75d2dd6b5c87bdeb38b14b2ed",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_host_preflight_plan.py",
+      "git_blob_sha": "f0dca63bc0237ce29d0c4bf5d8ce53a3e4cb93cb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_host_preflight_route.py",
+      "git_blob_sha": "a526e3218bb74c66a32b50e74a939dc14b49386a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_host_preflight_types.py",
+      "git_blob_sha": "4521492e352cd98ff2532180a121af403324bc10",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_host_preflight.py",
+      "git_blob_sha": "6699054e364d02bac30f93e600bb47390f82b6db",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_ingress_capability.py",
+      "git_blob_sha": "5236e40e646be984d7f988fbb0c46267d593acc9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_ingress_policy.py",
+      "git_blob_sha": "e8bcb70a0f6933d2f34a95e6ac72fb38fdb2ab93",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/chatgpt_recovery.py",
+      "git_blob_sha": "585942cd0007b043e476034fe1512e800b3a2710",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/contract_loader.py",
+      "git_blob_sha": "d613014cbbf0dbc6d7196d004ee01899bec03dfd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/recovery_convergence.py",
+      "git_blob_sha": "af135f6e8385978aee624302db0f4a920c686ffb",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bootstrap/runtime_bootstrap_v50.py",
+      "git_blob_sha": "a00e23cbe8f17416621a58c9b3a3eb069c10c6e0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bridge_secure_gateway.py",
+      "git_blob_sha": "ac96a16edba2c3913de846f923006014a23baee9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bridge/__init__.py",
+      "git_blob_sha": "bab2c281948833a82a6b1b1e97eaf7a4bc8dedc1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bridge/auth_policy.py",
+      "git_blob_sha": "b61f4ac9a0bea1949a9677d9c15922e67874f487",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/bridge/secure_host_runtime_gateway.py",
+      "git_blob_sha": "7536d8b820f0ed7248f936c7e80afaf2b377f657",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/cli_commands/__init__.py",
+      "git_blob_sha": "e873d8752c966ab788f0303f518da9e64993ddb1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/cli_commands/audit.py",
+      "git_blob_sha": "de059ec940ab9a7d0b61c4df7f93ef02bef83bc8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/cli_commands/cognitive_status_overlay.py",
+      "git_blob_sha": "9669cb61b376fb82fd672b75745e87e177f882a4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/cli_commands/diagnostics_convergence.py",
+      "git_blob_sha": "407fb565b16c11e7ea16829d710d57d632908ef9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/cli_commands/diagnostics.py",
+      "git_blob_sha": "f9626da096811013bfc25b9cd1e7ac4152c0c167",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/cli_commands/export.py",
+      "git_blob_sha": "ea4ba0040a5c4558673d0a116630c995282ab059",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/cli_commands/host.py",
+      "git_blob_sha": "e4368cb2c9557fe2a232cf65b3199ade8660db62",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/cli_commands/lifecycle.py",
+      "git_blob_sha": "dde8bffe615c0996a667ad5ac1d5d1d610f7b8b4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/cli.py",
+      "git_blob_sha": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/config.py",
+      "git_blob_sha": "6f63d427b1a1031fffa2615651f5b7cdf9064d43",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/contracts/__init__.py",
+      "git_blob_sha": "f0d3206c65d7d639dad39149defbf93fb2fdc57d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/__init__.py",
+      "git_blob_sha": "775809e9c6ff034bbdec2c9c4ee81417fa2809d0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/acceptance_layout.py",
+      "git_blob_sha": "18a657b2f4c97e90b9cee5540c817a644dc087ab",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/active_memory_evidence.py",
+      "git_blob_sha": "3e47ee0e9848e27ea7379b0cce070cccf9b7aa55",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/active_runtime_access_contract.py",
+      "git_blob_sha": "a916c428db889acfe5d1cfce05e13924c5ee5d2f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/admission_owner_context.py",
+      "git_blob_sha": "6430434fd7037d26adb700585c825e619b8b3689",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/affect_coordinator.py",
+      "git_blob_sha": "9b8e42cbde3494c4594fbe3c76fc65eef06d7076",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/affect_mixer.py",
+      "git_blob_sha": "c257d89f5e446215915a13c058241eccfccb2a19",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/affective_granularity.py",
+      "git_blob_sha": "c549e67dce73a9ec52c7866ebf8cd45d8af09ff5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/archive_recall_policy.py",
+      "git_blob_sha": "62a9dddf6ac3dcb50609baf704c8ed0b90275659",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/autobiographical_memory_claim_guard.py",
+      "git_blob_sha": "6733945992b1f57f7874c2ddd0c320de32df07ae",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/background_execution_authority.py",
+      "git_blob_sha": "a19723f9c4079cf30499dba1d38f7ab6489a5b96",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/birth_manifest.py",
+      "git_blob_sha": "c272d7b675a83aad36fc31be26e79af9fe2551ea",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/blind_route_detector.py",
+      "git_blob_sha": "fb5408c10c65e72aaa8592389b5694d642c1bf85",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/boundary_model.py",
+      "git_blob_sha": "fa2162626009a3f72ddc9de6a4b13ae1d92c1cb3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/bridge_discovery.py",
+      "git_blob_sha": "31c75f2efa73f35bc8d3034fa99f3c2da6829fca",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/__init__.py",
+      "git_blob_sha": "c4e888a1d475cf5651889d530d8513607cb9a165",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/canon_registry.py",
+      "git_blob_sha": "12a5a18910b0c08f760a4d55c01732196c80d424",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/character_profile.py",
+      "git_blob_sha": "5b2c241b53c1c365c91786bacef1cae88bd51981",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/core_canon.py",
+      "git_blob_sha": "ae8818624d76e2d740405df49f6e1f4a7405fada",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/extraction.py",
+      "git_blob_sha": "fede93ce0b679213a9e8cde5afb57b9dd47e8927",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/identity_canon.py",
+      "git_blob_sha": "8ea8add72e6751c94c6fb2d4d6c330ffef1e8f09",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/loader.py",
+      "git_blob_sha": "697723d1d6f909d4ae33902857f0c3094e1cc2ab",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/memory_truth_boundary.py",
+      "git_blob_sha": "a08d156bef85d8f968ce09310ced41d294c2eed4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/narrative_book_canon.py",
+      "git_blob_sha": "cdf7f4a616e65be7429af7f67347fbf48013e677",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/origin_story.py",
+      "git_blob_sha": "fdd7af253c6a673f4ab19de60fe6d799f930618f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/relation_canon.py",
+      "git_blob_sha": "086b781d7a847204af95d3b20be189c28fc3484c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/schema.py",
+      "git_blob_sha": "9961110377689a41fa0ed9f5c2b6c8213a97759e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/song_affect_canon.py",
+      "git_blob_sha": "40e996794a2e001fa6e0443220a04a074bfb2992",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/source_contract.py",
+      "git_blob_sha": "d0d92e6b8fa1003814d7d576101e855325acfeb5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/symbolic_world.py",
+      "git_blob_sha": "7a5559bdb2b877ded973ab88b705ab2f1976d755",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/canon/validator.py",
+      "git_blob_sha": "d3a5aebe7c936d9028a987f71d84bb9cf1b66d01",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/capability_reality_checker.py",
+      "git_blob_sha": "54456f179efea7cf77a1338ca27f73ea373a3803",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chat_command_contract.py",
+      "git_blob_sha": "eef7c7827ee968622efa0939b12fc9e86530a116",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_capability_snapshot.py",
+      "git_blob_sha": "ee96772e4e0606927de25ccb8221eeee761eccdf",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_aggregate_helpers.py",
+      "git_blob_sha": "86bc769e5f46136a8c72fa6366748699564beb16",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_aggregate.py",
+      "git_blob_sha": "13ea4159f82461c217a18727374c8af77ac806cb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_classify.py",
+      "git_blob_sha": "c2fc1f7c23d2e6cfd52d0ad00d483697f66337cc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_contract.py",
+      "git_blob_sha": "591dd85d8b3405c78aec8ff4f16f21eddeb2f866",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_decision.py",
+      "git_blob_sha": "ef905698724698e88dbdf9840803c37b58d93fc6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_enums.py",
+      "git_blob_sha": "70a6593cbdda0b1e47709e39efa8cbdcdd056ccd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_failure_codes.py",
+      "git_blob_sha": "dc2a065c60dde963906acf1ddc9ad2eb31e2fbf0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_failure_policy.py",
+      "git_blob_sha": "b117b6dc2eb7eb0dcf60178a1230f529871cc494",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_observation.py",
+      "git_blob_sha": "b6323f4219726008c40ef648d6fd96016761a5fe",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_executor_route_policy.py",
+      "git_blob_sha": "b2a52c94e28124b2aae35e4d2402cc54de2e43b0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_handoff_state.py",
+      "git_blob_sha": "9112b51431255fad32164f205e93be76aa59c348",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_pending_store.py",
+      "git_blob_sha": "5146a479b3e5fb28e86e84e14d4b2a50786ce0f8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_pre_response_gate/__init__.py",
+      "git_blob_sha": "28ba1fc8f668c86a3e1b25bb36987acc0b00fd32",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_pre_response_gate/_core.py",
+      "git_blob_sha": "f25eddea57d3ac9761c67640203250578c6f897d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_pre_response_gate/_runner.py",
+      "git_blob_sha": "e80a592701a960066d43667ee4266b79337bd2c0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/chatgpt_host_recovery.py",
+      "git_blob_sha": "22f3f7f68261a5a5e36841e68752a33f302098e5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cli_normalization.py",
+      "git_blob_sha": "2ada4622df40a5700890af15bc102c13e0018cb3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/clock.py",
+      "git_blob_sha": "fdd44cdb1acd5afa12af92d291a8454891808d77",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_debugger.py",
+      "git_blob_sha": "4e571dee8a1f389de11395431050a46ebdc6c32f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_development_evaluation.py",
+      "git_blob_sha": "6551ef0275e90aa015f3d6f7b08a9336613336fa",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_frame_builder.py",
+      "git_blob_sha": "f5d7738c758d95148f05ce2e9a314c6d8778e4f3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_integration_readiness.py",
+      "git_blob_sha": "d046ecb19714f6362780dd3848931d6818d9d231",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_lineage.py",
+      "git_blob_sha": "d936369aeb9ccba9abd547f0c6daee19061c440c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_packets.py",
+      "git_blob_sha": "dac6bc2f97fbf5b370c61757bb28068ff6502611",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_runtime_coordinator.py",
+      "git_blob_sha": "515c8741126123736a727279e74560617b35da95",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_salience.py",
+      "git_blob_sha": "3621cb6b8a373d00e903bd773d3498283f0e3b3a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_state_graph.py",
+      "git_blob_sha": "8361336ad2cddf8da5d60e23d2ce1bc58a0bce8f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_topics.py",
+      "git_blob_sha": "e13596eb5ce5f8dbc0275f04baaa5315e42377f9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/cognitive_turn_envelope.py",
+      "git_blob_sha": "b11552ea7e5da4464c5f4b4de9a99ff9a8b83138",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/component_coverage_ledger.py",
+      "git_blob_sha": "ec4cc90752b4e3852534e867faa30eace2cfeaab",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/context_coordinator.py",
+      "git_blob_sha": "d66eb0c7dc6940ebc0b8d62730e5a8fea22a5592",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/continuity_badge.py",
+      "git_blob_sha": "042775af4abc1b31c1761a5cdeda426a5eddbe81",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/conversation_channel.py",
+      "git_blob_sha": "5be42c089774f5ab9b3ac92fd227f4932bbc3706",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/conversation_entrypoint_contract.py",
+      "git_blob_sha": "d8869b88adafd51a880cd9e7c61705bd85a6d5dc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/conversation_runner.py",
+      "git_blob_sha": "7c618d6e66717e0a95a1eb7cddcc0f3dcc250cd2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/conversation_state_store.py",
+      "git_blob_sha": "09235ea577abc3fe49b9a4b021d1a52ed31d73d9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/conversation_turn_api.py",
+      "git_blob_sha": "0cd31f9dced7d99ab191c30dc54ac5e34e495a70",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/conversation.py",
+      "git_blob_sha": "3e70517746cb8e0698a935e485869d8e18d832ba",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/current_turn_grounding.py",
+      "git_blob_sha": "65f5f1eab337a7d04d0e974ae88b934677aaa1de",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/daemon_autostart.py",
+      "git_blob_sha": "3405551809cce6ffc9ae49bc34bbff52fd6be32b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/daemon_conversation_session.py",
+      "git_blob_sha": "1c0b89619238e1d8b81f4ae3798f29eba45a8ee3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/daemon_execution_authority.py",
+      "git_blob_sha": "cc774aefa68d643fe96a1158b8b9f0a304d34c03",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/daemon_process_control.py",
+      "git_blob_sha": "42bad92f80a858643daab693215c86bc787eb844",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/daemon_status_sanitizer.py",
+      "git_blob_sha": "c59258507642a3e174789e7c969d4b5012b73245",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/dedicated_private_context.py",
+      "git_blob_sha": "52e921d5c6bcceca91a3e706a76c7746346536d0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/dialogue_router.py",
+      "git_blob_sha": "ade99eb76725b7f1fdd1c2deb15a83fb3e8a83bf",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/dialogue_state.py",
+      "git_blob_sha": "4a9eec0da5ddc99394efb4df81b25898efa83aa0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/dialogue_task_state.py",
+      "git_blob_sha": "7699a747315f88371ed435fdb183c57e550bbdb7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/emotion_layers.py",
+      "git_blob_sha": "12da3aad9b56f5af97bbec9623f8c07951c16ca0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/emotions.py",
+      "git_blob_sha": "b234056312f56c67291a583f8314680c18e830b8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/engine_construction.py",
+      "git_blob_sha": "13d7a024c98b3ad5c3aaf131070385713c66dce2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/engine_services.py",
+      "git_blob_sha": "ef9920af8422ca5432ad4c0d8bac71daea203c9e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/engine.py",
+      "git_blob_sha": "b02fa5d70613f3fbd8acb5816f4942ba7d6497a2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/epistemic_claim_guard.py",
+      "git_blob_sha": "4d7370c1f0d97ac74573f8ddfe5bca591977db90",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/epistemic_decision_ledger.py",
+      "git_blob_sha": "07f1d84363a649afbf9f983d0b9b44b2faab61e2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/epistemic_evidence.py",
+      "git_blob_sha": "022a04fa25c0c5675dd53b6bbef43129e6d9c589",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/external_research_contract.py",
+      "git_blob_sha": "b3f78a5cc2e584cf6fd3c80917c03a77ddecb7bb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/final_response_contract.py",
+      "git_blob_sha": "61a226943339092a278d9e908a0c0091cc489268",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/final_visible_reply_capture.py",
+      "git_blob_sha": "206eb6523b03926cef92c29b27581aa5d4808bc9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/finalization_projection_recovery.py",
+      "git_blob_sha": "6ff80da4c8956d10b8eeecf3ebc6d796b8c2bd68",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/finalization_service.py",
+      "git_blob_sha": "5c7ca9fca221411f42dbc72c8a3bfa4960e3ec94",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/free_dialogue_synthesizer.py",
+      "git_blob_sha": "115f7ee6cdb0f94698bbd988f29e14893f72dc55",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/full_canon_model_context.py",
+      "git_blob_sha": "5fa202d6506040e9be3d7cee4ba7139cb2db7823",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/__init__.py",
+      "git_blob_sha": "56c791f42b19ce310f473a4fb9a00b9c4fdbb228",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/canon_source_handler.py",
+      "git_blob_sha": "119c88374b6b10c1f348ea0e01a2b9d95d472cfc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/capability_status_handler.py",
+      "git_blob_sha": "1935be8eb2bfee94b411260954afbff5feb13236",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/compound_dialogue_handler.py",
+      "git_blob_sha": "c36765f99beebe4b9dcbae08ae9f4e00828ffdf6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/creative_text_handler.py",
+      "git_blob_sha": "be262f0917b87c0510a6a3a8441bdcf94cd91775",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/dictionary_lookup_handler.py",
+      "git_blob_sha": "1ba8f5b3d78625944272cc7dc902571771679f26",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/direct_latka_voice_handler.py",
+      "git_blob_sha": "710a484113989787630120e0ad61e88e1bb35758",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/external_research_handler.py",
+      "git_blob_sha": "f7ba61b9362f4b5dfa98da2df3b021900ef977b9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/external_tool_assistance_handler.py",
+      "git_blob_sha": "6b9033e78140fea8ba49f3d0754a615796b5b5c7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/fallback_handler.py",
+      "git_blob_sha": "1698d57243e62370915e66ed45af0a25fd18631a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/file_operation_handler.py",
+      "git_blob_sha": "be073e1238e200d6e94cc23d1dbb4525a59f0c7b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/identity_boundary_handler.py",
+      "git_blob_sha": "c67e08ffcc0bdccdf92ad90de21c3824d1f89619",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/identity_memory_existence_handler.py",
+      "git_blob_sha": "d7c439dd12e6bafde3f8d67b459b1008fa030bda",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/identity_runtime_truth_handler.py",
+      "git_blob_sha": "3052bb8a6c48e802e02dc2e8e3499005e8f1f5cd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/memory_audit_handler.py",
+      "git_blob_sha": "cfee6edb6eec0e2293a958b46b8bef5a2e455af2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/memory_experience_recall_handler.py",
+      "git_blob_sha": "c7192ca9d7d13582438e5f787a0f5742835aec9b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/ordinary_dialogue_handler.py",
+      "git_blob_sha": "4d884c95b350724774eca01706e469a19a8cdb23",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/package_runtime_status_handler.py",
+      "git_blob_sha": "6f724968f96d6995618f5b5ea9cd34294ad1fad1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/post_update_coverage_audit_handler.py",
+      "git_blob_sha": "b0834426ef6486f9a7943f660ee53130afe9696b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/practical_advice_handler.py",
+      "git_blob_sha": "d3e9bb9e0285ab7f617aa9c47312a4212e5453ca",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/presence_status_handler.py",
+      "git_blob_sha": "e76857440bd7c6b4242c906027c0a6a718d28d9a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/runtime_activation_status_handler.py",
+      "git_blob_sha": "66822004c39fa11e53e0b16e8379dc8790eddd03",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/runtime_chat_mode_handler.py",
+      "git_blob_sha": "02225305aa8f39e6449f84fada7d8ccc7b3025a5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/runtime_diagnostic_handler.py",
+      "git_blob_sha": "72b913f6ea3d84725037b873aac1ea4292cf3120",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/runtime_source_handler.py",
+      "git_blob_sha": "750c860308d89c9e34f80a411dc3980e4281d9ac",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/self_architecture_audit_handler.py",
+      "git_blob_sha": "36c90c9002fe19fe16665ee036e2a6899ef508ea",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/self_memory_recall_handler.py",
+      "git_blob_sha": "edbaf589e03094be171f8bcd1191b6476fd66b4e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/self_state_handler.py",
+      "git_blob_sha": "4f9a7ea899bdeb318a1255a727de6d655376d0ea",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/system_repair_plan_handler.py",
+      "git_blob_sha": "0d18a1ac45387a692072d15f5177fd517f16a714",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/system_update_handler.py",
+      "git_blob_sha": "64d87fc61dfffadeac125811d7a5990f8d033799",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/time_awareness_handler.py",
+      "git_blob_sha": "fe47a0a105978b16332613dbcfc0e4658de9b4a0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/handlers/user_memory_recall_handler.py",
+      "git_blob_sha": "7250fdac84aeec3933534e164717428c55d789f9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/homeostasis.py",
+      "git_blob_sha": "68346181cb4882c3fffc12104318a244fe7543f3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_action_evidence.py",
+      "git_blob_sha": "34553e798825e76b06ee4bfb2dfe0d8885f62f92",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_finalization_transaction.py",
+      "git_blob_sha": "d52a8a77b1249df2b6877bed2ab99492de0387cb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_media_resources.py",
+      "git_blob_sha": "7e20ea12553e4d4e4cc1ac1c5f0cb11c902437ed",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_operation_retry.py",
+      "git_blob_sha": "0946ece777ed1883435ecb6432998376c7b5fcac",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_operations.py",
+      "git_blob_sha": "b70285dce85c3af6973c4885f35aeb9db20cfa10",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_regeneration_policy.py",
+      "git_blob_sha": "398a9e7bea0e2a0734030232abff9c47da9fdc1f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_response_candidate_guard.py",
+      "git_blob_sha": "440cef3ad561ab7fa4af9150fb38fae323ece6ba",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_spawn_diagnostics.py",
+      "git_blob_sha": "de92c37af26cd5be4fdfce58f1b74522ec677ffa",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_stdout_delivery.py",
+      "git_blob_sha": "2816b08385508199693a760eea3051470241256e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_tool_capabilities.py",
+      "git_blob_sha": "a84a757b60869aa2d121e51d29ed3acd9a316fc7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_tool_turn_policy.py",
+      "git_blob_sha": "a29b6e7ade8d21745cf973c7fee2872b86463d7e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/host_visible_finalization.py",
+      "git_blob_sha": "493a6b82ce98a06b25a103811871319454261cc3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/identity_dynamics.py",
+      "git_blob_sha": "0dab5d9cf73684c11a04a31106a741a1b44cf286",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/identity_guard.py",
+      "git_blob_sha": "6740c688436ddf73413a0e3682026c697889726b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/identity_response_evaluator.py",
+      "git_blob_sha": "2e519e0fd2efbddb0653f440db29cf4a51e45f7c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/json_types.py",
+      "git_blob_sha": "a0b5878d7ee928faa30cfcd5a06967e0fd65ceef",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/knowledge_fabric.py",
+      "git_blob_sha": "3c1d4a74c0802a03bf7fe2845ecb5ada4e1b8be3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/legacy_conversation.py",
+      "git_blob_sha": "4018ffdd18c9c287941d5e084f4d5d4533b8884f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/legacy_route_policy.py",
+      "git_blob_sha": "b7a902f1b399bc9986fafe021409ebc624578bb5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/lexical_semantics.py",
+      "git_blob_sha": "eb58c3cabfa2f9424f3ac7e5c23295eff836525b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/llm_route_resolver.py",
+      "git_blob_sha": "30e120019c7fda624592bf55f97f8a1230c1964f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/local_model_context_compiler.py",
+      "git_blob_sha": "fb733cc731d552cc06b726db4a266aa81ec54bf4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/local_settings_layout.py",
+      "git_blob_sha": "308947db49118acdca52dd3b312320703a209227",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/logical_reasoning.py",
+      "git_blob_sha": "223947b1f408f381920e67b310b28b21702df2de",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/loopback_proxy.py",
+      "git_blob_sha": "0e4f57478040f24afe1212f2dd5735e9fe3743c2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_activation_gate.py",
+      "git_blob_sha": "5c9cffa50e7a4c607a85034daeaa9b157d849f86",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-21"
+      ]
+    },
+    {
+      "path": "latka_jazn/core/memory_coordinator.py",
+      "git_blob_sha": "3102ba4d1a186a6f687a7eca8872a5d9529e4456",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_grounded_generation_bridge.py",
+      "git_blob_sha": "6a8d0e96c83e85b1daa29b5b87ac9d4bcf0997a5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_importance.py",
+      "git_blob_sha": "175824ded8d9de4d2b19f5b6447b282eed625b78",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_intent_contract.py",
+      "git_blob_sha": "55f0bd467cd18926895da71026ccb35425a6eef2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_recall_observability.py",
+      "git_blob_sha": "9ea38b7593f1bfbc4ec863c896750402dce0453f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_recall_presenter.py",
+      "git_blob_sha": "9eb17b4ce0f6c202509bbe13da2df30124adbdae",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_recall_quality.py",
+      "git_blob_sha": "a34e13dee07470bb9cf5a08b6664fb24987924c4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_restore_fence.py",
+      "git_blob_sha": "b8fa8edd2e1cffed3bf3469631c8d523ee7c047d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_search_planner.py",
+      "git_blob_sha": "f8bc04abf617897e0d9a926940d5dd813e52b9e1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_slot_selector.py",
+      "git_blob_sha": "4c41a2f02aae0e52f0367b8cbfff424b7ce71a1c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_source_policy.py",
+      "git_blob_sha": "878cf5664c49b696e7cd05bf4c9b90ad2e0e31c7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_source_truth_gate.py",
+      "git_blob_sha": "fa8de24e4239f14c6c3bae9651bc17c5dbc60f5f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/memory_use_gate.py",
+      "git_blob_sha": "988265009bf37c5ed3e9c091eab30116528fcec8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/message_envelope.py",
+      "git_blob_sha": "aca28c9661680c29b080e8042ed40fb0fc1cbb69",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/model_context_compiler.py",
+      "git_blob_sha": "9ed71fc76cfcf82627aa4fe53736f3baca3d34b4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/model_executor_preflight.py",
+      "git_blob_sha": "6b5f3f1c0a58fba3b0b47624fe2b6a543175e978",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/model_guided_response_synthesizer.py",
+      "git_blob_sha": "dba1584902f483f4b5ece6c6eb773d45585efc2b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/model_guided_speech_runtime.py",
+      "git_blob_sha": "e132068beeebb96215aa0711480f3de280a5db2b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/model_transport_failure.py",
+      "git_blob_sha": "ca378b3748a82d04e653bd072cb850b5d1207fa0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/module_responsibility_map.py",
+      "git_blob_sha": "df384bc0b5f9878a761246056262a3abdbc33f5c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/neurocognitive_loop.py",
+      "git_blob_sha": "c0934ed01251fa34d6105020b49d94d7e76fc19c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/neuropsychology_map.py",
+      "git_blob_sha": "be482cf68c8f15324af17f0db406930ed179f192",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/nlg_plan.py",
+      "git_blob_sha": "9dd1576d311ebd7a432026b78f81d929dc55dada",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/nlg_planner.py",
+      "git_blob_sha": "9a380337b7c8c2d2cb3e0ea6a36a9c5118e7bb7f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/ollama_endpoint.py",
+      "git_blob_sha": "d18056f4f1c5ace5ad4a6a8d7e27caf5d8152e74",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/ollama_inference_policy.py",
+      "git_blob_sha": "95fb438f3f68c13edfb7cf389037940c4846b64b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/operational_awareness.py",
+      "git_blob_sha": "440893ee292fcf97f19fa1bca0e7f3f90f8840c1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/operational_learning_evaluator.py",
+      "git_blob_sha": "d861ec9085267ee5fc2bdf89ae14408790ba079c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/operational_learning_memory.py",
+      "git_blob_sha": "ff9d55e75277a6ee53c443ad857461c46e1894f0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/operational_self_model.py",
+      "git_blob_sha": "a2f07fb05ad6991bbf87c72873129def1941e03f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/operational_thought_frame.py",
+      "git_blob_sha": "c12c9af70fc8d8404bf8c18cf242ab12014b790a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/operational_work_loop.py",
+      "git_blob_sha": "a28046bf7fd3077d5781398437f312a8d06ed9b1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/operator_capabilities.py",
+      "git_blob_sha": "540b90f2f1d811c21ec6535eb50b7259d231bcde",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/operator_settings_transaction.py",
+      "git_blob_sha": "dce5bdcd56ed31452aca78c009ee646789a3d645",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/package_integrity_manifest.py",
+      "git_blob_sha": "8c9f6cd1206a5fcabda389eda63b0a2a9ec06a50",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/persistence_coordinator.py",
+      "git_blob_sha": "6593a5cf51710b43fe6cd17a5d008f27f1563c9d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/polish_understanding.py",
+      "git_blob_sha": "3521a0fdedb1761e4233f0b3e922bf3b865df275",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/predictive_dialogue_engine.py",
+      "git_blob_sha": "7d19d463dc721712d7d278a0c2f6e3d3420b9d3e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/private_data_export_gate.py",
+      "git_blob_sha": "da12f343355530fbd37dabfaa4f4e855604e8064",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/procedural_bootstrap.py",
+      "git_blob_sha": "2bc2775bf2b8e4acde3728c431d93e92984b3bca",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/process_identity.py",
+      "git_blob_sha": "7f73bf752c852a70a75b5cc6a798544b284bf9ec",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/project_index.py",
+      "git_blob_sha": "800e7f6358d3194dbd3abcdbe6eafac5b335c736",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/quiet_rest.py",
+      "git_blob_sha": "af0db050e43b964b0ac5deee29325bb5fe6a00e5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/readiness.py",
+      "git_blob_sha": "029d736bdf7fae4ea26e40e8b52c850b748ff24c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/reasoning_controller.py",
+      "git_blob_sha": "59f8c50ba727929e9fb29897415af73a91865a0d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/reasoning_orchestrator.py",
+      "git_blob_sha": "03e90f7e69a18d5316d8e8b5b67fa5af3d05f425",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/recognition.py",
+      "git_blob_sha": "cf8caa0e79cbb03df659fb7aa7ba3a4bd7141e78",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/recovery_policy.py",
+      "git_blob_sha": "a4558c88c7df25982ac001162c0ce4a91042a3e1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/reflection_grounding.py",
+      "git_blob_sha": "fa12ff894a983f94bdb55fb9c2a3744675986b24",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/renderer.py",
+      "git_blob_sha": "7fd1774260e479d865530df3f9ddccfeb1f0eb2e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/response_candidate_evaluator.py",
+      "git_blob_sha": "9aff6b35b0f077122cfec31ab9350539192fb63b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/response_candidate_generator.py",
+      "git_blob_sha": "2c09f59e9e10d528f9cbd378e3a2eef414db4b41",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/response_candidate.py",
+      "git_blob_sha": "7b02ab84a969e0e261974a1a2539aa4acdee70e0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/response_generation_mode.py",
+      "git_blob_sha": "7de9111746231272cb3b312276e3b73b79d5607a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/response_pipeline.py",
+      "git_blob_sha": "a56403681b8540d85c979c536dac795ec1965b28",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/rest_cycle_controller.py",
+      "git_blob_sha": "4bbb027246a44960edcf711087be2fbcaaf08238",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/route_contract_matrix.py",
+      "git_blob_sha": "b1d04f2a2401bb4e0110bbd259692e1dcb1e4082",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/route_graph_contract.py",
+      "git_blob_sha": "5c0070dc07b787f372a502ffb029d3249c448fa6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/route_handler_base.py",
+      "git_blob_sha": "b66a07dc5e579ca8c2cdf076cca18d7e7884d3e8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/route_handler_dispatcher.py",
+      "git_blob_sha": "d3ff0d76c4fee11d92207d56a4d650782c4b93de",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/route_registry.py",
+      "git_blob_sha": "a926566da504c9068104ecf9d5a43fa7472bf264",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_activation_cascade.py",
+      "git_blob_sha": "2de16b2408b38d976c5734ea8a12fa1fd2a1ee96",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_answer_validator.py",
+      "git_blob_sha": "8565f7b6150f2542b1d8fa40ed425ca79c33e953",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_chat.py",
+      "git_blob_sha": "3499dc3e3ea62948f280f8b48ba40d0622e093eb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_composition.py",
+      "git_blob_sha": "126f0296ab0b39cc94e0c8939fd68e419aa55586",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_daemon_lifecycle_hotfix.py",
+      "git_blob_sha": "5bcf2ca136a05a6bb1e975ca38117bbc21d98408",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_daemon.py",
+      "git_blob_sha": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_environment.py",
+      "git_blob_sha": "42d9e0fad332c11f811deafdb2c99853a5ba1c5c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_health.py",
+      "git_blob_sha": "8535c7b28b0f621c438194de08efbc9f67147881",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_lifecycle.py",
+      "git_blob_sha": "1198808413e265e4480dadcf2bbee72eea05a264",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_operating_model.py",
+      "git_blob_sha": "4c8131600b7a3fcc91937f57b96ca0c1de29aeb9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_ownership_contract.py",
+      "git_blob_sha": "a3f56e742c7618dc92a8611145fda0d657a1dc07",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_rendering_modes.py",
+      "git_blob_sha": "5851749f433c76996aa30b69db4b67fdc6e77583",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_response_synthesizer.py",
+      "git_blob_sha": "545e25513bff3bb8c66283cd63725851064929c8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_root.py",
+      "git_blob_sha": "3322d0597c5e6ebc58e445b0f9de6a98d2cba6f6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_session_state.py",
+      "git_blob_sha": "455a3286d439b9b371b1a3fea364f96ca6c78fc1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_session.py",
+      "git_blob_sha": "a13d0ac4fe833c2e1b568c8e87730bfec1c2c5e4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_status.py",
+      "git_blob_sha": "c697faffef2c9f9df31d2b028bd682a3e9bc5fc0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_supervisor.py",
+      "git_blob_sha": "7e0106ae28605ae457ed6be9047b501ca6eddcdc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_truth_gate.py",
+      "git_blob_sha": "ec7a09af296401e84d371e96a8018d40b6b2d0cb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_turn_contract.py",
+      "git_blob_sha": "1dcadc07032a820ffe4b851b1e7a3032e7d90af2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/runtime_visible_answer_comparator.py",
+      "git_blob_sha": "4ff495a58c44d9d75ad0a5626d91b074e7426bce",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/scientific_basis.py",
+      "git_blob_sha": "3712db50d221d0efee27a38db18ad81fe3d67f1b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/self_architecture_audit.py",
+      "git_blob_sha": "953de54fe87d980ded7613cce47f79d593540880",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/self_architecture.py",
+      "git_blob_sha": "968b11487dfa0cba27be1b3b12e9da66ffe3070c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/self_knowledge_contract.py",
+      "git_blob_sha": "dd54787ce23a3dcab766aa2403c7088f9e3c429d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/self_question_memory_gate.py",
+      "git_blob_sha": "f49af4fd5230a5a326e009ce7d69620c8709bc4b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/self_state_affective_bridge.py",
+      "git_blob_sha": "75b276387f5006732d39864eee87c59ea67dc546",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/self_state_runtime.py",
+      "git_blob_sha": "262e6bc7b41e0bdb6cc4ddad8b1875c820235e14",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/semantic_file.py",
+      "git_blob_sha": "dd53742af4d379e23ee4be003460e3e099ac7bec",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/session_cleanup.py",
+      "git_blob_sha": "64e23b0e2d4de857b265161df088cd3b6dc4f8cb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/session_exact_quote.py",
+      "git_blob_sha": "33e3ddcaa0b94a4f663656dd87cd81f7b617c53e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/session_fact.py",
+      "git_blob_sha": "fdf13ec684ba395b8ccc999779e2c5fb73ce63c0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/session_history_claim_guard.py",
+      "git_blob_sha": "ef66f8b8250bbfcaace3139c5b57f34ad2f96339",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/session_provenance.py",
+      "git_blob_sha": "bd2948a644bb583ab53949941d68b99fd1bf5c07",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/signal_matching.py",
+      "git_blob_sha": "b959515f526f7e2ab52e699b91f2bd824a5266a4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/source_classifier.py",
+      "git_blob_sha": "6ddaa404deca608519f5a085878ba28234574867",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/source_library.py",
+      "git_blob_sha": "4cfe0de383cec8b02b2d159e45b8456ad6a6afc9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/source_origin_ledger.py",
+      "git_blob_sha": "c7d65bc9488d57ec7b2354d3f4eeea55cc16ce5b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/source_origin.py",
+      "git_blob_sha": "796e65ef2cd9953530131784e37fc4e88b1dd405",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/source_provenance.py",
+      "git_blob_sha": "9f651b6b4d5faa0d4778449aaa2136fbdcb9cf21",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/source_text_preservation_contract.py",
+      "git_blob_sha": "0e42cb4af7a31c00810e5384f7722c53daa0ade6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/startup_contract.py",
+      "git_blob_sha": "807155af29bb7a49f5eca9c420a92a1a9897ce6b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/system_config.py",
+      "git_blob_sha": "c29c8a5f3533ff5c07128459a9813d18d1dd4522",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/system_temporal_semantics.py",
+      "git_blob_sha": "eb4e536d88bb9361483db5cd575ef2e244804b50",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/telemetry_evidence.py",
+      "git_blob_sha": "50d4d1f76e1fb914a55bb5b197607d62ab6cdcdd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/template_origin.py",
+      "git_blob_sha": "9c1e607b3d0bfef8f6b652aa17e89374c86f4851",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/template_registry.py",
+      "git_blob_sha": "7f4e87bc9c76f3c06cef2c1f2150d1883a94784a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/temporal_awareness.py",
+      "git_blob_sha": "53200a2d7295fa1fbe87abeac5621ca87640d00c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/text_io_contract.py",
+      "git_blob_sha": "32c1ce1d08cac5da379c54663206ac283583484b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/timestamp_policy.py",
+      "git_blob_sha": "8e4543ec9e39d15cd715580e24c6a682232a1059",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/tool_access_gate.py",
+      "git_blob_sha": "dffb19591e26ce0eea42fb2c6722bf87e7759d2b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/tool_call_provenance.py",
+      "git_blob_sha": "710ff22d87f8cf9664064526db45bfcf0f9b41df",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/tool_execution_controller.py",
+      "git_blob_sha": "e34c2b499fabc40bf9274cd3c8d890ba3188bbb2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/tool_use_policy.py",
+      "git_blob_sha": "5245219d0f580464313a9ceeb125742b70ce97bc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/truth_boundary.py",
+      "git_blob_sha": "fc15e501d854b7e7f4ca55b5aec0b65436da1a23",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_authority_runtime_overlay.py",
+      "git_blob_sha": "6ab24c446ac0a41ca9f78e4d613fd7d73f98665e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_authority.py",
+      "git_blob_sha": "4229b856693a42077e155b1de77d2cfeb0477b19",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_checkpoint_writer.py",
+      "git_blob_sha": "e9d8811d5b1e5d944b2d6297502cb0f86b015b47",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_context_resolver.py",
+      "git_blob_sha": "19d377ced00055f5805c1bcb8c9ca1c9251c3b5a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_diagnostics.py",
+      "git_blob_sha": "2757bf16e20256f56c0c7ccb25af7e6944c1f2c7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_execution.py",
+      "git_blob_sha": "bb9d817d628133b9c7c5e3c6e190cabe6c5980b6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_logic_auditor.py",
+      "git_blob_sha": "3aefd1b289728839488cebbc798cded2f1abea72",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_orchestrator.py",
+      "git_blob_sha": "d3760941f17b62b840d3747756a90d9293125b52",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_pipeline_contract.py",
+      "git_blob_sha": "aeb0ba6ce7c51f9d8ccb43b288837bd2f2a9f93b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_pipeline_state.py",
+      "git_blob_sha": "79ac68c138add35d295dfb6da54d8f34e9004590",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_pipeline_support.py",
+      "git_blob_sha": "ec368178668fe09060455289e0379a347aa5ae62",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_response_policy.py",
+      "git_blob_sha": "3bb06ff952ee9d32394956c74f6414ba6f0d189a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_route_trace.py",
+      "git_blob_sha": "708cac39dffbb5fdf7e50aa1d66498a17ef24ef4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_settlement.py",
+      "git_blob_sha": "2609cc37809addb6d909859b4aabf305f2503de8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_timeout.py",
+      "git_blob_sha": "c7c67620d6a99f39cf932c73d326641bb18d2ea3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/turn_trace_reader.py",
+      "git_blob_sha": "85cd11042131a8adf790b47bb110e73da900da21",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/typed_memory_source_policy.py",
+      "git_blob_sha": "6a59bd301e56483c44b5d2c5714a89a89c6f2c9c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/uncertainty_model.py",
+      "git_blob_sha": "7b2604c1812a7641862be2e8953965168c85e6e1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/untrusted_source_guard.py",
+      "git_blob_sha": "1c9a54ba61ed5da12a22fe2feb51fa40e152863e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/update_coverage_audit.py",
+      "git_blob_sha": "e1341149e224be871088c14d002a656fa0925793",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/validation_pipeline.py",
+      "git_blob_sha": "8ab969edcc54567bd53ba8d46409cd88b1481d1f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/version_source.py",
+      "git_blob_sha": "186b7f8414246bc39bad1d4183c873004fdd914d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/visible_integrity.py",
+      "git_blob_sha": "c0f5fa21216b5c3acb10e61f4a62665bde3cd008",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/voice_e2e_verification.py",
+      "git_blob_sha": "1a2e9546d9523e9a7515796d87b5c11392ac7e65",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/voice_source_contract.py",
+      "git_blob_sha": "59be0b13f31289ba09137d305cd1ac576c3a88bf",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/core/windows_supervisor.py",
+      "git_blob_sha": "c3aada62f35eafcac90e0592102da8ddd36d7f61",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/db/__init__.py",
+      "git_blob_sha": "beee507a0fc28b2e20408eed3844d80f1cffda60",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/db/runtime_sqlite.py",
+      "git_blob_sha": "4d491a5c985876bb7d61eea3d8588379f64e4bc0",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-02"
+      ]
+    },
+    {
+      "path": "latka_jazn/db/semantic_sqlite.py",
+      "git_blob_sha": "bb9ff22cc4f47684b3a381c29364a22f20fd9bc9",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-01"
+      ]
+    },
+    {
+      "path": "latka_jazn/db/shard_manifest.py",
+      "git_blob_sha": "5d95853ea92db1481422fd4396921fe8512b76ba",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/__init__.py",
+      "git_blob_sha": "1b238b0c6a96e9ec92cfa71abde909e211d7bfe4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/audit.py",
+      "git_blob_sha": "f8bbd18739a2c1b570b5016b8a99bf0a32ceec13",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/common.py",
+      "git_blob_sha": "3b8d4e7b27a28168baba31c11f4837c91d783ded",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/environment_manager.py",
+      "git_blob_sha": "c1084e1f3ba681a1a6f50cb5055f434b105de27a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/environment.py",
+      "git_blob_sha": "58223dcbf660a9f7bb0e3dcfc73de2cd7a583649",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/private_extension.py",
+      "git_blob_sha": "1eee9ac5b734d31babea269f8531c260519791b0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/private_python.py",
+      "git_blob_sha": "ce5b80e019e1b7ac4c15a0c9aa85a3c36c76e946",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/process_handoff.py",
+      "git_blob_sha": "7df52c7887d9085e28b0df5371a49655c797a900",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/release_artifact.py",
+      "git_blob_sha": "771bb61cef883784d91be21c66afd65ffad481be",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/runtime.py",
+      "git_blob_sha": "db2db982302d3ffdfe5afec1c66fafc435cd25c0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/wheelhouse_bootstrap.py",
+      "git_blob_sha": "bb0e76f992e07ef5fefa9fa43c56d4b0207fc663",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/dependencies/wheelhouse.py",
+      "git_blob_sha": "1800680addc3a2f32fc5af57e1ac65f6d7c10b6c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/integrations/__init__.py",
+      "git_blob_sha": "4de9a16a3b4f43a60f86691bb3e0dff9586ae275",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/integrations/github_repository_plan.py",
+      "git_blob_sha": "906731ab62638b8068ac23409cfe2d4d7c71e6d3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/__init__.py",
+      "git_blob_sha": "d2b153927439bab2034332e0ea5bbdad0284126d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/chatgpt_bridge_probe.py",
+      "git_blob_sha": "eab2ea28961821a870d4a0d0065ffe6ef0ad87bc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/chatgpt_plugin.py",
+      "git_blob_sha": "3f16afc21b58675b0f04a71548df9799d12364d3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/chatgpt_toolset.py",
+      "git_blob_sha": "d0acdc407c9ffcdd218c3f23e65634c467773dae",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/deployment.py",
+      "git_blob_sha": "e339e889cb5b763398e2646166029c64e2d38962",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/developer_mode_surface.py",
+      "git_blob_sha": "d95fa130a4271e52271c598f7f94d5db5b16e577",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/finalization_input.py",
+      "git_blob_sha": "a3edfdc2b6b9df71836a996e958467698daf7500",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/host_guidance.py",
+      "git_blob_sha": "26ce4ac874538ca6e3ebb78ccff990edda0ace3d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/http_gateway.py",
+      "git_blob_sha": "ef47608a58f07ae177da86234c2917746cc44855",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/http_tasks_bridge.py",
+      "git_blob_sha": "8195f73ad25ef1cceb8f3c0810ca281947800a80",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/ingress_diagnostics.py",
+      "git_blob_sha": "99febbf073083b1b248d7252cf865d35ada16fbe",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/oauth_introspection.py",
+      "git_blob_sha": "a5a30f8e1323ac627a16a7e1cf6fd2c810ad88cf",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/oauth_preflight.py",
+      "git_blob_sha": "018a94f67078f9772396a20b06900189ec2d0a81",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/operator_prompts.py",
+      "git_blob_sha": "b38c0cc6513262f2d0d0f5177a159bf12215a42d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/public_turn_owners.py",
+      "git_blob_sha": "8a4a837979c91f65758a7baaba938be9326b92ea",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/remote_runtime.py",
+      "git_blob_sha": "34261011a0a054e72c06150c421a925d2151cf3e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/secure_tunnel.py",
+      "git_blob_sha": "44a1da374adf3f018d9799bb47987ce7125bd5a6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/server_legacy_v76.py",
+      "git_blob_sha": "d883b56a2048c0178e7cd9207d8441fc925629da",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/server.py",
+      "git_blob_sha": "8b0eb9b99061daae2ffd3df44c44d6a2cbc25fd6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/task_input_delivery.py",
+      "git_blob_sha": "98889ce4b9994035b0d40fe9afaf53dc1d6cb86d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/task_resume.py",
+      "git_blob_sha": "f3be18db60e56db2470a2c1b8f4b3d325232f67c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/tools/__init__.py",
+      "git_blob_sha": "398033114a32eea8872e249cc4b35d5a63c7435f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/tools/jazn_audit_lookup.py",
+      "git_blob_sha": "0febc9bf8a2762aff5ef867230273b49a7413954",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/tools/jazn_finalize_reply.py",
+      "git_blob_sha": "f5ba184549086e8a78a1c15803556f58232a314c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/tools/jazn_generate_visible_reply.py",
+      "git_blob_sha": "68d98892c16cd1c77cfbb592f5796f4c242e9ece",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/tools/jazn_resume_visible_reply.py",
+      "git_blob_sha": "109774bdb99d3e4c5ba9e02bac5a24d571eb4c52",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/tools/jazn_status.py",
+      "git_blob_sha": "6f0680494baff06df5908770c981ae0c25b64cf9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/tunnel_bootstrap.py",
+      "git_blob_sha": "3eac88daa46468eb6b80107f4c922deb98109d93",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/turn_coverage.py",
+      "git_blob_sha": "0be8f504ecdbaefe344b870d057137a284bc8076",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/mcp/turn_runtime_adapter.py",
+      "git_blob_sha": "f93f18ed22444f0f31660c137b8c596ab92216c1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/__init__.py",
+      "git_blob_sha": "e7cd4b86bb1f77fe449636536f02e09b5d5574b5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/_living_memory_gateway_impl.py",
+      "git_blob_sha": "62456dbbe713747ac84c900f93c8460b618e11f3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/auto_memory_update.py",
+      "git_blob_sha": "fb086bcbca6138c8273e356f2c6a245addf5a2d5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/availability.py",
+      "git_blob_sha": "7c4375a015b92b65564ded5a8a45883ad760b915",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/book_memory.py",
+      "git_blob_sha": "e26136b854aa832c3d1d59ddab77651c91c64773",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/chat_html_importer.py",
+      "git_blob_sha": "d10e391884385aed8921dba89418d3426f8daf62",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/consolidation.py",
+      "git_blob_sha": "4c507b7d7cd82e8553d8c1ffed8185d6c5ac3169",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/continuity_readiness.py",
+      "git_blob_sha": "e92d0a03184c220c9251d179cc565d526356b91d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/conversation_archive.py",
+      "git_blob_sha": "70031941bb4e91a8cd00ee155f7dcadec15dac6f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/conversation_domains.py",
+      "git_blob_sha": "323494be0f12505e447cf8a1198291d6bc6789a6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/conversation_memory_extractor.py",
+      "git_blob_sha": "4df6f1a19f2e1d3a6e70fbe72525ec4df39159f4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/database_identity.py",
+      "git_blob_sha": "3dde9a38c595fe82abcbd34908c3cb8833cbbca1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/database_paths.py",
+      "git_blob_sha": "aff9ea99007f1a79058c5ed654ba6d5da9cf6575",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/dream_sandbox.py",
+      "git_blob_sha": "3ed807bc2434938b9e532a59df77fb946e0dd1cb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/dziennik_migration.py",
+      "git_blob_sha": "44331da8d6c69af822b40bcb09d9818c83981744",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/dziennik.py",
+      "git_blob_sha": "e804fddba9c1f5ca57415c472a67944eb4f437a0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/embedding_provider.py",
+      "git_blob_sha": "4e65e0d419ea68fc5d990f3a4371ae0a34501562",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/event_ledger.py",
+      "git_blob_sha": "ff7a01010107a7026c487c756fb391ea305585aa",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/file_sync.py",
+      "git_blob_sha": "662c625d9f69000b778519884f7a754f870583d5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/graph_aware_retrieval.py",
+      "git_blob_sha": "fa432fb304db9951834be4868bc201a98070839d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/grounded_reflection_store.py",
+      "git_blob_sha": "d64e603ff6e6eb51f3cfe50f8b88bb448540c1e9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/html_memory_ingest.py",
+      "git_blob_sha": "0dde591e8c98d167dc10793d258909c65392091c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/hybrid_retriever.py",
+      "git_blob_sha": "50b202e39bc44263238518e231f9d3715f7560f8",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-18",
+        "MU-19"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/importer.py",
+      "git_blob_sha": "2ade4b2aae9217d859ddd6afadcfc8f6a2f9d674",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/layered_memory.py",
+      "git_blob_sha": "182526f1c76752e899117a2ae65cb90241f79d6f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/legacy_fanout_migration.py",
+      "git_blob_sha": "d0f6f152c6f6e91cf33340c2ce732102640eb5de",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/legacy_memory_recovery.py",
+      "git_blob_sha": "b357b1b4fcb4ee11900a030da47cacbf07807105",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/living_memory_gateway.py",
+      "git_blob_sha": "d6ddc6f546679f904d3137c206a66d8bf3c9db9a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/media_memory.py",
+      "git_blob_sha": "2574b3875dca82f104637bf0d4972fa83eb3ccb8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_checkpoint_store.py",
+      "git_blob_sha": "c7161143d481fb02807328c8a93f6fe3525f03e0",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-07"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/memory_cloud_gateway.py",
+      "git_blob_sha": "b1b1f3d1aeed45fc9421a3e265913848fd8e05cf",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_cloud_server.py",
+      "git_blob_sha": "77818d564e9907b2d09622609fae97c8bbfd602a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_cloud_snapshot_runtime.py",
+      "git_blob_sha": "9dfb45240ca7e70419aaf8ae8fc1cbf537f6b9a1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_generation_registry.py",
+      "git_blob_sha": "4ea7fdccfc075477c6fd014b9aded47093428ea0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_promotion_gate.py",
+      "git_blob_sha": "0d3008de0c0abd8d612d0348e3c0479ed9df57f4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_promotion_outbox_store.py",
+      "git_blob_sha": "77e07200c2ec4a0dc4d5546d7d782e48840cf7d7",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-06"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/memory_promotion.py",
+      "git_blob_sha": "4966fb6a1ab30a6d827e294b5a4f9f09cd33c3ae",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_recall_contract.py",
+      "git_blob_sha": "a0959ba1bc1279b15227445072233aaf6c1659f8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_recovery_pipeline.py",
+      "git_blob_sha": "b342449a1d6b62527a1707dc3c1ef28ef4138287",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-10"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/memory_root.py",
+      "git_blob_sha": "e2960bddc72080dc7110f8d6c4e9c70caebea6b2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_snapshot_runtime.py",
+      "git_blob_sha": "629d102e64bf85aee550fc5457aa206f85b63c65",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_sync_backend.py",
+      "git_blob_sha": "0fb21693f703825177eae3fb498fbbdc62b6bef3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_sync_contracts.py",
+      "git_blob_sha": "fb7a55bf3a74491a0f854a08912f48fa229986d6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_sync_controller.py",
+      "git_blob_sha": "0eb3a3a17c955cec6208ffe287cd1ba5d0e411ec",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_sync_crypto.py",
+      "git_blob_sha": "e8a4f07118fe028ccf0dec413b20d3bf040448aa",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_sync_materializer.py",
+      "git_blob_sha": "d15dd6dc72d1e16ac9fc593f46a93c2c88ecf050",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-08"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/memory_sync_runtime.py",
+      "git_blob_sha": "39a1a97b5f9877d839227f4b16e98c03ac09896c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_sync_store.py",
+      "git_blob_sha": "8e55140ad30e5da10138372cdac35adb0fcea859",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_sync_worker.py",
+      "git_blob_sha": "2fc0470256c505d33c3d0ea29ff798247f3101eb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_tier_core_store.py",
+      "git_blob_sha": "eec3d9693322bdeae07b1347c051712d00ff243c",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-04",
+        "MU-05"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/memory_tier_reader.py",
+      "git_blob_sha": "1b6b9fb8034aeddc1d0408af523d998b36e20b5b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_tier_schema.py",
+      "git_blob_sha": "a74118795c25413c4529e8fec4cffad0259e9873",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_tier_status.py",
+      "git_blob_sha": "6142afc5bea5a0bd03b660f714d9afca4c325685",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_tier_store_contracts.py",
+      "git_blob_sha": "d8bf1398f8f145376fa6d3328bb365e241b2ce25",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_tier_store.py",
+      "git_blob_sha": "b6b92d9c88c55e3fe41fab9c7b9dbb6445774740",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_tier_support.py",
+      "git_blob_sha": "7160b44b4365fa1c8f2028c8c65cdd69388b3ae1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/memory_tiers.py",
+      "git_blob_sha": "a171ee490e1accb7bb4157ed5ec5e99ffab84a77",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/migrations/__init__.py",
+      "git_blob_sha": "73fddb66815bd0f1067d82c34bf7698bf437b957",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/migrations/semantic_index.py",
+      "git_blob_sha": "fd2aea6d904ce68d7e0b3e665be4dcf26bff5bfe",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/normalization_sidecar.py",
+      "git_blob_sha": "0b40186cfcc22a92ec452b353d740b434245e7dd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/offline_rest_consolidation.py",
+      "git_blob_sha": "81f6fe81f3856e97bd9981d09784c0c1e7823895",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-22"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/raw_chat_importer.py",
+      "git_blob_sha": "dd69870656045d01ff4fa0d1853fd98f730c0267",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/raw_memory_status.py",
+      "git_blob_sha": "5f8f5d18f9fa4dcfd37fcb2e6e3b16606eccb98d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/requirements_ledger.py",
+      "git_blob_sha": "2d9602ff68145e0c0f74f84f091687f7e656ff2e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/rest_consolidation.py",
+      "git_blob_sha": "eaa37e0a6e6a5b68714a14017ea9d95101b0f1bd",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-09"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/rest_contracts.py",
+      "git_blob_sha": "62e76d15e80485a6c65e460c759bf99c59baf976",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/rest_cycle_store.py",
+      "git_blob_sha": "e6ed55f4f2572eae5fb33a30db7f6b8a40494136",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/rest_reflection.py",
+      "git_blob_sha": "836c2c3255aff22a9c2d0ff10c6852ae49ff8926",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/rest_replay.py",
+      "git_blob_sha": "27565bc261ee7ab0f984bd87638cfd2b610fefa6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/rest_wake_report.py",
+      "git_blob_sha": "5695ef2c82bff4c0183c5303a553d0f3ffffe95d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/runtime_memory_install.py",
+      "git_blob_sha": "b54bea416aefede903fadb5a7027eb6853533a5c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/runtime_memory.py",
+      "git_blob_sha": "80c4a412a91b4ad21f943e7728c3df6ef842c1fc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/runtime_persistence.py",
+      "git_blob_sha": "1311dc89468f6908187e94e4fc7e53b7ffd23806",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/runtime_write_access_contract.py",
+      "git_blob_sha": "ea10fc6fade90f252fcc067058a1db25f6ba238b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/sentinel_recall.py",
+      "git_blob_sha": "817dbb88705d4d75d116697f3f59f3a2a9e46e75",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/session_continuity.py",
+      "git_blob_sha": "b9988c9bd0343f9b329e059ab2c65c477deba1ac",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/source_archive_gateway.py",
+      "git_blob_sha": "ec29e57103759958276ed53f24d4b9c42c93e101",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-20"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/sqlite/__init__.py",
+      "git_blob_sha": "d4178494dc58acac59e016f551368e072e8f4dd4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/sqlite/runtime_audit_schema.py",
+      "git_blob_sha": "c38f59bd908b0f004143597b2204037aec1bfd7a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/storage_limits.py",
+      "git_blob_sha": "f95fd13e56ff4fb1d90723ea1aefce342e9122fb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/store.py",
+      "git_blob_sha": "a9700eb15f8b02adcef2e07133cb7165cc4ce1b1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/turn_memory_transaction.py",
+      "git_blob_sha": "4063ad816ea0902db6567b671d2d5c754d5ee438",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-03"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/unified_memory_runtime.py",
+      "git_blob_sha": "bfc67a7d5d3b889a96bbed8ce5c56bd826b22f61",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/vector_index.py",
+      "git_blob_sha": "3c12ed80ccef9335b7cbc01501db298b5a569acf",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-17"
+      ]
+    },
+    {
+      "path": "latka_jazn/memory/version_update_recorder.py",
+      "git_blob_sha": "925ade622d64e6df4dffaebcecdb1490aaeb7fac",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/memory/wake_state_runtime.py",
+      "git_blob_sha": "53537820313dd5454fb8e6c78695b8e0977d2eeb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/__init__.py",
+      "git_blob_sha": "3443f00b3f5ebeec2dc50e41210390ee62c957b6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/adapter_contract.py",
+      "git_blob_sha": "c8e249b947d36504039d42a70ac3756cf9b65f26",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/base.py",
+      "git_blob_sha": "0b9ff5885faeed62ce693c0528e939813c031198",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/chatgpt_runtime_adapter.py",
+      "git_blob_sha": "2a45b425f56e1a013c7158a2cb32f127430dc06a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/external_llm_adapter.py",
+      "git_blob_sha": "1856df66f9262defd88ebf17227e5086d6e0d640",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/factory.py",
+      "git_blob_sha": "30490fad0811d70dce1cdaf69f0dc54b57527d88",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/local_llm_adapter.py",
+      "git_blob_sha": "498a84d0fa5138872d1dfa7d98df972dd9f77c2d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/model_http_transport.py",
+      "git_blob_sha": "cf02719f189b9595c841f1a222e7363faff0912d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/model_transport_health.py",
+      "git_blob_sha": "d39f7079da4e1fad814ce8b313f09e2f24ca2618",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/null_model_adapter.py",
+      "git_blob_sha": "f6151d92beb146bc1b69bd806852070355737186",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/openai_compatible_local_adapter.py",
+      "git_blob_sha": "9311d498056360ba8cee6efcd164afeb5cd355ca",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/openai_responses_adapter.py",
+      "git_blob_sha": "ba6bb62d2b0ce644d739d64b52162925413eace3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/openai_state_tracker.py",
+      "git_blob_sha": "e141c35904d056a3f178f173f550f19b1f3392f2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/siwc_oauth_flow.py",
+      "git_blob_sha": "4eb3521741bfa1ef5643436d0f43e9b2b1a2725f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/siwc_plan_usage_adapter.py",
+      "git_blob_sha": "60b7a7d22d051371b47495fcc366a303e7ce656c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/terminal_runtime_adapter.py",
+      "git_blob_sha": "a4d7624c49f66040853c32a7215349259a7ebd51",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/turn_evidence.py",
+      "git_blob_sha": "2e9cff5d089094a0d1e04853da62aa47ae768390",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/model_adapters/voice_model_adapter.py",
+      "git_blob_sha": "4034439c3a0fbf489269ed95611be7445ac4aa11",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/__init__.py",
+      "git_blob_sha": "d911ba132e613d4905f5f1671181472a70379b4f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/adapters/__init__.py",
+      "git_blob_sha": "c27be507c59fbc0b2cac6c81640423c44a5266aa",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/adapters/morfeusz_adapter.py",
+      "git_blob_sha": "12c132ab4ea528442efabfa215332ce1c5170b08",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/adapters/online_lookup.py",
+      "git_blob_sha": "74be9c7bb48dbc41428d44168a6a1336be63cdb1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/adapters/polimorf_adapter.py",
+      "git_blob_sha": "73e773e15e5da6d34ddb6c4857e47fcd723dfde1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/adapters/resource_placeholders.py",
+      "git_blob_sha": "ef0d056a110987b613343e8b95e5c75a9caa1487",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/adapters/stanza_provider_adapter.py",
+      "git_blob_sha": "3c7907f324150c161fcee89b38141d2755c4014c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/adapters/typo_normalizer.py",
+      "git_blob_sha": "f1db4f18a7ed13d0a497fba09913d52103fdc2ee",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/cache_policy.py",
+      "git_blob_sha": "ea9cf688f449af5fb7221a8c09d76299ae3c4fb8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/diagnostics.py",
+      "git_blob_sha": "d03ce6f909d8c9b78e193e4c2d0f452a86f6e54f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/lemma_selector.py",
+      "git_blob_sha": "c16721e16c92834b061afc07267ee4bb6fdb42e0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/lexical_resource_cache.py",
+      "git_blob_sha": "814a0546bf974c5ad572c367be2f5833e9c907c7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/lexical_resource_registry.py",
+      "git_blob_sha": "88c349b708353d84ca1a57834274fbd557ded951",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/models.py",
+      "git_blob_sha": "f0e993ac114546462ed27d996c5d3536d65cb978",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/morph_tags.py",
+      "git_blob_sha": "3cb743d5ad505b623c2c459fdafb7096fdedc92e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/normalizer.py",
+      "git_blob_sha": "1f242cf5eeacd41c5dc0bd41585ffab344053c9d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/pipeline.py",
+      "git_blob_sha": "a2e51255ac231cc982395ba52f6c41f474e4dcb3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/response_variant_selector.py",
+      "git_blob_sha": "497dcd7b3f84c9587df9cdd465cb98d5539ef5e3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/semantic_rules.py",
+      "git_blob_sha": "124c4bf6614b3064f53a78312cf8666ed5d989cc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp_reasoning/source_registry.py",
+      "git_blob_sha": "f320a75408ff04bf7b1a21037b73b0e848b1f220",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/__init__.py",
+      "git_blob_sha": "25fce2341d8b52720f2908df6886589654858ba7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/context_carryover.py",
+      "git_blob_sha": "453b49909a3b76d56ce7ad4d28e01b97e2511c82",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/control_text.py",
+      "git_blob_sha": "e5334deb200e7adc9767c63b10782f77f9b05279",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/creative_material_detector.py",
+      "git_blob_sha": "64388d5eed510fd2814102ddf0ed45ff3f19fd8c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/dialogue_intent_classifier.py",
+      "git_blob_sha": "d2733b4a388bf5f04cb4151b49c28723f9f7bb9e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/dictionary_entry.py",
+      "git_blob_sha": "38c5a71256517bca32c4e3552d744a4fffcc17c4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/dictionary_readiness.py",
+      "git_blob_sha": "16fc567f3a282cc0cd1fc814017a17ffc4025e76",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/dictionary_source_policy.py",
+      "git_blob_sha": "f2beb55e95ba854cd726854cfd060a1a091d9362",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/domain_context.py",
+      "git_blob_sha": "182907bfacb8dbdbf3733463a6ce07a6da4cba54",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/ellipsis_resolver.py",
+      "git_blob_sha": "08fec9773e2c5cb810d0630a3f4359a49e13ab65",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/entity_and_topic_frame.py",
+      "git_blob_sha": "3f7aa2f27899acbd4ababeebf3075c3c1bb1f9f1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/external_dictionary_adapter.py",
+      "git_blob_sha": "da44653781380578d62a6c94e0f7de9eec14eddc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/external_tool_context.py",
+      "git_blob_sha": "cfc8b7e4769ec33c5ac66b7fad710ed158527786",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/intent_confidence_calibrator.py",
+      "git_blob_sha": "b64c9f3375bf3dee69ffc75bad7aa99ddee95aa0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/intent_feature_engine.py",
+      "git_blob_sha": "026a6b7861419f4ff2940523282723f8ebaaa84e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/intent_training_examples.py",
+      "git_blob_sha": "8fc21e89120e2207795ee5cfcc3e108d278b57ca",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/language_resource_registry.py",
+      "git_blob_sha": "a141b3f25c51f2241c11bdcd3a2e3aeaaf9dea4f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/lexical_frame.py",
+      "git_blob_sha": "761246058ece0010f798bd29cb49b3c5a34a90a5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/lexical_intelligence.py",
+      "git_blob_sha": "4e7a6d99bca046b0214f474140972201fb3a0923",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/lexical_license_guard.py",
+      "git_blob_sha": "e355ee93077b9a1bdb2ab3e26aaed05c5d2a6f8c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/local_resource_paths.py",
+      "git_blob_sha": "c2b8ca979bb040e651eb37e41e1c5ed2ac05f9ce",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/negative_examples.py",
+      "git_blob_sha": "e881d2e973cc92ac2e90debef17693f2bdb6bd8e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/network_dictionary_cache.py",
+      "git_blob_sha": "46d49111c5bfb26a2276e64e0632401cbc11397a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/nlp_capability_audit.py",
+      "git_blob_sha": "5ba470cd317bc4ef9188d9b7f612c51db9f4d2ec",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/polish_lemmatizer.py",
+      "git_blob_sha": "9cf93760770e78b0a80da627a8ea249d8314832f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/polish_lexical_sources.py",
+      "git_blob_sha": "cf2e2f1c51fbe6806ad89b732c29dd12dc8ba83e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/polish_morphology_frame.py",
+      "git_blob_sha": "2c37f3c421c8a64d729b873340fdef90eea5f9cb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/polish_normalizer.py",
+      "git_blob_sha": "b0315f24c3d24672e397ed07454ebae3db16dea7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/polish_tokenizer.py",
+      "git_blob_sha": "e91448d12a2f51524b56236a10d7aa7b8c9d5a8b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/__init__.py",
+      "git_blob_sha": "30862ddb669cf885aadcfe1c59a077923305f158",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/base.py",
+      "git_blob_sha": "cf91f07fbea898f9b68000a9fd4c395be875f1e0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/builtin_provider.py",
+      "git_blob_sha": "3d8f6315bea6efabb6fd2a38070a337d964bf3f3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/http_client.py",
+      "git_blob_sha": "57827876b95ebc9938e7af16fc074f96d0996e68",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/languagetool_http_provider.py",
+      "git_blob_sha": "e2f9a426c960330b3c11150a968543532767a4c6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/mediawiki_wiktionary_provider.py",
+      "git_blob_sha": "7007ab8cfad7feeb0e7b852c08f797ce6d0f430f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/optional_morfeusz_provider.py",
+      "git_blob_sha": "26694d1d946ec6a06a58cddbaa89f63084b8b836",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/optional_stanza_provider.py",
+      "git_blob_sha": "c4efea1a661ce9cf26f1f53d2595d104da9b989e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/plwordnet_optional_provider.py",
+      "git_blob_sha": "fd5fde1631347fa939105372b9c0573879ad446a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/sjp_reference_provider.py",
+      "git_blob_sha": "ba2aac8b60610bf64baa69a46b92178f3e5f2c52",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/providers/wsjp_reference_provider.py",
+      "git_blob_sha": "d8b16fe1c76efc1345fdc41021b353327f8efcf4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/question_object_detector.py",
+      "git_blob_sha": "7da380379a81ef8a2c18c050c11c837ce58e9ca8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/response_language_guard.py",
+      "git_blob_sha": "640eebdfe511e62ec6f9b0e4f59c82e252f3e0db",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/runtime_capability_probe.py",
+      "git_blob_sha": "c01a0c5d93c0d65c5b466a79a22cf665b0a5e606",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/semantic_relation_adapter.py",
+      "git_blob_sha": "e487e7ae1935fc3830fdc64fde1984ae59d742ae",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/source_preservation_detector.py",
+      "git_blob_sha": "f0f0c46412291fa6ba729e172768bfb42ce30f7e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/speech_act_detector.py",
+      "git_blob_sha": "16aae837b7347293342677a6e0bbfd7a749cfb64",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/topic_mismatch_guard.py",
+      "git_blob_sha": "3e4d4b6228fd6239c9c30f75be6de613f676ce5b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/nlp/utterance_components.py",
+      "git_blob_sha": "22fc8d74f1f5534bece538fe9b77d51d1f32b5b7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/__init__.py",
+      "git_blob_sha": "014c29368cf63ead0949f2e236ffb0f2f7985dab",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/attachment_materialization.py",
+      "git_blob_sha": "4045ebd55723e79ed26242b36ba54c743c07386a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/dependency_package_contract.py",
+      "git_blob_sha": "08af8d5abde70fd7a09e632b2d1f242fdcc658a1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/generator_v2_compat.py",
+      "git_blob_sha": "bbe71769bbdab7c6514df2d55ec8cb43407f034c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/memory_package_attach.py",
+      "git_blob_sha": "bcfa4174a0143efdb457eeaf464939b9a0ad4a4d",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-15"
+      ]
+    },
+    {
+      "path": "latka_jazn/packaging/memory_package_contract.py",
+      "git_blob_sha": "fdf687510685fcf97f69bcc2405debdd9d157332",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/memory_package_legacy_repack.py",
+      "git_blob_sha": "19ee66033c8192e70170e7e0f03663dfa6af079a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/memory_package_manifest.py",
+      "git_blob_sha": "8a8c56fdb90234aa4917d054696b9ed818fc8ef5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/memory_package_source.py",
+      "git_blob_sha": "3ba3f122a6c742a5f5509f72678e2813bd76cf4c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/memory_package_types.py",
+      "git_blob_sha": "d59879a49bed4ea17cf4e556b23ff05fbfce5bae",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/memory_raw_segmentation.py",
+      "git_blob_sha": "8f61c67a63636dcf8a5b19b524bc3bae13f67339",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/memory_streaming_transport.py",
+      "git_blob_sha": "07a3c7f195abdb99700dfe0c0f19c784ca1a6ff3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/package_plan.py",
+      "git_blob_sha": "33df83ac118e1a3cebaba88838ac8e732171a51c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/package_profiles.py",
+      "git_blob_sha": "110dd9de932e58c36197369dbdf241009cee54c1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/package_set_contract.py",
+      "git_blob_sha": "87e1b1ff7d255b569b50c0b8aab945a86f20ef93",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/split_zip_package.py",
+      "git_blob_sha": "fc34380b0fc39945a46512db509e4017038e8093",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/packaging/zip_resource_limits.py",
+      "git_blob_sha": "9d07527a25c86749818cffb60a6be86252428e2a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/plugins/__init__.py",
+      "git_blob_sha": "0345b32dfdeac60d56b3c1cc7bde5b5b015bf85c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/plugins/archive_plugin.py",
+      "git_blob_sha": "5395b6fe4a083d98037f478b166707fd589454ba",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/plugins/contracts.py",
+      "git_blob_sha": "bc08343724a0f0f34b8698974088883d658c4a5b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/plugins/registry.py",
+      "git_blob_sha": "b50ce803d245523deb2190829044623e09eca409",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/python_runtime/__init__.py",
+      "git_blob_sha": "ad00b74cfc1d533cba220ed4dc6a1c5d7aec3e18",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/python_runtime/bundle.py",
+      "git_blob_sha": "7a2c312ac55281d699498d8a2aba24cc3a161723",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/python_runtime/catalog.py",
+      "git_blob_sha": "0cb55a547ac1a9d68beea0efa1c19ec2a377ff48",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/python_runtime/contract.py",
+      "git_blob_sha": "be1da082d19e318643a4c248b3788ecc2f8ce423",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/python_runtime/launcher.py",
+      "git_blob_sha": "971cedbe81510352a58a644851e45d7713ef4197",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/python_runtime/vendor.py",
+      "git_blob_sha": "73a27adf7dd94570127a2a2405e2d6755ad21698",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/resources/__init__.py",
+      "git_blob_sha": "db0178b5c9cf5cc0a29ad4ee7cd24d994844162a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/__init__.py",
+      "git_blob_sha": "1872a6ec89f97e779463bbfaf76551b58f8b43f6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/candidate_decision_ledger.py",
+      "git_blob_sha": "039159c49281a1cf221e8449406b94a43114db07",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/capability_matrix.py",
+      "git_blob_sha": "840a782c50870f5282f0700a63b26be8fc713398",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/host_bridge_audit.py",
+      "git_blob_sha": "97aa6ee4e7f3bcf4401e7fa3693b18b1c5103eda",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/idempotency.py",
+      "git_blob_sha": "c735dfe627d6eb050f0e1acd0149ababc5c82391",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/mcp_tool_audit.py",
+      "git_blob_sha": "799249e9970cfd7b31a31f0ebf9aeb0dcdcc739d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/operation_registry.py",
+      "git_blob_sha": "8b65b3d00f9c2baba28494c2d97d7d08b62bf779",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/operator_executor.py",
+      "git_blob_sha": "9a0e6ef6e8c5162cc6d4e1c5f3726ae69c290f00",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/resilience.py",
+      "git_blob_sha": "581377eacaa61bac28200b483ff7cf4c4cf966a0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/runtime/turn_runtime.py",
+      "git_blob_sha": "3ffc5efe11b6f7b3aa071eaea935c3853dcc923a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/__init__.py",
+      "git_blob_sha": "bdc85b827767f5aed2a29b8c4e7fdcfe78445a41",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/_active_extraction_cache_impl.py",
+      "git_blob_sha": "ce897bc231745f0bdd080677f513fff10dbe6079",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/_release_metadata_sync_impl.py",
+      "git_blob_sha": "adbfd8c3e0617933642d6761bdf3d7c651ae168b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/active_extraction_cache.py",
+      "git_blob_sha": "d10a78f6a8b65265f22db46de35f76e2c7cb53da",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/application_shell/__init__.py",
+      "git_blob_sha": "ae740d28cb2965b2dc5c9f377b8c47261dba1d90",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/application_shell/command_studio.py",
+      "git_blob_sha": "8bff76d8349766119f272e479be5c1aa77524179",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/application_shell/diagnostics.py",
+      "git_blob_sha": "eb8237c3ef7447ddf6df5420f4163838305453db",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/application_shell/lifecycle.py",
+      "git_blob_sha": "29ce3c2b8b37608a4ec58c7eaa8bcffa29b11b2d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/application_shell/operator_paths.py",
+      "git_blob_sha": "59c7c530a0e94b5d7f69c619bd2389e2016decef",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/application_shell/settings.py",
+      "git_blob_sha": "2ebbcf1bcb61021c4d2dffb6f89797910e466309",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/application_shell/splash.py",
+      "git_blob_sha": "ba457f20e653995ba6c641bf0eea9e44f8ff7d2d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/archive_import_provenance.py",
+      "git_blob_sha": "e8e37ae29629a7ffa4f62f1cec5e84984e7fc63f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_archive_policy.py",
+      "git_blob_sha": "ac9fb80d0298f042a6399d90a88abcac3b30ef62",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_export_dedupe.py",
+      "git_blob_sha": "601926f34bfd70592803ef195015d637d20f5bdd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_export_importer.py",
+      "git_blob_sha": "7aededaea4221f2d82fa3b4230b176014c3541d0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_export_models.py",
+      "git_blob_sha": "04ed37733d4c43d0abe4715b47ab30ca9ee71700",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_export_performance.py",
+      "git_blob_sha": "a66e3fa32ffc8b10088186b84e1589cfd37c7009",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_export_reader.py",
+      "git_blob_sha": "d4cc6fcadd2ebe669d3faa598f615f7f8bcd1c42",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_export_store.py",
+      "git_blob_sha": "7d881dbb7a5f297b4bf09bc72d44a3a2cdbc1fab",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_export_topics.py",
+      "git_blob_sha": "df19448557f8cf36aee51eb430e4b58dce236b9c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_export_ui.py",
+      "git_blob_sha": "3475a1b39db195399cac0180798fab9bccd7e6e2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chat_export_worker.py",
+      "git_blob_sha": "8efec6963a1e90485ca5847fc558ef166588f3f3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/chatgpt_host_bridge_helper.py",
+      "git_blob_sha": "71497bb9213d6443c67959f3d4621bf3b25f95fa",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/cognitive_architecture_audit.py",
+      "git_blob_sha": "eb244c8ee7f2de7446bc72340d0d8d4b183c1be3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/configuration_studio_ui.py",
+      "git_blob_sha": "03a1da18d8c77af25a0632ec10b541bf330a361b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/configuration_studio.py",
+      "git_blob_sha": "ec0d9887c42a96600efc7e57b0171e0ae5bee05c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/console_progress.py",
+      "git_blob_sha": "9d16a275b36c401c71aca41d2b2c3fb0348f8341",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/current_line_archive_audit.py",
+      "git_blob_sha": "1868aea752805ac631c4bc6805158e52a687bb0c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/current_line_v90_migration.py",
+      "git_blob_sha": "ebc64dcbd0af9d2bac79385d6fc98c846484db48",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/dedup_manifest.py",
+      "git_blob_sha": "669a41a89fcbf80190a0632915019714287b35fd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/dependency_studio.py",
+      "git_blob_sha": "ed4436d4876e7aa6f9c553a3f09a703893f4255b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/javascript_runtime.py",
+      "git_blob_sha": "c1c6ef9020030ccb3be65d42f6801f9588d3fb8d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/jazn_studio/__init__.py",
+      "git_blob_sha": "e4f89999be180f4c656f722cee3f53e2452d2d54",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/jazn_studio/core.py",
+      "git_blob_sha": "f8a318bab5ea8bc246edba74e222954f7a47ab21",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/jazn_studio/ui.py",
+      "git_blob_sha": "06da7941c4b1ed3e0d1deec0fa15e545ca26e326",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/jss_prerequisite_setup.py",
+      "git_blob_sha": "606831af44dfb00ffdd30dea805fec383bcd2866",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_generation_baseline.py",
+      "git_blob_sha": "c0b975404ca7ff387aa29919306ee1ec1cb7fb67",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/__init__.py",
+      "git_blob_sha": "f0d164323e0cc5dae6182271cf68dadd6aac4a7c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/adapters/__init__.py",
+      "git_blob_sha": "3a6e0996c96848c067c8dea648b6f39f80103855",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/adapters/affective_legacy.py",
+      "git_blob_sha": "f11de4b91c9cf115bd55b3a4106fd3438060f1f1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/adapters/chatgpt_json.py",
+      "git_blob_sha": "aa7cbe721477b8c732591916646bb60362042172",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/adapters/common.py",
+      "git_blob_sha": "d4c4f52085dcfba60a7d812b731e00ec7d5d0e2c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/adapters/html.py",
+      "git_blob_sha": "1633ff75f3bbe4ab3cbdb32166692caafd5f2ec8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/adapters/journal.py",
+      "git_blob_sha": "a9112d6f707b5735f55e5dfa19c69e8cdc82bb0b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/adapters/legacy_sqlite.py",
+      "git_blob_sha": "e67c071cbc4811467fac25b0baebbecd6fadbe35",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/adapters/music_analysis.py",
+      "git_blob_sha": "d8112634ff92a29ab53554e48ee5446f1bfe7eee",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/adapters/registry.py",
+      "git_blob_sha": "1632b8233cef10e2d09c6a32cd7fdfa47a5561c9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/application.py",
+      "git_blob_sha": "fd3614281c47c6520618018b62924f42018f3668",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/attachment_support.py",
+      "git_blob_sha": "1c1d05965a2a1bf8ee1d547010b5fcfd3363f3a0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/baseline_registry.py",
+      "git_blob_sha": "7d33f1db3a30b7b06fc4fa1d771d929e3051fe4f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/candidate_editor.py",
+      "git_blob_sha": "e37313e303cc21b8ac30985af739aa67ddd972cc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/candidate_relations.py",
+      "git_blob_sha": "80a8289fd3861ae4b41d3370af12cbb838092e04",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/canonical_rebuild.py",
+      "git_blob_sha": "c08bcd010bd640d62cba57766d665f1b55317a70",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-13"
+      ]
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/chat_sources.py",
+      "git_blob_sha": "50705c7c58127dcff213f71d7ea598cb44f12dbd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/cli_unified.py",
+      "git_blob_sha": "757aa6ae07a69789865b5c184c27c73012e28e42",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/cli.py",
+      "git_blob_sha": "ae29b8246ecf33635f8643951cf3305426c554b0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/config.py",
+      "git_blob_sha": "0fe02d490a2687dce61c8e9363ee4a8aa1d2eafd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/controller.py",
+      "git_blob_sha": "636328259008405b5eaa9df27ba6a206316489c0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/embeddings.py",
+      "git_blob_sha": "b445d7be7408cecb0e1f7a02747321a061e8a3f0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/entrypoint.py",
+      "git_blob_sha": "315b3b61c0a3286f8e25787d693a3a46891688a9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/file_checks.py",
+      "git_blob_sha": "9968eaea314f81da9ee374f3ae8031865a97cf96",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/final_export.py",
+      "git_blob_sha": "9a46398785a03dd4bd0faa8652abb8cf8ac66676",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/html_import.py",
+      "git_blob_sha": "93ec45162bf6583979134c0ef2cc783af8a61ba8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/html_semantics.py",
+      "git_blob_sha": "05d39f84f3b63e515a22d750dc4532e01c4b0d3b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/intermediate.py",
+      "git_blob_sha": "642d9e034fd479f75c675a52fb8d8bb45ee077ee",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/l0_evidence.py",
+      "git_blob_sha": "a5f0479f967f92efa4d3a0d211f18fcc12653c19",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/l0_store.py",
+      "git_blob_sha": "1c149c93afb3472936356b6f4cfbddbec82d17a3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/layout.py",
+      "git_blob_sha": "c769cd25a7c921e290f9c0f119d0fb801471861b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/models.py",
+      "git_blob_sha": "9674fc0f9e7fab4117447757aacf90088e298c0b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/p1_active_memory_readiness.py",
+      "git_blob_sha": "01c01caebb8b16549f14e1f335b2e48bfaac43e2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/p1_memory_inspection.py",
+      "git_blob_sha": "91f36b88f2a597a7764047ddb309d646005b6b20",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/p1_memory_provenance.py",
+      "git_blob_sha": "b3e304c4df1ee9ed2c0d24f522bd22229835ec07",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/p1_operator_report.py",
+      "git_blob_sha": "cf994fa49e54b43f0c379f3f901706e1a062ec3b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/p1_provenance_chain.py",
+      "git_blob_sha": "be09063b6860729b786b4cf3e28e9d34f0acfa3e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/path_picker.py",
+      "git_blob_sha": "047511dd574410f203c788a1a55260e9aa70bf28",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/presentation.py",
+      "git_blob_sha": "5dfeca81280555b9b89cbd2e414676f878ef7bca",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/project_store.py",
+      "git_blob_sha": "e7571d61316ae5b6226a03880ee08d103f92bf0e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/protocol_engine.py",
+      "git_blob_sha": "8556ff762921ccf2c6f823bd517b50737270c513",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/read_only_validation.py",
+      "git_blob_sha": "10d5a9be9f02e4c821800f2688f95c5ec001d164",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/recall/__init__.py",
+      "git_blob_sha": "1094b1a9b0c97939b2a45b224f0c2057de69f630",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/recall/baseline.py",
+      "git_blob_sha": "2572bbf23c5be1dcecddf097037532ec9d545788",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/recall/benchmark.py",
+      "git_blob_sha": "c106058ca9d916d2338716434c52e3f6bb532e82",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/recall/metrics.py",
+      "git_blob_sha": "fe18f099e1aff3f95e5aeca860a2e3ccaab8de2d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/recall/models.py",
+      "git_blob_sha": "8ed1b0ac86847145c21f5fa8ef2be44707e5012a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/report_sanitizer.py",
+      "git_blob_sha": "7492b8e1ec4d3a2466b904349f85ef93d1fa9b69",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/run_manifest.py",
+      "git_blob_sha": "d39c5c121bf0a12cc73261dd361cb61cb4b5c7cb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/runtime_sync.py",
+      "git_blob_sha": "4da83df0faa05ce24cee1644217b4ee33bcd2b9a",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-14"
+      ]
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/schema_l0.py",
+      "git_blob_sha": "3c6b508ce8ef8ffc0eb68f4d90dce1cb8eb4c763",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/selective_import.py",
+      "git_blob_sha": "1995b1842d4c93a5cb1797be3548bc604b83aa01",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/settings.py",
+      "git_blob_sha": "792655bca2d77214724ad7044ead79cec3401471",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/source_browser.py",
+      "git_blob_sha": "4835220af281ed01f421a919a58a86aa8d518d96",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/source_bundle.py",
+      "git_blob_sha": "5200ac3424a937d4ce1fefb8185f96ce47a540e6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/source_detection.py",
+      "git_blob_sha": "b2d20ab24adcbf31b07f12bcf87a59bc8ef02ab1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/source_fidelity.py",
+      "git_blob_sha": "891304f2a97cc5601770583eca14ed5b7d43dee8",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/source_inventory.py",
+      "git_blob_sha": "73c4002d07307487b3a29d7f3076bccfbf8e5fbd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/source_union.py",
+      "git_blob_sha": "e32960f6fbbc83bddecb2b2433278862f7202ef3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/sqlite_inspector.py",
+      "git_blob_sha": "4e640321952ac2ca663487d64b53a874952c14fd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/sqlite_utils.py",
+      "git_blob_sha": "f0ba98144319e89626453792fee1203362d74dc0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/steps.py",
+      "git_blob_sha": "22f0e70a9d65230ee2cdca1ea8fe9ef61ae9812c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/studio_artifact_paths.py",
+      "git_blob_sha": "125d7e20f0d7d8a608b1d4300df163a7ef7d87fb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/studio_dialogs.py",
+      "git_blob_sha": "ead6cf73f026bdf45c9506a784ea72e175349daf",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/studio_workflows.py",
+      "git_blob_sha": "10def45968e03a9375229f400ac18e54a224da72",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/studio_write_safety.py",
+      "git_blob_sha": "48c7793c932273d8914018d617973d22a4567e0d",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/studio.py",
+      "git_blob_sha": "0826a7c5055a3930bf78c725d6127fa315929943",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/test_profiles.py",
+      "git_blob_sha": "eeea24d09fad678051b5140cd101f5a12688b781",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/test_spec.py",
+      "git_blob_sha": "8f7a0cdd5427670715ca5ea4b90f54374c872e63",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/theme.py",
+      "git_blob_sha": "f5b5b5853d243d8352e76876ad545baba61c6ceb",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/themes.py",
+      "git_blob_sha": "d4176f9f79397a57fac0e7e3d35ae7d1b44a0185",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/tui_v24.py",
+      "git_blob_sha": "a7cfbf08851c4ba6c69f9f76b4a97414b83b8f0b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/typed_api.py",
+      "git_blob_sha": "854a3b5d86661d6c3ef46686144dd2353915f3a9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/ui_desktop.py",
+      "git_blob_sha": "9e88996614d3d5d9116650ca83ad13c292daecbc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/ui_window.py",
+      "git_blob_sha": "ca996bb715bc49bb201d6e589488457187b34cb1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/unified_contracts.py",
+      "git_blob_sha": "bda47babf81c205ff2344fdfb327ff4f2f5e56a0",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/unified_core.py",
+      "git_blob_sha": "957bf6b4b0284524c5ab59f7b04f8ecba4c86bcd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/unified_memory.py",
+      "git_blob_sha": "04b2c51327c59b6eda9eeac1e84123e13b67a031",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/unified_migration.py",
+      "git_blob_sha": "013ca7edf128d0c2e1c9b034cd1b9a0a24e93a0e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_app/unified_schema.py",
+      "git_blob_sha": "632e5e408b25e82f3c5b89fbb0732d427ddd14f7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_catalog.py",
+      "git_blob_sha": "24c7aa49dcf88468ced8a9d4f02fd309155914e3",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_common.py",
+      "git_blob_sha": "aa974e3d3817ac520a0bd452d555a2b4250f7a60",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_coordinator.py",
+      "git_blob_sha": "93801a5fc6c00ca786743ffcfd1f489d632a3b61",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_experience.py",
+      "git_blob_sha": "693e692eb054598b0e3b9b341ea19c60829d845a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_journal_reader.py",
+      "git_blob_sha": "1735eb110d03c4e69c19fce826f3777bfc0daaee",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_journal_store.py",
+      "git_blob_sha": "698ed1635d5ff42d680941f95e7c45154397e02e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_journal.py",
+      "git_blob_sha": "799d5bc745464be9a9f82a0657828417e2a85852",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_sql.py",
+      "git_blob_sha": "4d3b2565382b5a5ea0cca3291769ab4f145eff31",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_stage4_v16.py",
+      "git_blob_sha": "59b1fe6888e8b24827e46a4202a7a832132d5b82",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild_store.py",
+      "git_blob_sha": "23c5970d315f0e869505aee80e7ba8fd1aa611e4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_rebuild.py",
+      "git_blob_sha": "3bff0074722e0fec5d775c8e656b8c5e949d5aba",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_authority.py",
+      "git_blob_sha": "dd1cf29702c3e468143324450ae6c6cfc250c238",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_history.py",
+      "git_blob_sha": "0fb3253343f28efab1f0a35193537515ffe9ec22",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_phase2_audit.py",
+      "git_blob_sha": "3d0a522a9455d5009dc3e21dad7b3390b564ed26",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_primary_evidence.py",
+      "git_blob_sha": "3353ed021597334ad84dbe8ca4b31b16853b2670",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_provenance_evidence.py",
+      "git_blob_sha": "795fab4994af0b2556528e5d54b6e6c05e70e061",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_remote_contract.py",
+      "git_blob_sha": "9bb84a3f529f4613041597fef5677ea6966d1868",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_remote_evidence.py",
+      "git_blob_sha": "80233f65f2d4c0e320f7e7346f8132e792c3e9be",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_rest_evidence.py",
+      "git_blob_sha": "33612a43923ab7da7732d65e7cffdfc629dea523",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_runner.py",
+      "git_blob_sha": "d5c39fbc61800023de7a9e5c05ecb5b8141fefc5",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-11"
+      ]
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_semantic_evidence.py",
+      "git_blob_sha": "be900f2122bbfbc8910661221a10db0ef4a7a2d2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_snapshot_evidence.py",
+      "git_blob_sha": "a9b77299a5eb8d7f710a3700b682d606384d39dd",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_storage.py",
+      "git_blob_sha": "a33120c2357aab7847954374c77260571ae959bf",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-16"
+      ]
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_sync_evidence.py",
+      "git_blob_sha": "9f4a4e28e19ef3d064dc7b475eca02492c445343",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_types.py",
+      "git_blob_sha": "4b327e38e3ba5a52ed631d61414f9e47d2939e88",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore_ui.py",
+      "git_blob_sha": "56e72fb2f596fd95806ac650c22e1613b3a4d873",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_restore.py",
+      "git_blob_sha": "b528401a811824ddf7b9d8b2c79c741186470bdc",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_sqlite_test04.py",
+      "git_blob_sha": "c475b542f630a0764836ff1c1f06b9d27cab9948",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/memory_validation.py",
+      "git_blob_sha": "3256f6fd03926cb896e40bee8fe70e10aad6ae9f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/migration_report.py",
+      "git_blob_sha": "fbba5ccc06de53c83b6da18d78e4af516d9a7066",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/minimal_setup.py",
+      "git_blob_sha": "b51daf31a05c7eb3b8c977b328982fd40f0eefa4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/package_distribution.py",
+      "git_blob_sha": "a2ea2752f26f53dd75eaaf0bcc5aa0ce72e0e146",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/package_export.py",
+      "git_blob_sha": "c010ced33501a7bdbd2ed4556ce3b6236d541bf5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/package_integrity.py",
+      "git_blob_sha": "3ad348dd140cd617dddcae16b1a5179ce3600bf6",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/private_memory_acceptance.py",
+      "git_blob_sha": "472b35d4832d6868cb48262796f72ff7ad19a015",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/python_runtime_studio.py",
+      "git_blob_sha": "792e16f435871f6ddc2c01bd9ac7bffb2c8d997c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/release_bundle.py",
+      "git_blob_sha": "b30850edd1cfa05ee3eca941edaa1947f557760f",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/release_metadata_sync.py",
+      "git_blob_sha": "2a807f24a2738aba6654318490c974e8ca85efa5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/release_metadata.py",
+      "git_blob_sha": "7d7ecd771643ab665b679b647a705117a856d5a7",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/release_readiness.py",
+      "git_blob_sha": "2228cb1cdbdc47c408afa07e7305a3c264b5c1e2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/release_staging.py",
+      "git_blob_sha": "36deaf7315f5cf6d72862652319c4706b34f3fb1",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/route_graph_audit.py",
+      "git_blob_sha": "a19cb69e7b8ae92ef30cfc2ed63c86d412221432",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/runtime_contract_version_normalizer.py",
+      "git_blob_sha": "3fdff02ab6d0c3109069c93327cbc3ebb07eabe4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/safe_paths.py",
+      "git_blob_sha": "d5a778d3cc0dbedef84f273427443ef497a6d9db",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/semantic_route_audit.py",
+      "git_blob_sha": "e77e4b2623dd97bb930dacf5736d7912a3cd4200",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/source_provenance.py",
+      "git_blob_sha": "e15596a58bb96cdd7888f5a81bf4b8c7e518f3fa",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/sqlite_archive_snapshot.py",
+      "git_blob_sha": "25b41830fdaddee9deca11dcb5cf429e077a60b4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/update_history_audit.py",
+      "git_blob_sha": "c7f7c6694d8231568f90be291696d7643e69f313",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/tools/verified_memory_restore.py",
+      "git_blob_sha": "82680dfe6a1ca4cd2d9e4aad5438f1e650a2c4ca",
+      "review": "SELECTED_STATIC_BOUNDARY_REVIEW",
+      "related_requirements": [
+        "MU-12"
+      ]
+    },
+    {
+      "path": "latka_jazn/tools/version_consistency_audit.py",
+      "git_blob_sha": "9f2b126606a9269d72aeff761283f90326b9eff9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/version_contract.py",
+      "git_blob_sha": "e68a65aebaa90d89347a861227b4f7f57d385185",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/version.py",
+      "git_blob_sha": "4de35588d48c9ec4e59585c43c4ff74d3d794693",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/__init__.py",
+      "git_blob_sha": "123fbb00e8b1d5beed76cbcc6638a2debbbf28d9",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/audio_session_ledger.py",
+      "git_blob_sha": "e9021a2b9f244a3ac2677c726713447a71e68de4",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/realtime_voice_adapter.py",
+      "git_blob_sha": "ab59692770e3c5c5a5ab8708104399240e5c2a9b",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/speech_to_text_input_adapter.py",
+      "git_blob_sha": "a23cab005bbf5683ca930fd88c2461be1eaada7c",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/text_output_adapter.py",
+      "git_blob_sha": "a594084cf144e1f8c1892438c07fe26893785cd5",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/tts_output_adapter.py",
+      "git_blob_sha": "d6bf721e55f9658878a6826b55b03f0cf89953e2",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/voice_consent_policy.py",
+      "git_blob_sha": "81f891bd663ad177a29ae914182a9b5baf241833",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/voice_identity_policy.py",
+      "git_blob_sha": "d2e2924a3c5b243be65e0074d74ddbd17561253a",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/voice_style_profile.py",
+      "git_blob_sha": "2bfab0b7af8c2455b083ef917b9b71a2022f312e",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    },
+    {
+      "path": "latka_jazn/voice/voice_truth_boundary.py",
+      "git_blob_sha": "4fb4a80b7f6b4fb3a0cf6bfe172610355584ae44",
+      "review": "PATH_ONLY_UNRECONCILED",
+      "related_requirements": []
+    }
+  ]
+}

@@ -1,0 +1,414 @@
+{
+  "schema": "jazn_release_documentation_evidence_index/v1",
+  "date": "2026-12-01",
+  "planned_release": "127.30.20",
+  "status": "RELEASE_BLOCKED",
+  "source_repository": "SmuklyLew/jazn_latka",
+  "source_branch": "fix/v12730-10-66-operator-acceptance-hardening",
+  "source_commit": "1bde4846a25535b35806568a9fc6ff5d71eec867",
+  "source_tree": "5d4be7833c6575048c0e0a70a1a9701784a92ac8",
+  "target_branch": "fix/v12730-10-to-v12730-20",
+  "source_runtime_version": "v127.30.10.74",
+  "source_docs": [
+    {
+      "source_path": "docs/project/releases/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md",
+      "git_blob_sha": "a2b6105120745514d0f002d377f9082c906b627c",
+      "size_bytes": 4729,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+      "git_blob_sha": "8e67088364b2abb0ee3ef7457f64c0214a137877",
+      "size_bytes": 100511,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/IMPLEMENTATION_PLAN.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PLAN.md",
+      "git_blob_sha": "9304b947854af12cef5ab6cb96d8b3c0e76dc1a4",
+      "size_bytes": 24085,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/IMPLEMENTATION_PROGRESS.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md",
+      "git_blob_sha": "6d5f40cf5f1564281b153baa7116cd7ddb586864",
+      "size_bytes": 311998,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md",
+      "git_blob_sha": "0f64fb9475b4300d60641acdd74921a66914e78c",
+      "size_bytes": 3089,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md",
+      "git_blob_sha": "7556eaf308e0fed34ae7452d8a97c49326f2129f",
+      "size_bytes": 36801,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_PC_ACCEPTANCE.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_ACCEPTANCE.md",
+      "git_blob_sha": "692e5c0cc45c7e796cc9caa3fee804d3a7383982",
+      "size_bytes": 8465,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json",
+      "git_blob_sha": "ad9429da60a59eb8adcb1e9f11af9bc255602c85",
+      "size_bytes": 4415,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json",
+      "git_blob_sha": "e3cdceedf52c7413ccd87c81c0929e5bcba668ba",
+      "size_bytes": 7498,
+      "copy_method": "reuse_exact_git_blob"
+    },
+    {
+      "source_path": "docs/project/releases/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
+      "copy_path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
+      "git_blob_sha": "b5907638a63239d5690bb9417553901cd299a910",
+      "size_bytes": 34941,
+      "copy_method": "reuse_exact_git_blob"
+    }
+  ],
+  "audit": {
+    "source_name": "AUDYT TECHNICZNY I ARCHITEKTONICZNY SYSTEMU JAŹŃ.red.1.md",
+    "source_file_id": "file_00000000e0ec82108cf63ba37d0c2808",
+    "source_lines": 897,
+    "target_path": "docs/project/releases/v127.30.20/audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md",
+    "copy_method": "full indexed text; original raw-byte identity not verified",
+    "audited_commit": "84454d1066788e5ce187594fed83bd23cf8846e2",
+    "status": "PARTIAL_AUDIT"
+  },
+  "historical_ci": {
+    "source_sha": "12b58118c3c3fd82e78f4f34f6f5286b0c1fbc9d",
+    "metadata_head": "1bde4846a25535b35806568a9fc6ff5d71eec867",
+    "success": 11,
+    "total": 11,
+    "release_hardening_run": 46698736530,
+    "persistent_runtime_e2e_run": 46698737101,
+    "pyright_run": 46698736590,
+    "host_spawn_run": 46698736514,
+    "ubuntu_passed": 5753,
+    "ubuntu_skipped": 45,
+    "operational_acceptance_skipped": [
+      "acceptance_persistent_runtime",
+      "acceptance_monitor"
+    ],
+    "new_branch_ci": "NOT_RUN_AT_DOCUMENT_AUTHORING"
+  },
+  "historical_stage05": {
+    "tested_commit": "282dc4e821ef5bf5815b4f4f7860f98c385931db",
+    "source": "operator_supplied_console_output",
+    "original_files_independently_read": false,
+    "release_accepted": false
+  },
+  "limitations": [
+    "No local worktree or execution evidence in documentation change",
+    "No new system tests or release acceptance",
+    "Original audit raw bytes not independently accessible; text copy from Files full read",
+    "This is a documentation source index, not PACKAGE_INTEGRITY_MANIFEST or SOURCE_PROVENANCE",
+    "Historical statuses cannot certify the new commit",
+    "Full line-by-line reconciliation of inherited progress and mutator records remains T00"
+  ],
+  "t00_a_legacy_v4_dev": {
+    "system_source_sha": "ade87fee26aeefe27db1ad3b9bd7e1534d9b3a4f",
+    "source_obligation": "inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md#L256",
+    "gate": "T00-A / F01-D.4 CP9",
+    "owner": "latka_jazn.tools.memory_restore_authority.advance_restore_authority",
+    "schema_writer": "MemoryGenerationRegistry._record_authority_stage_locked -> _upgrade_authority_restore_schema",
+    "test_file": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+    "passed_nodes": [
+      "test_v4_restore_checks_legacy_approval_before_schema_or_witness_change",
+      "test_v4_restore_upgrades_to_v6_once_and_retains_legacy_binding",
+      "test_v4_recovery_required_remains_blocked_on_reopen",
+      "test_v4_upgrade_process_exit_preserves_approval_and_single_reservation[before_commit]",
+      "test_v4_upgrade_process_exit_preserves_approval_and_single_reservation[after_commit]"
+    ],
+    "environment": "Windows DEV, CPython 3.14.4, SQLite 3.50.4, pytest 9.1.1, synthetic closed registry and approval store, simulated lifecycle status",
+    "baseline": {"tests_passed": 49, "junit_sha256": "6a611a25bc7b5d478b4b2f0acd4fa4c947567a648c8e3ed4c37209bd4104604d"},
+    "intermediate_three_module_run": {"tests_passed": 52, "junit_sha256": "18a0368bbaaf4ed9cfbdadda78ca653e8f1a6a9cfe3ffab1141b4dc07c3e2694"},
+    "final_working_tree_windows_sandbox": {
+      "modules": 13, "passed": 168, "failed": 1, "skipped": 15,
+      "failure": "test_hardlink_alias_is_rejected: WinError 5 during fixture file setup at os.link",
+      "skip_reason": "nacl.bindings unavailable",
+      "junit_sha256": "ec6903ed9932e4e00c237df1d9de47b11c16a57e54d9bf9cd69eebcc2a82c27e"
+    },
+    "windows_host_retry": {
+      "node": "tests/test_stage05_f01_memory_generation_baseline.py::test_hardlink_alias_is_rejected",
+      "passed": 1, "junit_sha256": "bd8771a629c111b86dbbc28c46b86c201246a8b0463c5360867a6d2346c8165b"
+    },
+    "test_environment_subdirectory": "t00-v4-ade87fee-01",
+    "junit_files": ["base.xml", "review.xml", "restore-all.xml", "hardlink-host.xml"],
+    "full_gate_status": "PARTIAL"
+  },
+  "t00_a_m14_m15_dev": {
+    "base_sha": "e93f620b98ee4604f4f4385806868e7af5f70d8e",
+    "system": "v127.30.10.74",
+    "environment": "Windows DEV, CPython 3.14.4, SQLite 3.50.4, pytest 9.1.1, PyNaCl 1.6.2 with nacl.bindings; synthetic data",
+    "test_environment_subdirectory": "t00-m14-e93f620b-20261203-01",
+    "tested_working_tree_blobs": {
+      "tests/test_stage05_f01_memory_legacy_enrollment.py": "efd29004299ebc9204a4236ab580898d7ce1906b",
+      "tests/test_stage05_f01_memory_generation_registry.py": "40451bab8b50fbcd8df5b67705128d105f20b873"
+    },
+    "ordered_runs": [
+      {
+        "file": "base.xml",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "legacy module on base SHA",
+        "sha256": "cc448a5384d85cc4dd7106e15f50bdbdd7dc049c0e9767edcfdbee3340f1339c"
+      },
+      {
+        "file": "m14.xml",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "new M14 process exit at _initialize_locked entry",
+        "sha256": "6b7c7261a09724106badf0d30008707fb75a1cbb46f80790f5b0fcf7c117a41c"
+      },
+      {
+        "file": "restore-all.xml",
+        "passed": 184,
+        "failed": 1,
+        "skipped": 0,
+        "scope": "13 modules with M14; os.link setup denied by Windows sandbox; zero skips",
+        "sha256": "dd21df69c7c49c58877b6f3c29fd461df7c93a9612c076d5cc469c0deaf4dce1"
+      },
+      {
+        "file": "hardlink-host.xml",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "same hardlink node on host",
+        "sha256": "3f0ffcbdd48651c2e62f16b911622b2a9b8add094002d7865bbcda4a681400a5"
+      },
+      {
+        "file": "m15.xml",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "registry module with pre-COMMIT process exit",
+        "sha256": "fec22ff1c164066ff01542ee403741f01328f1a317a4fcd7d5b4812c299c12f4"
+      },
+      {
+        "file": "final-host.xml",
+        "passed": 186,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "all 13 historical modules with M14 and M15 on host; all 15 historical skipped node IDs passed",
+        "sha256": "afe9bf815dee4dfc0603abc3d48e133ce2901f43b2af230fb63e3412f27ad985"
+      },
+      {
+        "file": "m28.xml",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "named M28 anchor with null model, synthetic channels and MEMORY off",
+        "sha256": "436f29db3a5a4886bac9b8e3fa003046ace99baec78c0ed81191947530a9e182"
+      }
+    ],
+    "existing_anchor_reference": "T00_A_MEMORY_LINEAGE_CHECKPOINT_02.md, exact test file/name plus parameter variants in final-host.xml",
+    "passing_anchor_cases": {
+      "M15": 1,
+      "M16": 2,
+      "M17": 1,
+      "M18": 2,
+      "M19": 2,
+      "M20": 2,
+      "M21": 4,
+      "M22": 1,
+      "M23": 1,
+      "M24": 4,
+      "M25": 2,
+      "M26": 1,
+      "M27": 3
+    },
+    "execution_status": "PASS_FINAL_HOST_SELECTION",
+    "full_gate_status": "NOT_RUN",
+    "recovery": "M14 claimed, registry missing, dead-owner maintenance lock retained. Operator provisioning and interrupted-claim recovery remain open."
+  },
+  "t00_a_m28_process_dev": {
+    "base_sha": "9349c48acfab7153ac1afc44f28b20d8edfeb0c2",
+    "system": "v127.30.10.74",
+    "tested_module": "tests/test_stage04_transport_model_continuity.py",
+    "tested_module_blob": "27150ed5089ee3140b040dc44360a014b5243bd3",
+    "new_node": "test_reopened_process_recalls_accepted_turn_after_model_channel_change",
+    "environment": "Windows DEV, CPython 3.14.4, null adapter, offline, MEMORY off, synthetic system and two channel names",
+    "evidence_directory": "t00-m14-e93f620b-20261203-01",
+    "sandbox": {"file": "m28-process.xml", "passed": 2, "failed": 1, "skipped": 0, "sha256": "8733b59c0a298b5f233d0c40027169d9db20d353ce69ef59194cab5313710d9c", "failure": "Existing loopback test: PermissionError opening host SSLKEYLOGFILE while urllib constructed its default opener"},
+    "host": {"file": "m28-host.xml", "passed": 3, "failed": 0, "skipped": 0, "sha256": "0571619903783bf81e9ee1853113433999e66dde89c1110898907fc2a61d9217"},
+    "execution_status": "PASS_HOST_SELECTION",
+    "full_gate_status": "NOT_RUN",
+    "remaining": "Two actual model backends, persistent daemon restart, active synthetic MEMORY and corrected source recall remain unverified."
+  },
+  "documentation_revision_2": {
+    "base_documentation_sha": "353e45d3811f6aa0f8302f314505afb5a65c2f47",
+    "scope": "documentation_only",
+    "inherited_exact_blob_count": 10,
+    "prior_documentation_ci": {
+      "source_sha": "2ba87bccbacb9189425e5b4a195f7ed287715b1f",
+      "success": 4,
+      "total_triggered": 4,
+      "run_ids": [
+        46714275072,
+        46714275008,
+        46714275096,
+        46714275122
+      ],
+      "operational_acceptance_skipped": [
+        "acceptance_persistent_runtime",
+        "acceptance_monitor"
+      ]
+    },
+    "new_system_test_execution": "NOT_RUN",
+    "t00": "PARTIAL",
+    "release": "RELEASE_BLOCKED",
+    "limits": [
+      "No local worktree or local test execution",
+      "Full per-entry inherited requirement reconciliation remains open",
+      "Thresholds and native audio scope require decision before T00-E"
+    ],
+    "review_documents": [
+      "RELEASE_SCOPE.md",
+      "GATE_DEPENDENCIES.md",
+      "REQUIREMENTS_TRACEABILITY.md",
+      "ARCHITECTURE_DECISIONS.md",
+      "AUTONOMY_CONTRACT.md",
+      "CAPABILITY_EVALUATION.md",
+      "COMPATIBILITY_AND_MIGRATION.md"
+    ]
+  },
+  "cp10_local_20261208": {
+    "date": "2026-12-08",
+    "scope": "documentation_only_operator_console_evidence",
+    "remote_documentation_source": "d5ce0e6c30994edb010bccd985f77858b011d318",
+    "master_base": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "local_code_published": false,
+    "platform": "Windows win32; CPython 3.14.4; pytest 9.1.1; isolated synthetic fixtures; MEMORY off, null adapter, network disabled per operator script",
+    "formal_cp10_accepted": false,
+    "full_gate_status": "PENDING",
+    "raw_artifacts_independently_verified": false,
+    "limitations": [
+      "Operator-supplied console output only; original files/hash manifests are local, not independently fetched in this documentation session.",
+      "Targeted tests were executed in working trees before pinning source commits; physical .90 tests ran on pinned local commit.",
+      "No Ubuntu .90, full Pyright, frozen full regression or release metadata/CI evidence; no production MEMORY, actual model, power-loss proof or deployment."
+    ],
+    "candidates": [
+      {
+        "version": "127.30.10.88",
+        "commit": "0066f6944482504a5ee3d303f249e01cd658ee00",
+        "physical_single": "FAIL",
+        "reason": "daemon_stop_unverified",
+        "checkpoint": "CP10-88-RESTART-V2-38b82f92688b"
+      },
+      {
+        "version": "127.30.10.89",
+        "commit": "3a88989424187fa9eed7b6036da6608f824d2c34",
+        "parent": "0066f6944482504a5ee3d303f249e01cd658ee00",
+        "patch_sha256": "9a03d4f0a70842c4607c450a86475a9215b22ad0b18bf5ecc5c8a9acb58f3359",
+        "targeted": {
+          "passed": 12,
+          "seconds": 2.26,
+          "checkpoint": "CP10-89-STAGE1-8827ec205274"
+        },
+        "native": {
+          "passed": 1
+        },
+        "single": {
+          "passed": 1,
+          "seconds": 323.1,
+          "checkpoint": "CP10-89-RESTART-ae950b2642bc"
+        },
+        "double": {
+          "execution_status": "FAIL",
+          "reason": "crash_committed_binding_unverified",
+          "checkpoint": "CP10-89-DOUBLE-CRASH-c36686a0e45b"
+        }
+      },
+      {
+        "version": "127.30.10.90",
+        "commit": "16d0ba44dd3cfb5049913e4024c3eb1b6929d937",
+        "parent": "3a88989424187fa9eed7b6036da6608f824d2c34",
+        "patch_sha256": "22ec3da1e7f35813670ba8ef7ce6a220f6468bdd21c7200d32672f87a48036c0",
+        "targeted": {
+          "execution_status": "PASS",
+          "tested_tree_parent": "3a88989424187fa9eed7b6036da6608f824d2c34",
+          "source_commit_at_test": "uncommitted_working_tree",
+          "passed": 26,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 3.59,
+          "checkpoint": "CP10-90-LINEAGE-87b7c424fc6c",
+          "report": "lineage-regression.xml"
+        },
+        "physical": {
+          "tested_commit": "16d0ba44dd3cfb5049913e4024c3eb1b6929d937",
+          "checkpoint": "CP10-90-PHYSICAL-117df417b394",
+          "cases": [
+            {
+              "id": "double-crash",
+              "test": "test_two_verified_successors_recover_same_committed_turn",
+              "harness_sha256": "652d6f4573c8c14cfcbeedc79abe033b9c1746585e3ba58e0ea84f4a83c87330",
+              "started_utc": "2026-12-08T20:50:23.0780257+00:00",
+              "finished_utc": "2026-12-08T20:58:44.4186333+00:00",
+              "pytest_seconds": 495.03,
+              "passed": 1,
+              "first_recovery": true,
+              "second_recovery": true,
+              "assistant_count": 1,
+              "event_count": 1,
+              "canonical_memory_root_verified": true,
+              "stopped_confirmed": true,
+              "final_text_sha256": "11d0e4baaba5a066cb6d305c7f4c14f1f66a64a8f1c50619190897b70be7a8c4"
+            },
+            {
+              "id": "single-crash",
+              "test": "test_verified_successor_recovers_committed_turn",
+              "harness_sha256": "d8d1f9961da62e3c17050641120b0b144b16e46e3359c081c481b0eeecbeedaa",
+              "started_utc": "2026-12-08T20:58:44.5172623+00:00",
+              "finished_utc": "2026-12-08T21:05:46.7550898+00:00",
+              "pytest_seconds": 421.61,
+              "passed": 1,
+              "single_recovery": true,
+              "assistant_count": 1,
+              "event_count": 1,
+              "canonical_memory_root_verified": true,
+              "stopped_confirmed": true,
+              "final_text_sha256": "6bdc410c86e8b62d94cb42625f5630a6b207369cabf379cf8d032f9559a48bb7"
+            }
+          ],
+          "each_report_files": [
+            "physical.xml",
+            "daemon-finalization.json",
+            "RESULT.json",
+            "SHA256.json"
+          ],
+          "report_sha256": "not_provided_to_documentation_session"
+        }
+      }
+    ],
+    "remaining": [
+      "cross_instance_authorization",
+      "crash_during_phase2",
+      "monotonic_stop_deadline",
+      "full_frozen_windows_ubuntu_regression",
+      "full_pyright",
+      "release_metadata_and_ci",
+      "formal_cp10_acceptance"
+    ],
+    "new_system_tests_in_docs": "NOT_RUN"
+  }
+}

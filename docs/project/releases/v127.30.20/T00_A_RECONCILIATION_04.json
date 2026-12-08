@@ -1,0 +1,581 @@
+{
+  "schema": "jazn_t00_a_reconciliation/v1",
+  "date": "2026-12-02",
+  "source_sha": "d41d9d43ab85a62cf9e05d58921049af3a42d23f",
+  "tree_sha": "129021cb3138599f9b011012d81fb6d7689c77a5",
+  "branch": "fix/v12730-10-to-v12730-20-01",
+  "scope": "bounded pinned source review, not exhaustive AST/dynamic graph",
+  "t00_a": "PARTIAL",
+  "t00_b": "NOT_RUN",
+  "new_runtime_execution": "NOT_RUN",
+  "inventory": {
+    "previous_package_paths": 781,
+    "all_previous_blob_hashes_equal": true,
+    "selected_references": 27,
+    "previous_scope_not_automatically_promoted": true
+  },
+  "routes": [
+    {
+      "id": "R04-01",
+      "parents": "MU-01–07; IC-04–06; F01-D.4",
+      "entry": {
+        "path": "latka_jazn/core/turn_execution.py",
+        "line": 309,
+        "label": "_semantic_commit_guard"
+      },
+      "target": {
+        "path": "latka_jazn/db/semantic_sqlite.py",
+        "line": 25,
+        "label": "semantic_sqlite_transaction"
+      },
+      "observed": "Selected managed transaction bodies hold the store writer guard, then turn/background authority around COMMIT; the durable turn guard checks the ledger and owner process. Unscoped calls yield to their own contract.",
+      "gap": "Complete actual staging caller and store-by-store closure, nested lock identity, stale owner and cross-process commit/revocation tests.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-02",
+      "parents": "M03/M04; MU-01; F01-D.4 CP3/4",
+      "entry": {
+        "path": "latka_jazn/core/background_execution_authority.py",
+        "line": 239,
+        "label": "BackgroundAuthorityIssuer.guard"
+      },
+      "target": {
+        "path": "latka_jazn/core/background_execution_authority.py",
+        "line": 101,
+        "label": "_owner_locked"
+      },
+      "observed": "Checks issuer, thread, resource allowlist, active grant, current owner ledger/witness/process and restore fence under ledger guard.",
+      "gap": "Direct unscoped APIs retain other contracts; no grant is not globally equivalent to denial. All grants, allowlists, direct calls and revocations need complete mapping.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-03",
+      "parents": "M15–18; B0-01; MU-11–15",
+      "entry": {
+        "path": "latka_jazn/core/runtime_daemon.py",
+        "line": 5905,
+        "label": "run_daemon"
+      },
+      "target": {
+        "path": "latka_jazn/memory/memory_generation_registry.py",
+        "line": 584,
+        "label": "_restore_transaction"
+      },
+      "observed": "Daemon acquires OS-held lifecycle lock for startup, serving and teardown, takes memory-maintenance during startup, checks require_restore_write_allowed before write initialization. Restore transaction follows lifecycle -> maintenance -> phase2-owner -> admission ledger -> registry BEGIN IMMEDIATE.",
+      "gap": "Same resource/root identity required across all paths. Startup maintenance lock is not held for whole daemon lifetime. No global proof of all inverse edges or other restore paths.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-04",
+      "parents": "F01; M02; IC-10–11",
+      "entry": {
+        "path": "latka_jazn/core/runtime_daemon.py",
+        "line": 1967,
+        "label": "_persist_chat_jobs_locked"
+      },
+      "target": {
+        "path": "latka_jazn/core/memory_restore_fence.py",
+        "line": 92,
+        "label": "require_restore_write_allowed"
+      },
+      "observed": "First owner claim takes phase2-owner then chat ledger; existing owner metadata updates retain ledger order. Restore fence under locks, actual previous instance/snapshot check, explicit recovery latch.",
+      "gap": "Check host pending direct claim/consume/expiry/regeneration, other repair/revocation callers and abrupt exits; no proof of total replay prevention.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-05",
+      "parents": "MU-15; M12; J-009/012",
+      "entry": {
+        "path": "latka_jazn/cli.py",
+        "line": 679,
+        "label": "memory-attach branch"
+      },
+      "target": {
+        "path": "latka_jazn/packaging/memory_package_attach.py",
+        "line": 249,
+        "label": "_install_memory_tree"
+      },
+      "observed": "CLI calls memory_package_contract.attach_memory_package (re-export from memory_package_attach). Package preflight and daemon status checked, verified staging, prior tree rename then candidate rename and initialization.",
+      "gap": "No common maintenance/lifecycle/independent-generation acquisition was established in the inspected direct route. Check status UNKNOWN, daemon startup between check and effect, crash between renames and all alternate entrypoints. Not a confirmed external exploit.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-06",
+      "parents": "MU-15; J-009/012",
+      "entry": {
+        "path": "latka_jazn/cli.py",
+        "line": 662,
+        "label": "memory-converge branch"
+      },
+      "target": {
+        "path": "latka_jazn/bootstrap/chatgpt_recovery.py",
+        "line": 633,
+        "label": "converge_memory_before_daemon"
+      },
+      "observed": "Converge checks daemon active states, discovers package, calls _auto_attach_memory_before_daemon; line 582 calls attach, then validation, conditional recovery, living readiness policy.",
+      "gap": "No held common lifecycle/maintenance lease established for entire direct call chain. Readiness after attach is not atomic restore authority. Trace host-op and bootstrap variants separately.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-07",
+      "parents": "MU-10; J-009; F06",
+      "entry": {
+        "path": "latka_jazn/cli.py",
+        "line": 1012,
+        "label": "memory-recover branch"
+      },
+      "target": {
+        "path": "latka_jazn/memory/memory_recovery_pipeline.py",
+        "line": 106,
+        "label": "MemoryRecoveryPipeline.run"
+      },
+      "observed": "Direct CLI calls recovery rebuild, normalization, wake, optional L2 and reviewed L3. Archive readiness and normalization coverage checks exist; manifest SHA and approver required for L3.",
+      "gap": "Verify actual underlying rebuild and sidecar sinks, target root and owner/mode, interleaving with daemon, durable evidence for partial stage. No global gate established from this route.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-08",
+      "parents": "MU-10/14; B0-04; J-009",
+      "entry": {
+        "path": "latka_jazn/cli.py",
+        "line": 1031,
+        "label": "memory-import-html branch"
+      },
+      "target": {
+        "path": "latka_jazn/memory/html_memory_ingest.py",
+        "line": 294,
+        "label": "HtmlMemoryIngestor.run"
+      },
+      "observed": "Dry run scans only. Non-dry path checkpoints/backs up current DB, writes a working copy, validates, removes target sidecars and replaces target (line 431), then normalizes/builds wake.",
+      "gap": "No explicit canonical maintenance/registry gate located in this direct body. Verify exclusion of active SQLite writers, target sidecar ownership, crash after publication before wake, actual original HTML fidelity and historical revision semantics.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-09",
+      "parents": "MU-13/14; B0-04; F06",
+      "entry": {
+        "path": "latka_jazn/tools/memory_rebuild_app/cli.py",
+        "line": 127,
+        "label": "project run command"
+      },
+      "target": {
+        "path": "latka_jazn/tools/memory_rebuild_app/controller.py",
+        "line": 281,
+        "label": "controller.run"
+      },
+      "observed": "CLI requires confirmation; controller repeats preflight and calls canonical pipeline.run with prepared plan. Pipeline checks fingerprints, snapshots source, rechecks snapshot status/doctor, moves old DB/sidecars and publishes staging.",
+      "gap": "No lifecycle/maintenance lock in inspected controller/canonical pipeline bodies. Confirmation or prepublish status is not held authority. Verify actual Studio caller, system vs developer target, root alias and concurrent writes/rollback.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-10",
+      "parents": "MU-11/12; M12; F06",
+      "entry": {
+        "path": "latka_jazn/tools/memory_restore_runner.py",
+        "line": 260,
+        "label": "MemoryRestoreOrchestrator.run"
+      },
+      "target": {
+        "path": "latka_jazn/tools/verified_memory_restore.py",
+        "line": 1605,
+        "label": "_exclusive_memory_maintenance"
+      },
+      "observed": "Legacy system restore takes shared memory-maintenance lock then verifies quiescence. Verified prepare uses same scope through backup/publication/exception rollback.",
+      "gap": "Check lifetime daemon lock, proof of quiescence, independent generation/negative witness, durability of multi-directory publication and recovery after process exit. Maintenance only serializes cooperating processes.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-11",
+      "parents": "M12; B0-02",
+      "entry": {
+        "path": "latka_jazn/cli.py",
+        "line": 1080,
+        "label": "memory-cloud-restore branch"
+      },
+      "target": {
+        "path": "latka_jazn/memory/memory_cloud_snapshot_runtime.py",
+        "line": 103,
+        "label": "restore_latest"
+      },
+      "observed": "Calls manager.restore_snapshot to fresh staging. promote_verified_restore explicitly denies direct promotion even when target absent and snapshot verified.",
+      "gap": "Preserve this deny; reconcile independently protected lineage and domain effects before later activation. No new cloud service or live cloud test.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-12",
+      "parents": "MU-14; B0-04",
+      "entry": {
+        "path": "latka_jazn/tools/memory_rebuild_app/runtime_sync.py",
+        "line": 372,
+        "label": "sync_runtime (direct callable)"
+      },
+      "target": {
+        "path": "latka_jazn/tools/memory_rebuild_app/runtime_sync.py",
+        "line": 405,
+        "label": "os.replace"
+      },
+      "observed": "Consistent SQLite backup to staging, import and validation, replace existing DB; direct callable found. No canonical CLI caller confirmed in this increment.",
+      "gap": "Resolve real callers and mode (including library callers), stale snapshot and writer exclusion before replace; no claim of external reachability.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "R04-13",
+      "parents": "MU-08; M06/M08; SYS-15",
+      "entry": {
+        "path": "latka_jazn/cli.py",
+        "line": 1051,
+        "label": "memory-sync-once branch"
+      },
+      "target": {
+        "path": "latka_jazn/memory/memory_sync_runtime.py",
+        "line": 142,
+        "label": "MemorySyncRuntime (module/class area)"
+      },
+      "observed": "CLI constructs MemorySyncRuntime and directly invokes sync_once, while status is separate. Local commit survives cloud failure per explicit boundary.",
+      "gap": "Trace direct sync_once through actual materialization/receipt, local and remote generation/lease, restored owner and resource-side commit; distinguish scheduler grant from direct operator invocation.",
+      "coverage": "UNRECONCILED",
+      "execution": "NOT_RUN"
+    }
+  ],
+  "locks": [
+    {
+      "id": "LK04-01",
+      "from": "daemon-lifecycle",
+      "to": "memory-maintenance",
+      "path": "latka_jazn/core/runtime_daemon.py",
+      "line": 5949,
+      "qualification": "canonical startup; lifecycle held during serve_forever, maintenance during startup only",
+      "coverage": "STATIC_PARTIAL"
+    },
+    {
+      "id": "LK04-02",
+      "from": "daemon-lifecycle",
+      "to": "memory-maintenance",
+      "path": "latka_jazn/memory/memory_generation_registry.py",
+      "line": 584,
+      "qualification": "restore takes same lifecycle first, then _write_transaction",
+      "coverage": "STATIC_PARTIAL"
+    },
+    {
+      "id": "LK04-03",
+      "from": "memory-maintenance",
+      "to": "phase2-owner",
+      "path": "latka_jazn/memory/memory_generation_registry.py",
+      "line": 558,
+      "qualification": "restore_fence=True",
+      "coverage": "STATIC_PARTIAL"
+    },
+    {
+      "id": "LK04-04",
+      "from": "phase2-owner",
+      "to": "admission-ledger",
+      "path": "latka_jazn/memory/memory_generation_registry.py",
+      "line": 564,
+      "qualification": "same owner-transfer order; no semantic DB writer while held",
+      "coverage": "STATIC_PARTIAL"
+    },
+    {
+      "id": "LK04-05",
+      "from": "admission-ledger",
+      "to": "registry SQLite BEGIN IMMEDIATE",
+      "path": "latka_jazn/memory/memory_generation_registry.py",
+      "line": 567,
+      "qualification": "restore transaction only",
+      "coverage": "STATIC_PARTIAL"
+    },
+    {
+      "id": "LK04-06",
+      "from": "phase2-owner",
+      "to": "admission-ledger",
+      "path": "latka_jazn/core/runtime_daemon.py",
+      "line": 1977,
+      "qualification": "first admission owner claim",
+      "coverage": "STATIC_PARTIAL"
+    },
+    {
+      "id": "LK04-07",
+      "from": "semantic store writer",
+      "to": "turn commit lock / durable admission-ledger",
+      "path": "latka_jazn/db/semantic_sqlite.py",
+      "line": 72,
+      "qualification": "actual COMMIT with managed store caller's writer guard",
+      "coverage": "STATIC_PARTIAL"
+    },
+    {
+      "id": "LK04-08",
+      "from": "background resource writer",
+      "to": "admission-ledger",
+      "path": "latka_jazn/core/background_execution_authority.py",
+      "line": 239,
+      "qualification": "scoped guard validates resource/owner/grant; caller guard established separately",
+      "coverage": "STATIC_PARTIAL"
+    },
+    {
+      "id": "LK04-09",
+      "from": "admission-ledger",
+      "to": "read-only restore fence / registry",
+      "path": "latka_jazn/core/daemon_execution_authority.py",
+      "line": 66,
+      "qualification": "validation under serialization_guard; missing registry permitted only under existing pre-registry contract",
+      "coverage": "STATIC_PARTIAL"
+    }
+  ],
+  "test_candidates": [
+    {
+      "parent": "F01",
+      "path": "tests/test_host_finalization_lifecycle.py",
+      "line": 221,
+      "symbol": "test_pending_host_job_recovers_after_daemon_restart_and_reconciles_consumption",
+      "limitation": "Current source candidate for pending phase-2 recovery; historical PC replay/terminal rejected coverage still open.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F02",
+      "path": "tests/test_stage05_f02_local_model_failure.py",
+      "line": 82,
+      "symbol": "test_recovery_does_not_repeat_failed_local_transport",
+      "limitation": "Model failure cause and no retry; actual Ollama fault and circuit breaker still open.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F02",
+      "path": "tests/test_stage05_f02_null_executor_failure.py",
+      "line": 101,
+      "symbol": "test_null_route_cannot_create_host_generation_contract",
+      "limitation": "Null route denial; actual executor authority and accepted turn not inferred.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F03",
+      "path": "tests/test_stage05_f03_runtime_poll_completion.py",
+      "line": 46,
+      "symbol": "test_completed_poll_projects_runtime_owned_evidence_without_mutation",
+      "limitation": "Runtime completion vs phase-2 evidence; repeat real local CLI and public poll.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F04",
+      "path": "tests/test_stage05_f04_ollama_output_limit.py",
+      "line": 22,
+      "symbol": "test_provider_stop_reason_is_not_equivalent_to_transport_failure",
+      "limitation": "Limit is not transport failure; real grounding/truncation metrics remain open.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F04",
+      "path": "tests/test_stage05_f04_required_truth_context.py",
+      "line": 24,
+      "symbol": "test_required_truth_survives_item_and_section_limits_and_minimal_projection",
+      "limitation": "Truth context preserved in projection fixture; not a factuality benchmark.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F05",
+      "path": "tests/test_stage05_f05_tcp_disconnect.py",
+      "line": 27,
+      "symbol": "test_real_tcp_reset_preserves_admission_and_exact_poll",
+      "limitation": "Real socket reset fixture; repeat on operator candidate, verify actual response_write_error and no side effects.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F06/J-011/OR-F01",
+      "path": "tests/test_stage05_f06_sqlite_maintenance_boundaries.py",
+      "line": 26,
+      "symbol": "test_migration_refuses_vulnerable_wal_before_backup_or_open",
+      "limitation": "Mitigation regression, raw/legacy/portable connection inventory open.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F06",
+      "path": "tests/test_stage05_f06_maintenance_transition.py",
+      "line": 58,
+      "symbol": "test_prepare_holds_lock_through_backup_publish_and_rollback",
+      "limitation": "Specific maintenance scope, not global generation authority.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F07/J-006",
+      "path": "tests/test_run_py_host_preflight.py",
+      "line": 50,
+      "symbol": "test_run_py_host_preflight_reports_degraded_but_usable_host",
+      "limitation": "Parser/preflight candidate, selected venv A/B/C on actual host open.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "F08",
+      "path": "tests/test_stage05_f08_stopped_daemon_status.py",
+      "line": 55,
+      "symbol": "test_confirmed_stop_is_inactive_without_repair_advice",
+      "limitation": "Confirmed stop distinguished from failure, actual PC repeat required.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "J-006/OR-F04",
+      "path": "tests/test_dependency_studio.py",
+      "line": 258,
+      "symbol": "test_entrypoint_bootstrap_does_not_use_network_without_verified_bundle",
+      "limitation": "Historical .65 failure in operator env; inspect actual expected environment state, no automatic install.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "J-006/OR-F04",
+      "path": "tests/test_dependency_studio.py",
+      "line": 278,
+      "symbol": "test_entrypoint_bootstrap_honors_canonical_wheelhouse_env_var",
+      "limitation": "Historical .65 failure in same env; full targeted operator repeat.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "OR-F04",
+      "path": "tests/test_cp5_tpa_environment_qt.py",
+      "line": 52,
+      "symbol": "test_real_tpa_regression_does_not_inherit_foreign_import_or_bootstrap_bindings",
+      "limitation": "Synthetic TPA scope; not proof of actual Qt workflow.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "OR-F11",
+      "path": "tests/test_tpa_cleanup_observation.py",
+      "line": 93,
+      "symbol": "test_cleanup_ignores_foreign_event_and_conflicting_status",
+      "limitation": "Cleanup ownership, no foreign stop, real .65 block must be repeated.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "OR-F11/AUD-005",
+      "path": "tests/test_cp5_durable_recovery.py",
+      "line": 54,
+      "symbol": "test_unknown_owner_is_not_proof_of_interruption",
+      "limitation": "Unknown is not proof of interruption; actual process and operator cleanup remain open.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "MU-20/R04-08",
+      "path": "tests/test_html_memory_ingest.py",
+      "line": 70,
+      "symbol": "test_html_ingest_preserves_full_text_and_builds_wake_state",
+      "limitation": "HTML fixture preserves text; not proof of lossless canonical historical graphs or guarded replacement.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "M26/MU-20",
+      "path": "tests/test_memory_rebuild_source_union.py",
+      "line": 250,
+      "symbol": "test_rendered_html_is_lossy_control_and_not_a_canonical_union_source",
+      "limitation": "Distinguish lossy HTML from canonical union; exact scope of original source remains open.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "parent": "IC-04/07/J-007",
+      "path": "tests/test_stage05_f08_stopped_daemon_status.py",
+      "line": 89,
+      "symbol": "test_read_only_snapshot_cannot_confirm_stop_or_suggest_endpoint_repair",
+      "limitation": "Observation boundary only; separate actual restart/two-model/recall required.",
+      "execution": "NOT_RUN"
+    }
+  ],
+  "historical": {
+    "pc": {
+      "sha": "282dc4e821ef5bf5815b4f4f7860f98c385931db",
+      "scope": "original_pc_acceptance",
+      "original_files_independently_read": false,
+      "status": "RELEASE_BLOCKED",
+      "OR01": "PASS",
+      "OR02": "PASS",
+      "OR03": "PARTIAL",
+      "OR04": "PARTIAL",
+      "OR05": "FAIL",
+      "OR06": "NOT_RUN",
+      "admission_retained": 6,
+      "admission_accepted": 9
+    },
+    "operator_65": {
+      "sha": "cf1159abc6f37b25f8f10368b924b61a380ed13d",
+      "source": "operator-provided report.json, studio-configuration.live.json and dependency test transcript; complete indexed text read in this increment, original byte hash not independently calculated",
+      "selected": "studio-configuration",
+      "status": "BLOCKED",
+      "full_gate": "NOT_RUN",
+      "coverage_count": 22,
+      "cleanup_ok": false,
+      "dependency_tests": {
+        "passed": 96,
+        "failed": 2,
+        "skipped": 1
+      },
+      "raw_logs_committed": false
+    },
+    "ci03": {
+      "source_sha": "3bfd2f194eb5bca42fed19ea051a289366696860",
+      "metadata_sha": "d41d9d43ab85a62cf9e05d58921049af3a42d23f",
+      "runs": [
+        46767989002,
+        46767988543,
+        46767988662,
+        46767988536
+      ],
+      "conclusion": "4/4 SUCCESS",
+      "acceptance_persistent_runtime": "SKIPPED",
+      "acceptance_monitor": "SKIPPED",
+      "case_level_artifact_available_from_run": false
+    }
+  },
+  "blobs": {
+    "latka_jazn/bootstrap/chatgpt_recovery.py": "585942cd0007b043e476034fe1512e800b3a2710",
+    "latka_jazn/cli.py": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+    "latka_jazn/core/admission_owner_context.py": "6430434fd7037d26adb700585c825e619b8b3689",
+    "latka_jazn/core/background_execution_authority.py": "a19723f9c4079cf30499dba1d38f7ab6489a5b96",
+    "latka_jazn/core/daemon_execution_authority.py": "cc774aefa68d643fe96a1158b8b9f0a304d34c03",
+    "latka_jazn/core/memory_restore_fence.py": "b8fa8edd2e1cffed3bf3469631c8d523ee7c047d",
+    "latka_jazn/core/runtime_daemon.py": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+    "latka_jazn/core/runtime_root.py": "3322d0597c5e6ebc58e445b0f9de6a98d2cba6f6",
+    "latka_jazn/core/turn_execution.py": "bb9d817d628133b9c7c5e3c6e190cabe6c5980b6",
+    "latka_jazn/db/runtime_sqlite.py": "4d491a5c985876bb7d61eea3d8588379f64e4bc0",
+    "latka_jazn/db/semantic_sqlite.py": "bb9ff22cc4f47684b3a381c29364a22f20fd9bc9",
+    "latka_jazn/memory/html_memory_ingest.py": "0dde591e8c98d167dc10793d258909c65392091c",
+    "latka_jazn/memory/memory_cloud_snapshot_runtime.py": "9dfb45240ca7e70419aaf8ae8fc1cbf537f6b9a1",
+    "latka_jazn/memory/memory_generation_registry.py": "4ea7fdccfc075477c6fd014b9aded47093428ea0",
+    "latka_jazn/memory/memory_recovery_pipeline.py": "b342449a1d6b62527a1707dc3c1ef28ef4138287",
+    "latka_jazn/memory/memory_snapshot_runtime.py": "629d102e64bf85aee550fc5457aa206f85b63c65",
+    "latka_jazn/memory/memory_sync_runtime.py": "39a1a97b5f9877d839227f4b16e98c03ac09896c",
+    "latka_jazn/packaging/memory_package_attach.py": "bcfa4174a0143efdb457eeaf464939b9a0ad4a4d",
+    "latka_jazn/packaging/memory_package_contract.py": "fdf687510685fcf97f69bcc2405debdd9d157332",
+    "latka_jazn/tools/memory_rebuild_app/canonical_rebuild.py": "c08bcd010bd640d62cba57766d665f1b55317a70",
+    "latka_jazn/tools/memory_rebuild_app/cli.py": "ae29b8246ecf33635f8643951cf3305426c554b0",
+    "latka_jazn/tools/memory_rebuild_app/controller.py": "636328259008405b5eaa9df27ba6a206316489c0",
+    "latka_jazn/tools/memory_rebuild_app/runtime_sync.py": "4da83df0faa05ce24cee1644217b4ee33bcd2b9a",
+    "latka_jazn/tools/memory_restore_authority.py": "dd1cf29702c3e468143324450ae6c6cfc250c238",
+    "latka_jazn/tools/memory_restore_runner.py": "d5c39fbc61800023de7a9e5c05ecb5b8141fefc5",
+    "latka_jazn/tools/memory_restore_types.py": "4b327e38e3ba5a52ed631d61414f9e47d2939e88",
+    "latka_jazn/tools/verified_memory_restore.py": "82680dfe6a1ca4cd2d9e4aad5438f1e650a2c4ca",
+    "tests/test_cp5_durable_recovery.py": "b2572db7f0cb6e51502d34c692d148a9699e994c",
+    "tests/test_cp5_tpa_environment_qt.py": "510415cb4de05d96ccc9923fb139a0bce65b88d9",
+    "tests/test_dependency_studio.py": "a0de3f11f9f6bbd7953fe1e2198c6cdb87516016",
+    "tests/test_host_finalization_lifecycle.py": "8e92295964a4c68e043f582ede9f4eef78f02894",
+    "tests/test_html_memory_ingest.py": "0ae9a06fd9badcfe310b680fbc710911eec5bd11",
+    "tests/test_memory_rebuild_source_union.py": "9c7a2ca2118451f9a57165704c33a4720765e385",
+    "tests/test_run_py_host_preflight.py": "4ae3794d1edf8baa7184bbf3841eb8555d6a5b0a",
+    "tests/test_stage05_f02_local_model_failure.py": "b7e911248ae4c6c362f796c8152507b459280454",
+    "tests/test_stage05_f02_null_executor_failure.py": "0fa4855aca04c06ad2e0ea38f26750cc824fee88",
+    "tests/test_stage05_f03_runtime_poll_completion.py": "04ed783ea2dbcd605dc91914e6250da3b3829f07",
+    "tests/test_stage05_f04_ollama_output_limit.py": "f780a6b3cbeae369e98c398376dfcc7f071c43e5",
+    "tests/test_stage05_f04_required_truth_context.py": "5efd425c162515f7d5e8213c8bc8c66cd533fc8d",
+    "tests/test_stage05_f05_tcp_disconnect.py": "4aaf5a611459447cfffd2b5521289ab1877e3b69",
+    "tests/test_stage05_f06_maintenance_transition.py": "53c1569c5d7094b816d18a76728ede5f2211e443",
+    "tests/test_stage05_f06_sqlite_maintenance_boundaries.py": "d9b3e3b49d6c13903d145f8ed448102ffaff09a6",
+    "tests/test_stage05_f08_stopped_daemon_status.py": "0941785046f77eeee9c39a2aa1aae396eaa4b04f",
+    "tests/test_tpa_cleanup_observation.py": "8eade53b4581a69b0c5c8df3c68bac8abe32578b"
+  }
+}
