@@ -2134,5 +2134,442 @@
     "full_gate_status": "BLOCKED",
     "cp10": "PENDING",
     "next_step": "Continue remote T00-A semantic obligation mapping and actual caller/sink/lock review, then T00-B/E per DAG. Reconcile local .90 only after current WIP when available; no duplicate implementation or final acceptance without required evidence."
+  },
+  "hardfixes_audit_20261212_exact_source_and_case_revalidation": {
+    "date": "2026-12-12",
+    "previous_documentation_commit": "b7016d155dbf3a68d9351efc535abfc73c53f5bd",
+    "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "status": "PARTIAL_RELEASE_BLOCKED",
+    "correction": "Prior §10 F01-D.4 classification and eight navigation groups repeat previously documented 18 locations / H59-01–20. Revalidation only; no new obligation count. Preserve existing H59 and AUTH IDs.",
+    "cli_route_revalidation": {
+      "historical_ref": "dfb43e3e8bc54c9137f090860c87a8add083a3f1",
+      "current_blob": "b7c324728210e7e1a5afd037fa70398f415831c5",
+      "scope": "complete selected top-level if ns.command blocks; no exhaustive parser/import/call graph",
+      "rows": [
+        {
+          "id": "R04-05",
+          "route": "memory-attach",
+          "old_line": 679,
+          "line": 679,
+          "caller": "attach_memory_package",
+          "body_identical": true
+        },
+        {
+          "id": "R04-06",
+          "route": "memory-converge",
+          "old_line": 662,
+          "line": 662,
+          "caller": "converge_memory_before_daemon",
+          "body_identical": true
+        },
+        {
+          "id": "R04-07",
+          "route": "memory-recover",
+          "old_line": 1012,
+          "line": 1007,
+          "caller": "MemoryRecoveryPipeline.run",
+          "body_identical": true
+        },
+        {
+          "id": "R04-08",
+          "route": "memory-import-html",
+          "old_line": 1031,
+          "line": 1026,
+          "caller": "HtmlMemoryIngestor.run",
+          "body_identical": true
+        },
+        {
+          "id": "R04-11",
+          "route": "memory-cloud-restore",
+          "old_line": 1081,
+          "line": 1076,
+          "caller": "MemoryCloudSnapshotRuntime.restore_latest",
+          "body_identical": true
+        },
+        {
+          "id": "R04-13",
+          "route": "memory-sync-once",
+          "old_line": 1051,
+          "line": 1046,
+          "caller": "MemorySyncRuntime.sync_once",
+          "body_identical": true
+        },
+        {
+          "id": "AUD-006/AUTH-11",
+          "route": "export",
+          "old_line": 949,
+          "line": 944,
+          "caller": "export_commands.export_payload",
+          "body_identical": true
+        }
+      ]
+    },
+    "daemon_function_revalidation": {
+      "historical_ref": "3c62a5205fb3192224882261e35c77dc6e770b39",
+      "current_blob": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972",
+      "scope": "textual function spans; identical body does not imply identical callers/dependencies",
+      "rows": [
+        {
+          "id": "H59-02",
+          "symbol": "_persist_chat_jobs_locked_unsafe",
+          "old_line": 1668,
+          "line": 1792,
+          "body_identical": true
+        },
+        {
+          "id": "H59-02",
+          "symbol": "_persist_chat_jobs_locked",
+          "old_line": 1967,
+          "line": 2091,
+          "body_identical": true
+        },
+        {
+          "id": "H59-03",
+          "symbol": "_terminalize_watchdog_timeout_locked",
+          "old_line": 2519,
+          "line": 2643,
+          "body_identical": false
+        },
+        {
+          "id": "H59-03",
+          "symbol": "_scan_overdue_chat_jobs",
+          "old_line": 2588,
+          "line": 2718,
+          "body_identical": true
+        },
+        {
+          "id": "H59-04",
+          "symbol": "_reconcile_committed_notification_locked",
+          "old_line": 3501,
+          "line": 3631,
+          "body_identical": true
+        },
+        {
+          "id": "H59-04",
+          "symbol": "finalize_public_host_candidate",
+          "old_line": 3828,
+          "line": 3958,
+          "body_identical": true
+        },
+        {
+          "id": "H59-04",
+          "symbol": "note_public_host_finalization",
+          "old_line": 3985,
+          "line": 4115,
+          "body_identical": true
+        },
+        {
+          "id": "H59-04",
+          "symbol": "_repair_uncertain_accepted_ack_locked",
+          "old_line": 4054,
+          "line": 4184,
+          "body_identical": true
+        },
+        {
+          "id": "H59-03",
+          "symbol": "_process_chat_job",
+          "old_line": 4257,
+          "line": 4387,
+          "body_identical": false
+        },
+        {
+          "id": "H59-03",
+          "symbol": "_reject_unverified_execution_settlement_locked",
+          "old_line": 4748,
+          "line": 4971,
+          "body_identical": true
+        },
+        {
+          "id": "H59-03",
+          "symbol": "close_sessions",
+          "old_line": 5192,
+          "line": 5418,
+          "body_identical": false
+        }
+      ]
+    },
+    "test_delta": {
+      "historical_ref": "dfb43e3e8bc54c9137f090860c87a8add083a3f1",
+      "files": {
+        "tests/test_persistent_runtime_lifecycle_transport.py": "e22dc36bdad211ee1909aebf68c7934a6cf0eebf",
+        "tests/test_stage04_transport_model_continuity.py": "27150ed5089ee3140b040dc44360a014b5243bd3",
+        "tests/test_stage05_f01_memory_generation_registry.py": "40451bab8b50fbcd8df5b67705128d105f20b873",
+        "tests/test_stage05_f01_memory_legacy_enrollment.py": "efd29004299ebc9204a4236ab580898d7ce1906b"
+      },
+      "added_test_definitions": 7,
+      "added_parameterized_cases": 8,
+      "removed_top_level_test_names": 0,
+      "named_anchors": [
+        {
+          "ids": "SYS-01/J-007/OR-04/CP10",
+          "path": "tests/test_persistent_runtime_lifecycle_transport.py",
+          "line": 133,
+          "name": "test_stop_uses_subject_b_capability_token_after_identity_confirmation",
+          "oracle": "Subject B token only; same instance terminal evidence now present; fixed POST timeout=2.0 with timeout=0.0; mocks, no actual process.",
+          "history": "Existing test, updated fixture; no exact case log at .87.",
+          "blob": "e22dc36bdad211ee1909aebf68c7934a6cf0eebf",
+          "current_execution": "NOT_RUN",
+          "coverage": "PARTIAL"
+        },
+        {
+          "ids": "IC-07/IC-08/M28/J-003/004/007",
+          "path": "tests/test_stage04_transport_model_continuity.py",
+          "line": 246,
+          "name": "test_reopened_process_recalls_accepted_turn_after_model_channel_change",
+          "oracle": "Child exit 0, persisted count 1 then 2, prior text decision, session reused, invalid records 0; null model and MEMORY off.",
+          "history": "t00_a_m28_process_dev: host 3 PASS, sandbox 2 PASS/1 FAIL; exact module blob matches; raw XML unavailable.",
+          "blob": "27150ed5089ee3140b040dc44360a014b5243bd3",
+          "current_execution": "NOT_RUN",
+          "coverage": "PARTIAL"
+        },
+        {
+          "ids": "M15/F01-D.4 CP9/B0-P1",
+          "path": "tests/test_stage05_f01_memory_generation_registry.py",
+          "line": 136,
+          "name": "test_uncommitted_reservation_leaves_previous_epoch_after_process_exit",
+          "oracle": "Exit 76 before commit, integrity_check ok, only prior reservation, epoch 1, dead maintenance lock refuses new reservation.",
+          "history": "t00_a_m14_m15_dev: m15.xml 10 PASS; final-host 186 PASS, exact test blob matches; raw XML unavailable.",
+          "blob": "40451bab8b50fbcd8df5b67705128d105f20b873",
+          "current_execution": "NOT_RUN",
+          "coverage": "PARTIAL"
+        },
+        {
+          "ids": "M14/F01-D.4 CP9/B0-P1",
+          "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+          "line": 144,
+          "name": "test_process_exit_after_approval_claim_leaves_enrollment_blocked",
+          "oracle": "Exit 75, external approval claimed, local registry absent, stale maintenance lock and protected bytes retained, read/reserve/re-enroll denied.",
+          "history": "t00_a_m14_m15_dev: m14.xml 1 PASS, final-host 186 PASS; exact test blob matches; raw XML unavailable.",
+          "blob": "efd29004299ebc9204a4236ab580898d7ce1906b",
+          "current_execution": "NOT_RUN",
+          "coverage": "PARTIAL"
+        },
+        {
+          "ids": "M14/M17/M18/F01-D.4 CP9",
+          "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+          "line": 274,
+          "name": "test_v4_restore_checks_legacy_approval_before_schema_or_witness_change",
+          "oracle": "Missing/foreign approval rejected, DB unchanged, no witness, approval claimed; restore write denied.",
+          "history": "t00_a_legacy_v4_dev named PASS; current blob differs from historical early source; current blob matches later t00_a_m14_m15_dev.",
+          "blob": "efd29004299ebc9204a4236ab580898d7ce1906b",
+          "current_execution": "NOT_RUN",
+          "coverage": "PARTIAL"
+        },
+        {
+          "ids": "M14/M16/M17/M18/F01-D.4 CP9",
+          "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+          "line": 292,
+          "name": "test_v4_restore_upgrades_to_v6_once_and_retains_legacy_binding",
+          "oracle": "QUIESCED/FENCED stages exact retry, no re-mutation, proof fields and lineage preserved; single reservation and schema v6; protected bytes unchanged.",
+          "history": "t00_a_legacy_v4_dev named PASS; current blob matches later t00_a_m14_m15_dev; raw XML unavailable.",
+          "blob": "efd29004299ebc9204a4236ab580898d7ce1906b",
+          "current_execution": "NOT_RUN",
+          "coverage": "PARTIAL"
+        },
+        {
+          "ids": "M17/M18/F01-D.4 CP9",
+          "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+          "line": 328,
+          "name": "test_v4_recovery_required_remains_blocked_on_reopen",
+          "oracle": "RECOVERY_REQUIRED stays latched after reopen; no transition/witness mutation, original DB bytes retained.",
+          "history": "t00_a_legacy_v4_dev named PASS; later matching test blob; raw XML unavailable.",
+          "blob": "efd29004299ebc9204a4236ab580898d7ce1906b",
+          "current_execution": "NOT_RUN",
+          "coverage": "PARTIAL"
+        },
+        {
+          "ids": "M14/M15/M17/M18/F01-D.4 CP9/B0-P5",
+          "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+          "line": 368,
+          "name": "test_v4_upgrade_process_exit_preserves_approval_and_single_reservation",
+          "parameters": [
+            "before_commit",
+            "after_commit"
+          ],
+          "oracle": "Exit 73/74; v4 PREPARED or v6 QUIESCED, integrity OK, same single reservation, claimed approval bytes unchanged, witness exists and deny fence retained.",
+          "history": "t00_a_legacy_v4_dev lists both parameter nodes PASS; later exact test blob matches; raw XML unavailable.",
+          "blob": "efd29004299ebc9204a4236ab580898d7ce1906b",
+          "current_execution": "NOT_RUN",
+          "coverage": "PARTIAL"
+        }
+      ],
+      "catalog": {
+        "path": "tools/jazn_tests_studio/test_contracts.json",
+        "blob": "4fc22f2fb4e8143d205e597485375b656cf53174",
+        "definition_count": 4290,
+        "matched": 8,
+        "execution": "NOT_RUN",
+        "qualification": "source definition labels not runtime evidence; process-level tests labeled unit need classification review, not new confirmed defect"
+      },
+      "raw_junit_in_current_tree": false
+    },
+    "stop_probe": {
+      "source_path": "latka_jazn/core/runtime_daemon.py",
+      "blob": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972",
+      "lines": "7991–8094 normalized one trailing LF",
+      "sha256": "b12221ac6719eec7e95ca9e858f7d90655e32fba0f8ef3ca5ad80374430d74d1",
+      "source_hash_verified_against_python_copy": true,
+      "environment": "Linux CPython 3.13.5 SQLite 3.46.1",
+      "scope": "actual extracted function, compile/exec in inert namespace; all external symbols/identity/status/HTTP/token/clock/PID mocked; no repository import, real process, network or filesystem changes",
+      "virtual_inputs": {
+        "before_status_seconds": 0.6,
+        "post_seconds": 0.4,
+        "after_status_seconds": 0.8,
+        "get_delay": "min(0.4, timeout)",
+        "before": "synthetic-A, pid=77",
+        "after": "same unless foreign_terminal; confirmed unless unconfirmed_terminal; endpoint down, pid probe false",
+        "clock": "virtual monotonic, sleep advances clock",
+        "ack_error": "POST raises synthetic TimeoutError after virtual delay",
+        "identity": "stub returns no subject for unverified_identity"
+      },
+      "cases": [
+        {
+          "case": "short_budget",
+          "budget": 0.1,
+          "virtual_elapsed": 1.9,
+          "calls": [
+            [
+              "status",
+              0.6
+            ],
+            [
+              "POST",
+              2
+            ],
+            [
+              "GET",
+              0.1
+            ],
+            [
+              "status",
+              0.8
+            ]
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "case": "zero_budget",
+          "budget": 0,
+          "virtual_elapsed": 1.8,
+          "calls": [
+            [
+              "status",
+              0.6
+            ],
+            [
+              "POST",
+              2
+            ],
+            [
+              "status",
+              0.8
+            ]
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "case": "unverified_identity",
+          "budget": 0.1,
+          "virtual_elapsed": 0.6,
+          "calls": [
+            [
+              "status",
+              0.6
+            ]
+          ],
+          "ok": false,
+          "error": "daemon_identity_not_confirmed"
+        },
+        {
+          "case": "foreign_terminal",
+          "budget": 0.1,
+          "virtual_elapsed": 1.9,
+          "calls": [
+            [
+              "status",
+              0.6
+            ],
+            [
+              "POST",
+              2
+            ],
+            [
+              "GET",
+              0.1
+            ],
+            [
+              "status",
+              0.8
+            ]
+          ],
+          "ok": false,
+          "error": "daemon_stop_unverified"
+        },
+        {
+          "case": "unconfirmed_terminal",
+          "budget": 0.1,
+          "virtual_elapsed": 1.9,
+          "calls": [
+            [
+              "status",
+              0.6
+            ],
+            [
+              "POST",
+              2
+            ],
+            [
+              "GET",
+              0.1
+            ],
+            [
+              "status",
+              0.8
+            ]
+          ],
+          "ok": false,
+          "error": "daemon_stop_unverified"
+        },
+        {
+          "case": "lost_ack_confirmed_terminal",
+          "budget": 0.1,
+          "virtual_elapsed": 1.9,
+          "calls": [
+            [
+              "status",
+              0.6
+            ],
+            [
+              "POST",
+              2
+            ],
+            [
+              "GET",
+              0.1
+            ],
+            [
+              "status",
+              0.8
+            ]
+          ],
+          "ok": true,
+          "error": null
+        }
+      ],
+      "execution_status": "ISOLATED_FUNCTION_REPRODUCTION",
+      "observed": "Deadline starts after pre-status and POST; final status runs outside loop budget. Short/zero poll budget does not bound total stop; other four outcomes preserve tested refusal/confirmed-terminal branches in this stub model.",
+      "actual_system_tests": "NOT_RUN",
+      "contract": "CP10 common monotonic deadline remains PENDING; zero-timeout semantics in existing test must be reconciled, no silent change.",
+      "tested_system_sha": null
+    },
+    "terminal": "ClientError before process",
+    "system_tests": "NOT_RUN",
+    "metadata_sync": "NOT_RUN",
+    "formal_checkpoint": "NOT_RUN",
+    "cp10": "PENDING",
+    "full_gate_status": "BLOCKED",
+    "next_step": "Complete remaining current caller/sink/lock and exact inherited obligation links (prioritize changed daemon paths, actual effect and lock boundaries), T00 baseline and review. Remote WIP first; no dependence on local .90 for audit."
   }
 }

@@ -177,3 +177,85 @@ Potwierdzono nazwy konkretnych testów w pięciu plikach F01, a także w dwóch 
 NIST IR 8397 https://csrc.nist.gov/pubs/ir/8397/final — połączenie statycznej, strukturalnej i dynamicznej weryfikacji; GitHub Git Trees https://docs.github.com/en/rest/git/trees — pełna odpowiedź wymaga kontroli truncated; SQLite https://www.sqlite.org/atomiccommit.html i https://www.sqlite.org/isolation.html — odróżnienie pojedynczej transakcji od całej rozproszonej operacji i potwierdzanie rollback. Źródła sprawdzono 2026-12-12, nie stanowią dowodu zaliczenia Jaźni.
 
 CI poprzedniego WIP: 0 przebiegów przy odczycie. Konektor udostępnia odczyt i ponowienia istniejących jobów, nie nowy dispatch. Terminal niedostępny, testy SYSTEMU NOT_RUN, pełny gate BLOCKED, metadata sync i formalne checkpoint tooling NOT_RUN. W tej turze: kontynuacja T00-A/B na zdalnym kodzie; następnie domknięcie mapowania F01-D.4 i 70 dotkniętych rodziców/18 checkpointów, rzeczywiste current caller/sink/lock oraz audyt J/F/OR/DOC; dalsze bramki według DAG. Brak lokalnej .90 nie zatrzymuje analizy WIP. Nie promować do release, nie zmieniać runtime, MEMORY, wersji lub bramek. Lokalna integracja i fizyczne dowody później zgodnie z decyzją operatora.
+
+## 11. Rewalidacja konkretnych ścieżek i testów oraz izolowany dowód CP10-stop
+
+Data 2026-12-12, source 09426375c3a8005193bfa910990134fa7c7f65e9, WIP b7016d155dbf3a68d9351efc535abfc73c53f5bd. Operator remote-first WIP bez zmian. MASTER i DEV zweryfikowane przed pracą, brak zmian źródłowych. Terminal ClientError przed procesem; niezależny Python dostępny. Nie uruchomiono Jaźni.
+
+Korekta zakresu §10.2: pełna wcześniejsza klasyfikacja 18 lokalizacji i rozbicie H59-01–20 istnieje już w T00_AB_ENTRYPOINT_REVIEW_AND_CD_PROPOSALS.md (blob 9b4c2e0e2b6a2e2e24ac9752c36bcb158488084f). Osiem grup z §10 jest nawigacyjną rewalidacją, nie nowym pokryciem obowiązków. Używać oryginalnych H59/AUTH, bez dublowania ID i liczników.
+
+### 11.1. R04 / AUD-006: rzeczywiste bloki CLI
+
+Porównano całe bloki top-level if ns.command z wcześniejszym dfb43e3e8bc54c9137f090860c87a8add083a3f1. Wszystkie siedem wybranych bloków identycznych tekstowo, mimo zmiany blobu cli.py na b7c324728210e7e1a5afd037fa70398f415831c5. Nie dowodzi to identyczności wszystkich wywołanych modułów, parsera lub wrapperów.
+
+| Powiązanie | Komenda | Stara → aktualna linia | Bezpośrednie wywołanie |
+|---|---|---|---|
+| R04-05 | memory-attach | 679 → 679 | attach_memory_package |
+| R04-06 | memory-converge | 662 → 662 | converge_memory_before_daemon |
+| R04-07 | memory-recover | 1012 → 1007 | MemoryRecoveryPipeline.run |
+| R04-08 | memory-import-html | 1031 → 1026 | HtmlMemoryIngestor.run |
+| R04-11 | memory-cloud-restore | 1081 → 1076 | MemoryCloudSnapshotRuntime.restore_latest |
+| R04-13 | memory-sync-once | 1051 → 1046 | MemorySyncRuntime.sync_once |
+| AUD-006/AUTH-11 | export | 949 → 944 | export_commands.export_payload |
+
+### 11.2. H59-02/03/04: rewalidacja 11 funkcji daemona
+
+Porównano pełne tekstowe zakresy funkcji względem 3c62a5205fb3192224882261e35c77dc6e770b39; blob aktualny af7016ee8cf78d2385f3aea9b34c57bc47bc9972. 8 zakresów identycznych, 3 zmienione, 0 brakujących. Metoda tekstowa, nie pełne AST/semantyczny graf.
+
+| H59 | Funkcja | Stara → aktualna linia | Zgodność zakresu |
+|---|---|---|---|
+| H59-02 | _persist_chat_jobs_locked_unsafe | 1668 → 1792 | identyczny |
+| H59-02 | _persist_chat_jobs_locked | 1967 → 2091 | identyczny |
+| H59-03 | _terminalize_watchdog_timeout_locked | 2519 → 2643 | zmieniony |
+| H59-03 | _scan_overdue_chat_jobs | 2588 → 2718 | identyczny |
+| H59-04 | _reconcile_committed_notification_locked | 3501 → 3631 | identyczny |
+| H59-04 | finalize_public_host_candidate | 3828 → 3958 | identyczny |
+| H59-04 | note_public_host_finalization | 3985 → 4115 | identyczny |
+| H59-04 | _repair_uncertain_accepted_ack_locked | 4054 → 4184 | identyczny |
+| H59-03 | _process_chat_job | 4257 → 4387 | zmieniony |
+| H59-03 | _reject_unverified_execution_settlement_locked | 4748 → 4971 | identyczny |
+| H59-03 | close_sessions | 5192 → 5418 | zmieniony |
+
+Zmieniony watchdog (2660–2692) rozróżnia claiming i jego budget oraz dodaje telemetry. _process_chat_job (4387–4969): fazy claiming / session_startup / executing / settlement; durable claim i identity binding mierzone, kontrola remaining przed odnowieniem kolejnej fazy, settlement nie odnawia budżetu; ograniczony reuse workera po confirmed dispatch refusal wymaga dalszej weryfikacji actual authority i cleanup. close_sessions (5418–5520): recovery latch powoduje shutdown_degraded, powiadamia admission waiters, przekazuje hard worker do cleanup, wprowadza osobny 2 s recovery deadline. Do weryfikacji R04-04/LK04-01/06/07: kompletność sinków, lock order, nadzór recovery, jeden wspólny stop deadline, kontrakt odrębnych budżetów faz. Nie zmieniono starych obserwacji o niezależnej phase-2 i ACK w dowód wykonania.
+
+### 11.3. Cztery zmienione pliki testowe
+
+Pełne teksty obu rewizji pobrano i porównano zakresy top-level definicji. Nie usunięto nazw dotychczasowych testów. 7 nowych definicji testowych (8 przypadków po uwzględnieniu before_commit/after_commit), dodatkowo istniejący stop test z rozszerzonym fixture. test_stage04_transport_model_continuity przenosi konfigurację izolacji do fixture; zachowuje asercje existing same-run recall, dodaje subprocess/reopen. Nie jest to dowód dwóch realnych backendów ani autobiografii.
+
+| Test (pełna ścieżka w EVIDENCE_MANIFEST) | Obowiązek | Oracle źródłowy / granica |
+|---|---|---|
+| test_stop_uses_subject_b_capability_token_after_identity_confirmation | SYS-01/J-007/OR-04/CP10 | Subject B token only; same instance terminal evidence now present; fixed POST timeout=2.0 with timeout=0.0; mocks, no actual process. |
+| test_reopened_process_recalls_accepted_turn_after_model_channel_change | IC-07/IC-08/M28/J-003/004/007 | Child exit 0, persisted count 1 then 2, prior text decision, session reused, invalid records 0; null model and MEMORY off. |
+| test_uncommitted_reservation_leaves_previous_epoch_after_process_exit | M15/F01-D.4 CP9/B0-P1 | Exit 76 before commit, integrity_check ok, only prior reservation, epoch 1, dead maintenance lock refuses new reservation. |
+| test_process_exit_after_approval_claim_leaves_enrollment_blocked | M14/F01-D.4 CP9/B0-P1 | Exit 75, external approval claimed, local registry absent, stale maintenance lock and protected bytes retained, read/reserve/re-enroll denied. |
+| test_v4_restore_checks_legacy_approval_before_schema_or_witness_change | M14/M17/M18/F01-D.4 CP9 | Missing/foreign approval rejected, DB unchanged, no witness, approval claimed; restore write denied. |
+| test_v4_restore_upgrades_to_v6_once_and_retains_legacy_binding | M14/M16/M17/M18/F01-D.4 CP9 | QUIESCED/FENCED stages exact retry, no re-mutation, proof fields and lineage preserved; single reservation and schema v6; protected bytes unchanged. |
+| test_v4_recovery_required_remains_blocked_on_reopen | M17/M18/F01-D.4 CP9 | RECOVERY_REQUIRED stays latched after reopen; no transition/witness mutation, original DB bytes retained. |
+| test_v4_upgrade_process_exit_preserves_approval_and_single_reservation [before_commit/after_commit] | M14/M15/M17/M18/F01-D.4 CP9/B0-P5 | Exit 73/74; v4 PREPARED or v6 QUIESCED, integrity OK, same single reservation, claimed approval bytes unchanged, witness exists and deny fence retained. |
+
+Potwierdzono wszystkie 8 definicji (7 nowych + stop) w Test Studio test_contracts.json, wersja .87, 4290 definicji, blob 4fc22f2fb4e8143d205e597485375b656cf53174. Katalog ma jedną definicję dla parametrize, nie gwarantuje zebrania każdego wariantu. Część scenariuszy z rzeczywistym subprocess ma category=unit; do oceny spójność taksonomii, nie zgłoszono nowej usterki. release-hardening.yml:332–335 ma Ubuntu full deterministic selection, 531/533 jawne Windows registry/legacy; persistent-runtime-e2e.yml:390,466/468 jawne lifecycle i registry/legacy. Stage04 nie występuje jako jawna selekcja w tych dwóch odczytanych workflow; szeroki Ubuntu selection jest kandydatem, pełna kolekcja i pokrycie Windows wymagają dowodu. Nie utożsamiać trigger paths z uruchamianymi testami.
+
+Historyczne rekordy t00_a_m14_m15_dev i t00_a_m28_process_dev w istniejącym EVIDENCE_MANIFEST mają dokładnie zgodne bloby 40451bab…, efd29004…, 27150ed5…. Zachowują historyczne wyniki: m14 1 PASS, m15 10 PASS, final-host 186 PASS; M28 host 3 PASS, sandbox 2 PASS/1 FAIL (SSLKEYLOGFILE). Nie odnaleziono wymienionych oryginałów XML jako tracked plików aktualnego drzewa, nie wykonano niezależnego odczytu bajtów. Nie przenosić PASS na .87 ani nie utożsamiać testu z pełnym gate. W testach v4 status symulowany, proces exit w fixture rzeczywisty według kodu i wcześniejszych raportów. Wymaga re-run przy właściwych gate.
+
+### 11.4. CP10 — wspólny monotoniczny deadline stop, rzeczywisty izolowany kod
+
+Pobrano dokładną funkcję stop_daemon z runtime_daemon.py:7991–8094, znormalizowano końcowy LF; SHA-256 b12221ac6719eec7e95ca9e858f7d90655e32fba0f8ef3ca5ad80374430d74d1 zgodne w obliczeniu JS z tekstu API i Python hashlib z tekstu wykonanego. 104 linie, FNV-1a UTF16 04b43121 jako dodatkowy fingerprint. W Linux CPython 3.13.5 (SQLite 3.46.1) wykonano compile/exec wyłącznie funkcji w odizolowanej przestrzeni nazw; wszystkie symbole I/O/status/identity/HTTP/token/PID, zegar monotoniczny i sleep zastąpione atrapami. Żadna operacja rzeczywista, brak importu Jaźni i brak zatrzymania procesu. To nie test pełnego modułu.
+
+Wirtualny zegar: status początkowy +0.6 s, POST +0.4 s, GET +min(0.4, timeout) z TimeoutError, status końcowy +0.8 s. Statusy syntetyczne, PID 77, instance A, końcowy B tylko w foreign; terminal confirmed poza unconfirmed; initial subject absent w identity negative. Otrzymane wyniki:
+
+| Scenariusz | Budżet [s] | Czas wirtualny [s] | Wynik |
+|---|---:|---:|---|
+| short_budget | 0.1 | 1.9 | ok |
+| zero_budget | 0 | 1.8 | ok |
+| unverified_identity | 0.1 | 0.6 | daemon_identity_not_confirmed |
+| foreign_terminal | 0.1 | 1.9 | daemon_stop_unverified |
+| unconfirmed_terminal | 0.1 | 1.9 | daemon_stop_unverified |
+| lost_ack_confirmed_terminal | 0.1 | 1.9 | ok |
+
+Obserwacja: pre-status i stały POST timeout=2.0 są przed ustawieniem deadline; końcowy status po pętli. 0.1 s → 1.9 s wirtualne, 0 s → 1.8 s, POST nadal wywołany. Jest to potwierdzenie, że obecne timeout jest budżetem pollingu, nie całości operacji, w tym modelu wykonania. Nie jest to pomiar latency SYSTEMU. Negatywne ścieżki w tej próbie: nieznany subject nie wywołał POST, foreign lub brak potwierdzenia nie dały sukcesu, utrata ACK z dokładnym potwierdzeniem terminalnym dała ok. Nie dowodzi pełnej autoryzacji lub rzeczywistej tożsamości.
+
+CP10/ACCEPTANCE_MATRIX (linia 3) wymaga wspólnego deadline; istniejący test stop_uses_subject_b… oczekuje timeout=0.0 i POST 2.0. Przed poprawką rozliczyć tę historyczną semantykę zero (zachować asercje i uzgodnić kontrakt; nie silently relax). Minimalna propozycja: jeden absolute monotonic deadline przekazywany przez preflight, POST, polling, final observation i owned recovery; jawna klasyfikacja po wyczerpaniu, bez zmiany dowodu stopped; nie tworzyć drugiego daemon ani kill foreign. Test plan: odrębnie short/zero budget, status stall, POST stall/lost ACK, slow status, incomplete shutdown, same/foreign identity, real Windows/Linux owned subprocess; rozdzielić per-request blocking timeout od whole-operation deadline. Zmiana kodu NOT_RUN, aktualne fizyczne testy NOT_RUN, CP10 PENDING.
+
+Źródła zweryfikowane 2026-12-12: Python monotonic https://docs.python.org/3.12/library/time.html ; urllib timeout https://docs.python.org/3.12/library/urllib.request.html (timeout blokujących operacji, nie gwarancja budżetu złożonej operacji); NIST IR 8397 https://csrc.nist.gov/pubs/ir/8397/final ; SQLite atomic commit https://www.sqlite.org/atomiccommit.html ; OWASP https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Regression_Testing_Cheat_Sheet.html . Źródła uzasadniają metodykę i rozdzielenie dowodów, nie certyfikację Jaźni.
+
+Następny krok: aktualne changed sink/lock i actual effect graph, dalsze atomic obligations J/F/OR/DOC, baseline i review T00 według DAG; bez uzależniania od .90 na etapie audytu. Brak pełnego checkoutu, kanoniczna synchronizacja metadanych i formalny checkpoint NOT_RUN, CI nie uruchomiono; RELEASE_BLOCKED.
