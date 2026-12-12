@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-08T23:03:55+00:00",
-  "updated_at_utc": "2026-12-08T23:03:55+00:00",
+  "generated_at_utc": "2026-12-12T00:09:57+00:00",
+  "updated_at_utc": "2026-12-12T00:09:57+00:00",
   "start_file": "run.py",
-  "file_count": 4397,
-  "static_file_count": 4397,
+  "file_count": 4399,
+  "static_file_count": 4399,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -671,7 +671,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3013,
-      "sha256": "0588ad06960b2a5ab4190ede6f26be3f59612cdc12be27d5accfcbb541f7d7f6",
+      "sha256": "8c31f49c99647726382d462f13edef14ea556ca2037a05182c299232082d3f0e",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -1695,6 +1695,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+      "size_bytes": 79861,
+      "sha256": "ae8da1285402fa9deab60912122c9fc994feaa2fab32090635cf304dc6b80cbf",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/memory/MEMORY_REBUILD_TEST00_RECALL.md",
       "size_bytes": 2657,
       "sha256": "92d52bfe12cea0772469a11b6614306ef861999ac14b8c7701664a7ef7a1608a",
@@ -1767,9 +1776,18 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+      "size_bytes": 11503,
+      "sha256": "fb371fd3147c916a246f34fbb7c2e53e2c6c3393aae1ddd44f207546b1388b31",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/memory/README.md",
-      "size_bytes": 1090,
-      "sha256": "28f17e627635f569f1e4fa3b4998a75d08414a6374f4dbb9f4d18c71b1aa1aa9",
+      "size_bytes": 1869,
+      "sha256": "27520b90305f3e130611d88560b5d2822ee6693b33dbbc2c4a108bbee6a63f45",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3082,8 +3100,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
-      "size_bytes": 20622,
-      "sha256": "795fc9500cbc6d01676e04a71f293fe3c1ca777b31e19b8a9d31d1b72d4df637",
+      "size_bytes": 22895,
+      "sha256": "ef3908498c41a92c1d13969f6bcf97ceb0dbb4fdf935fd720205a65626a0708a",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3127,8 +3145,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 31854,
-      "sha256": "63339a3fd3fb255562a477f90625dfc6040148450668569b69a59d3742f83f74",
+      "size_bytes": 33749,
+      "sha256": "3420d086342ee2d9a1676b4ef04fa499e87ed752b647f561a23455524571c980",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,

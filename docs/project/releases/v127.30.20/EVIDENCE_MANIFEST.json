@@ -475,4 +475,53 @@
     ],
     "next": "Reconcile local .90 and original artifacts with authorized DEV; resolve CI and remaining CP10; review NLG proposals in existing T00 plan."
   }
+,
+  "mrs_parallel_versioning_20261212": {
+    "date": "2026-12-12",
+    "scope": "Operator-approved parallel SYSTEM/MEM versioning and documentation-only branch preparation",
+    "base_system_branch": "update/127.30.10-to-127.30.20-wzmocnienie-ciaglosci",
+    "base_system_sha": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "base_system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "master_reference_sha": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "target_mem_branch": "upgrade/MEM-0.1-memory-rebuild-studio",
+    "source_docs_pr": 489,
+    "source_docs_sha": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+    "source_docs_blobs": [
+      {
+        "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+        "sha": "c5671ce218f4507e121f7dcc16472b6713bc9f01"
+      },
+      {
+        "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+        "sha": "9cc1551931ca052c57cbdbb4e04d816a43ae9984"
+      },
+      {
+        "path": "docs/memory/README.md",
+        "sha": "de22d2d12e6739b302465ffbbf9389648c0036aa"
+      }
+    ],
+    "planned_mem_version": "MEM-0.1",
+    "implemented_mem_version": null,
+    "final_target": "MEM-F-1.0",
+    "mrs_p00": "PARTIAL",
+    "versioning_implementation": "BLOCKED",
+    "execution_status": "NOT_RUN",
+    "full_gate_status": "BLOCKED",
+    "private_acceptance_status": "NOT_RUN",
+    "tested_system_sha": null,
+    "local_worktree": "UNKNOWN",
+    "account_usage": "UNKNOWN",
+    "ci": "NOT_RUN_AT_CHECKPOINT",
+    "formal_cp10_status": "PENDING",
+    "release_status": "RELEASE_BLOCKED",
+    "tests_mrs": "NOT_RUN",
+    "tests_versioning": "NOT_RUN",
+    "runtime_or_memory_modified": false,
+    "limits": [
+      "Local .88-.90 and original artifacts not reconciled; DEVELOPMENT_CONTINUITY section 6 requires reconciliation before subsequent implementation.",
+      "Terminal ClientError before execution; canonical metadata sync and tests not executed.",
+      "No changes to package identity, code, runtime policy, workflow, MEMORY, manifests or release gates."
+    ],
+    "next": "Reconcile local .90 and original evidence with authorized DEV, verify checkpoint and CI, audit version consumers and implement first atomic MEM patch on synchronized branch with tests and canonical metadata sync."
+  }
 }
