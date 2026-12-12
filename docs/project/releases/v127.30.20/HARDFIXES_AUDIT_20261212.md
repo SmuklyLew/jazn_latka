@@ -115,3 +115,65 @@ Wyszukiwanie GitHub Code Search na MASTER zlokalizowało aktywne kandydaty wywo�
 Pozytywne: export_payload stosuje niezależny PrivateDataExportGate, sprawdza blokadę source-safe i potwierdzenie profilu private, przekazuje jawny write_action=True do kontrolera. To nie dowodzi kompletnego enforcement wszystkich efektów. Kandydat do dalszego triage: atomiczność jednorazowego potwierdzenia, niezmienność powiązania zatwierdzonego planu z faktycznie zapisanym artefaktem oraz kompletność privacy classification. Wymagane izolowane syntetyczne testy współbieżności, zgodności planu i skutku, zmian źródeł oraz denial; nie wykorzystywać prywatnej MEMORY, nie wykonywać nieautoryzowanych działań, nie publikować danych. Wstępne lokalizacje w package_export.py wymagają pełnego odczytu przed wnioskiem o tej implementacji. Brak dowodu osiągalnej luki publicznej, status AUD-006 bez zmiany. Źródła OWASP ASI02/LLM03:2026, NIST SSDF, R03/R04; nie przypisywać standardom gwarancji systemu.
 
 Nadal brak pełnego checkoutu i dowodów .90, metadane oraz formalny checkpoint tool NOT_RUN. T00-B, CP10 i pełny odbiór pozostają otwarte. WIP służy wyłącznie utrwaleniu ustaleń, nie promocji do wydania.
+
+## 10. Wznowienie T00 — rewalidacja rejestrów i decyzja operatora (2026-12-12)
+
+Operator doprecyzował: lokalna wersja nie będzie dostępna do czasu zakończenia obecnej aktualizacji/WIP. Aktualny audyt zdalnego .87 kontynuować bez uzależniania jego ukończenia od udostępnienia .90. Poprzednie sformułowania o kolejności wznowienia w §7–9 i wpisach postępu należy czytać z tą korektą. Nie oznacza to udostępnienia .90, zrzeczenia się CP10, akceptacji fizycznej ani upoważnienia do powielania istniejących lokalnych patchy. Po WIP uzgodnić .90 przed zależną integracją i odbiorem. DAG pozostaje bez zmian: analityka przed bramkami dopuszczona; implementacja według T00-E i CP5-B0, brak wyjątku P0.
+
+Baza kodu 09426375c3a8005193bfa910990134fa7c7f65e9, WIP przed tym wpisem 373877c6bb3c882ea135314c064035fd7cd4454e, MASTER 5adef1d6e3c911f9ccd0bf884b32c0364c866481. PR #487 open, head e05f9ba443e7178e739986a96a04e25afeab2a11, niezatwierdzony. GitHub API potwierdził 422 dla lokalnego .90, zgodnie z oczekiwaniem operatora. Próba odczytu zdalnego ref przez terminal: ClientError przed procesem, nie dowód braku repo. Praca przez GitHub API, usage_unknown.
+
+### 10.1. Delta źródeł i dowodów
+
+Porównano całe istniejące rejestry JSON i aktualne nietruncated drzewo Git po ścieżce i dokładnym blob SHA. Nie nadpisano historycznych rejestrów T00. Wyniki w EVIDENCE_MANIFEST, klucz hardfixes_audit_20261212_t00_reconciliation, w tym pełna lista zmienionych referencji i 70 dotkniętych ID.
+
+| Rejestr | Porównanie | Wynik |
+|---|---|---|
+| T00_A_SOURCE_INVENTORY_03 | 781 ścieżek Python z wcześniejszego źródła | 772 identyczne, 9 zmienionych, 0 brakujących; 2 nowe .py; 783 obecnie |
+| T00_A_RESOLUTION_OVERLAY — kod | 507 referencji / 100 unikalnych ścieżek | 437 identycznych referencji, 70 zmienionych; 95/5 unikalnych |
+| T00_A_RESOLUTION_OVERLAY — testy | 413 referencji / 100 unikalnych ścieżek | 369 identycznych, 44 zmienione; 96/4 unikalnych |
+| T00_A_RESOLUTION_OVERLAY | 165 pozycji | 70 dotkniętych zmianą co najmniej jednej referencji, 95 bez zmiany wymienionych kandydatów |
+| Register 06 — checkpointy | 100 pozycji, 191 referencji | 18 pozycji wymaga ponownego przypięcia |
+| Register 06 — dokumenty | 38 ścieżek | 20 identycznych, 18 zmienionych, 0 brakujących |
+| T00-B AUD-006 | 18 przypiętych blobów | 17 identycznych; cli.py zmieniony |
+| Inherited v127.30.10 | 10 dokumentów | 10/10 identyczne z indeksem oryginalnych blobów |
+
+Wcześniejszy inwentarz dotyczył wyłącznie .py. Zasobów nie klasyfikować jako 40 nowych modułów Python. Zgodność SHA wskazuje możliwość ponownego użycia wcześniejszej obserwacji statycznej na tym blobie, nie aktualny PASS całej ścieżki. Nowsze decyzje SYS-14 O, SYS-13 M, kandydackie EV bez freeze zachować; stary overlay nie jest źródłem najnowszych decyzji. J-012/SYS-02 pozostaje otwarte.
+
+Zmienione ścieżki wcześniejszego inwentarza Python:
+
+| Ścieżka | Stary blob (skrót) | Aktualny blob (skrót) |
+|---|---|---|
+| latka_jazn/cli.py | `56ba45006e2c` | `b7c324728210` |
+| latka_jazn/core/chat_command_contract.py | `eef7c7827ee9` | `b7329753b2c2` |
+| latka_jazn/core/runtime_daemon.py | `6975c6e7d01d` | `af7016ee8cf7` |
+| latka_jazn/core/runtime_lifecycle.py | `1198808413e2` | `c2e76e42525a` |
+| latka_jazn/core/turn_authority_runtime_overlay.py | `6ab24c446ac0` | `e118da9689e7` |
+| latka_jazn/core/turn_execution.py | `bb9d817d6281` | `f8ac35057206` |
+| latka_jazn/core/turn_timeout.py | `c7c67620d6a9` | `c39ebbdd2ae0` |
+| latka_jazn/tools/active_extraction_cache.py | `d10a78f6a8b6` | `ece0a02b0a1e` |
+| latka_jazn/version.py | `4de35588d48c` | `0ab201f6d58e` |
+
+Nowe moduły Python: latka_jazn/core/daemon_handoff.py i latka_jazn/core/worker_owner_guard.py. Pełne bloby odczytano. W pierwszym zaobserwowano exclusive-create receipts, fsync, binding i HMAC; runtime_daemon.py:6523–6547 wymaga grant przy zwykłym handoff, osobna ścieżka rollback, rewaliduje predecessor stop i brak PID/auth residue; 6244–6258 konsumpcja przed inicjalizacją write layer, 6917 rezerwacja spawn. runtime_lifecycle.py:367–395 wiąże grant z prestart i startem. W drugim kod Windows Job Object oraz POSIX observer z ograniczoną grupą procesu; turn_timeout.py:1144–1153 przypisanie Job przed zwolnieniem bramki, 1027 wejście worker guard. Odczytane lokalizacje są dowodem statycznym, nie pełnym grafem ani wykonaniem. Testy test_handoff_rollback_terminal_evidence.py są fault injection na podstawionych portach, nie realny proces; test_worker_native_owner_guard.py zawiera rzeczywiste syntetyczne scenariusze procesów przy native GIL hold i kontrolę niezależnego procesu, ale ich uruchomienie w tej sesji NOT_RUN. Do odbioru odrębne testy .87, następnie uzgodnionego SHA: partial receipt/crash po fsync, replay/foreign grant, rollback, native owner loss, niezależne procesy, durability i nieprzenoszenie uprawnień. Nie uruchomiono runtime ani procesów produkcyjnych.
+
+### 10.2. F01-D.4 — rozliczenie 18 wcześniej niepowiązanych bloków
+
+Odczytano oryginalne zakresy z immutable F01_D4_MUTATOR_AUDIT.md, blob 8e67088364b2abb0ee3ef7457f64c0214a137877. Klasyfikacja: 6 nagłówków, 3 historyczne konteksty, 2 grupy źródeł i 7 mieszanych bloków zawierających obowiązki. Każdy zachowuje oryginalny zakres; nie usuwamy obowiązków, nie promujemy 130 wcześniejszych candidate range links do pokrycia. Wyodrębniono 8 grup nawigacyjnych, w tym 20 wierszy historycznej tabeli 17–36. To pierwszy rozdział obowiązków od kontekstu, nie pełna atomizacja.
+
+| Linie oryginału | Obowiązek | Kandydaci istniejącego rejestru | Brakujący dowód |
+|---|---|---|---|
+| 17–19 | Durable owner, generation, cancellation and terminal settlement; metadata repair not semantic write authority | M04, R04-04, LK04-09 | actual current daemon paths, independent settlement and physical recovery |
+| 20–22, 52, 61–62, 67, 73 | Independent phase-2 claim/ACK/projection, successor authority and lock order | M02, M21, R04-01, R04-04, LK04-06, LK04-07 | revalidate changed daemon/turn owner paths and crash/recovery |
+| 23–25 | SQLite opening, per-resource write/commit fencing and rollback | MU-01, MU-02, MU-03, R04-01, M03 | all raw commits, schema writes and independent callers |
+| 26–29 | Tier, session save, startup/cleanup/wake and attach writes | MU-04, MU-05, MU-07, MU-15, M28, MF05-02 | exact actual callers, startup scope, session save/cleanup and wake hydration |
+| 30–31, 53, 63, 75 | Rest transaction scope, terminal cleanup, L2 settlement and in-flight revocation | M03, M05, M07, M09, M10, MU-09, MU-22, MF05-13 | constructor, stop and all phase writes; actual committed records |
+| 32–36, 53, 64, 75 | Sync controller/worker/outbox/inbox/materialization and remote/cloud restore effects | M01, M03, M06, M08, M11, M12, M22, MU-08, R04-11, R04-13 | direct and forced paths, remote effect/ACK, lease, retry and restore |
+| 21, 60–61, 75 | Read-only observation vs explicit expiry/claim/rename/repair authority | M02, R04-04 | every expiry caller, poll/summary/waiter/abandon and direct path |
+| 47, 54, 65, 67, 75 | Do not close F01-D.4/F01; preserve earlier assertions and full mutator/lock coverage | F01-D.4, F01, CP5-B0, ST05-CLOSE | complete active-tree graph, exact oracles and physical acceptance |
+
+Potwierdzono nazwy konkretnych testów w pięciu plikach F01, a także w dwóch plikach handoff/owner (dokładne ścieżki, bloby i nazwy w indeksie dowodów). Są kandydatami do odczytu asercji i wykonania, nie wynikami. Nie oznaczać całego T00-A jako PASS: pozostałe atomowe wymagania, actual entrypoints, write/lock graph i raw artifacts nadal otwarte.
+
+### 10.3. Źródła i następny krok
+
+NIST IR 8397 https://csrc.nist.gov/pubs/ir/8397/final — połączenie statycznej, strukturalnej i dynamicznej weryfikacji; GitHub Git Trees https://docs.github.com/en/rest/git/trees — pełna odpowiedź wymaga kontroli truncated; SQLite https://www.sqlite.org/atomiccommit.html i https://www.sqlite.org/isolation.html — odróżnienie pojedynczej transakcji od całej rozproszonej operacji i potwierdzanie rollback. Źródła sprawdzono 2026-12-12, nie stanowią dowodu zaliczenia Jaźni.
+
+CI poprzedniego WIP: 0 przebiegów przy odczycie. Konektor udostępnia odczyt i ponowienia istniejących jobów, nie nowy dispatch. Terminal niedostępny, testy SYSTEMU NOT_RUN, pełny gate BLOCKED, metadata sync i formalne checkpoint tooling NOT_RUN. W tej turze: kontynuacja T00-A/B na zdalnym kodzie; następnie domknięcie mapowania F01-D.4 i 70 dotkniętych rodziców/18 checkpointów, rzeczywiste current caller/sink/lock oraz audyt J/F/OR/DOC; dalsze bramki według DAG. Brak lokalnej .90 nie zatrzymuje analizy WIP. Nie promować do release, nie zmieniać runtime, MEMORY, wersji lub bramek. Lokalna integracja i fizyczne dowody później zgodnie z decyzją operatora.

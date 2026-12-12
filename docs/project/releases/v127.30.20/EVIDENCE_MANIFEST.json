@@ -636,5 +636,1503 @@
     "cp10": "PENDING",
     "full_gate_status": "BLOCKED",
     "previous_documentation_ci_runs": 0
+  },
+  "hardfixes_audit_20261212_t00_reconciliation": {
+    "date": "2026-12-12",
+    "previous_documentation_commit": "373877c6bb3c882ea135314c064035fd7cd4454e",
+    "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "branch": "wip/127.30.20-hardfixes-audit-20261212",
+    "operator_decision": {
+      "local_90_available_after_current_wip": true,
+      "scope": "Continue remote WIP independently of unavailable local .90. No claim of .90 integration or waiver of release gates.",
+      "acceptance_boundary": "CP10 and physical acceptance remain pending; reconcile later, before any acceptance or conflicting integration."
+    },
+    "status": "PARTIAL_RELEASE_BLOCKED",
+    "inputs": {
+      "overlay_blob": "0a6e04880eeed8216bef3fa8cea9ceb6feb9dac0",
+      "register_blob": "3c2073968e9844173e0596fbd11d8b4ec9aeb35a",
+      "inventory_blob": "407126895f3cd17565ba8b132dcb38f654e6c149",
+      "triage_blob": "2496b3263175121a472ad9f00c7819789c7f94e9"
+    },
+    "source_inventory": {
+      "scope": "tracked latka_jazn/**/*.py, including functional archive package; not all external tools, scripts, tests, SQL/native extensions or dynamic sinks",
+      "total_current_python": 783,
+      "comparison": {
+        "references": {
+          "same": 772,
+          "changed": 9,
+          "missing": 0
+        },
+        "unique_paths": 781,
+        "unique_counts": {
+          "same": 772,
+          "changed": 9,
+          "missing": 0
+        },
+        "changed_or_missing": [
+          {
+            "path": "latka_jazn/cli.py",
+            "old": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+            "current": "b7c324728210e7e1a5afd037fa70398f415831c5",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/core/chat_command_contract.py",
+            "old": "eef7c7827ee968622efa0939b12fc9e86530a116",
+            "current": "b7329753b2c2ab0cc4ed317aee02203fd23c118b",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/core/runtime_daemon.py",
+            "old": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+            "current": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/core/runtime_lifecycle.py",
+            "old": "1198808413e265e4480dadcf2bbee72eea05a264",
+            "current": "c2e76e42525ab1f131070c40b33d616058f8801b",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/core/turn_authority_runtime_overlay.py",
+            "old": "6ab24c446ac0a41ca9f78e4d613fd7d73f98665e",
+            "current": "e118da9689e7c9865527e3fad17eab12638ab439",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/core/turn_execution.py",
+            "old": "bb9d817d628133b9c7c5e3c6e190cabe6c5980b6",
+            "current": "f8ac35057206916d68ef1e24da62f59fec16caf5",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/core/turn_timeout.py",
+            "old": "c7c67620d6a99f39cf932c73d326641bb18d2ea3",
+            "current": "c39ebbdd2ae0f9bf7c0410d28ccb781a0649cba6",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/tools/active_extraction_cache.py",
+            "old": "d10a78f6a8b65265f22db46de35f76e2c7cb53da",
+            "current": "ece0a02b0a1e69e2cd3391413ce2bbb5fda30672",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/version.py",
+            "old": "4de35588d48c9ec4e59585c43c4ff74d3d794693",
+            "current": "0ab201f6d58e0237ad5f05fee348e61e8e095839",
+            "state": "changed"
+          }
+        ]
+      },
+      "new_python": [
+        {
+          "path": "latka_jazn/core/daemon_handoff.py",
+          "blob": "3044821e3ed79f13cdb6963a312f72e8dbeb2fc3"
+        },
+        {
+          "path": "latka_jazn/core/worker_owner_guard.py",
+          "blob": "7d1f483c0bb5231c56da3df0fbeb86e6fe4b22fe"
+        }
+      ]
+    },
+    "parent_overlay": {
+      "rows": 165,
+      "source": {
+        "references": {
+          "same": 437,
+          "changed": 70,
+          "missing": 0
+        },
+        "unique_paths": 100,
+        "unique_counts": {
+          "same": 95,
+          "changed": 5,
+          "missing": 0
+        },
+        "changed_or_missing": [
+          {
+            "path": "latka_jazn/version.py",
+            "old": "4de35588d48c9ec4e59585c43c4ff74d3d794693",
+            "current": "0ab201f6d58e0237ad5f05fee348e61e8e095839",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/cli.py",
+            "old": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+            "current": "b7c324728210e7e1a5afd037fa70398f415831c5",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/core/runtime_daemon.py",
+            "old": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+            "current": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972",
+            "state": "changed"
+          },
+          {
+            "path": "latka_jazn/core/turn_execution.py",
+            "old": "bb9d817d628133b9c7c5e3c6e190cabe6c5980b6",
+            "current": "f8ac35057206916d68ef1e24da62f59fec16caf5",
+            "state": "changed"
+          },
+          {
+            "path": "AGENTS.chatgpt.md",
+            "old": "c7342877dd7931ebea5bd0721d9ee3defb3c42bb",
+            "current": "6063fd2b1c8138061bd01cda091fd2a04d248f1c",
+            "state": "changed"
+          }
+        ]
+      },
+      "tests": {
+        "references": {
+          "same": 369,
+          "changed": 44,
+          "missing": 0
+        },
+        "unique_paths": 100,
+        "unique_counts": {
+          "same": 96,
+          "changed": 4,
+          "missing": 0
+        },
+        "changed_or_missing": [
+          {
+            "path": "tests/test_persistent_runtime_lifecycle_transport.py",
+            "old": "e22997ca4b79a97af982fa07ce875d5d77b271f5",
+            "current": "e22dc36bdad211ee1909aebf68c7934a6cf0eebf",
+            "state": "changed"
+          },
+          {
+            "path": "tests/test_stage04_transport_model_continuity.py",
+            "old": "63c15cad5811c7095cb2623eb6c7429490d39721",
+            "current": "27150ed5089ee3140b040dc44360a014b5243bd3",
+            "state": "changed"
+          },
+          {
+            "path": "tests/test_stage05_f01_memory_generation_registry.py",
+            "old": "9224b3865a7c1405835f9cc03bc2e87131d291a2",
+            "current": "40451bab8b50fbcd8df5b67705128d105f20b873",
+            "state": "changed"
+          },
+          {
+            "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+            "old": "7e06a176c10ead7c78aa5c9388ab842c3819e434",
+            "current": "efd29004299ebc9204a4236ab580898d7ce1906b",
+            "state": "changed"
+          }
+        ]
+      },
+      "affected_rows": [
+        {
+          "id": "A1",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "A2",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "A7",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "ACCEPT-A",
+          "owner_paths": [
+            "latka_jazn/cli.py",
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_persistent_runtime_lifecycle_transport.py",
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "ACCEPT-C",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "ACCEPT-D",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": [
+            "tests/test_stage05_f01_memory_generation_registry.py"
+          ]
+        },
+        {
+          "id": "ACCEPT-E",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "ADR-001",
+          "owner_paths": [
+            "latka_jazn/cli.py",
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_persistent_runtime_lifecycle_transport.py",
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "ADR-002",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": [
+            "tests/test_stage05_f01_memory_generation_registry.py"
+          ]
+        },
+        {
+          "id": "ADR-003",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "ADR-006",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "ADR-007",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "AUT-01",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "AUT-02",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "AUT-03",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "AUT-04",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "AUT-05",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "AUT-06",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "AUT-08",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "AUT-09",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "CP5-A",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "CP5-B",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": [
+            "tests/test_stage05_f01_memory_generation_registry.py"
+          ]
+        },
+        {
+          "id": "CP5-B0",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": [
+            "tests/test_stage05_f01_memory_generation_registry.py"
+          ]
+        },
+        {
+          "id": "CP6",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "CP7",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "EV-08",
+          "owner_paths": [],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "EV-09",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "EV-10",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "F01",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "F01-D.4",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py",
+            "latka_jazn/core/turn_execution.py"
+          ],
+          "test_paths": [
+            "tests/test_stage05_f01_memory_generation_registry.py",
+            "tests/test_stage05_f01_memory_legacy_enrollment.py",
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "F01-D.4/CP4",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "F01-D.4/CP9",
+          "owner_paths": [],
+          "test_paths": [
+            "tests/test_stage05_f01_memory_legacy_enrollment.py",
+            "tests/test_stage05_f01_memory_generation_registry.py"
+          ]
+        },
+        {
+          "id": "F05",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "F06",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "J-003",
+          "owner_paths": [],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "J-004",
+          "owner_paths": [],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "J-008",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "J-009",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "J-010",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_persistent_runtime_lifecycle_transport.py"
+          ]
+        },
+        {
+          "id": "J-012",
+          "owner_paths": [
+            "AGENTS.chatgpt.md"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "OR-02",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "OR-04",
+          "owner_paths": [
+            "latka_jazn/cli.py",
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_persistent_runtime_lifecycle_transport.py",
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "OR-05",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": [
+            "tests/test_stage05_f01_memory_generation_registry.py"
+          ]
+        },
+        {
+          "id": "OR-06",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "OR-07",
+          "owner_paths": [],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "PC-OR01",
+          "owner_paths": [
+            "latka_jazn/cli.py",
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_persistent_runtime_lifecycle_transport.py",
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "PC-OR02",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "PC-OR04",
+          "owner_paths": [
+            "latka_jazn/cli.py",
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_persistent_runtime_lifecycle_transport.py",
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "PC-OR05",
+          "owner_paths": [],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "PC-OR06",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "ST05-CLOSE",
+          "owner_paths": [
+            "latka_jazn/cli.py",
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_persistent_runtime_lifecycle_transport.py",
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "Stage00",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "Stage01",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "Stage04",
+          "owner_paths": [],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "Stage05",
+          "owner_paths": [
+            "latka_jazn/cli.py",
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_persistent_runtime_lifecycle_transport.py",
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "Stage08",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": [
+            "tests/test_stage05_f01_memory_generation_registry.py"
+          ]
+        },
+        {
+          "id": "Stage09",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "Stage10",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "Stage12",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "Stage13",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "Stage14",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "SYS-01",
+          "owner_paths": [
+            "latka_jazn/cli.py",
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_persistent_runtime_lifecycle_transport.py",
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "SYS-02",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "SYS-03",
+          "owner_paths": [],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "SYS-04",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": [
+            "tests/test_stage05_f01_memory_generation_registry.py"
+          ]
+        },
+        {
+          "id": "SYS-05",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "SYS-09",
+          "owner_paths": [
+            "latka_jazn/core/runtime_daemon.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "SYS-10",
+          "owner_paths": [],
+          "test_paths": [
+            "tests/test_stage04_transport_model_continuity.py"
+          ]
+        },
+        {
+          "id": "SYS-12",
+          "owner_paths": [
+            "latka_jazn/version.py"
+          ],
+          "test_paths": []
+        },
+        {
+          "id": "SYS-15",
+          "owner_paths": [
+            "latka_jazn/cli.py"
+          ],
+          "test_paths": []
+        }
+      ]
+    },
+    "historical_checkpoint": {
+      "rows": 100,
+      "affected_rows": [
+        {
+          "id": "IC-07",
+          "changed": [
+            {
+              "path": "tests/test_stage04_transport_model_continuity.py",
+              "kind": "test_candidate",
+              "old": "63c15cad5811c7095cb2623eb6c7429490d39721",
+              "current": "27150ed5089ee3140b040dc44360a014b5243bd3"
+            }
+          ]
+        },
+        {
+          "id": "IC-08",
+          "changed": [
+            {
+              "path": "latka_jazn/core/runtime_daemon.py",
+              "kind": "source_candidate",
+              "old": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+              "current": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972"
+            },
+            {
+              "path": "tests/test_stage04_transport_model_continuity.py",
+              "kind": "test_candidate",
+              "old": "63c15cad5811c7095cb2623eb6c7429490d39721",
+              "current": "27150ed5089ee3140b040dc44360a014b5243bd3"
+            }
+          ]
+        },
+        {
+          "id": "IC-12",
+          "changed": [
+            {
+              "path": "tests/test_stage05_f01_memory_generation_registry.py",
+              "kind": "test_candidate",
+              "old": "9224b3865a7c1405835f9cc03bc2e87131d291a2",
+              "current": "40451bab8b50fbcd8df5b67705128d105f20b873"
+            }
+          ]
+        },
+        {
+          "id": "M04",
+          "changed": [
+            {
+              "path": "latka_jazn/core/runtime_daemon.py",
+              "kind": "source_candidate",
+              "old": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+              "current": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972"
+            }
+          ]
+        },
+        {
+          "id": "M14",
+          "changed": [
+            {
+              "path": "tests/test_stage05_f01_memory_legacy_enrollment.py",
+              "kind": "test_candidate",
+              "old": "7e06a176c10ead7c78aa5c9388ab842c3819e434",
+              "current": "efd29004299ebc9204a4236ab580898d7ce1906b"
+            }
+          ]
+        },
+        {
+          "id": "M15",
+          "changed": [
+            {
+              "path": "tests/test_stage05_f01_memory_generation_registry.py",
+              "kind": "test_candidate",
+              "old": "9224b3865a7c1405835f9cc03bc2e87131d291a2",
+              "current": "40451bab8b50fbcd8df5b67705128d105f20b873"
+            }
+          ]
+        },
+        {
+          "id": "M28",
+          "changed": [
+            {
+              "path": "tests/test_stage04_transport_model_continuity.py",
+              "kind": "test_candidate",
+              "old": "63c15cad5811c7095cb2623eb6c7429490d39721",
+              "current": "27150ed5089ee3140b040dc44360a014b5243bd3"
+            }
+          ]
+        },
+        {
+          "id": "R04-01",
+          "changed": [
+            {
+              "path": "latka_jazn/core/turn_execution.py",
+              "kind": "source_candidate",
+              "old": "bb9d817d628133b9c7c5e3c6e190cabe6c5980b6",
+              "current": "f8ac35057206916d68ef1e24da62f59fec16caf5"
+            }
+          ]
+        },
+        {
+          "id": "R04-03",
+          "changed": [
+            {
+              "path": "latka_jazn/core/runtime_daemon.py",
+              "kind": "source_candidate",
+              "old": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+              "current": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972"
+            }
+          ]
+        },
+        {
+          "id": "R04-04",
+          "changed": [
+            {
+              "path": "latka_jazn/core/runtime_daemon.py",
+              "kind": "source_candidate",
+              "old": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+              "current": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972"
+            }
+          ]
+        },
+        {
+          "id": "R04-05",
+          "changed": [
+            {
+              "path": "latka_jazn/cli.py",
+              "kind": "source_candidate",
+              "old": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+              "current": "b7c324728210e7e1a5afd037fa70398f415831c5"
+            }
+          ]
+        },
+        {
+          "id": "R04-06",
+          "changed": [
+            {
+              "path": "latka_jazn/cli.py",
+              "kind": "source_candidate",
+              "old": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+              "current": "b7c324728210e7e1a5afd037fa70398f415831c5"
+            }
+          ]
+        },
+        {
+          "id": "R04-07",
+          "changed": [
+            {
+              "path": "latka_jazn/cli.py",
+              "kind": "source_candidate",
+              "old": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+              "current": "b7c324728210e7e1a5afd037fa70398f415831c5"
+            }
+          ]
+        },
+        {
+          "id": "R04-08",
+          "changed": [
+            {
+              "path": "latka_jazn/cli.py",
+              "kind": "source_candidate",
+              "old": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+              "current": "b7c324728210e7e1a5afd037fa70398f415831c5"
+            }
+          ]
+        },
+        {
+          "id": "R04-11",
+          "changed": [
+            {
+              "path": "latka_jazn/cli.py",
+              "kind": "source_candidate",
+              "old": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+              "current": "b7c324728210e7e1a5afd037fa70398f415831c5"
+            }
+          ]
+        },
+        {
+          "id": "R04-13",
+          "changed": [
+            {
+              "path": "latka_jazn/cli.py",
+              "kind": "source_candidate",
+              "old": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+              "current": "b7c324728210e7e1a5afd037fa70398f415831c5"
+            }
+          ]
+        },
+        {
+          "id": "LK04-01",
+          "changed": [
+            {
+              "path": "latka_jazn/core/runtime_daemon.py",
+              "kind": "source_candidate",
+              "old": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+              "current": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972"
+            }
+          ]
+        },
+        {
+          "id": "LK04-06",
+          "changed": [
+            {
+              "path": "latka_jazn/core/runtime_daemon.py",
+              "kind": "source_candidate",
+              "old": "6975c6e7d01da05ac216bf83b830fdfdcc6133b9",
+              "current": "af7016ee8cf78d2385f3aea9b34c57bc47bc9972"
+            }
+          ]
+        }
+      ]
+    },
+    "release_document_comparison": {
+      "references": {
+        "same": 20,
+        "changed": 18,
+        "missing": 0
+      },
+      "unique_paths": 38,
+      "unique_counts": {
+        "same": 20,
+        "changed": 18,
+        "missing": 0
+      },
+      "changed_or_missing": [
+        {
+          "path": "docs/project/releases/v127.30.20/ACCEPTANCE_MATRIX.md",
+          "old": "3004e1f8e7f8e0dbe5640fd487200a8d270e3983",
+          "current": "d07f4a56f3bed1d81f2a7c476964f05aee169585",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/ARCHITECTURE_AUDIT.md",
+          "old": "b2cccdb8c38169a7609f6a078b60fb1128f56800",
+          "current": "85b4e3bf40d6fae6b962a2c65bbeaa1b0d1fe88c",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+          "old": "782e6a0f4def04d93ff938adedea16803cfa86c3",
+          "current": "84ad8f4a57bcc61827bccdecb33d992c786ab9d4",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/CAPABILITY_EVALUATION.md",
+          "old": "fb5eb2d3af8bdb07d51bdb475bdaacc59acd3ce0",
+          "current": "86b1e1abaa64fa057a32c00fe29cabe90e06906b",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/COMPATIBILITY_AND_MIGRATION.md",
+          "old": "8ad1c1d19593c97844558e6b385f29ecf758a4d0",
+          "current": "167aaacf189026d75d3db3c1eb209b9d7d0fb553",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+          "old": "611cc7c5459c94a58558d135c07fd8e67e0a2bf8",
+          "current": "b82c8921ae76829e203023b1f211bb7511b594c7",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+          "old": "eb09992d036d30f0bef6aea9f70f157f3daa44dd",
+          "current": "08287dd043c3535d66ad33910c3d242c2804b902",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/FINAL_REPORT.md",
+          "old": "fdca1694c422e95b178fee6553d05be992e21651",
+          "current": "d6f623e45c355a6070d3a1d59a90fc91f9170e3a",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/GATE_DEPENDENCIES.md",
+          "old": "48c52833e713057c8e979cfaac364fb350d42253",
+          "current": "f2a197e800aac68807366704bd4771435d643d19",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PLAN.md",
+          "old": "0e6228e80b5862ecacef45b6a1859ccbbd1e9fac",
+          "current": "5e7ddbf8ca7194bb098a10cbd3ee17d345e82c4d",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+          "old": "dfb8834a9d67c8759f317c4fc1df4052712aebee",
+          "current": "3c296bef58e4bf8ad6cb8609518c7cf3740d835b",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/INHERITED_REQUIREMENTS.md",
+          "old": "de89ca2056e2223e6914430321e4d52ced29c1b5",
+          "current": "e29ec0b81903e342e8bd1c3f47345bd1bc0ac4e6",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/MEMORY_AND_COGNITION.md",
+          "old": "1f3bc204d6ba6d7253e05afd8f487156f8e415a9",
+          "current": "d5ba3a5103ebc07900b7368a42ff37ad8ae8b67c",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/README.md",
+          "old": "9e351caabfa8f7653807b60cf06cc38e1ca2e0e8",
+          "current": "d62abc1521f4b4f2c848b8ed8158510037a6440e",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RELEASE_SCOPE.md",
+          "old": "55c66606f6f29c43cfbff4437bb1cf00099c434e",
+          "current": "389e712f57831c1a227a03bda3f7d426f118858c",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+          "old": "b1d5695b0b13572afc9628e1be7d8c5e94947c0c",
+          "current": "4b38356c43d7e809c13bab113dfcb9c3fa201835",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "old": "a1202a9fb6a9e0f8151a2300fea7eb85bd579120",
+          "current": "04d73613deae9e03d564bde7367b4fc6b86c85fe",
+          "state": "changed"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/SECURITY_AND_AUTHORITY.md",
+          "old": "d43e30e57f9710cc609a13c622040ef65aa8832d",
+          "current": "5c7c6a8e0cff3481f6a66c16ca7edebd3f064bc5",
+          "state": "changed"
+        }
+      ]
+    },
+    "inherited": [
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md",
+        "expected": "a2b6105120745514d0f002d377f9082c906b627c",
+        "current": "a2b6105120745514d0f002d377f9082c906b627c",
+        "identical": true
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+        "expected": "8e67088364b2abb0ee3ef7457f64c0214a137877",
+        "current": "8e67088364b2abb0ee3ef7457f64c0214a137877",
+        "identical": true
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PLAN.md",
+        "expected": "9304b947854af12cef5ab6cb96d8b3c0e76dc1a4",
+        "current": "9304b947854af12cef5ab6cb96d8b3c0e76dc1a4",
+        "identical": true
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md",
+        "expected": "6d5f40cf5f1564281b153baa7116cd7ddb586864",
+        "current": "6d5f40cf5f1564281b153baa7116cd7ddb586864",
+        "identical": true
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md",
+        "expected": "0f64fb9475b4300d60641acdd74921a66914e78c",
+        "current": "0f64fb9475b4300d60641acdd74921a66914e78c",
+        "identical": true
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md",
+        "expected": "7556eaf308e0fed34ae7452d8a97c49326f2129f",
+        "current": "7556eaf308e0fed34ae7452d8a97c49326f2129f",
+        "identical": true
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_ACCEPTANCE.md",
+        "expected": "692e5c0cc45c7e796cc9caa3fee804d3a7383982",
+        "current": "692e5c0cc45c7e796cc9caa3fee804d3a7383982",
+        "identical": true
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json",
+        "expected": "ad9429da60a59eb8adcb1e9f11af9bc255602c85",
+        "current": "ad9429da60a59eb8adcb1e9f11af9bc255602c85",
+        "identical": true
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json",
+        "expected": "e3cdceedf52c7413ccd87c81c0929e5bcba668ba",
+        "current": "e3cdceedf52c7413ccd87c81c0929e5bcba668ba",
+        "identical": true
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
+        "expected": "b5907638a63239d5690bb9417553901cd299a910",
+        "current": "b5907638a63239d5690bb9417553901cd299a910",
+        "identical": true
+      }
+    ],
+    "triage_diff": {
+      "references": {
+        "same": 17,
+        "changed": 1,
+        "missing": 0
+      },
+      "unique_paths": 18,
+      "unique_counts": {
+        "same": 17,
+        "changed": 1,
+        "missing": 0
+      },
+      "changed_or_missing": [
+        {
+          "path": "latka_jazn/cli.py",
+          "old": "56ba45006e2ca8b368eb1d7f269bbcb8339aa331",
+          "current": "b7c324728210e7e1a5afd037fa70398f415831c5",
+          "state": "changed"
+        }
+      ]
+    },
+    "historical_f01": {
+      "source": "docs/project/releases/v127.30.20/inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+      "blob": "8e67088364b2abb0ee3ef7457f64c0214a137877",
+      "classified_blocks": [
+        {
+          "start_line": 1,
+          "end_line": 1,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "HEADING",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 3,
+          "end_line": 3,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "HISTORICAL_CONTEXT",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 13,
+          "end_line": 13,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "HEADING",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 15,
+          "end_line": 36,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "MIXED_OBLIGATIONS",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 38,
+          "end_line": 38,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "HEADING",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 40,
+          "end_line": 45,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "REFERENCE",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 47,
+          "end_line": 47,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "MIXED_OBLIGATIONS",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 49,
+          "end_line": 49,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "HEADING",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 51,
+          "end_line": 54,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "MIXED_OBLIGATIONS",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 56,
+          "end_line": 56,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "HEADING",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 58,
+          "end_line": 58,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "HISTORICAL_CONTEXT",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 60,
+          "end_line": 65,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "MIXED_OBLIGATIONS",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 67,
+          "end_line": 67,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "MIXED_OBLIGATIONS",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 69,
+          "end_line": 69,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "HEADING",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 71,
+          "end_line": 71,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "HISTORICAL_CONTEXT",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 73,
+          "end_line": 73,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "MIXED_OBLIGATIONS",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 75,
+          "end_line": 75,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "MIXED_OBLIGATIONS",
+          "resolution": "NAVIGATION_ONLY"
+        },
+        {
+          "start_line": 77,
+          "end_line": 77,
+          "checkpoint_ids": [],
+          "status": "UNRECONCILED",
+          "classification": "REFERENCE",
+          "resolution": "NAVIGATION_ONLY"
+        }
+      ],
+      "obligation_group_candidates": [
+        {
+          "lines": "17–19",
+          "obligation": "Durable owner, generation, cancellation and terminal settlement; metadata repair not semantic write authority",
+          "candidates": [
+            "M04",
+            "R04-04",
+            "LK04-09"
+          ],
+          "gap": "actual current daemon paths, independent settlement and physical recovery"
+        },
+        {
+          "lines": "20–22, 52, 61–62, 67, 73",
+          "obligation": "Independent phase-2 claim/ACK/projection, successor authority and lock order",
+          "candidates": [
+            "M02",
+            "M21",
+            "R04-01",
+            "R04-04",
+            "LK04-06",
+            "LK04-07"
+          ],
+          "gap": "revalidate changed daemon/turn owner paths and crash/recovery"
+        },
+        {
+          "lines": "23–25",
+          "obligation": "SQLite opening, per-resource write/commit fencing and rollback",
+          "candidates": [
+            "MU-01",
+            "MU-02",
+            "MU-03",
+            "R04-01",
+            "M03"
+          ],
+          "gap": "all raw commits, schema writes and independent callers"
+        },
+        {
+          "lines": "26–29",
+          "obligation": "Tier, session save, startup/cleanup/wake and attach writes",
+          "candidates": [
+            "MU-04",
+            "MU-05",
+            "MU-07",
+            "MU-15",
+            "M28",
+            "MF05-02"
+          ],
+          "gap": "exact actual callers, startup scope, session save/cleanup and wake hydration"
+        },
+        {
+          "lines": "30–31, 53, 63, 75",
+          "obligation": "Rest transaction scope, terminal cleanup, L2 settlement and in-flight revocation",
+          "candidates": [
+            "M03",
+            "M05",
+            "M07",
+            "M09",
+            "M10",
+            "MU-09",
+            "MU-22",
+            "MF05-13"
+          ],
+          "gap": "constructor, stop and all phase writes; actual committed records"
+        },
+        {
+          "lines": "32–36, 53, 64, 75",
+          "obligation": "Sync controller/worker/outbox/inbox/materialization and remote/cloud restore effects",
+          "candidates": [
+            "M01",
+            "M03",
+            "M06",
+            "M08",
+            "M11",
+            "M12",
+            "M22",
+            "MU-08",
+            "R04-11",
+            "R04-13"
+          ],
+          "gap": "direct and forced paths, remote effect/ACK, lease, retry and restore"
+        },
+        {
+          "lines": "21, 60–61, 75",
+          "obligation": "Read-only observation vs explicit expiry/claim/rename/repair authority",
+          "candidates": [
+            "M02",
+            "R04-04"
+          ],
+          "gap": "every expiry caller, poll/summary/waiter/abandon and direct path"
+        },
+        {
+          "lines": "47, 54, 65, 67, 75",
+          "obligation": "Do not close F01-D.4/F01; preserve earlier assertions and full mutator/lock coverage",
+          "candidates": [
+            "F01-D.4",
+            "F01",
+            "CP5-B0",
+            "ST05-CLOSE"
+          ],
+          "gap": "complete active-tree graph, exact oracles and physical acceptance"
+        }
+      ],
+      "scope": "classification and candidate navigation; not semantic atomization or closure"
+    },
+    "candidate_test_symbols": [
+      {
+        "path": "tests/test_stage05_f01_host_expiry_authority.py",
+        "symbols": [
+          "test_expired_observation_never_changes_durable_record",
+          "test_daemon_expiry_requires_current_owner",
+          "test_expiry_and_claim_serialize_across_processes"
+        ],
+        "blob": "f405099d21c767659864d7d4f0518fb7da0cf5bf",
+        "status": "NOT_RUN"
+      },
+      {
+        "path": "tests/test_stage05_f01_background_commit_authority.py",
+        "symbols": [
+          "test_revocation_before_commit_rolls_back_real_store",
+          "test_real_successor_denies_background_commit",
+          "test_sync_revocation_after_remote_commit_keeps_exact_envelope_without_ack",
+          "test_commit_first_serializes_real_owner_transfer"
+        ],
+        "blob": "eed79a1d37db100af8b90f3d36e1b6bf7f2e624c",
+        "status": "NOT_RUN"
+      },
+      {
+        "path": "tests/test_stage05_f01_sync_atomic_boundaries.py",
+        "symbols": [
+          "test_inbox_materialization_failure_rolls_back_domain_and_cursor",
+          "test_late_outbox_failure_cannot_resurrect_acknowledged_event",
+          "test_gateway_ingest_checks_lease_at_resource_after_revocation"
+        ],
+        "blob": "07ac8ff41b46695ff60225adcb12f885baf0f98a",
+        "status": "NOT_RUN"
+      },
+      {
+        "path": "tests/test_stage05_f01_rest_l2_settlement.py",
+        "symbols": [
+          "test_reopen_after_l2_commit_projects_same_decision_without_rewriting",
+          "test_revocation_after_receipt_insert_rolls_back_both_effects"
+        ],
+        "blob": "4cf6f390cd654cf87bab7cd6b52ca193fbc16e49",
+        "status": "NOT_RUN"
+      },
+      {
+        "path": "tests/test_stage05_f01_sqlite_commit_fencing.py",
+        "symbols": [
+          "test_open_memory_transaction_rolls_back_on_revocation",
+          "test_other_thread_cancels_open_sqlite_transaction",
+          "test_failed_commit_rolls_back_and_connection_can_be_reused"
+        ],
+        "blob": "7acf4165c692dfe81eb76f668a4bef34f9816631",
+        "status": "NOT_RUN"
+      },
+      {
+        "path": "tests/test_worker_native_owner_guard.py",
+        "symbols": [
+          "test_native_worker_and_descendant_end_with_owner",
+          "test_live_owner_keeps_worker_after_spawn_thread_exits"
+        ],
+        "blob": "5246aa7042937c01073600a09ce140cac2fb0284",
+        "status": "NOT_RUN"
+      },
+      {
+        "path": "tests/test_handoff_rollback_terminal_evidence.py",
+        "symbols": [
+          "test_unsafe_target_failure_must_not_rollback",
+          "test_handoff_requires_live_spawn_identity",
+          "test_rollback_requires_live_spawn_identity",
+          "test_confirmed_no_spawn_allows_rollback"
+        ],
+        "blob": "fab07ed7cff4a1f245d88b5d0b1af9ca9d194306",
+        "status": "NOT_RUN"
+      }
+    ],
+    "previous_documentation_ci_runs": 0,
+    "terminal": "ClientError before process",
+    "workflow_dispatch": "NOT_AVAILABLE_IN_CONNECTOR",
+    "system_tests": "NOT_RUN",
+    "tested_system_sha": null,
+    "metadata_sync": "NOT_RUN",
+    "formal_checkpoint": "NOT_RUN",
+    "full_gate_status": "BLOCKED",
+    "cp10": "PENDING",
+    "next_step": "Continue remote T00-A semantic obligation mapping and actual caller/sink/lock review, then T00-B/E per DAG. Reconcile local .90 only after current WIP when available; no duplicate implementation or final acceptance without required evidence."
   }
 }
