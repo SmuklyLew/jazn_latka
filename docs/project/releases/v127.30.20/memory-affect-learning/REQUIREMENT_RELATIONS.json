@@ -1,0 +1,2100 @@
+{
+  "schema": "jazn.mal.requirements.relations.candidate.v1",
+  "date": "2026-12-12",
+  "audited_sha": "21809849276132d367116c702241b9573785fcc3",
+  "parent_ref": "09426375c3a8005193bfa910990134fa7c7f65e9",
+  "parent_scope_blob": "389e712f57831c1a227a03bda3f7d426f118858c",
+  "status": "PROPOSED_STATIC_CONSISTENCY",
+  "parents": [
+    {
+      "id": "SYS-01",
+      "cls": "M",
+      "requirement": "Jeden niezależny persistent daemon, main-first; klient, model i transport nie są właścicielem lifecycle; brak modelu nie zatrzymuje rdzenia.",
+      "gate": "CP5-A, ST05-CLOSE, CP7, A7"
+    },
+    {
+      "id": "SYS-02",
+      "cls": "M",
+      "requirement": "Autoryzowany ingress, remote-only ordinary ChatGPT, jawny operator_recovery, bez obowiązkowego płatnego API.",
+      "gate": "CP5-A, Stage09/10, CP7, A7"
+    },
+    {
+      "id": "SYS-03",
+      "cls": "M",
+      "requirement": "Jedna przyjęta wiadomość, stabilny session, unikatowy request/turn, właściwy trace i instance, exact accepted final, bez replayu.",
+      "gate": "CP5-C, Stage03/04/11, CP7, A7"
+    },
+    {
+      "id": "SYS-04",
+      "cls": "M",
+      "requirement": "Trwałość, atomowość, niezależne authority/epoch MEMORY, recovery wszystkich mutatorów, brak utraty oryginalnej treści.",
+      "gate": "CP5-B, ST05-CLOSE, Stage08, CP7, A7"
+    },
+    {
+      "id": "SYS-05",
+      "cls": "M",
+      "requirement": "Private context single-owner, least privilege, auth per effect, izolacja TPA, brak automatycznego transferu danych.",
+      "gate": "CP5-A/B, Stage09/11, CP7, A7"
+    },
+    {
+      "id": "SYS-06",
+      "cls": "M",
+      "requirement": "Własna pamięć tekstowa/semantyczna/czasowa/relacyjna, źródła, korekty, niepewność, poprawa recall zmierzona na polskich i mieszanych danych.",
+      "gate": "A3, A7"
+    },
+    {
+      "id": "SYS-07",
+      "cls": "M",
+      "requirement": "Język i reasoning z mierzalną poprawnością; rozdzielenie faktu, wniosku, autora, podmiotu i niepewności.",
+      "gate": "Stage06, A4, A7"
+    },
+    {
+      "id": "SYS-08",
+      "cls": "M",
+      "requirement": "Funkcjonalne mechanizmy cognitive/affect/reflection/learning/rest, trwałość i mierzalny wpływ, bez twierdzeń o świadomości fenomenalnej.",
+      "gate": "A5, A7"
+    },
+    {
+      "id": "SYS-09",
+      "cls": "M",
+      "requirement": "Kontrolowana autonomia niezależnego daemona: cel, harmonogram, uprawnienia, skutki, restart i bezpieczne przerwanie.",
+      "gate": "A5, A7"
+    },
+    {
+      "id": "SYS-10",
+      "cls": "M",
+      "requirement": "Operacyjna tożsamość i continuity po restarcie i zmianie modelu; autorytatywne MEMORY i lineage, nie styl.",
+      "gate": "Stage04/05, CP5-C, A5, A7"
+    },
+    {
+      "id": "SYS-11",
+      "cls": "M",
+      "requirement": "Parity wszystkich 12 Studios i TPA, trwałe dowody; canonical CLI/services, real Windows GUI, brak usunięcia legacy bez parity.",
+      "gate": "Stage11, A6, A7"
+    },
+    {
+      "id": "SYS-12",
+      "cls": "M",
+      "requirement": "Pełna inwentaryzacja aktywnego kodu, kontrakty, integracja, skalowalność, negatywne testy, wydanie i odwracalna migracja.",
+      "gate": "CP6/7, A1/2/7"
+    },
+    {
+      "id": "SYS-13",
+      "cls": "M",
+      "requirement": "Zgodność voice evidence, consent, lineage i uczciwe raportowanie host voice/native voice.",
+      "gate": "CP5-C, A7"
+    },
+    {
+      "id": "SYS-14",
+      "cls": "O",
+      "requirement": "Natywne STT/TTS/realtime audio opcjonalne, decyzja operatora 2026-12-02. Brak uczciwie raportowany; jeśli włączone, wymagane bezpieczeństwo, consent, lineage i rzeczywiste testy native audio. SYS-13 pozostaje M. Nie usuwać istniejących ścieżek z powodu klasy O.",
+      "gate": "T00-E, A7 (conditional native)"
+    },
+    {
+      "id": "SYS-15",
+      "cls": "O",
+      "requirement": "Memory cloud, zewnętrzny niezależny anchor i opcjonalne transporty/providery zgodnie z kontraktem; core nie wymaga tych usług. Jeżeli włączone, pełny zakres bezpieczeństwa obowiązkowy.",
+      "gate": "CP5-B, Stage09, A7"
+    },
+    {
+      "id": "SYS-16",
+      "cls": "E",
+      "requirement": "BDH/MemPalace, zmiany modeli/uczenie wag; najpierw stabilizacja, licencje, lokalne koszty, porównanie i osobna decyzja. Nie jest wymogiem zakupu, pobierania lub treningu.",
+      "gate": "po CP7; decyzja przed integracją"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "MAL-R01",
+      "description": "Jedna authority lifecycle, accepted finalization i stan; Studio klientem"
+    },
+    {
+      "id": "MAL-R02",
+      "description": "Katalog źródeł, bezpieczne archiwa, wierne bajty, graf i wersje"
+    },
+    {
+      "id": "MAL-R03",
+      "description": "L0 z author/subject/time/lineage/domain, konflikty i korekty"
+    },
+    {
+      "id": "MAL-R04",
+      "description": "Idempotentny import, A/B, RAM/dysk i recovery"
+    },
+    {
+      "id": "MAL-R05",
+      "description": "Odtwarzalne projekcje i FTS/BM25 baseline"
+    },
+    {
+      "id": "MAL-R06",
+      "description": "Nieaktywny snapshot, backup/restore, atomowa publikacja"
+    },
+    {
+      "id": "MAL-R07",
+      "description": "JSS bez pamięci, SYSTEM syntetyczny, prywatny D/F"
+    },
+    {
+      "id": "MAL-R08",
+      "description": "SYSTEM/MEM/schema/build identity i kompatybilność"
+    },
+    {
+      "id": "MAL-R09",
+      "description": "Semantyka PL, lexical/dense/temporal/relational, pełna generacja"
+    },
+    {
+      "id": "MAL-R10",
+      "description": "Recall, recollection, reminiscence, recognition, association"
+    },
+    {
+      "id": "MAL-R11",
+      "description": "Source eligibility, verification, score, truth, disclosure i abstention osobno"
+    },
+    {
+      "id": "MAL-R12",
+      "description": "NLP, reasoning, metacognition, NLG i model independence"
+    },
+    {
+      "id": "MAL-R13",
+      "description": "Appraisal typed/evidence-aware, jedna authority afektu"
+    },
+    {
+      "id": "MAL-R14",
+      "description": "Dynamika, proposed/committed, trace, recovery, idempotencja"
+    },
+    {
+      "id": "MAL-R15",
+      "description": "Afekt historyczny/pochodny/runtime, episode linkage"
+    },
+    {
+      "id": "MAL-R16",
+      "description": "Frozen Recall, SHADOW/A/B, one-pass resonance"
+    },
+    {
+      "id": "MAL-R17",
+      "description": "Bounded regulation, feeling, salience i ablation"
+    },
+    {
+      "id": "MAL-R18",
+      "description": "Rest/Replay/Dream z lineage, kontrola autonomii"
+    },
+    {
+      "id": "MAL-R19",
+      "description": "Dataset/zgody/licencje, oddzielny holdout, trening małych modeli"
+    },
+    {
+      "id": "MAL-R20",
+      "description": "BDH, MemPalace, plasticity i continual learning jako eksperymenty"
+    },
+    {
+      "id": "MAL-R21",
+      "description": "Owner, source, prompt injection, narzędzia, privacy"
+    },
+    {
+      "id": "MAL-R22",
+      "description": "12 Studios parity, JSS, TPA i trwałe dowody"
+    },
+    {
+      "id": "MAL-R23",
+      "description": "Zasoby, mierzalna jakość, degradacja, rollback i regresja"
+    },
+    {
+      "id": "MAL-R24",
+      "description": "Ciągłość repo, inherited, dowody i operator"
+    },
+    {
+      "id": "MAL-R25",
+      "description": "Faktyczna modality, voice evidence i consent"
+    },
+    {
+      "id": "MAL-R26",
+      "description": "Opcjonalne cloud/providery, brak wymuszonej usługi"
+    }
+  ],
+  "edges": [
+    {
+      "sys": "SYS-01",
+      "mal": "MAL-R01",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-01",
+      "mal": "MAL-R07",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Realny JSS/SYSTEM musi wykazać niezależny daemon."
+    },
+    {
+      "sys": "SYS-01",
+      "mal": "MAL-R14",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Writer stanu nie zastępuje lifecycle."
+    },
+    {
+      "sys": "SYS-01",
+      "mal": "MAL-R22",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Studios są klientami canonical services."
+    },
+    {
+      "sys": "SYS-01",
+      "mal": "MAL-R24",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Ciągłość planu weryfikuje zachowanie jednej authority."
+    },
+    {
+      "sys": "SYS-02",
+      "mal": "MAL-R01",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-02",
+      "mal": "MAL-R21",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-02",
+      "mal": "MAL-R26",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Opcjonalny provider nie obchodzi autoryzacji ingress."
+    },
+    {
+      "sys": "SYS-03",
+      "mal": "MAL-R01",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-03",
+      "mal": "MAL-R14",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-03",
+      "mal": "MAL-R17",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Regulacja podlega granicy accepted turn."
+    },
+    {
+      "sys": "SYS-03",
+      "mal": "MAL-R21",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Autoryzacja skutku chroni jednorazową finalizację."
+    },
+    {
+      "sys": "SYS-03",
+      "mal": "MAL-R24",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Continuity obejmuje request/turn/trace i brak replay."
+    },
+    {
+      "sys": "SYS-04",
+      "mal": "MAL-R01",
+      "origin": "forward_only",
+      "kind": "cross_reference",
+      "rationale": "Trwały lifecycle i zaakceptowany stan wymagają granicy trwałości, nie drugiej authority MEMORY."
+    },
+    {
+      "sys": "SYS-04",
+      "mal": "MAL-R02",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-04",
+      "mal": "MAL-R03",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-04",
+      "mal": "MAL-R04",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-04",
+      "mal": "MAL-R05",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-04",
+      "mal": "MAL-R06",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-04",
+      "mal": "MAL-R14",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-04",
+      "mal": "MAL-R15",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-05",
+      "mal": "MAL-R02",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-05",
+      "mal": "MAL-R03",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Provenance i owner są potrzebne do izolacji."
+    },
+    {
+      "sys": "SYS-05",
+      "mal": "MAL-R06",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-05",
+      "mal": "MAL-R11",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-05",
+      "mal": "MAL-R21",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-06",
+      "mal": "MAL-R03",
+      "origin": "forward_only",
+      "kind": "cross_reference",
+      "rationale": "Autorstwo, korekty i lineage są warunkiem recall."
+    },
+    {
+      "sys": "SYS-06",
+      "mal": "MAL-R05",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-06",
+      "mal": "MAL-R09",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-06",
+      "mal": "MAL-R10",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-06",
+      "mal": "MAL-R11",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-06",
+      "mal": "MAL-R16",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-07",
+      "mal": "MAL-R03",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-07",
+      "mal": "MAL-R10",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-07",
+      "mal": "MAL-R11",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-07",
+      "mal": "MAL-R12",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-07",
+      "mal": "MAL-R13",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Appraisal zależy od interpretacji języka; nie dowodzi reasoning."
+    },
+    {
+      "sys": "SYS-08",
+      "mal": "MAL-R13",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-08",
+      "mal": "MAL-R14",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-08",
+      "mal": "MAL-R15",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-08",
+      "mal": "MAL-R16",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-08",
+      "mal": "MAL-R17",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-08",
+      "mal": "MAL-R18",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-09",
+      "mal": "MAL-R17",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Regulacja ogranicza działania autonomiczne, nie nadaje uprawnień."
+    },
+    {
+      "sys": "SYS-09",
+      "mal": "MAL-R18",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-09",
+      "mal": "MAL-R21",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Autonomiczny skutek wymaga kontroli uprawnień."
+    },
+    {
+      "sys": "SYS-10",
+      "mal": "MAL-R01",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-10",
+      "mal": "MAL-R07",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-10",
+      "mal": "MAL-R10",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-10",
+      "mal": "MAL-R12",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-10",
+      "mal": "MAL-R14",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-11",
+      "mal": "MAL-R07",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-11",
+      "mal": "MAL-R22",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-12",
+      "mal": "MAL-R04",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-12",
+      "mal": "MAL-R06",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-12",
+      "mal": "MAL-R07",
+      "origin": "forward_only",
+      "kind": "cross_reference",
+      "rationale": "Odbiory D/F wspierają pełny test integracji i migracji."
+    },
+    {
+      "sys": "SYS-12",
+      "mal": "MAL-R08",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-12",
+      "mal": "MAL-R23",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-12",
+      "mal": "MAL-R24",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Zintegrowane dowody i rejestr są częścią odbioru."
+    },
+    {
+      "sys": "SYS-13",
+      "mal": "MAL-R25",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-14",
+      "mal": "MAL-R25",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-15",
+      "mal": "MAL-R21",
+      "origin": "reverse_only",
+      "kind": "cross_reference",
+      "rationale": "Włączona opcjonalna capability podlega pełnemu security."
+    },
+    {
+      "sys": "SYS-15",
+      "mal": "MAL-R26",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-16",
+      "mal": "MAL-R19",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    },
+    {
+      "sys": "SYS-16",
+      "mal": "MAL-R20",
+      "origin": "both",
+      "kind": "retained_coordination",
+      "rationale": "Zachowane zgodne powiązanie poprzednich map; nie nowe wymaganie."
+    }
+  ],
+  "cases": [
+    {
+      "id": "T-S01",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03",
+        "MAL-R04"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S02",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S03",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S04",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S05",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R04"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S06",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S07",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R04"
+      ],
+      "stage_candidates": [
+        "MRS-P03"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S08",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03"
+      ],
+      "stage_candidates": [
+        "MRS-P01",
+        "MRS-P03"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S09",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03",
+        "MAL-R10"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S10",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03"
+      ],
+      "stage_candidates": [
+        "MRS-P01",
+        "MRS-P03"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S11",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S12",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R04",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P03"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S13",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P01",
+        "MRS-P03"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S14",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R04",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P01",
+        "MRS-P03"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S15",
+      "requirements": [
+        "MAL-R04",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P03"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S16",
+      "requirements": [
+        "MAL-R11",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S17",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S18",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R03"
+      ],
+      "stage_candidates": [
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S19",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R11",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S20",
+      "requirements": [
+        "MAL-R04",
+        "MAL-R05"
+      ],
+      "stage_candidates": [
+        "MRS-P04"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S21",
+      "requirements": [
+        "MAL-R02",
+        "MAL-R04",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P01",
+        "MRS-P03"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-S22",
+      "requirements": [
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P01",
+        "MRS-P03"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D01",
+      "requirements": [
+        "MAL-R04",
+        "MAL-R06",
+        "MAL-R14"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P06"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D02",
+      "requirements": [
+        "MAL-R04",
+        "MAL-R08"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P06"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D03",
+      "requirements": [
+        "MAL-R04",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P06"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D04",
+      "requirements": [
+        "MAL-R04",
+        "MAL-R21",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P06"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D05",
+      "requirements": [
+        "MAL-R06",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P06"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D06",
+      "requirements": [
+        "MAL-R05",
+        "MAL-R06"
+      ],
+      "stage_candidates": [
+        "MRS-P05",
+        "MRS-P06"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D07",
+      "requirements": [
+        "MAL-R05",
+        "MAL-R06"
+      ],
+      "stage_candidates": [
+        "MRS-P05"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D08",
+      "requirements": [
+        "MAL-R05",
+        "MAL-R09",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P05",
+        "MRS-P09"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D09",
+      "requirements": [
+        "MAL-R05",
+        "MAL-R06",
+        "MAL-R14"
+      ],
+      "stage_candidates": [
+        "MRS-P05",
+        "MRS-P06"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D10",
+      "requirements": [
+        "MAL-R04",
+        "MAL-R06",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P06"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D11",
+      "requirements": [
+        "MAL-R07",
+        "MAL-R21",
+        "MAL-R22"
+      ],
+      "stage_candidates": [
+        "MRS-P07"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-D12",
+      "requirements": [
+        "MAL-R06",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P03",
+        "MRS-P06"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R01",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R10",
+        "MAL-R11"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P09"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R02",
+      "requirements": [
+        "MAL-R09",
+        "MAL-R10",
+        "MAL-R11"
+      ],
+      "stage_candidates": [
+        "MRS-P09"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R03",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R09",
+        "MAL-R10",
+        "MAL-R11"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P09",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R04",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R09",
+        "MAL-R10"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P09"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R05",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R10",
+        "MAL-R11"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P09"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R06",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R10",
+        "MAL-R11"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P09"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R07",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R12"
+      ],
+      "stage_candidates": [
+        "MRS-P09",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R08",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R09",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P09"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R10",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R15",
+        "MAL-R16"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R11",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R16"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R12",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R16",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R13",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R25"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R14",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R09",
+        "MAL-R10",
+        "MAL-R11"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R15",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R16",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R18"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R17",
+      "requirements": [
+        "MAL-R01",
+        "MAL-R08",
+        "MAL-R10",
+        "MAL-R14"
+      ],
+      "stage_candidates": [
+        "MRS-P07",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R18",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R16",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R19",
+      "requirements": [
+        "MAL-R09",
+        "MAL-R10",
+        "MAL-R12"
+      ],
+      "stage_candidates": [
+        "MRS-P09"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R20",
+      "requirements": [
+        "MAL-R04",
+        "MAL-R09",
+        "MAL-R10"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P09"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R21",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R25"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-R22",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A01",
+      "requirements": [
+        "MAL-R01",
+        "MAL-R14",
+        "MAL-R15"
+      ],
+      "stage_candidates": [
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A02",
+      "requirements": [
+        "MAL-R14",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A03",
+      "requirements": [
+        "MAL-R14",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A04",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R15"
+      ],
+      "stage_candidates": [
+        "MRS-P04",
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A05",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R15"
+      ],
+      "stage_candidates": [
+        "MRS-P04",
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A06",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R12",
+        "MAL-R13",
+        "MAL-R15"
+      ],
+      "stage_candidates": [
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A07",
+      "requirements": [
+        "MAL-R13",
+        "MAL-R15",
+        "MAL-R16",
+        "MAL-R17"
+      ],
+      "stage_candidates": [
+        "MRS-P10",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A08",
+      "requirements": [
+        "MAL-R14",
+        "MAL-R16",
+        "MAL-R17"
+      ],
+      "stage_candidates": [
+        "MRS-P10",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A09",
+      "requirements": [
+        "MAL-R01",
+        "MAL-R14",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P07",
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A10",
+      "requirements": [
+        "MAL-R01",
+        "MAL-R14",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P07",
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A11",
+      "requirements": [
+        "MAL-R01",
+        "MAL-R14",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P07",
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A12",
+      "requirements": [
+        "MAL-R06",
+        "MAL-R14",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A13",
+      "requirements": [
+        "MAL-R16",
+        "MAL-R17"
+      ],
+      "stage_candidates": [
+        "MRS-P10",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A14",
+      "requirements": [
+        "MAL-R12",
+        "MAL-R13",
+        "MAL-R17"
+      ],
+      "stage_candidates": [
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A15",
+      "requirements": [
+        "MAL-R13",
+        "MAL-R14",
+        "MAL-R17"
+      ],
+      "stage_candidates": [
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A16",
+      "requirements": [
+        "MAL-R11",
+        "MAL-R13",
+        "MAL-R14",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A17",
+      "requirements": [
+        "MAL-R01",
+        "MAL-R18",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A18",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R11",
+        "MAL-R18",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A19",
+      "requirements": [
+        "MAL-R07",
+        "MAL-R21",
+        "MAL-R22"
+      ],
+      "stage_candidates": [
+        "MRS-P07"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A20",
+      "requirements": [
+        "MAL-R01",
+        "MAL-R07",
+        "MAL-R14",
+        "MAL-R22"
+      ],
+      "stage_candidates": [
+        "MRS-P07"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "T-A21",
+      "requirements": [
+        "MAL-R03",
+        "MAL-R06",
+        "MAL-R07",
+        "MAL-R21",
+        "MAL-R22",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P08"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V01",
+      "requirements": [
+        "MAL-R08"
+      ],
+      "stage_candidates": [
+        "MRS-P00"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V02",
+      "requirements": [
+        "MAL-R08"
+      ],
+      "stage_candidates": [
+        "MRS-P00"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V03",
+      "requirements": [
+        "MAL-R08"
+      ],
+      "stage_candidates": [
+        "MRS-P00"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V04",
+      "requirements": [
+        "MAL-R08",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P00",
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V05",
+      "requirements": [
+        "MAL-R08"
+      ],
+      "stage_candidates": [
+        "MRS-P00"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V06",
+      "requirements": [
+        "MAL-R01",
+        "MAL-R08",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P00",
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V07",
+      "requirements": [
+        "MAL-R08",
+        "MAL-R24"
+      ],
+      "stage_candidates": [
+        "MRS-P00",
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V08",
+      "requirements": [
+        "MAL-R08",
+        "MAL-R22"
+      ],
+      "stage_candidates": [
+        "MRS-P00",
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V09",
+      "requirements": [
+        "MAL-R06",
+        "MAL-R08"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V10",
+      "requirements": [
+        "MAL-R08",
+        "MAL-R23",
+        "MAL-R24"
+      ],
+      "stage_candidates": [
+        "MRS-P00",
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V11",
+      "requirements": [
+        "MAL-R06",
+        "MAL-R08",
+        "MAL-R21",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P06",
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V12",
+      "requirements": [
+        "MAL-R08",
+        "MAL-R22",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V13",
+      "requirements": [
+        "MAL-R08",
+        "MAL-R24"
+      ],
+      "stage_candidates": [
+        "MRS-P00",
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MEM-V14",
+      "requirements": [
+        "MAL-R08",
+        "MAL-R24"
+      ],
+      "stage_candidates": [
+        "MRS-P00",
+        "MRS-P12"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-01",
+      "requirements": [
+        "MAL-R13",
+        "MAL-R14",
+        "MAL-R17"
+      ],
+      "stage_candidates": [
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-02",
+      "requirements": [
+        "MAL-R12",
+        "MAL-R13",
+        "MAL-R19"
+      ],
+      "stage_candidates": [
+        "MRS-P10",
+        "MRS-P13"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-03",
+      "requirements": [
+        "MAL-R14",
+        "MAL-R17",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P10"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-04",
+      "requirements": [
+        "MAL-R09",
+        "MAL-R10",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P09",
+        "MRS-P13"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-05",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R16",
+        "MAL-R17"
+      ],
+      "stage_candidates": [
+        "MRS-P11",
+        "MRS-P13"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-06",
+      "requirements": [
+        "MAL-R14",
+        "MAL-R15"
+      ],
+      "stage_candidates": [
+        "MRS-P10",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-07",
+      "requirements": [
+        "MAL-R19",
+        "MAL-R20"
+      ],
+      "stage_candidates": [
+        "MRS-P13"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-08",
+      "requirements": [
+        "MAL-R18",
+        "MAL-R19",
+        "MAL-R20",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P13"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-09",
+      "requirements": [
+        "MAL-R10",
+        "MAL-R11",
+        "MAL-R19",
+        "MAL-R25"
+      ],
+      "stage_candidates": [
+        "MRS-P11",
+        "MRS-P13"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-10",
+      "requirements": [
+        "MAL-R01",
+        "MAL-R08",
+        "MAL-R12",
+        "MAL-R14"
+      ],
+      "stage_candidates": [
+        "MRS-P07",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-11",
+      "requirements": [
+        "MAL-R12",
+        "MAL-R16",
+        "MAL-R17"
+      ],
+      "stage_candidates": [
+        "MRS-P10",
+        "MRS-P11"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-12",
+      "requirements": [
+        "MAL-R11",
+        "MAL-R19",
+        "MAL-R21"
+      ],
+      "stage_candidates": [
+        "MRS-P13"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-13",
+      "requirements": [
+        "MAL-R19",
+        "MAL-R20",
+        "MAL-R23"
+      ],
+      "stage_candidates": [
+        "MRS-P13"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "EXP-14",
+      "requirements": [
+        "MAL-R07",
+        "MAL-R22",
+        "MAL-R24"
+      ],
+      "stage_candidates": [
+        "MRS-P12",
+        "MRS-P13"
+      ],
+      "binding": "OPEN",
+      "execution": "NOT_RUN"
+    }
+  ],
+  "stage_ids": [
+    "MRS-P00",
+    "MRS-P01",
+    "MRS-P02",
+    "MRS-P03",
+    "MRS-P04",
+    "MRS-P05",
+    "MRS-P06",
+    "MRS-P07",
+    "MRS-P08",
+    "MRS-P09",
+    "MRS-P10",
+    "MRS-P11",
+    "MRS-P12",
+    "MRS-P13"
+  ],
+  "parent_only": [
+    {
+      "mal": "MAL-R26",
+      "sys": "SYS-15",
+      "binding": "OPEN",
+      "reason": "Brak dedykowanego case cloud; pełne parent CP5-B/Stage09/A7 po włączeniu."
+    }
+  ]
+}

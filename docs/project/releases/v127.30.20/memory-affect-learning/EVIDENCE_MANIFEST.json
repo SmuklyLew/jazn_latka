@@ -765,5 +765,25 @@
     "active_dev_mem_sync": "PENDING",
     "audit": "AUDIT_REPORT_20261212.md",
     "handoff": "SYSTEM_MEM_SYNC.md"
+  },
+  "requirement_consistency_20261212": {
+    "audited_sha": "21809849276132d367116c702241b9573785fcc3",
+    "parent_ref": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "forward_before": 51,
+    "reverse_before": 62,
+    "asymmetric_before": 17,
+    "proposed_edges": 65,
+    "source_cases": 105,
+    "source_stages": 14,
+    "sys": 16,
+    "mal": 26,
+    "parent_only": [
+      "MAL-R26"
+    ],
+    "binding": "OPEN",
+    "t00": "NOT_RUN",
+    "execution": "NOT_RUN",
+    "metadata_sync": "NOT_RUN",
+    "next": "verify readback; literature and license audit; review ADR and freeze executable binding"
   }
 }

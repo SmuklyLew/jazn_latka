@@ -27,3 +27,6 @@ Przed pracą: aktualny ref, AGENTS, właściwy parent plan, rejestr i checkpoint
 
 ## Aktualizacja koordynacyjna 2026-12-12
 Obowiązkowy punkt wznowienia obu ścieżek: [SYSTEM_MEM_SYNC.md](SYSTEM_MEM_SYNC.md), [AUDIT_REPORT_20261212.md](AUDIT_REPORT_20261212.md). SYSTEM i MEM nadal na .87, MRS-P00 PARTIAL, integracja .88–.90 bez potwierdzenia; brak zgody na rozpoczęcie nowych funkcji. Zapis na aktywnych gałęziach pozostaje PENDING, do wykonania zgodnie z ochroną CP10 i kontraktem ciągłości. Nie mylić kandydata docs z formalnym checkpointem.
+
+## Audyt spójności — 2026-12-12
+[Raport](REQUIREMENTS_CONSISTENCY_AUDIT.md), [graf](REQUIREMENT_RELATIONS.json): 65 par w obydwu kierunkach, 105 planowanych indywidualnych mapowań. Odbiór całości, T00 i executable binding otwarte.

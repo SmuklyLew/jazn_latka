@@ -28,3 +28,10 @@ Nie klasyfikować blokady dokumentacyjnej jako awarii runtime. Parent defektów 
 | MAL-B16 | BLOCKED | required checks protection HTTP 403; brak pełnego lokalnego canonical metadata sync |
 | MAL-B17 | OPEN | atomowe mapping executable, fixture/oracle, progi i inherited T00 niezamrożone |
 Właściwe dowody i ograniczenia: [AUDIT_REPORT](AUDIT_REPORT_20261212.md).
+
+## 2026-12-12 — audyt relacji
+| ID | Status | Działanie |
+|---|---|---|
+| MAL-B18 | DOCS_STATIC_CANDIDATE | 17 niesymetrycznych relacji rozliczono do wspólnego grafu 65; sprawdzić readback/odbiór |
+| MAL-B19 | PARTIAL | 105 indywidualnych mapowań planowanych; executable binding, progi i inherited T00 OPEN |
+| MAL-B22 | OPEN | A5 vs M3/A6 i M4/A7, nie zaliczać SHADOW jako efektu |
