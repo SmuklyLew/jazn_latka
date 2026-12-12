@@ -25,7 +25,7 @@
       "experiments": 14,
       "stages": 14
     },
-    "exact_blob_preservation": "PLANNED_TREE_AND_READBACK",
+    "exact_blob_preservation": "PASS_ON_DOCUMENTATION_CANDIDATE",
     "local_worktree": "UNKNOWN",
     "system_tests": "NOT_RUN",
     "training": "NOT_RUN",
@@ -693,5 +693,24 @@
     "No local worktree, runtime, private MEMORY, hardware or checkpoint inspected.",
     "Parent CI and operator acceptance not inherited.",
     "No authorization to merge or run code; metadata sync by canonical generator required where applicable."
-  ]
+  ],
+  "documentation_readback": {
+    "candidate_commit": "ae494005ff232938ad3720dfd33151c7f58e4d71",
+    "candidate_tree": "9795dcbf4adca8a986b0794831994c9140e4e517",
+    "base_commit": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "changed_paths": 34,
+    "new_package_documents": 30,
+    "additions": 2893,
+    "deletions": 0,
+    "source_blob_matches": 4,
+    "acceptance_ids": 105,
+    "traceability_ids": 105,
+    "evidence_ids": 105,
+    "exact_id_set_match": true,
+    "scope": "PASS",
+    "package_directory_count": 30,
+    "package_links": "PASS (local references checked in generated content)",
+    "json": "PASS",
+    "limitations": "Readback of source blobs, ID matrices and manifest; directory inventory for other new documents. Not a git diff --check, metadata sync, CI or operator acceptance."
+  }
 }
