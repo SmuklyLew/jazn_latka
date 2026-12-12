@@ -24,3 +24,6 @@ MASTER `5adef1d6e3c911f9ccd0bf884b32c0364c866481`; DEV `09426375c3a8005193bfa910
 | [SOURCE_INVENTORY](SOURCE_INVENTORY.json), [CONTINUATION](CONTINUATION.md) | Pochodzenie, handoff i kontynuacja |
 
 Przed pracą: aktualny ref, AGENTS, właściwy parent plan, rejestr i checkpoint. Pierwszy dopuszczony gate, nie cała lista. Przy każdym istotnym etapie aktualizować kanoniczne rejestry aktywnej gałęzi wykonawczej. Ta gałąź nie daje zgody na import, trening, aktywację, testy prywatne ani merge.
+
+## Aktualizacja koordynacyjna 2026-12-12
+Obowiązkowy punkt wznowienia obu ścieżek: [SYSTEM_MEM_SYNC.md](SYSTEM_MEM_SYNC.md), [AUDIT_REPORT_20261212.md](AUDIT_REPORT_20261212.md). SYSTEM i MEM nadal na .87, MRS-P00 PARTIAL, integracja .88–.90 bez potwierdzenia; brak zgody na rozpoczęcie nowych funkcji. Zapis na aktywnych gałęziach pozostaje PENDING, do wykonania zgodnie z ochroną CP10 i kontraktem ciągłości. Nie mylić kandydata docs z formalnym checkpointem.

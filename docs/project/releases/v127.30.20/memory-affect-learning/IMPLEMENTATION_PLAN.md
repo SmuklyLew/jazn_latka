@@ -40,3 +40,6 @@ Każdy etap ma wejście (source SHA, owner, zgody, gate), audyt aktualnego kodu,
 | KR/P13 | licencje, syntetyczne EXP, potem osobna zgoda dla innych danych | model candidate i decyzja KEEP/REVISE/REJECT |
 
 Nie wdrażać na branchu docs. Definition of done: wymaganie, źródło, patch, testy pozytywne/negatywne, polecenia+env+tested SHA, wynik i evidence, ograniczenia i następny krok. Kanoniczny rejestr DEV aktualny przed przejściem. Wszystkie wykonania NOT_RUN w tej redakcji.
+
+## Aktualny punkt wykonawczy — 2026-12-12
+Zastąpienie ogólnych wskazań K1–K3 aktualnym handoffem, bez zmiany oryginalnych 14 etapów: [SYSTEM_MEM_SYNC](SYSTEM_MEM_SYNC.md) S1–S8 / M1–M6. K0 review PENDING; CP10 PENDING, etap 2B.3 i pieczęć niepotwierdzone; kod .90 nie jest obecnym zdalnym DEV. W MEM P00 PARTIAL, P01–P13 i MEM-V NOT_RUN. Nie wykonywać MRS patch przed uzgodnieniem SYSTEM. Wiersz P10 zachowuje historyczny tekst v0.2, ale implementacyjnie wyłącznie zatwierdzony overlay v2 po ADR; T-A08 testuje odmowę kolejnej aktywacji w turze, nie zgodę na pętlę. Proponowane K nie stanowią samodzielnych bramek. [Audyt](AUDIT_REPORT_20261212.md).

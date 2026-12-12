@@ -111,3 +111,40 @@ Pierwszy poziom mapowania koordynacyjnego; wszystkie 105 ID mają wiersz. Grupow
 | EXP-13 | MAL-R23 | P01/P13 | EV-10 | OPEN / NOT_RUN |
 | EXP-14 | MAL-R22 | P07/P12 | EV-12 | OPEN / NOT_RUN |
 Reverse map: R01/03/14/21 authority EV-13, T-A09–12, EXP-06/12; R07/22 parity T-A19–21, EXP-14, EV-12; R24 continuity MEM-V13 i formalny checkpoint. R25 T-R13/EXP-09/EV-11 conditional, SYS-13 M. R26 SYS-15 conditional zachowuje istniejące cloud/transport tests; żaden z 105 nie wyczerpuje tego zakresu. Dla każdego MAL dopisać konkretne ścieżki, testy, gate i evidence. Brakujące atomowe mapowania i parent obligations rozliczyć w jego kanonicznym rejestrze.
+
+## Uzupełnienie — reverse map wszystkich SYS (2026-12-12)
+| Parent ID | Koordynacyjny MAL-R | Parent gate (z RELEASE_SCOPE) | Status |
+|---|---|---|---|
+| SYS-01 | 01/07/14/22/24 | CP5-A/ST05-CLOSE/CP7/A7 | OPEN / parent evidence obowiązuje |
+| SYS-02 | 01/21/26 | CP5-A/Stage09–10/CP7/A7 | OPEN / parent evidence obowiązuje |
+| SYS-03 | 01/14/17/21/24 | CP5-C/Stage03–04/11/CP7/A7 | OPEN / parent evidence obowiązuje |
+| SYS-04 | 02/03/04/05/06/14/15 | CP5-B/ST05-CLOSE/Stage08/CP7/A7 | OPEN / parent evidence obowiązuje |
+| SYS-05 | 02/03/06/11/21 | CP5-A/B/Stage09/11/CP7/A7 | OPEN / parent evidence obowiązuje |
+| SYS-06 | 05/09/10/11/16 | A3/A7 | OPEN / parent evidence obowiązuje |
+| SYS-07 | 03/10/11/12/13 | Stage06/A4/A7 | OPEN / parent evidence obowiązuje |
+| SYS-08 | 13/14/15/16/17/18 | A5/A7 | OPEN / parent evidence obowiązuje |
+| SYS-09 | 17/18/21 | A5/A7 | OPEN / parent evidence obowiązuje |
+| SYS-10 | 01/07/10/12/14 | Stage04/05/CP5-C/A5/A7 | OPEN / parent evidence obowiązuje |
+| SYS-11 | 07/22 | Stage11/A6/A7 | OPEN / parent evidence obowiązuje |
+| SYS-12 | 04/06/08/23/24 | CP6/CP7/A1/A2/A7 | OPEN / parent evidence obowiązuje |
+| SYS-13 | 25 | CP5-C/A7 | OPEN / parent evidence obowiązuje |
+| SYS-14 | 25 | T00-E/A7 conditional | OPEN / parent evidence obowiązuje |
+| SYS-15 | 26/21 | CP5-B/Stage09/A7 conditional | OPEN / parent evidence obowiązuje |
+| SYS-16 | 19/20 | po CP7; zgoda przed integracją | OPEN / parent evidence obowiązuje |
+Nie ma pominiętego SYS-02; klasy pozostają takie jak w źródle (01–13 M, 14–15 O, 16 E). Nie wnioskuj PASS z obecności powiązania.
+### Doprecyzowanie pojedynczych kontroli o szczególnie wysokim ryzyku
+| Case | Konkretny warunek dodatkowy / owner |
+|---|---|
+| T-S13/14/17/21 | odmowa przed niedozwolonym zapisem, pełna kwalifikacja i owner; P01/P03, SYS-05 |
+| T-D01/05/06/09 | rozróżnij commit/publish, WAL backup pojedynczej bazy, snapshot wielu generacji, pinned reader; P03–06, CP5-B |
+| T-R02/19/20 | P09/A3, M-B0–B3; parafraza PL, negacja, dedup bez sztucznego score |
+| T-R08/09/16/22 | P06/P11: false suggestion, brak źródła, synthetic/foreign owner, abstention; source oracle |
+| T-R13/21 | SYS-13 M i SYS-14 O rozdzielone; rzeczywiste audio vs opis; wariant nagrania z dowodem |
+| T-A07/08 | M2–M4; bounded efekt po legal activation, druga próba w turze nie uruchamia retrieval/rezonansu; ADR02/03 |
+| T-A09–12 | E2/M0: accepted/rejected/duplicate/late/crash/timeout; właściwy historical executor, durable lineage, recovery bez replayu |
+| T-A19/20/21 | O1/O2/O3, P07/P08; real Windows GUI, syntetyczny SYSTEM i prywatny D/F osobno |
+| MEM-V04/05/07/10/13/14 | P00 i właściwy atomowy patch: packaging/identity, metadata idempotence, dwustronna integracja, tested SHA, brak przedwczesnego F |
+| EXP-02 | E1 advisory/SHADOW; trening wag osobno P13/SYS-16 E; holdout PL |
+| EXP-05/07/08 | frozen M1 przed M2/M3, późniejsza plastyczność offline; no-training/replay baseline i odrębna zgoda |
+| EXP-10/11/12 | backend independence, ablation i bezpieczeństwo; nie styl, nie rozszerzanie authority |
+Executable test binding pozostaje OPEN dla wszystkich, które nie mają zatwierdzonego przypisania. Przed freeze każdą pozycję z 105 i pełny parent katalog rozliczyć na aktualnym kodzie; nie wymyślać istniejących nazw testów. [Audyt](AUDIT_REPORT_20261212.md).

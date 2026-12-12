@@ -21,3 +21,6 @@ Propozycje i istniejące granice; nie autoryzacja zmiany kontraktu. Zachowujemy 
 | MAL-ADR14 | historyczny afekt vs bieżący stan | source_only przy braku linkage; import nie ustawia current affect |
 
 Każde rozstrzygnięcie: operator, data, source SHA, wpływ na wymagania/testy, migrację/rollback i uzasadnienie. Korekty append-only. Bez decyzji pozostawić OPEN, nie nadpisywać parent DAG.
+
+## Uzupełnienie audytu — 2026-12-12
+MAL-ADR15 (PROPOSED): doprecyzowanie T-A08 oznacza kontrolę odrzucenia drugiej aktywacji/rezonansu i braku drugiego retrieval w tej samej turze; źródłowy scenariusz i cooldown zachować. MAL-ADR16 (PROPOSED): wspólny handoff SYSTEM/MEM, status PENDING dopóki rzeczywiste wpisy obu kanonicznych rejestrów nie zostaną zsynchronizowane; nie zmieniać przypiętego DEV w trakcie CP10. MAL-ADR17 (PROPOSED): jeden draft PR MAL obejmuje identyczne pliki #489 i research; #487/#488 osobne nadrzędne rozliczenie, zachować ich historię i RED, bez automatycznego zamykania. [Audyt](AUDIT_REPORT_20261212.md).

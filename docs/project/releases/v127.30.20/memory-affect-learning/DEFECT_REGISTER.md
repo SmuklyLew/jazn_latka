@@ -17,3 +17,14 @@
 | MAL-B11 | OPEN poza zakresem | J-012/SYS-02 remote-only/hybrid | osobna decyzja i live proof |
 
 Nie klasyfikować blokady dokumentacyjnej jako awarii runtime. Parent defektów nie zamykać na podstawie tego rejestru.
+
+## 2026-12-12 — wynik ponownego audytu
+| ID | Status | Działanie |
+|---|---|---|
+| MAL-B12 | PARTIAL | SYS-02 jawnie uzupełniony w mapie; J-012 nierozwiązany, bez zmiany polityki |
+| MAL-B13 | OPEN | 6/6 blobów #488 różni się od DEV; odrębne uzgodnienie |
+| MAL-B14 | OPEN | #487 2 failures, #488 4 failures, #489 1 failure; wymagane bieżące checks, szczegółowe przyczyny do odczytu |
+| MAL-B15 | PENDING | dwustronny handoff zapisany jako kandydat; synchronizacja aktywnych DEV/MEM nie wykonana |
+| MAL-B16 | BLOCKED | required checks protection HTTP 403; brak pełnego lokalnego canonical metadata sync |
+| MAL-B17 | OPEN | atomowe mapping executable, fixture/oracle, progi i inherited T00 niezamrożone |
+Właściwe dowody i ograniczenia: [AUDIT_REPORT](AUDIT_REPORT_20261212.md).
