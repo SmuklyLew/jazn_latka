@@ -2882,5 +2882,199 @@
     "release_status": "RELEASE_BLOCKED",
     "cp10": "PENDING",
     "next": "Continue remote candidate work and T00 audit in parallel. Next candidate AUD-002/014; recheck current owner and generation contracts first. Full integration only after gate predecessors, current source reconciliation, exact reapplication, full checkout regression, canonical version/catalog/metadata sync and CI. Local .90 later per remote-first operator decision."
+  },
+  "hardfixes_candidate_batch_02_20261212": {
+    "date": "2026-12-12",
+    "status": "CANDIDATE_PATCHES_TESTED_NOT_INTEGRATED",
+    "branch": "wip/127.30.20-hardfixes-memory-generation-retrieval-20261212",
+    "parent_branch": "wip/127.30.20-hardfixes-audit-20261212",
+    "documentation_parent": "a4d93f93a1fc119eaa0f5b408d2085d0e040c35e",
+    "base_source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "base_runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "operator_authorized_new_branch": true,
+    "patch_application_order": [
+      "AUD-001",
+      "AUD-003",
+      "AUD-014",
+      "AUD-002"
+    ],
+    "patches": [
+      {
+        "id": "AUD-014",
+        "path": "patch_candidates/AUD-014.patch",
+        "blob": "7bf988c45a7132cfcf422a3548cdc1635052d9c0",
+        "sha256": "7cafa5d91f4a0dc2f1f1a777d0453909b18c665274cc098e43dbfd626f22a8f5",
+        "bytes": 8901,
+        "requires": [
+          "AUD-003"
+        ],
+        "input": {
+          "latka_jazn/memory/hybrid_retriever.py": "77f556c3048d27afd9fc9645c48b452259367862"
+        },
+        "output": {
+          "latka_jazn/memory/hybrid_retriever.py": "9f2ba1f223c6db23fb009202785d90f1e86e2a52",
+          "tests/test_hybrid_retrieval_mode.py": "67eaf17a889c40a9d8dd25ce8e89b494c0429d40"
+        },
+        "baseline": {
+          "pass": 0,
+          "fail": 7
+        },
+        "candidate": {
+          "pass": 7,
+          "fail": 0
+        },
+        "limitations": "FTS MATCH syntax preserved; invalid syntax/error propagates rather than masquerades as fallback; ordinary-table literal substring uses SQLite ASCII lower, score 0 and unscored_literal_match. KnowledgeFabric score threshold may suppress those matches; consumer compatibility and non-ASCII evaluation required before integration. Positive FTS test baseline RED includes new provenance assertion, not seven independently confirmed defects."
+      },
+      {
+        "id": "AUD-002",
+        "path": "patch_candidates/AUD-002.patch",
+        "blob": "79c31ef963b9ac7cd8f7210dfe30a683b43e45fd",
+        "sha256": "402ac719e15ab5c041d88c37b1c8d2dc3e32c9bb7536717d622a836d35a88975",
+        "bytes": 18202,
+        "requires": [
+          "AUD-001",
+          "AUD-003",
+          "AUD-014"
+        ],
+        "input": {
+          "latka_jazn/memory/hybrid_retriever.py": "9f2ba1f223c6db23fb009202785d90f1e86e2a52",
+          "latka_jazn/memory/vector_index.py": "6b0c1d98e01bfd273a1020a67dae43d4d42f72fe"
+        },
+        "output": {
+          "latka_jazn/memory/hybrid_retriever.py": "ad5442d1b2c21d69a9342801749cebab0395f44f",
+          "latka_jazn/memory/vector_index.py": "b6cbb70da1fbccbd7d0af5abb01b1c9a48a3bcb4",
+          "tests/test_hybrid_generation_fence.py": "c431dfabdc937666af839192c6f2abd51fb6ce38"
+        },
+        "baseline": {
+          "pass": 0,
+          "fail": 11
+        },
+        "candidate": {
+          "pass": 11,
+          "fail": 0
+        },
+        "limitations": "Partial candidate: two SQLite files each commit its generation atomically with rows; matching tokens are the logical vector activation condition, NOT cross-database atomic publication. Failed/late vector writer can degrade to text only; no recovery scheduling or retained old combined snapshot. Provider fingerprint binds class/name/dimensions but not an opaque model revision or changed implementation. True concurrent multiprocess matrix, after-vector-commit interruption, generation authority, migration/rollback, query vector validation and performance outstanding. Physical child exit test uses injected exit between commits, not actual daemon/power-loss."
+      }
+    ],
+    "environment": {
+      "platform": "Linux",
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "pytest": "9.0.2",
+      "git": "2.47.3",
+      "journal": "DELETE/FULL in synthetic harness",
+      "terminal": "ClientError before process",
+      "independent_python": "available",
+      "source_blob_verified": {
+        "latka_jazn/memory/hybrid_retriever.py": "50b202e39bc44263238518e231f9d3715f7560f8",
+        "latka_jazn/memory/vector_index.py": "3c12ed80ccef9335b7cbc01501db298b5a569acf",
+        "latka_jazn/memory/embedding_provider.py": "4e65e0d419ea68fc5d990f3a4371ae0a34501562"
+      },
+      "previous_candidate_blobs_verified": true,
+      "prior_tests_verified": {
+        "tests/test_vector_index_rebuild_validation.py": "028dc097658e88f293ed67b7d4c19e8cdb67bf27",
+        "tests/test_hybrid_fts_rebuild_integrity.py": "2f10fbdcd4e880a0e1f8e6b0879282d50b1b8fdf"
+      },
+      "harness_stubs": {
+        "latka_jazn/db/runtime_sqlite.py": {
+          "blob": "0b75f88803dde10e13de7cd72ab8ba934b38655b",
+          "content": "import sqlite3\nfrom contextlib import nullcontext\nfrom pathlib import Path\n\ndef connect_runtime_writable(path, **kwargs):\n    con = sqlite3.connect(path)\n    con.row_factory = sqlite3.Row\n    con.execute(\"PRAGMA journal_mode=DELETE\")\n    con.execute(\"PRAGMA synchronous=FULL\")\n    return con\n\ndef connect_runtime_readonly(path, **kwargs):\n    if not Path(path).is_file():\n        raise FileNotFoundError(path)\n    con = sqlite3.connect(Path(path).resolve().as_uri() + \"?mode=ro\", uri=True)\n    con.row_factory = sqlite3.Row\n    con.execute(\"PRAGMA query_only=ON\")\n    return con\n\ndef runtime_sqlite_write_guard(*args, **kwargs):\n    return nullcontext()\n"
+        },
+        "latka_jazn/version.py": {
+          "blob": "cae576f5abc1a3e5f4b3334dfbef7a6aed3341ab",
+          "content": "def schema_version(component):\n    return component + \"/v1\"\n"
+        }
+      },
+      "note": "Unlike batch 01, central runtime_sqlite itself is stubbed here; real sqlite3 files, local hash embedding, real transactions and subprocess; no application guard/authority proof. No install or private data. Host spreadsheet warmup warning on stderr did not prevent pytest completion."
+    },
+    "verification": {
+      "command": "PYTHONPATH=<temporary-source-slice> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q --tb=short -p no:cacheprovider <selected test files>",
+      "runs": [
+        {
+          "stage": "AUD-014 baseline after AUD-003",
+          "exit": 1,
+          "pass": 0,
+          "fail": 7,
+          "stdout_sha256": "bf5bb34f31a3ea2249a7f07d03cea03ebd91b56ed8bfc6be9c26df2cf3c48b91"
+        },
+        {
+          "stage": "AUD-014 candidate",
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "stdout_sha256": "36d0201db1c1431f08ceb60b5636b70407cfee9b81b80feec87b9c8ee45adfa1"
+        },
+        {
+          "stage": "AUD-002 baseline after AUD-001/003/014",
+          "exit": 1,
+          "pass": 0,
+          "fail": 11,
+          "stdout_sha256": "7119ba5a7ac5b23ee65e750e47104bd64cda1740f8b3add29ddeffc0ee5929f8"
+        },
+        {
+          "stage": "AUD-002 and AUD-014 candidate combined",
+          "exit": 0,
+          "pass": 18,
+          "fail": 0,
+          "stdout_sha256": "39f0e4fa35e7e53305b85ca6b2a7c1b698aaea307f1068a034641dfac51f63b5"
+        },
+        {
+          "stage": "Both new patches applied using git apply",
+          "exit": 0,
+          "pass": 18,
+          "fail": 0,
+          "stdout_sha256": "73d8c2952757cdf044a0f5eacf90ea97b03bfd514a281e70e3bd5a34dc78f9c5"
+        },
+        {
+          "stage": "All four candidates regression",
+          "exit": 0,
+          "pass": 37,
+          "fail": 0,
+          "stdout_sha256": "a1a132f83b137d45d8a4d28b15fa4d595eef7fbe81366a4708c03d9535c12093"
+        }
+      ],
+      "git_apply_check_exit_codes": [
+        0,
+        0
+      ],
+      "git_apply_exit_codes": [
+        0,
+        0
+      ],
+      "all_target_bytes_match_tested_candidate": true,
+      "skip": 0,
+      "error": 0,
+      "raw_logs_uploaded": false,
+      "junit": "NOT_RUN",
+      "execution_status": "ISOLATED_TARGETED_RED_GREEN",
+      "system_tests": "NOT_RUN",
+      "pyright": "NOT_RUN",
+      "ci": "NOT_RUN_AT_AUTHORING",
+      "metadata_sync": "NOT_RUN",
+      "version_bump": "DEFERRED_UNTIL_AUTHORIZED_SYSTEM_APPLICATION",
+      "tested_system_sha": null,
+      "full_gate_status": "BLOCKED"
+    },
+    "sources": [
+      {
+        "url": "https://www.sqlite.org/fts5.html",
+        "mapping": "FTS MATCH language, rowid external content and BM25"
+      },
+      {
+        "url": "https://www.sqlite.org/lang_corefunc.html",
+        "mapping": "instr literal substring, ASCII lower"
+      },
+      {
+        "url": "https://www.sqlite.org/isolation.html",
+        "mapping": "read snapshots and independent transactions"
+      },
+      {
+        "url": "https://sqlite.org/lang_transaction.html",
+        "mapping": "explicit read transactions and commit boundaries"
+      }
+    ],
+    "release_status": "RELEASE_BLOCKED",
+    "cp10": "PENDING",
+    "next": "Finish AUD-002 model revision contract, concurrent writer/reader and publication recovery, AUD-014 consumer/fallback contract, full authority integration and other candidates; then canonical CP5-B gate when predecessors PASS. No gate changes."
   }
 }

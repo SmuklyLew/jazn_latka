@@ -1,0 +1,402 @@
+--- a/latka_jazn/memory/hybrid_retriever.py
++++ b/latka_jazn/memory/hybrid_retriever.py
+@@ -5,6 +5,7 @@
+ import json
+ from pathlib import Path
+ import sqlite3
++import uuid
+ from typing import Any, Iterable
+ 
+ from latka_jazn.db.runtime_sqlite import connect_runtime_readonly, connect_runtime_writable, runtime_sqlite_write_guard
+@@ -68,6 +69,10 @@
+                       metadata_json TEXT NOT NULL
+                     )
+                     """
++                )
++                connection.execute(
++                    "CREATE TABLE IF NOT EXISTS hybrid_generation("
++                    "singleton INTEGER PRIMARY KEY CHECK(singleton=1), generation TEXT NOT NULL)"
+                 )
+                 try:
+                     connection.execute(
+@@ -97,6 +102,7 @@
+                 }
+             )
+         rows.sort(key=lambda row: row["document_id"])
++        generation = uuid.uuid4().hex
+         connection = self._connect_writable()
+         try:
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000), connection:
+@@ -136,18 +142,35 @@
+                     connection.execute(
+                         "INSERT INTO hybrid_documents_fts(hybrid_documents_fts,rank) VALUES('integrity-check',1)"
+                     )
++                connection.execute(
++                    "INSERT INTO hybrid_generation(singleton,generation) VALUES(1,?) "
++                    "ON CONFLICT(singleton) DO UPDATE SET generation=excluded.generation",
++                    (generation,),
++                )
+         finally:
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000):
+                 connection.close()
+         vector_count = 0
+         if rebuild_vectors and getattr(self.embedding_provider, "name", "disabled") != "disabled":
+-            vector_count = self.vector_index.rebuild(rows)
++            vector_count = self.vector_index.rebuild(rows, generation=generation)
+         return {"document_count": len(rows), "vector_count": vector_count, "deterministic_order": True}
+ 
+-    def _fts_hits(self, query: str, *, limit: int, exclude_text_hash: str | None) -> list[RetrievalHit]:
++    @staticmethod
++    def _generation(connection: sqlite3.Connection) -> str | None:
++        row = connection.execute(
++            "SELECT generation FROM hybrid_generation WHERE singleton=1"
++        ).fetchone()
++        return str(row[0]) if row is not None else None
++
++    def _fts_hits(
++        self, query: str, *, limit: int, exclude_text_hash: str | None,
++        connection: sqlite3.Connection | None = None,
++    ) -> list[RetrievalHit]:
+         if not query.strip() or limit <= 0:
+             return []
+-        connection = self._connect_readonly()
++        owns_connection = connection is None
++        if connection is None:
++            connection = self._connect_readonly()
+         try:
+             schema = connection.execute(
+                 "SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
+@@ -206,22 +229,51 @@
+                 )
+             return hits
+         finally:
++            if owns_connection:
++                connection.close()
++
++    def search(self, query: str, *, limit: int = 8, current_turn_text: str | None = None) -> list[RetrievalHit]:
++        if not query.strip() or limit <= 0:
++            return []
++        exclude_hash = _text_hash(current_turn_text) if current_turn_text else None
++        candidate_limit = max(limit * 2, 8)
++        connection = self._connect_readonly()
++        try:
++            # One read snapshot for the text generation and lexical hits.
++            connection.execute("BEGIN")
++            generation = self._generation(connection)
++            merged = {
++                hit.document_id: hit for hit in self._fts_hits(
++                    query, limit=candidate_limit, exclude_text_hash=exclude_hash,
++                    connection=connection,
++                )
++            }
++        finally:
+             connection.close()
+-
+-    def search(self, query: str, *, limit: int = 8, current_turn_text: str | None = None) -> list[RetrievalHit]:
+-        exclude_hash = _text_hash(current_turn_text) if current_turn_text else None
+-        merged: dict[str, RetrievalHit] = {
+-            hit.document_id: hit for hit in self._fts_hits(query, limit=max(limit * 2, 8), exclude_text_hash=exclude_hash)
+-        }
+-        if getattr(self.embedding_provider, "name", "disabled") != "disabled":
+-            vector_hits = self.vector_index.search(query, limit=max(limit * 2, 8), exclude_text_hash=exclude_hash)
++        if generation is not None and getattr(self.embedding_provider, "name", "disabled") != "disabled":
++            # Never keep a text database read lock across an embedding call.
++            # A missing or differently generated vector index is not evidence.
++            vector_hits = self.vector_index.search(
++                query, limit=candidate_limit, exclude_text_hash=exclude_hash,
++                expected_generation=generation,
++            )
+             connection = self._connect_readonly()
+             try:
++                connection.execute("BEGIN")
++                # If a concurrent rebuild published new text, keep the original
++                # lexical snapshot instead of mixing generations in one reply.
++                if self._generation(connection) != generation:
++                    return sorted(merged.values(), key=lambda hit: (-hit.confidence, hit.document_id))[:limit]
+                 for vector_hit in vector_hits:
+                     row = connection.execute(
+                         "SELECT * FROM hybrid_documents WHERE document_id=?", (vector_hit.document_id,)
+                     ).fetchone()
+-                    if row is None:
++                    if (
++                        row is None
++                        or row["text_hash"] != vector_hit.text_hash
++                        or row["source_locator"] != vector_hit.source_locator
++                        or (exclude_hash is not None and row["text_hash"] == exclude_hash)
++                    ):
+                         continue
+                     existing = merged.get(vector_hit.document_id)
+                     if existing:
+@@ -229,6 +281,7 @@
+                         existing.provenance["lexical_mode"] = existing.retrieval_mode
+                         existing.retrieval_mode = "hybrid"
+                         existing.provenance["vector_score"] = vector_hit.score
++                        existing.provenance["index_generation"] = generation
+                     else:
+                         merged[vector_hit.document_id] = RetrievalHit(
+                             document_id=row["document_id"],
+@@ -236,7 +289,8 @@
+                             source_locator=row["source_locator"],
+                             confidence=max(0.0, vector_hit.score) * 0.85,
+                             retrieval_mode="vector",
+-                            provenance={"database": str(self.path), "vector_score": vector_hit.score},
++                            provenance={"database": str(self.path), "vector_score": vector_hit.score,
++                                        "index_generation": generation},
+                             text_hash=row["text_hash"],
+                         )
+             finally:
+--- a/latka_jazn/memory/vector_index.py
++++ b/latka_jazn/memory/vector_index.py
+@@ -63,7 +63,18 @@
+     def _connect_readonly(self) -> sqlite3.Connection:
+         return connect_runtime_readonly(self.path, timeout_ms=10_000)
+ 
+-    def rebuild(self, documents: Iterable[dict[str, Any]]) -> int:
++    def _provider_key(self) -> str:
++        # A local dimensions change must invalidate the previous vectors.
++        # Opaque adapter revision identity still requires an explicit contract.
++        return json.dumps(
++            [type(self.provider).__module__, type(self.provider).__qualname__,
++             self.provider.name, getattr(self.provider, "dimensions", None)],
++            separators=(",", ":"), allow_nan=False,
++        )
++
++    def rebuild(
++        self, documents: Iterable[dict[str, Any]], *, generation: str | None = None
++    ) -> int:
+         rows = list(documents)
+         seen_ids: set[str] = set()
+         for row in rows:
+@@ -74,6 +85,7 @@
+                 raise ValueError("duplicate_vector_document_id")
+             seen_ids.add(document_id)
+ 
++        provider_key = self._provider_key() if generation is not None else None
+         texts = [str(row.get("text") or "") for row in rows]
+         vectors = self.provider.embed(texts) if rows else []
+         if not isinstance(vectors, list) or len(vectors) != len(rows):
+@@ -110,10 +122,23 @@
+                 json.dumps(row.get("metadata") or {}, ensure_ascii=False, sort_keys=True),
+             ))
+ 
++        if generation is not None and self._provider_key() != provider_key:
++            raise ValueError("embedding_provider_changed_during_rebuild")
+         connection = self._connect_writable()
+         try:
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000), connection:
+                 connection.execute("DELETE FROM vector_documents")
++                connection.execute(
++                    "CREATE TABLE IF NOT EXISTS vector_generation("
++                    "singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
++                    "generation TEXT NOT NULL, provider_key TEXT NOT NULL)"
++                )
++                connection.execute("DELETE FROM vector_generation")
++                if generation is not None:
++                    connection.execute(
++                        "INSERT INTO vector_generation(singleton,generation,provider_key) VALUES(1,?,?)",
++                        (generation, provider_key),
++                    )
+                 connection.executemany(
+                     """
+                     INSERT INTO vector_documents(document_id,source_locator,text_hash,vector_json,metadata_json)
+@@ -126,10 +151,51 @@
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000):
+                 connection.close()
+ 
+-    def search(self, query: str, *, limit: int = 8, exclude_text_hash: str | None = None) -> list[VectorHit]:
++    @staticmethod
++    def _matches_generation(
++        connection: sqlite3.Connection, generation: str, provider_key: str | None,
++    ) -> bool:
++        manifest = connection.execute(
++            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='vector_generation'"
++        ).fetchone()
++        if manifest is None:
++            return False
++        row = connection.execute(
++            "SELECT generation,provider_key FROM vector_generation WHERE singleton=1"
++        ).fetchone()
++        return row is not None and row[0] == generation and row[1] == provider_key
++
++    def search(
++        self, query: str, *, limit: int = 8, exclude_text_hash: str | None = None,
++        expected_generation: str | None = None,
++    ) -> list[VectorHit]:
++        provider_key = self._provider_key() if expected_generation is not None else None
++        if expected_generation is not None:
++            try:
++                preflight = self._connect_readonly()
++            except FileNotFoundError:
++                return []
++            try:
++                preflight.execute("BEGIN")
++                if not self._matches_generation(preflight, expected_generation, provider_key):
++                    return []
++            finally:
++                preflight.close()
++
+         query_vector = self.provider.embed([query])[0]
+-        connection = self._connect_readonly()
++        if expected_generation is not None and self._provider_key() != provider_key:
++            return []
+         try:
++            connection = self._connect_readonly()
++        except FileNotFoundError:
++            if expected_generation is not None:
++                return []
++            raise
++        try:
++            if expected_generation is not None:
++                connection.execute("BEGIN")
++                if not self._matches_generation(connection, expected_generation, provider_key):
++                    return []
+             hits: list[VectorHit] = []
+             for row in connection.execute("SELECT * FROM vector_documents").fetchall():
+                 if exclude_text_hash and row["text_hash"] == exclude_text_hash:
+--- /dev/null
++++ b/tests/test_hybrid_generation_fence.py
+@@ -0,0 +1,144 @@
++from contextlib import closing
++from pathlib import Path
++import sqlite3
++import subprocess
++import sys
++
++import pytest
++
++from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++
++
++def _retriever(path: Path) -> HybridRetriever:
++    return HybridRetriever(path, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++
++
++def _doc(text: str, locator: str = "source:a") -> dict[str, str]:
++    return {"document_id": "a", "text": text, "source_locator": locator}
++
++
++def test_current_generation_can_supply_vector_evidence(tmp_path: Path) -> None:
++    retriever = _retriever(tmp_path / "index.db")
++    retriever.rebuild([_doc("alpha")])
++    hit = retriever.search("alpha")[0]
++    assert hit.retrieval_mode == "hybrid"
++    assert hit.provenance["vector_score"] > 0
++    assert hit.provenance["index_generation"]
++
++
++def test_text_only_rebuild_invalidates_previous_vectors_even_for_same_text(tmp_path: Path) -> None:
++    retriever = _retriever(tmp_path / "index.db")
++    retriever.rebuild([_doc("alpha")])
++    retriever.rebuild([_doc("alpha")], rebuild_vectors=False)
++    hits = retriever.search("alpha")
++    assert len(hits) == 1
++    assert hits[0].retrieval_mode == "fts"
++    assert "vector_score" not in hits[0].provenance
++
++
++def test_missing_vector_index_leaves_text_search_available(tmp_path: Path) -> None:
++    retriever = _retriever(tmp_path / "index.db")
++    retriever.rebuild([_doc("alpha")], rebuild_vectors=False)
++    assert retriever.search("alpha")[0].retrieval_mode == "fts"
++
++
++def test_failed_vector_publication_never_uses_prior_generation(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    retriever = _retriever(tmp_path / "index.db")
++    retriever.rebuild([_doc("alpha")])
++
++    def fail(*args, **kwargs):
++        raise RuntimeError("synthetic embedding failure")
++
++    monkeypatch.setattr(retriever.vector_index, "rebuild", fail)
++    with pytest.raises(RuntimeError, match="synthetic embedding failure"):
++        retriever.rebuild([_doc("beta")])
++    assert retriever.search("alpha") == []
++    hits = retriever.search("beta")
++    assert [hit.retrieval_mode for hit in hits] == ["fts"]
++    assert hits[0].text == "beta"
++
++
++@pytest.mark.parametrize(("column", "value"), [
++    ("text_hash", "wrong_hash"),
++    ("source_locator", "wrong_source"),
++])
++def test_vector_row_must_match_text_identity(
++    tmp_path: Path, column: str, value: str,
++) -> None:
++    retriever = _retriever(tmp_path / "index.db")
++    retriever.rebuild([_doc("alpha")])
++    with closing(sqlite3.connect(retriever.vector_index.path)) as con, con:
++        # column names come solely from the fixed parameter list above.
++        con.execute(f"UPDATE vector_documents SET {column}=?", (value,))
++    hit = retriever.search("alpha")[0]
++    assert hit.retrieval_mode == "fts"
++    assert "vector_score" not in hit.provenance
++
++
++def test_changed_local_embedding_dimensions_invalidate_vector_generation(tmp_path: Path) -> None:
++    path = tmp_path / "index.db"
++    retriever = _retriever(path)
++    retriever.rebuild([_doc("alpha")])
++    reopened = HybridRetriever(path, embedding_provider=LocalHashEmbeddingProvider(dimensions=32))
++    assert reopened.search("alpha")[0].retrieval_mode == "fts"
++
++
++def test_rebuild_between_lexical_and_vector_read_never_mixes_snapshots(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    retriever = _retriever(tmp_path / "index.db")
++    retriever.rebuild([_doc("alpha")])
++    original_search = retriever.vector_index.search
++
++    def rebuild_then_search(*args, **kwargs):
++        retriever.rebuild([_doc("beta", "source:b")])
++        return original_search(*args, **kwargs)
++
++    monkeypatch.setattr(retriever.vector_index, "search", rebuild_then_search)
++    hits = retriever.search("alpha")
++    assert len(hits) == 1
++    assert hits[0].text == "alpha"
++    assert hits[0].source_locator == "source:a"
++    assert hits[0].retrieval_mode == "fts"
++    assert "vector_score" not in hits[0].provenance
++
++
++def test_legacy_vector_index_without_manifest_is_not_hybrid_evidence(tmp_path: Path) -> None:
++    retriever = _retriever(tmp_path / "index.db")
++    retriever.rebuild([_doc("alpha")])
++    with closing(sqlite3.connect(retriever.vector_index.path)) as con, con:
++        con.execute("DROP TABLE IF EXISTS vector_generation")
++    assert retriever.search("alpha")[0].retrieval_mode == "fts"
++
++
++def test_independent_vector_rebuild_clears_hybrid_manifest(tmp_path: Path) -> None:
++    retriever = _retriever(tmp_path / "index.db")
++    retriever.rebuild([_doc("alpha")])
++    retriever.vector_index.rebuild([{
++        "document_id": "a", "text": "beta", "text_hash": "different", "source_locator": "source:a",
++    }])
++    assert retriever.search("alpha")[0].retrieval_mode == "fts"
++
++
++def test_child_exit_after_text_commit_does_not_activate_old_vectors(tmp_path: Path) -> None:
++    path = tmp_path / "index.db"
++    retriever = _retriever(path)
++    retriever.rebuild([_doc("alpha")])
++    child = """
++import os
++import sys
++from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++
++retriever = HybridRetriever(sys.argv[1], embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++retriever.vector_index.rebuild = lambda *args, **kwargs: os._exit(73)
++retriever.rebuild([{"document_id": "a", "text": "beta", "source_locator": "source:a"}])
++"""
++    result = subprocess.run([sys.executable, "-c", child, str(path)], timeout=15)
++    assert result.returncode == 73
++    reopened = _retriever(path)
++    assert reopened.search("alpha") == []
++    assert reopened.search("beta")[0].retrieval_mode == "fts"

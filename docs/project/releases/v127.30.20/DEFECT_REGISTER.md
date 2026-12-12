@@ -98,3 +98,10 @@ Przegląd źródła export_payload / PrivateDataExportGate: istnieje dodatkowe p
 - AUD-003 OPEN / CANDIDATE_RED_GREEN: [unified diff z kodem i testami](patch_candidates/AUD-003.patch), przed 1 FAIL/2 PASS, po 3 PASS; native FTS5 rebuild + integrity-check rank=1, fallback i rollback. AUD-002/014, pełna autoryzacja, wydajność i odbiór pozostają otwarte.
 
 Oba patche zastosowano i ponownie przetestowano na izolowanej kopii dokładnych źródeł; 19/19 PASS, brak zmian aktywnych ścieżek SYSTEMU. Dane w EVIDENCE_MANIFEST (hardfixes_candidate_batch_01_20261212); nie zamykać AUD ani nie promować gate.
+
+## 2026-12-12 — batch 02 candidate results (new continuation WIP)
+
+- AUD-014 OPEN / CANDIDATE_RED_GREEN: [patch](patch_candidates/AUD-014.patch), requires AUD-003. 7 RED → 7 PASS. Actual mode and reason, literal substring, explicit no BM25 confidence, malformed query and missing index fail closed. SQLite lower is ASCII-only; score 0 suppresses unscored fallback at KnowledgeFabric threshold; review consumer and PL behavior before promotion. No claims of native FTS unavailable execution beyond ordinary table fixture.
+- AUD-002 OPEN / PARTIAL_CANDIDATE_RED_GREEN: [patch](patch_candidates/AUD-002.patch), requires AUD-001/003/014. 11 RED → 11 PASS including physical isolated child exit 73 after text commit before vector commit, deterministic interleaving and generation/model-class/name/dimension/hash/locator checks. Two independent transactions, logical matching not atomic multi-DB commit; late writer availability, opaque model identity, full concurrency/recovery and authorization remain open. No promotion to complete AUD-002 or CP5-B PASS.
+
+Combined four-candidate regression 37 PASS / 0 FAIL in source slice with version and runtime_sqlite stubs, evidence hardfixes_candidate_batch_02_20261212; no production or private MEMORY. Formal statuses unchanged.

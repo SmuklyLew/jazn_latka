@@ -192,3 +192,12 @@ CP10 common deadline: exact isolated function reproduction, 6 synthetic cases, S
 | AUD-003 / TC-AUD-003 / SYS-04/06 | [AUD-003.patch](patch_candidates/AUD-003.patch), adds tests/test_hybrid_fts_rebuild_integrity.py | 1 RED before, 3 PASS after | full checkout/target platform, actual mutation authority, AUD-002/014 |
 
 Exact node reverse mapping and environment/hash proof: EVIDENCE_MANIFEST key hardfixes_candidate_batch_01_20261212. No release code applied on repository branch; candidate GREEN only. No gate closure, no version allocation.
+
+## Candidate batch 02 — 2026-12-12 (parallel WIP, CP5-B not accepted)
+
+| Requirement | Candidate diff and new test | Result | Remaining |
+|---|---|---|---|
+| AUD-014 / SYS-04/06 | [AUD-014.patch](patch_candidates/AUD-014.patch); tests/test_hybrid_retrieval_mode.py | 7 FAIL → 7 PASS | explicit consumer fallback policy, Unicode, full module/target-platform regressions |
+| AUD-002 / SYS-04/06 | [AUD-002.patch](patch_candidates/AUD-002.patch); tests/test_hybrid_generation_fence.py | 11 FAIL → 11 PASS | partial only; model revision identity, actual parallel writer/reader/commit fault matrix, authority and durable recovery |
+
+Source .87, patch order AUD-001/003/014/002, combined 37 PASS (isolated source slice, runtime_sqlite/version stubs). Exact identities and run evidence: EVIDENCE_MANIFEST hardfixes_candidate_batch_02_20261212. Formal gate statuses and version unchanged.
