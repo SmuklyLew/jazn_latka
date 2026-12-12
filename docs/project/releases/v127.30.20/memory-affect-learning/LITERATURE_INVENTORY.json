@@ -1,0 +1,1939 @@
+{
+  "schema": "jazn.mal.literature_inventory.candidate.v1",
+  "date": "2026-12-12",
+  "audited_sha": "21809849276132d367116c702241b9573785fcc3",
+  "parent_ref": "09426375c3a8005193bfa910990134fa7c7f65e9",
+  "status": "PARTIAL_FULL_TEXT",
+  "documents": [
+    {
+      "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+      "ref": "21809849276132d367116c702241b9573785fcc3"
+    },
+    {
+      "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+      "ref": "21809849276132d367116c702241b9573785fcc3"
+    },
+    {
+      "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+      "ref": "21809849276132d367116c702241b9573785fcc3"
+    },
+    {
+      "path": "docs/memory/README.md",
+      "ref": "21809849276132d367116c702241b9573785fcc3"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+      "ref": "21809849276132d367116c702241b9573785fcc3"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+      "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+    },
+    {
+      "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+      "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+    }
+  ],
+  "unique_external_urls": 128,
+  "entries": [
+    {
+      "url": "https://doi.org/10.1146/annurev-psych-122216-011854",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 25,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 204,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 507,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "Scherer/Moors 2019",
+      "depth": "publisher",
+      "use": "Proces oceny i różnicowanie składników; teoria człowieka, nie dowód uczucia AI."
+    },
+    {
+      "url": "https://doi.org/10.1037/h0077714",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 57,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Russell 1980",
+      "depth": "metadata; DOI full text niedostępny",
+      "use": "Model kołowy afektu; nie wyznacza skali runtime."
+    },
+    {
+      "url": "https://doi.org/10.1016/j.cogsys.2008.03.005",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 80,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 34,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Marsella/Gratch EMA 2009",
+      "depth": "abstract/search; direct blocked",
+      "use": "Dynamika appraisal; nie wartości tau dla Jaźni."
+    },
+    {
+      "url": "https://doi.org/10.1037/emo0001630",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 90,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Shao/Ong 2026",
+      "depth": "abstract; PMC blocked",
+      "use": "Problemy pomiaru inercji; brak kalibracji parametrów."
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12798691/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 91,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Shao/Ong 2026",
+      "depth": "abstract; PMC blocked",
+      "use": "Problemy pomiaru inercji; brak kalibracji parametrów."
+    },
+    {
+      "url": "https://doi.org/10.1080/1047840X.2014.940781",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 110,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Gross 2015 — regulacja",
+      "depth": "publisher",
+      "use": "Regulacja emocji; funkcjonalna analogia."
+    },
+    {
+      "url": "https://doi.org/10.1080/1047840X.2015.989751",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 113,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Gross 2015 — extended process",
+      "depth": "publisher",
+      "use": "Identyfikacja, wybór i wykonanie regulacji; nie automatyczna mutacja."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8346328/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 131,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 160,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 506,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "Johnson et al. — Source Monitoring",
+      "depth": "abstract/index; direct blocked",
+      "use": "Źródło i atrybucja; nie gwarancja prawdy."
+    },
+    {
+      "url": "https://doi.org/10.1037/0033-2909.114.1.3",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 131,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Johnson et al. — Source Monitoring",
+      "depth": "abstract/index; direct blocked",
+      "use": "Źródło i atrybucja; nie gwarancja prawdy."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10789197/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 149,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 746,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 143,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 505,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "Conway/Pleydell-Pearce 2000",
+      "depth": "abstract",
+      "use": "Rekonstrukcyjna pamięć i cele; zachować niepewność."
+    },
+    {
+      "url": "https://doi.org/10.1037/0033-295X.107.2.261",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 149,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Conway/Pleydell-Pearce 2000",
+      "depth": "abstract",
+      "use": "Rekonstrukcyjna pamięć i cele; zachować niepewność."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36223919/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 167,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Kaiser/Berntsen — music-evoked memories",
+      "depth": "abstract",
+      "use": "Przegląd badań klinicznych ludzi; cue muzyczny nie dowodzi odsłuchu."
+    },
+    {
+      "url": "https://doi.org/10.1002/wcs.1627",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 167,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Kaiser/Berntsen — music-evoked memories",
+      "depth": "abstract",
+      "use": "Przegląd badań klinicznych ludzi; cue muzyczny nie dowodzi odsłuchu."
+    },
+    {
+      "url": "https://doi.org/10.1007/978-3-319-12973-0_3",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 190,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "FAtiMA Modular",
+      "depth": "abstract; paywall",
+      "use": "Architektura appraisal agentów; nie kopiowanie."
+    },
+    {
+      "url": "https://aclanthology.org/2024.acl-long.326/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 208,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 395,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "EmoBench 2024",
+      "depth": "publisher/abstract",
+      "use": "Benchmark rozumienia emocji EN/ZH; nie trening na holdout."
+    },
+    {
+      "url": "https://arxiv.org/abs/2402.12071",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 209,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "EmoBench 2024",
+      "depth": "publisher/abstract",
+      "use": "Benchmark rozumienia emocji EN/ZH; nie trening na holdout."
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/b0049c3f9c53fb06f674ae66c2cf2376-Abstract-Conference.html",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 220,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Huang et al. EmotionBench",
+      "depth": "abstract",
+      "use": "Odrębny benchmark emocji, nie EmoBench."
+    },
+    {
+      "url": "https://aclanthology.org/2025.findings-acl.1359/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 231,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Yeo/Jaidka 2025",
+      "depth": "publisher/abstract",
+      "use": "Appraisal a theory of mind; nie Jaźń."
+    },
+    {
+      "url": "https://aclanthology.org/2025.acl-long.925/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 242,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Belay et al. CULEMO",
+      "depth": "publisher/abstract",
+      "use": "Różnice kulturowe; wymóg walidacji PL."
+    },
+    {
+      "url": "https://aclanthology.org/2023.cl-1.1/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 355,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 391,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 35,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Troiano et al. 2023",
+      "depth": "publisher/abstract",
+      "use": "Etykiety appraisal i zgodność annotatorów."
+    },
+    {
+      "url": "https://aclanthology.org/2022.lrec-1.146/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 356,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 390,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "x-enVENT 2022",
+      "depth": "publisher/abstract",
+      "use": "Kontekst zdarzeń i appraisal; osobna licencja danych."
+    },
+    {
+      "url": "https://doi.org/10.1007/s10994-017-5666-0",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 372,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Moerland et al.",
+      "depth": "publisher/open access",
+      "use": "Przegląd RL/robotyki; nie wynik Jaźni."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15217324/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 380,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "McGaugh 2004",
+      "depth": "abstract",
+      "use": "Biologiczna modulacja konsolidacji; analogia, nie implementacja ciała migdałowatego."
+    },
+    {
+      "url": "https://aclanthology.org/2020.acl-main.372/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 388,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "GoEmotions",
+      "depth": "publisher/abstract",
+      "use": "Angielskie komentarze, 27 emocji i neutral; nie polska autobiografia."
+    },
+    {
+      "url": "https://aclanthology.org/E17-2092/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 389,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "EmoBank",
+      "depth": "publisher/abstract",
+      "use": "VAD i perspektywy; nie pełne appraisal."
+    },
+    {
+      "url": "https://lobi.nencki.edu.pl/research/18/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 392,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "NAWL",
+      "depth": "publisher/index",
+      "use": "Polskie normy słów; nie emocja w kontekście."
+    },
+    {
+      "url": "https://doi.org/10.3758/s13428-014-0552-1",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 392,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "NAWL",
+      "depth": "publisher/index",
+      "use": "Polskie normy słów; nie emocja w kontekście."
+    },
+    {
+      "url": "https://doi.org/10.1515/psicl-2022-0028",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 393,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "EMCAT-POL",
+      "depth": "publisher/index",
+      "use": "Terminologia polska; nie automatyczne etykiety."
+    },
+    {
+      "url": "https://aclanthology.org/2024.lrec-main.1059/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 394,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "nEMO",
+      "depth": "publisher/abstract",
+      "use": "Mowa aktorska; oddzielić modality, consent i split mówcy."
+    },
+    {
+      "url": "https://aclanthology.org/2026.findings-acl.1773/",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 396,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 53,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 36,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "PL-MTEB",
+      "depth": "publisher/abstract",
+      "use": "30 zadań/5 kategorii; nie odbiór autobiografii."
+    },
+    {
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/d813d324dbf0598bbdc9c8e79740ed01-Abstract-Conference.html",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 397,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 736,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 20,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "LongMemEval",
+      "depth": "conference/abstract",
+      "use": "500 pytań; retrieval i QA osobno, temporal/update/abstention."
+    },
+    {
+      "url": "https://arxiv.org/abs/2509.26507",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 422,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 36,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "BDH",
+      "depth": "preprint/abstract",
+      "use": "Wyniki 10M–1B deklarowane przez autorów na ich zadaniach; nie uczenie autobiograficzne."
+    },
+    {
+      "url": "https://github.com/pathwaycom/bdh",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 422,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 36,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "BDH code",
+      "depth": "repository/license",
+      "use": "MIT-style code; prawa do wag osobno."
+    },
+    {
+      "url": "https://github.com/MemPalace/mempalace",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 437,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 37,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "MemPalace code",
+      "depth": "repository/license",
+      "use": "MIT code; nie niezależny benchmark."
+    },
+    {
+      "url": "https://github.com/MemPalace/mempalace/blob/develop/benchmarks/BENCHMARKS.md",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 437,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "MemPalace benchmark",
+      "depth": "repository sections",
+      "use": "Autorzy oddzielają R@5 od QA; 96,6% R@5 raw, 100% po strojeniu na 3 błędach, 98,4% R@5 held-out 450 wg projektu; bez replikacji."
+    },
+    {
+      "url": "https://github.com/MemPalace/mempalace/blob/develop/docs/HISTORY.md",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 437,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "MemPalace history",
+      "depth": "repository sections",
+      "use": "Korekta porównania metryk i wycofanie wzmocnienia palace; nie dowód przyrostu Jaźni."
+    },
+    {
+      "url": "https://arxiv.org/abs/2604.21284",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 437,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 38,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "MemPalace krytyka",
+      "depth": "preprint/abstract",
+      "use": "Ablation na badanej wersji; nie uogólniać na przyszłe wersje."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v80/miconi18a.html",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 452,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 40,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Differentiable Plasticity",
+      "depth": "conference/abstract",
+      "use": "Uczenie mechanizmów plastyczności; nie bezpieczeństwo długiej pamięci."
+    },
+    {
+      "url": "https://arxiv.org/abs/2002.10585",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 453,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 41,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Backpropamine",
+      "depth": "abstract/preprint",
+      "use": "Neuromodulacja, oddzielić uprawnienia; ICLR 2019, preprint 2020."
+    },
+    {
+      "url": "https://github.com/uber-research/backpropamine",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 453,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Backpropamine code",
+      "depth": "repository/license",
+      "use": "Non-commercial; nie importować."
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2019/hash/fa7cdfad1a5aaf8370ebeda47a1ff1c3-Abstract.html",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 454,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Experience Replay CLEAR",
+      "depth": "conference/abstract",
+      "use": "RL replay i ograniczenie zapominania w danym setupie."
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper/2019/hash/fa7cdfad1a5aaf8370ebeda47a1ff1c3-Abstract.html",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 454,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Experience Replay CLEAR",
+      "depth": "conference/abstract",
+      "use": "RL replay i ograniczenie zapominania w danym setupie."
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/hash/b704ea2c39778f07c617f6b7ce480e9e-Abstract.html",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 455,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Dark Experience Replay",
+      "depth": "conference/abstract",
+      "use": "Replay predykcji; nie dowód prawdziwości logitu."
+    },
+    {
+      "url": "https://arxiv.org/abs/2106.09685",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 456,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "LoRA",
+      "depth": "conference/abstract",
+      "use": "Redukcja trenowanych parametrów; preprint 2021/ICLR 2022."
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/1feb87871436031bdc0f2beaa62a049b-Abstract-Conference.html",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 456,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "QLoRA",
+      "depth": "conference/abstract",
+      "use": "Kwantyzacja i adaptery; brak gwarancji fit dla 8 GB."
+    },
+    {
+      "url": "https://github.com/ollama/ollama/blob/main/docs/capabilities/embeddings.mdx",
+      "locations": [
+        {
+          "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+          "line": 504,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Ollama embeddings",
+      "depth": "official docs",
+      "use": "truncate=true domyślnie; jawnie testować długość i segmentację."
+    },
+    {
+      "url": "https://help.openai.com/pl-pl/articles/7260999-exporting-your-chatgpt-history-and-data",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 722,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "OpenAI export",
+      "depth": "official help",
+      "use": "Eksport danych nie zapewnia pełnej historii ani praw treningu."
+    },
+    {
+      "url": "https://docs.python.org/3/library/zipfile.html",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 724,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Python zipfile",
+      "depth": "official docs",
+      "use": "Ryzyko ekstrakcji; sprawdzić interpreter, brak obsługi multipart w zipfile."
+    },
+    {
+      "url": "https://sqlite.org/backup.html",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 726,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "SQLite Backup",
+      "depth": "official docs",
+      "use": "Spójny backup pojedynczej DB."
+    },
+    {
+      "url": "https://www.sqlite.org/wal.html",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 728,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 12,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "SQLite WAL",
+      "depth": "official docs",
+      "use": "Brak atomowości zbioru baz w WAL."
+    },
+    {
+      "url": "https://www.sqlite.org/fts5.html",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 730,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 11,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "SQLite FTS5",
+      "depth": "official docs",
+      "use": "FTS/rowid/rebuild/integrity; nie embedding."
+    },
+    {
+      "url": "https://www.sqlite.org/pragma.html",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 730,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "SQLite PRAGMA",
+      "depth": "official docs",
+      "use": "Integralność i FK odrębnie."
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 732,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 47,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 25,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 55,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "OWASP RAG",
+      "depth": "official guidance",
+      "use": "Izolacja źródeł i skutków."
+    },
+    {
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 734,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 45,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 17,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "W3C PROV-DM",
+      "depth": "standard",
+      "use": "Pochodzenie, nie application authority."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/7557355/",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 738,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Mehrabian PAD",
+      "depth": "abstract/index",
+      "use": "Opis emocji w wymiarach; analogia obliczeniowa."
+    },
+    {
+      "url": "https://www.sciencedirect.com/science/article/pii/S1389041708000314",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 740,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Marsella/Gratch EMA 2009",
+      "depth": "abstract/search; direct blocked",
+      "use": "Dynamika appraisal; nie wartości tau dla Jaźni."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21660127/",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 742,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Mather/Sutherland",
+      "depth": "abstract",
+      "use": "Pobudzenie a konkurencja bodźców; nie zwiększa prawdziwości."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31283426/",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 744,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Kensinger/Ford",
+      "depth": "abstract",
+      "use": "Afekt i przypominanie; nie dowód dokładności źródła."
+    },
+    {
+      "url": "https://www.sciencedirect.com/science/article/pii/S0749596X02928640",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 748,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Yonelinas 2002",
+      "depth": "abstract/index",
+      "use": "Recollection/familiarity; rozdzielić score i źródło."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22746701/",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 750,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Berntsen et al. spontaniczne wspomnienia",
+      "depth": "abstract",
+      "use": "Bodźce spontanicznego recall u ludzi."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15552356/",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 750,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Berntsen episodic",
+      "depth": "abstract",
+      "use": "Epizodyczny charakter wspomnień; nie dowód przeżycia systemu."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19240137/",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 752,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Janata 2009",
+      "depth": "abstract",
+      "use": "Muzyczne cue u ludzi; nie automatyczny dowód modality."
+    },
+    {
+      "url": "https://doi.org/10.1145/1571941.1572114",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+          "line": 754,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Cormack et al. RRF",
+      "depth": "publisher/index",
+      "use": "Fuzja rang; kandydat, nie gwarancja poprawy."
+    },
+    {
+      "url": "https://packaging.python.org/en/latest/specifications/version-specifiers/",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+          "line": 39,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 46,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "PyPA versions",
+      "depth": "official spec",
+      "use": "PEP 440, oddzielna tożsamość MEM."
+    },
+    {
+      "url": "https://peps.python.org/pep-0440/",
+      "locations": [
+        {
+          "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+          "line": 39,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "PEP 440",
+      "depth": "official normative PEP",
+      "use": "Wersjonowanie pakietów; nie zastępuje kontraktu MEM."
+    },
+    {
+      "url": "https://arxiv.org/abs/2410.10813",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 39,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 20,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 427,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 509,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "LongMemEval",
+      "depth": "conference/abstract",
+      "use": "500 pytań; retrieval i QA osobno, temporal/update/abstention."
+    },
+    {
+      "url": "https://arxiv.org/abs/1811.11682",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 42,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Experience Replay CLEAR",
+      "depth": "conference/abstract",
+      "use": "RL replay i ograniczenie zapominania w danym setupie."
+    },
+    {
+      "url": "https://sqlite.org/fts5.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 43,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "SQLite FTS5",
+      "depth": "official docs",
+      "use": "FTS/rowid/rebuild/integrity; nie embedding."
+    },
+    {
+      "url": "https://www.sqlite.org/backup.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 44,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "SQLite Backup",
+      "depth": "official docs",
+      "use": "Spójny backup pojedynczej DB."
+    },
+    {
+      "url": "https://arxiv.org/abs/2305.14314",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "QLoRA",
+      "depth": "conference/abstract",
+      "use": "Kwantyzacja i adaptery; brak gwarancji fit dla 8 GB."
+    },
+    {
+      "url": "https://docs.ollama.com/api/embed",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 55,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Ollama embeddings",
+      "depth": "official docs",
+      "use": "truncate=true domyślnie; jawnie testować długość i segmentację."
+    },
+    {
+      "url": "https://ai.google.dev/gemma/docs/embeddinggemma",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "EmbeddingGemma",
+      "depth": "vendor docs",
+      "use": "Kandydat; rewizja i licencja modelu odrębne."
+    },
+    {
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S1389041708000314",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 52,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "Marsella/Gratch EMA 2009",
+      "depth": "abstract/search; direct blocked",
+      "use": "Dynamika appraisal; nie wartości tau dla Jaźni."
+    },
+    {
+      "url": "https://link.springer.com/article/10.3758/s13428-014-0552-1",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 52,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "NAWL",
+      "depth": "publisher/index",
+      "use": "Polskie normy słów; nie emocja w kontekście."
+    },
+    {
+      "url": "https://www.annualreviews.org/content/journals/10.1146/annurev.neuro.27.070203.144157",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 52,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        }
+      ],
+      "assessment": "McGaugh 2004",
+      "depth": "abstract",
+      "use": "Biologiczna modulacja konsolidacji; analogia, nie implementacja ciała migdałowatego."
+    },
+    {
+      "url": "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+          "line": 54,
+          "ref": "21809849276132d367116c702241b9573785fcc3"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 39,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "GitHub checks",
+      "depth": "official docs",
+      "use": "Required checks dla aktualnej rewizji, brak obejścia."
+    },
+    {
+      "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 7,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://csrc.nist.gov/pubs/sp/800/218/a/final",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 8,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 38,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 9,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 38,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 10,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://www.sqlite.org/atomiccommit.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 12,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://www.sqlite.org/lang_attach.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 12,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocess",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 13,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getexitcodeprocess",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 13,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://docs.python.org/3/library/os.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 14,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://docs.python.org/3/library/sqlite3.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 14,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://docs.python.org/3/library/hmac.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 14,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://www.man7.org/linux/man-pages/man2/fsync.2.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 15,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 15,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 16,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://www.w3.org/TR/trace-context/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 17,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://modelcontextprotocol.io/docs/learn/architecture",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 18,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 18,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://developers.cloudflare.com/tunnel/concepts/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 19,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://docs.ollama.com/api/introduction",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 19,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 19,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 53,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.FeatureHasher.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 21,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://docs.pytest.org/en/stable/explanation/goodpractices.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 22,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://doc.qt.io/qt-6/qtest.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 22,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://doc.qt.io/qt-6/highdpi.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 22,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://docs.github.com/en/rest/actions/workflow-runs",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 23,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://docs.github.com/en/actions/tutorials/store-and-share-data",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 23,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://doc.libsodium.org/secret-key_cryptography/aead",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 24,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9162.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 24,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 25,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695427/SWE-052%2B-%2BBidirectional%2BTraceability",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 33,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "NASA SWE-052",
+      "depth": "official guidance",
+      "use": "Dwukierunkowa identyfikowalność; nie certyfikacja projektu."
+    },
+    {
+      "url": "https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695426/SWE-051%2B-%2BSoftware%2BRequirements%2BAnalysis",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 33,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://airc.nist.gov/airmf-resources/playbook/measure/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 34,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 34,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://aclanthology.org/2023.eacl-main.148/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 35,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "MTEB",
+      "depth": "publisher/abstract",
+      "use": "Ocena wielozadaniowa embeddingów; nie gwarancja recall."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v70/guo17a.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 37,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "Guo et al. 2017",
+      "depth": "conference/abstract",
+      "use": "Kalibracja prawdopodobieństw klasyfikacji; nie utożsamiać score z prawdą."
+    },
+    {
+      "url": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 39,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://proceedings.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 49,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "Lewis et al. RAG",
+      "depth": "conference/abstract",
+      "use": "Połączenie pamięci parametrycznej i nieparametrycznej; retrieval nie gwarantuje prawdy."
+    },
+    {
+      "url": "https://arxiv.org/abs/2310.08560",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 50,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "MemGPT",
+      "depth": "abstract",
+      "use": "Hierarchiczne zarządzanie kontekstem; nie dowód trwałej autobiografii."
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 51,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/index.mdx",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 52,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/server/tools.mdx",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 52,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/authorization/index.mdx",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 52,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://developers.openai.com/plugins/deploy/connect-chatgpt",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 53,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 54,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://csrc.nist.gov/projects/hash-functions",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 54,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 55,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://openai.com/index/designing-agents-to-resist-prompt-injection/",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 56,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+      "locations": [
+        {
+          "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+          "line": 57,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "INHERITED_UNVERIFIED",
+      "depth": "NOT_RECHECKED",
+      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+    },
+    {
+      "url": "https://doi.org/10.1146/annurev-psych-022423-032425",
+      "locations": [
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 322,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        },
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 508,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "Fleming — metacognition",
+      "depth": "publisher",
+      "use": "Rozróżnienie metapoznania i pewności; nie claim samoświadomości."
+    },
+    {
+      "url": "https://github.com/xiaowu0162/LongMemEval",
+      "locations": [
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 428,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "LongMemEval repo",
+      "depth": "repository",
+      "use": "Kod i dane benchmarku osobno; wersja, prawa, freeze i ocena."
+    },
+    {
+      "url": "https://arxiv.org/abs/2304.03442",
+      "locations": [
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 510,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "Park et al. Generative Agents",
+      "depth": "abstract",
+      "use": "Pamięć i refleksja w symulacji zachowania; nie tożsamość Jaźni."
+    },
+    {
+      "url": "https://arxiv.org/abs/2309.02427",
+      "locations": [
+        {
+          "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+          "line": 511,
+          "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+        }
+      ],
+      "assessment": "Sumers et al. CoALA",
+      "depth": "abstract",
+      "use": "Ramy architektury agentów; nie wymagany nowy runtime."
+    }
+  ]
+}

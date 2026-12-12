@@ -1,0 +1,903 @@
+{
+  "schema": "jazn.memory_affect_learning.evidence.candidate.v1",
+  "date": "2026-12-12",
+  "status": "DOCS_CANDIDATE",
+  "parent_evidence": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+  "master_base": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+  "dev_reference": "09426375c3a8005193bfa910990134fa7c7f65e9",
+  "mem_reference": "f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24",
+  "source_docs": [
+    "a94b24d6b3ef5b6f38f07377349d9480067d3b48",
+    "03849efab1d8d0aac45d588bb11860ff4acd1983"
+  ],
+  "source_inventory": "SOURCE_INVENTORY.json",
+  "tested_sha": null,
+  "execution_status": "NOT_RUN",
+  "full_gate_status": "BLOCKED",
+  "private_acceptance_status": "NOT_RUN",
+  "cp10": "PENDING",
+  "release": "RELEASE_BLOCKED",
+  "checks": {
+    "source_read": "OBSERVED_GITHUB_API",
+    "source_id_counts": {
+      "mrs": 77,
+      "version": 14,
+      "experiments": 14,
+      "stages": 14
+    },
+    "exact_blob_preservation": "PASS_ON_DOCUMENTATION_CANDIDATE",
+    "local_worktree": "UNKNOWN",
+    "system_tests": "NOT_RUN",
+    "training": "NOT_RUN",
+    "benchmark_reproduction": "NOT_RUN",
+    "metadata_sync": "NOT_RUN",
+    "git_diff_check": "NOT_RUN",
+    "required_ci": "NOT_RUN",
+    "operator_acceptance": "PENDING"
+  },
+  "historical_ci": [
+    {
+      "source_commit": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+      "run_id": 48903581153,
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "platform": "Ubuntu",
+          "count": 2,
+          "failed_step": "Set up Python"
+        },
+        {
+          "platform": "Windows",
+          "count": 2,
+          "conclusion": "success"
+        }
+      ],
+      "root_cause": "UNKNOWN",
+      "not_current_evidence": true
+    }
+  ],
+  "experiments": [
+    {
+      "id": "T-S01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S15",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S16",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S17",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S18",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S19",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S20",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S21",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S22",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R15",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R16",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R17",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R18",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R19",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R20",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R21",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R22",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A15",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A16",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A17",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A18",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A19",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A20",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A21",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    }
+  ],
+  "continuation": "CONTINUATION.md",
+  "limitations": [
+    "No local worktree, runtime, private MEMORY, hardware or checkpoint inspected.",
+    "Parent CI and operator acceptance not inherited.",
+    "No authorization to merge or run code; metadata sync by canonical generator required where applicable."
+  ],
+  "documentation_readback": {
+    "candidate_commit": "ae494005ff232938ad3720dfd33151c7f58e4d71",
+    "candidate_tree": "9795dcbf4adca8a986b0794831994c9140e4e517",
+    "base_commit": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "changed_paths": 34,
+    "new_package_documents": 30,
+    "additions": 2893,
+    "deletions": 0,
+    "source_blob_matches": 4,
+    "acceptance_ids": 105,
+    "traceability_ids": 105,
+    "evidence_ids": 105,
+    "exact_id_set_match": true,
+    "scope": "PASS",
+    "package_directory_count": 30,
+    "package_links": "PASS (local references checked in generated content)",
+    "json": "PASS",
+    "limitations": "Readback of source blobs, ID matrices and manifest; directory inventory for other new documents. Not a git diff --check, metadata sync, CI or operator acceptance."
+  },
+  "audit_20261212": {
+    "audited_docs_sha": "967227e130e2df9ca636434ab3b06e66aa070889",
+    "master_sha": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "system_dev_sha": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "mem_dev_sha": "f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24",
+    "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "mem_ahead": 2,
+    "mem_behind": 0,
+    "mrs_p00": "PARTIAL",
+    "mrs_p01_p13": "NOT_RUN",
+    "cp10": "PENDING",
+    "stage_2b3": "NOT_RUN_LAST_REPORTED_LOCAL_UNKNOWN",
+    "release": "RELEASE_BLOCKED",
+    "package_read": 30,
+    "source_blob_matches": 4,
+    "source_stage_rows_exact": 14,
+    "source_case_rows_exact": 105,
+    "source_id_coverage_each": 105,
+    "parent_refs_read": 20,
+    "public_primary_sources_checked": 14,
+    "static_checks": "PARTIAL",
+    "pr_history": [
+      {
+        "pr": 487,
+        "head": "e05f9ba443e7178e739986a96a04e25afeab2a11",
+        "success": 5,
+        "failure": 2
+      },
+      {
+        "pr": 488,
+        "head": "a57044742e0fb349121b6da5bc94dd0bea89a325",
+        "success": 5,
+        "failure": 4,
+        "different_blobs_vs_dev": 6
+      },
+      {
+        "pr": 489,
+        "head": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+        "success": 6,
+        "failure": 1,
+        "overlap_exact_blobs": 3
+      }
+    ],
+    "required_checks_policy": "UNKNOWN_HTTP_403",
+    "metadata_sync": "NOT_RUN",
+    "git_diff_check": "NOT_RUN",
+    "tested_sha": null,
+    "system_tests": "NOT_RUN",
+    "operator_acceptance": "PENDING",
+    "active_dev_mem_sync": "PENDING",
+    "audit": "AUDIT_REPORT_20261212.md",
+    "handoff": "SYSTEM_MEM_SYNC.md"
+  },
+  "requirement_consistency_20261212": {
+    "audited_sha": "21809849276132d367116c702241b9573785fcc3",
+    "parent_ref": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "forward_before": 51,
+    "reverse_before": 62,
+    "asymmetric_before": 17,
+    "proposed_edges": 65,
+    "source_cases": 105,
+    "source_stages": 14,
+    "sys": 16,
+    "mal": 26,
+    "parent_only": [
+      "MAL-R26"
+    ],
+    "binding": "OPEN",
+    "t00": "NOT_RUN",
+    "execution": "NOT_RUN",
+    "metadata_sync": "NOT_RUN",
+    "next": "verify readback; literature and license audit; review ADR and freeze executable binding",
+    "candidate_validation": {
+      "first_readback": "65 forward/reverse/model matched; 105 source cases and graph matched; extra EXP-02 in special-controls table caused duplicate parser row; format corrected",
+      "final_readback": "PENDING",
+      "old_ci": [
+        {
+          "id": 48914981329,
+          "name": "MCP 2026-07-28 conformance release gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 48914981352,
+          "name": "pyright-active-tree-audit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 48914981248,
+          "name": "memory-cloud optional capability release gate",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 48914981230,
+          "name": "powershell-terminal-regressions",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 48914981321,
+          "name": "dependency-review",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 48914981354,
+          "name": "package-distribution-cleanroom",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 48914981362,
+          "name": "release-hardening",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  },
+  "literature_rights_audit_20261212": {
+    "audited_sha": "21809849276132d367116c702241b9573785fcc3",
+    "parent_ref": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "source_docs": [
+      {
+        "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/memory/README.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+        "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+      },
+      {
+        "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+        "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+      }
+    ],
+    "bibliography_rows": 48,
+    "technical_rows": 19,
+    "unique_external_urls": 128,
+    "inherited_unverified_urls": 43,
+    "full_text_audit": "PARTIAL",
+    "license_rows": 22,
+    "license_counts": {
+      "TERMS_OBSERVED": 10,
+      "RESTRICTED": 5,
+      "CONFLICT": 1,
+      "UNKNOWN": 6
+    },
+    "license_clearance": "NOT_RUN",
+    "artifact_use_authorization": false,
+    "metadata_sync": "NOT_RUN",
+    "system_execution": "NOT_RUN",
+    "next": "verify candidate readback; review/resolve ADR and full-text/rights preflight before use",
+    "direct_original_and_local_unverified_urls": 0,
+    "additional_source_review": [
+      "https://peps.python.org/pep-0440/",
+      "https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695427/SWE-052%2B-%2BBidirectional%2BTraceability",
+      "https://aclanthology.org/2023.eacl-main.148/",
+      "https://proceedings.mlr.press/v70/guo17a.html",
+      "https://doi.org/10.1146/annurev-psych-022423-032425",
+      "https://arxiv.org/abs/2304.03442",
+      "https://arxiv.org/abs/2309.02427",
+      "https://arxiv.org/abs/2310.08560",
+      "https://proceedings.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html",
+      "https://github.com/xiaowu0162/LongMemEval",
+      "https://github.com/MemPalace/mempalace/blob/develop/benchmarks/BENCHMARKS.md",
+      "https://github.com/MemPalace/mempalace/blob/develop/docs/HISTORY.md"
+    ]
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "schema": "jazn.memory_affect_learning.source_inventory.candidate.v1",
+  "date": "2026-12-12",
+  "status": "DOCS_CANDIDATE",
+  "base_master": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+  "dev_reference": "09426375c3a8005193bfa910990134fa7c7f65e9",
+  "mem_dev_reference": "f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24",
+  "originals": [
+    {
+      "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+      "source_commit": "a94b24d6b3ef5b6f38f07377349d9480067d3b48",
+      "blob_sha": "fb3d4d30adebfad80b7c76590c1f198c2d1683e1",
+      "lines": 601,
+      "preservation": "exact_blob_at_original_path",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/a94b24d6b3ef5b6f38f07377349d9480067d3b48/docs/plans/RESEARCH_EVIDENCE_BASE.md"
+    },
+    {
+      "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+      "source_commit": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+      "blob_sha": "c5671ce218f4507e121f7dcc16472b6713bc9f01",
+      "lines": 778,
+      "preservation": "exact_blob_at_original_path",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/03849efab1d8d0aac45d588bb11860ff4acd1983/docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md"
+    },
+    {
+      "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+      "source_commit": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+      "blob_sha": "9cc1551931ca052c57cbdbb4e04d816a43ae9984",
+      "lines": 97,
+      "preservation": "exact_blob_at_original_path",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/03849efab1d8d0aac45d588bb11860ff4acd1983/docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md"
+    },
+    {
+      "path": "docs/memory/README.md",
+      "source_commit": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+      "blob_sha": "de22d2d12e6739b302465ffbbf9389648c0036aa",
+      "lines": 25,
+      "preservation": "exact_blob_at_original_path",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/03849efab1d8d0aac45d588bb11860ff4acd1983/docs/memory/README.md"
+    }
+  ],
+  "parent_references": [
+    {
+      "path": "docs/plans/AFFECT_ENGINE_CONVERGENCE_PLAN.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/plans/AFFECT_ENGINE_CONVERGENCE_PLAN.md"
+    },
+    {
+      "path": "docs/plans/V16_3_25_4_TO_V17_MEMORY_AFFECT_ROADMAP.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/plans/V16_3_25_4_TO_V17_MEMORY_AFFECT_ROADMAP.md"
+    },
+    {
+      "path": "docs/project/DEVELOPMENT_CONTINUITY.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/DEVELOPMENT_CONTINUITY.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/README.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/README.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PLAN.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/IMPLEMENTATION_PLAN.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/GATE_DEPENDENCIES.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/GATE_DEPENDENCIES.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/RELEASE_SCOPE.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/RELEASE_SCOPE.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/MEMORY_REBUILD_AND_RESEARCH_ROADMAP.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/MEMORY_REBUILD_AND_RESEARCH_ROADMAP.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/MEMORY_AND_COGNITION.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/MEMORY_AND_COGNITION.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/CAPABILITY_EVALUATION.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/CAPABILITY_EVALUATION.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/ACCEPTANCE_MATRIX.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/ACCEPTANCE_MATRIX.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/SECURITY_AND_AUTHORITY.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/SECURITY_AND_AUTHORITY.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/COMPATIBILITY_AND_MIGRATION.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/COMPATIBILITY_AND_MIGRATION.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/STUDIO_PARITY.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/STUDIO_PARITY.md"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+      "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+      "url": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/RESEARCH_SOURCES.md"
+    }
+  ],
+  "source_counts": {
+    "mrs": 77,
+    "version": 14,
+    "experiments": 14,
+    "stages": 14
+  },
+  "source_case_ids": [
+    "T-S01",
+    "T-S02",
+    "T-S03",
+    "T-S04",
+    "T-S05",
+    "T-S06",
+    "T-S07",
+    "T-S08",
+    "T-S09",
+    "T-S10",
+    "T-S11",
+    "T-S12",
+    "T-S13",
+    "T-S14",
+    "T-S15",
+    "T-S16",
+    "T-S17",
+    "T-S18",
+    "T-S19",
+    "T-S20",
+    "T-S21",
+    "T-S22",
+    "T-D01",
+    "T-D02",
+    "T-D03",
+    "T-D04",
+    "T-D05",
+    "T-D06",
+    "T-D07",
+    "T-D08",
+    "T-D09",
+    "T-D10",
+    "T-D11",
+    "T-D12",
+    "T-R01",
+    "T-R02",
+    "T-R03",
+    "T-R04",
+    "T-R05",
+    "T-R06",
+    "T-R07",
+    "T-R08",
+    "T-R09",
+    "T-R10",
+    "T-R11",
+    "T-R12",
+    "T-R13",
+    "T-R14",
+    "T-R15",
+    "T-R16",
+    "T-R17",
+    "T-R18",
+    "T-R19",
+    "T-R20",
+    "T-R21",
+    "T-R22",
+    "T-A01",
+    "T-A02",
+    "T-A03",
+    "T-A04",
+    "T-A05",
+    "T-A06",
+    "T-A07",
+    "T-A08",
+    "T-A09",
+    "T-A10",
+    "T-A11",
+    "T-A12",
+    "T-A13",
+    "T-A14",
+    "T-A15",
+    "T-A16",
+    "T-A17",
+    "T-A18",
+    "T-A19",
+    "T-A20",
+    "T-A21",
+    "MEM-V01",
+    "MEM-V02",
+    "MEM-V03",
+    "MEM-V04",
+    "MEM-V05",
+    "MEM-V06",
+    "MEM-V07",
+    "MEM-V08",
+    "MEM-V09",
+    "MEM-V10",
+    "MEM-V11",
+    "MEM-V12",
+    "MEM-V13",
+    "MEM-V14",
+    "EXP-01",
+    "EXP-02",
+    "EXP-03",
+    "EXP-04",
+    "EXP-05",
+    "EXP-06",
+    "EXP-07",
+    "EXP-08",
+    "EXP-09",
+    "EXP-10",
+    "EXP-11",
+    "EXP-12",
+    "EXP-13",
+    "EXP-14"
+  ],
+  "source_stage_ids": [
+    "MRS-P00",
+    "MRS-P01",
+    "MRS-P02",
+    "MRS-P03",
+    "MRS-P04",
+    "MRS-P05",
+    "MRS-P06",
+    "MRS-P07",
+    "MRS-P08",
+    "MRS-P09",
+    "MRS-P10",
+    "MRS-P11",
+    "MRS-P12",
+    "MRS-P13"
+  ],
+  "note": "Git blob SHA is not runtime integrity SHA-256. Parent documents referenced, not duplicated. Not a full T00 atom-level audit."
+}

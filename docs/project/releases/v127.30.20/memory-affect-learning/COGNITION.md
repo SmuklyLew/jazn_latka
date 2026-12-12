@@ -1,0 +1,7 @@
+# Jaźń — poznanie, metacognition, NLP i NLG
+
+**Status:** DOCS_CANDIDATE / PROPOSED / IMPLEMENTATION NOT_RUN. **Data:** 2026-12-12. Bez nowego numeru SYSTEMU. Podporządkowane obowiązującemu wydaniu, bez zmiany DAG, klas SYS i zgód. [Punkt wejścia](README.md).
+
+Podporządkowane [MEMORY_AND_COGNITION](https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/MEMORY_AND_COGNITION.md) i A4/A5. Interpretacja podmiotu, negacji, cytatu, temporalności, intencji, domeny i konfliktu. Reasoning ma evidence refs i uncertainty; truth nie wynika z afektu. Metacognition: support score != prawdopodobieństwo, kalibracja wyłącznie dla określonych etykiet/holdout, coverage-risk i abstention. 
+Intent/salience: bounded wpływ na uwagę, weryfikację i disclosure, nie autoryzacja narzędzi. NLG rozdziela canonical state, content planning, model realization i accepted finalization; LLM otrzymuje source-grounded minimum, nie uzupełnia luk fikcją. Reflection to derived hypothesis ze źródłami, bez samocertyfikacji. Autonomia w istniejącym harmonogramie, permission/owner, bounded tasks, restart/cancel, brak samowolnej wiadomości lub treningu.
+Testy EV-03–09, NLG-V01–08, T-R07/08/17/18/22, T-A10–18, EXP-10/11. Stały model/dane/seed lub powtórzenia, OFF vs ON. Mierzyć zmianę decyzji o legalnym źródle/strategii weryfikacji, nie tylko styl. Zmiana modelu nie zmienia canonical identity. Bez dowodu pozostawić advisory/observability-only zgodnie z planem.
