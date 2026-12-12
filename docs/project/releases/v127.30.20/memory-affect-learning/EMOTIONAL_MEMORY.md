@@ -1,0 +1,8 @@
+# Jaźń — pamięć afektywna i rezonans
+
+**Status:** DOCS_CANDIDATE / PROPOSED / IMPLEMENTATION NOT_RUN. **Data:** 2026-12-12. Bez nowego numeru SYSTEMU. Podporządkowane obowiązującemu wydaniu, bez zmiany DAG, klas SYS i zgód. [Punkt wejścia](README.md).
+
+Historical source (oryginalny snapshot/etykieta/log/wypowiedź), retrospective inference (późniejszy model, metoda, confidence i źródło), runtime modeled (rzeczywiście obliczony stan z accepted lineage). Subject i truth domain jawne; historyczna deklaracja różna od pomiaru. Nie wymuszać ID przez czas lub podobieństwo; source_only przy braku linkage. Null != zero. MRS importuje i waliduje, nie ustawia current affect.
+EmotionalMemoryTrace jest pochodną z source episode/revision/author/subject, locator, observation class, event/observed time, model/state/trace ref, dimensions, strength/method, truth domain. Przy korekcie lub cofnięciu zgody ponowna kwalifikacja projekcji bez przepisywania źródła. Zapis tylko według canonical durable commit.
+Pre-memory appraisal → memory_probe_need → canonical retrieval → eligibility/readback → MemoryUseGate → legal activation → najwyżej jedno bounded resonance transition lub OFF. Brak rekurencji w tej samej turze; dedup, budget delta/cooldown/diversity, disclosure osobno. MRS §9.3/9.5 opisują szerszą propozycję: ADR02–03 blokują rozszerzenie przed uzgodnieniem. Silny afekt nie zwiększa prawdziwości ani authority.
+M0 linkage bez wpływu, M1 frozen Recall, M2 SHADOW, M3 A/B, M4 one-pass. Negatywy wrong owner/źródło, suggestion, conflict, dream/fiction, no-source, abort, duplicate, crash/restart. Mierzyć exact linkage, bounded effect, stability, wrong-source, false recall, privacy i ablation. Brak danych → UNKNOWN; nie rekonstruować przeszłego afektu domysłem.

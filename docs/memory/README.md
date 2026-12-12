@@ -17,3 +17,8 @@ Aktualne dokumenty architektoniczne i domenowe pamięci Jaźni.
 Aktywne kontrakty operatorskie, których stabilna ścieżka jest testowana przez repo, znajdują się w `../tools/`, w szczególności `MEMORY_SQLITE_TEST_04.md` i `PRIVATE_MEMORY_VALIDATION.md`.
 
 Jawnie historyczne audyty, stare Stage4 i noty PR validation są w `../archive/tools/memory-rebuild/`.
+
+## Propozycje rozwojowe (nie są dowodem odbioru)
+
+- [Plan aktualizacji Studia Pamięci v1.0](MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md) — pełna odbudowa MEMORY, źródła, Recall/Recollection/Reminiscence, afekt i skojarzenia; 14 etapów i 77 scenariuszy. Status PROPOSAL / DOCS ONLY / NOT_RUN. Nie zmienia istniejącego DAG ani bramek CP7/A1–A7. Punkt wznowienia i ograniczenia w sekcji 22.1 planu. Powiązane propozycje: [konsolidacja #487](https://github.com/SmuklyLew/jazn_latka/pull/487) i [ciągłość #488](https://github.com/SmuklyLew/jazn_latka/pull/488).
+- [Kontrakt wersjonowania SYSTEM/MEM](MEMORY_STUDIO_VERSIONING_CONTRACT.md) — decyzja operatora 2026-12-12, dwie osie rozwoju, integracja i 14 dodatkowych testów wersjonowania; implementacja NOT_RUN/BLOCKED.

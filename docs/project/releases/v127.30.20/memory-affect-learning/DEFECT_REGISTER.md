@@ -1,0 +1,19 @@
+# Jaźń — blokady, ryzyka i rozbieżności
+
+**Status:** DOCS_CANDIDATE / PROPOSED / IMPLEMENTATION NOT_RUN. **Data:** 2026-12-12. Bez nowego numeru SYSTEMU. Podporządkowane obowiązującemu wydaniu, bez zmiany DAG, klas SYS i zgód. [Punkt wejścia](README.md).
+
+| ID | Status | Dowód / konsekwencja | Następny krok |
+|---|---|---|---|
+| MAL-B01 | BLOCKED | CP10 PENDING, .88–.90 nieuzgodnione | 2B.3, checkpoint, integracja |
+| MAL-B02 | BLOCKED | MASTER bez parent releases/ i DEVELOPMENT_CONTINUITY; #487/#488 otwarte | odbiór i wymagane checks |
+| MAL-B03 | OPEN | MRS vs Affect v2 resonance/iteracje/v0.2 | ADR02–04 przed kodem |
+| MAL-B04 | RED historyczny | #489 run 48903581153, Ubuntu 2× failure Set up Python, Windows 2× success; szczegół UNKNOWN | logi na właściwym SHA, nie osłabiać CI |
+| MAL-B05 | BLOCKED przed merge | kanoniczna metadata sync i required CI jeszcze NOT_RUN | autoryzowany executor, generator i idempotencja |
+| MAL-B06 | UNKNOWN | local worktree, checkpoint, GPU, MEMORY, runtime, usage | zweryfikować przed wykonaniem |
+| MAL-B07 | NOT_RUN | 105 source IDs, brak kompletnego executable mapping | rozliczyć z parent i zamrozić |
+| MAL-B08 | NOT_RUN | full current affect writer graph i ablation | E0/E1+ właściwy gate |
+| MAL-B09 | NOT_RUN | licencje, progi, performance, trening | preflight i zgoda |
+| MAL-B10 | OPEN | #489 nakłada 3 pliki na konsolidację | uzgodnić kolejność PR |
+| MAL-B11 | OPEN poza zakresem | J-012/SYS-02 remote-only/hybrid | osobna decyzja i live proof |
+
+Nie klasyfikować blokady dokumentacyjnej jako awarii runtime. Parent defektów nie zamykać na podstawie tego rejestru.

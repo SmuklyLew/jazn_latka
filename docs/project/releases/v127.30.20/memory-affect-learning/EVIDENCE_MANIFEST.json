@@ -1,0 +1,697 @@
+{
+  "schema": "jazn.memory_affect_learning.evidence.candidate.v1",
+  "date": "2026-12-12",
+  "status": "DOCS_CANDIDATE",
+  "parent_evidence": "https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+  "master_base": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+  "dev_reference": "09426375c3a8005193bfa910990134fa7c7f65e9",
+  "mem_reference": "f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24",
+  "source_docs": [
+    "a94b24d6b3ef5b6f38f07377349d9480067d3b48",
+    "03849efab1d8d0aac45d588bb11860ff4acd1983"
+  ],
+  "source_inventory": "SOURCE_INVENTORY.json",
+  "tested_sha": null,
+  "execution_status": "NOT_RUN",
+  "full_gate_status": "BLOCKED",
+  "private_acceptance_status": "NOT_RUN",
+  "cp10": "PENDING",
+  "release": "RELEASE_BLOCKED",
+  "checks": {
+    "source_read": "OBSERVED_GITHUB_API",
+    "source_id_counts": {
+      "mrs": 77,
+      "version": 14,
+      "experiments": 14,
+      "stages": 14
+    },
+    "exact_blob_preservation": "PLANNED_TREE_AND_READBACK",
+    "local_worktree": "UNKNOWN",
+    "system_tests": "NOT_RUN",
+    "training": "NOT_RUN",
+    "benchmark_reproduction": "NOT_RUN",
+    "metadata_sync": "NOT_RUN",
+    "git_diff_check": "NOT_RUN",
+    "required_ci": "NOT_RUN",
+    "operator_acceptance": "PENDING"
+  },
+  "historical_ci": [
+    {
+      "source_commit": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+      "run_id": 48903581153,
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "platform": "Ubuntu",
+          "count": 2,
+          "failed_step": "Set up Python"
+        },
+        {
+          "platform": "Windows",
+          "count": 2,
+          "conclusion": "success"
+        }
+      ],
+      "root_cause": "UNKNOWN",
+      "not_current_evidence": true
+    }
+  ],
+  "experiments": [
+    {
+      "id": "T-S01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S15",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S16",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S17",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S18",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S19",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S20",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S21",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-S22",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-D12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R15",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R16",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R17",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R18",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R19",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R20",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R21",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-R22",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A15",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A16",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A17",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A18",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A19",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A20",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "T-A21",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "MEM-V14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-01",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-02",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-03",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-04",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-05",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-06",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-07",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-08",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-09",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-10",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-11",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-12",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-13",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    },
+    {
+      "id": "EXP-14",
+      "status": "NOT_RUN",
+      "tested_sha": null,
+      "evidence": []
+    }
+  ],
+  "continuation": "CONTINUATION.md",
+  "limitations": [
+    "No local worktree, runtime, private MEMORY, hardware or checkpoint inspected.",
+    "Parent CI and operator acceptance not inherited.",
+    "No authorization to merge or run code; metadata sync by canonical generator required where applicable."
+  ]
+}
