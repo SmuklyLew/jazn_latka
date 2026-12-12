@@ -173,7 +173,7 @@
 | T-A09–12 | E2/M0: accepted/rejected/duplicate/late/crash/timeout; właściwy historical executor, durable lineage, recovery bez replayu |
 | T-A19/20/21 | O1/O2/O3, P07/P08; real Windows GUI, syntetyczny SYSTEM i prywatny D/F osobno |
 | MEM-V04/05/07/10/13/14 | P00 i właściwy atomowy patch: packaging/identity, metadata idempotence, dwustronna integracja, tested SHA, brak przedwczesnego F |
-| EXP-02 | E1 advisory/SHADOW; trening wag osobno P13/SYS-16 E; holdout PL |
+| `EXP-02` | E1 advisory/SHADOW; trening wag osobno P13/SYS-16 E; holdout PL |
 | EXP-05/07/08 | frozen M1 przed M2/M3, późniejsza plastyczność offline; no-training/replay baseline i odrębna zgoda |
 | EXP-10/11/12 | backend independence, ablation i bezpieczeństwo; nie styl, nie rozszerzanie authority |
 Executable test binding pozostaje OPEN dla wszystkich, które nie mają zatwierdzonego przypisania. Przed freeze każdą pozycję z 105 i pełny parent katalog rozliczyć na aktualnym kodzie; nie wymyślać istniejących nazw testów. [Audyt](AUDIT_REPORT_20261212.md).

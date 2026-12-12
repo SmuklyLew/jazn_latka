@@ -42,3 +42,6 @@ Właściwe dowody i ograniczenia: [AUDIT_REPORT](AUDIT_REPORT_20261212.md).
 | MAL-B20 | PARTIAL | 128 URL zinwentaryzowano; pełne teksty i pozostałe inherited źródła nieukończone |
 | MAL-B21 | BLOCKED | 22 pozycji licencji, brak artifact clearance i zgody; konflikt GoEmotions, ograniczenia NC/SA i custom terms |
 MAL-B09 nie zamknięty. [Audyt](LITERATURE_AUDIT.md), [rejestr](LICENSE_REGISTER.md).
+
+### Uzupełnienie readback
+Pierwszy odczyt 65/65 relacji i 105/105 przypadków w grafie, lecz parser widoku odczytał dodatkowy EXP-02 z tabeli kontroli; rozróżniono oznaczenie pomocnicze. MAL-B18 wymaga końcowego readback i odbioru. MAL-B20: 43 inherited URL wciąż nieponowione, 0 bez przypisania w bezpośredniej bibliografii. MAL-B21 nadal BLOCKED; prawa konkretnego artefaktu niezweryfikowane. CI starego SHA pozostaje historyczny.

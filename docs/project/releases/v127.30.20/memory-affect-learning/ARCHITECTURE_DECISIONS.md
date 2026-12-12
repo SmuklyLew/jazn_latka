@@ -24,3 +24,6 @@ Każde rozstrzygnięcie: operator, data, source SHA, wpływ na wymagania/testy, 
 
 ## Uzupełnienie audytu — 2026-12-12
 MAL-ADR15 (PROPOSED): doprecyzowanie T-A08 oznacza kontrolę odrzucenia drugiej aktywacji/rezonansu i braku drugiego retrieval w tej samej turze; źródłowy scenariusz i cooldown zachować. MAL-ADR16 (PROPOSED): wspólny handoff SYSTEM/MEM, status PENDING dopóki rzeczywiste wpisy obu kanonicznych rejestrów nie zostaną zsynchronizowane; nie zmieniać przypiętego DEV w trakcie CP10. MAL-ADR17 (PROPOSED): jeden draft PR MAL obejmuje identyczne pliki #489 i research; #487/#488 osobne nadrzędne rozliczenie, zachować ich historię i RED, bez automatycznego zamykania. [Audyt](AUDIT_REPORT_20261212.md).
+
+## Dalsze doprecyzowanie 2026-12-12
+MAL-ADR18 (PROPOSED): jeden graf 65 relacji SYS/MAL, dwa widoki, klasy i gate parent bez zmian; różnice z poprzednich map rozliczone, nie są nowymi normami. MAL-ADR19 (OPEN): rozstrzygnąć granicę A5 vs M3/A6 i M4/A7, bez zaliczenia A5 na podstawie SHADOW ani odroczenia obowiązkowego efektu. MAL-ADR20 (PROPOSED): prawa kod/dane/wagi osobno, żadna pozycja z rejestru nie oznacza zgody na użycie. M-B5 aktywne A/B tylko po zatwierdzeniu, nie utożsamiać SHADOW z dowodem funkcjonalnym.

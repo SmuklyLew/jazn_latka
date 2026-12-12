@@ -617,9 +617,9 @@
           "ref": "21809849276132d367116c702241b9573785fcc3"
         }
       ],
-      "assessment": "MemPalace history/benchmarks",
-      "depth": "inherited; files not reopened",
-      "use": "Historyczne twierdzenia wymagają przypięcia i ponownej weryfikacji."
+      "assessment": "MemPalace benchmark",
+      "depth": "repository sections",
+      "use": "Autorzy oddzielają R@5 od QA; 96,6% R@5 raw, 100% po strojeniu na 3 błędach, 98,4% R@5 held-out 450 wg projektu; bez replikacji."
     },
     {
       "url": "https://github.com/MemPalace/mempalace/blob/develop/docs/HISTORY.md",
@@ -630,9 +630,9 @@
           "ref": "21809849276132d367116c702241b9573785fcc3"
         }
       ],
-      "assessment": "MemPalace history/benchmarks",
-      "depth": "inherited; files not reopened",
-      "use": "Historyczne twierdzenia wymagają przypięcia i ponownej weryfikacji."
+      "assessment": "MemPalace history",
+      "depth": "repository sections",
+      "use": "Korekta porównania metryk i wycofanie wzmocnienia palace; nie dowód przyrostu Jaźni."
     },
     {
       "url": "https://arxiv.org/abs/2604.21284",
@@ -1067,9 +1067,9 @@
           "ref": "21809849276132d367116c702241b9573785fcc3"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "PEP 440",
+      "depth": "official normative PEP",
+      "use": "Wersjonowanie pakietów; nie zastępuje kontraktu MEM."
     },
     {
       "url": "https://arxiv.org/abs/2410.10813",
@@ -1640,9 +1640,9 @@
           "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "NASA SWE-052",
+      "depth": "official guidance",
+      "use": "Dwukierunkowa identyfikowalność; nie certyfikacja projektu."
     },
     {
       "url": "https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695426/SWE-051%2B-%2BSoftware%2BRequirements%2BAnalysis",
@@ -1692,9 +1692,9 @@
           "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "MTEB",
+      "depth": "publisher/abstract",
+      "use": "Ocena wielozadaniowa embeddingów; nie gwarancja recall."
     },
     {
       "url": "https://proceedings.mlr.press/v70/guo17a.html",
@@ -1705,9 +1705,9 @@
           "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "Guo et al. 2017",
+      "depth": "conference/abstract",
+      "use": "Kalibracja prawdopodobieństw klasyfikacji; nie utożsamiać score z prawdą."
     },
     {
       "url": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs",
@@ -1731,9 +1731,9 @@
           "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "Lewis et al. RAG",
+      "depth": "conference/abstract",
+      "use": "Połączenie pamięci parametrycznej i nieparametrycznej; retrieval nie gwarantuje prawdy."
     },
     {
       "url": "https://arxiv.org/abs/2310.08560",
@@ -1744,9 +1744,9 @@
           "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "MemGPT",
+      "depth": "abstract",
+      "use": "Hierarchiczne zarządzanie kontekstem; nie dowód trwałej autobiografii."
     },
     {
       "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
@@ -1892,9 +1892,9 @@
           "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "Fleming — metacognition",
+      "depth": "publisher",
+      "use": "Rozróżnienie metapoznania i pewności; nie claim samoświadomości."
     },
     {
       "url": "https://github.com/xiaowu0162/LongMemEval",
@@ -1905,9 +1905,9 @@
           "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "LongMemEval repo",
+      "depth": "repository",
+      "use": "Kod i dane benchmarku osobno; wersja, prawa, freeze i ocena."
     },
     {
       "url": "https://arxiv.org/abs/2304.03442",
@@ -1918,9 +1918,9 @@
           "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "Park et al. Generative Agents",
+      "depth": "abstract",
+      "use": "Pamięć i refleksja w symulacji zachowania; nie tożsamość Jaźni."
     },
     {
       "url": "https://arxiv.org/abs/2309.02427",
@@ -1931,9 +1931,9 @@
           "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
         }
       ],
-      "assessment": "INHERITED_UNVERIFIED",
-      "depth": "NOT_RECHECKED",
-      "use": "Nie rozszerzać zastosowania na podstawie niezweryfikowanego odwołania."
+      "assessment": "Sumers et al. CoALA",
+      "depth": "abstract",
+      "use": "Ramy architektury agentów; nie wymagany nowy runtime."
     }
   ]
 }

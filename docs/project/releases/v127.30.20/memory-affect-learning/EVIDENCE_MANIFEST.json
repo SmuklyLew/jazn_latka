@@ -784,7 +784,55 @@
     "t00": "NOT_RUN",
     "execution": "NOT_RUN",
     "metadata_sync": "NOT_RUN",
-    "next": "verify readback; literature and license audit; review ADR and freeze executable binding"
+    "next": "verify readback; literature and license audit; review ADR and freeze executable binding",
+    "candidate_validation": {
+      "first_readback": "65 forward/reverse/model matched; 105 source cases and graph matched; extra EXP-02 in special-controls table caused duplicate parser row; format corrected",
+      "final_readback": "PENDING",
+      "old_ci": [
+        {
+          "id": 48914981329,
+          "name": "MCP 2026-07-28 conformance release gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 48914981352,
+          "name": "pyright-active-tree-audit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 48914981248,
+          "name": "memory-cloud optional capability release gate",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 48914981230,
+          "name": "powershell-terminal-regressions",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 48914981321,
+          "name": "dependency-review",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 48914981354,
+          "name": "package-distribution-cleanroom",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 48914981362,
+          "name": "release-hardening",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
   },
   "literature_rights_audit_20261212": {
     "audited_sha": "21809849276132d367116c702241b9573785fcc3",
@@ -819,10 +867,10 @@
         "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
       }
     ],
-    "bibliography_rows": 41,
-    "technical_rows": 16,
+    "bibliography_rows": 48,
+    "technical_rows": 19,
     "unique_external_urls": 128,
-    "inherited_unverified_urls": 53,
+    "inherited_unverified_urls": 43,
     "full_text_audit": "PARTIAL",
     "license_rows": 22,
     "license_counts": {
@@ -835,6 +883,21 @@
     "artifact_use_authorization": false,
     "metadata_sync": "NOT_RUN",
     "system_execution": "NOT_RUN",
-    "next": "verify candidate readback; review/resolve ADR and full-text/rights preflight before use"
+    "next": "verify candidate readback; review/resolve ADR and full-text/rights preflight before use",
+    "direct_original_and_local_unverified_urls": 0,
+    "additional_source_review": [
+      "https://peps.python.org/pep-0440/",
+      "https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695427/SWE-052%2B-%2BBidirectional%2BTraceability",
+      "https://aclanthology.org/2023.eacl-main.148/",
+      "https://proceedings.mlr.press/v70/guo17a.html",
+      "https://doi.org/10.1146/annurev-psych-022423-032425",
+      "https://arxiv.org/abs/2304.03442",
+      "https://arxiv.org/abs/2309.02427",
+      "https://arxiv.org/abs/2310.08560",
+      "https://proceedings.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html",
+      "https://github.com/xiaowu0162/LongMemEval",
+      "https://github.com/MemPalace/mempalace/blob/develop/benchmarks/BENCHMARKS.md",
+      "https://github.com/MemPalace/mempalace/blob/develop/docs/HISTORY.md"
+    ]
   }
 }

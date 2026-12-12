@@ -18,3 +18,6 @@ W_effective = W_base + alpha*H
 ```
 W_base frozen w teście inferencji; H ograniczony, jawny reset, owner/session, decay, finite, bez prawa zapisu do MEMORY. Nauka eta/alpha/modulatora osobnym artefaktem. Porównać P0 no plasticity, P1 fixed modulation, P2 replay, P3 learned modulation i ablation afektu.
 Continual learning: zadania T1…Tn, macierz a[i,j] po każdym etapie; BWT średnia a[n,j]-a[j,j] dla j<n; forgetting średnia max historycznej jakości na j minus jakość po n. Ujednolicić kierunek, kilka seedów, per task i koszt. Frozen holdout, no replay vs replay/balanced/learned; brak przecieku, kontrola resetu i dryfu. LoRA/QLoRA dopiero osobno po pomiarze konkretnej karty, zależności i licencji; nie gwarantować lokalnej wykonalności. SYS-16 E, P13 i EXP-07/08/13; nie krytyczna zależność startu.
+
+## Rozdzielenie metod od kodu i wag
+BDH/MemPalace kod MIT-style/MIT nie przesądza praw danych i wag; kod referencyjny Differentiable Plasticity oraz Backpropamine ma warunki non-commercial. Badanie metod i niezależna implementacja po audycie oraz osobnej zgodzie; nie importować kodu. [Rejestr](LICENSE_REGISTER.md) i [audyt literatury](LITERATURE_AUDIT.md). Wyniki RL/plastyczności/adapterów nie dowodzą zdolności autobiograficznych, świadomości ani dostępności sprzętowej konkretnego modelu.

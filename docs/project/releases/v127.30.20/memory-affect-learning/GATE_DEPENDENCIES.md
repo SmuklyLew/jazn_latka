@@ -21,3 +21,6 @@ E0 może być read-only wcześniej. E1 SHADOW po dowodzie NLP, E2 persistence, E
 
 ## Aktualizacja stanu i zakaz skrótu
 K1: aktualny wspólny punkt [SYSTEM_MEM_SYNC](SYSTEM_MEM_SYNC.md), S1–S8. Formalny CP10 PENDING. Nie zamieniać "K1 → K2" na zgodę na implementację MRS; wymagane uzgodnienie .88–.90, formalny checkpoint, autoryzacja, aktualny DAG i MRS-P00. K3/D/F CP7 jest obowiązkowy w zakresie gate, K9/A7 ponownie na finalnym SHA. KR post-CP7, ale bez omijania poprzedników dla konkretnego eksperymentu, w tym M1 frozen baseline przed afektem i odrębnej zgody przed treningiem. Nie wnioskować, że cały T00/CP5/CP6 został zakończony. Wszystkie istniejące P0/Stage/F/OR/AUD/J/EV warunki w parent pozostają.
+
+## Uściślenie spójności 2026-12-12
+Nie utożsamiać sufiksów M3/A6 i M4/A7 z etapem wydania A5. A5 nie może otrzymać PASS za sam SHADOW; dokładna granica wymaganego efektu A5 i późniejszego rozszerzenia wymaga uzgodnienia ADR02–04 bez przesuwania parent obowiązków. T00-D/E: definicje, dane, licencje i freeze według parent; odrębne eksperymenty po CP7 nie mogą tworzyć cyklu ani warunkować wstecz wcześniejszych bramek. [Audyt](REQUIREMENTS_CONSISTENCY_AUDIT.md).

@@ -66,12 +66,12 @@
 | GitHub checks | [źródło](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks) | official docs | Required checks dla aktualnej rewizji, brak obejścia. |
 | BDH code | [źródło](https://github.com/pathwaycom/bdh/blob/main/LICENSE.md) | repository/license | MIT-style code; prawa do wag osobno. |
 | MemPalace code | [źródło](https://github.com/MemPalace/mempalace) | repository/license | MIT code; nie niezależny benchmark. |
-| MemPalace history/benchmarks | [źródło](https://github.com/MemPalace/mempalace) | inherited; files not reopened | Historyczne twierdzenia wymagają przypięcia i ponownej weryfikacji. |
+| MemPalace history/benchmarks | [źródło](https://github.com/MemPalace/mempalace) | repository sections; rechecked below | Historyczne twierdzenia wymagają przypięcia i ponownej weryfikacji. |
 | Backpropamine code | [źródło](https://github.com/uber-research/backpropamine) | repository/license | Non-commercial; nie importować. |
 
 ## Inwentarz odwołań
 
-128 unikalnych zewnętrznych URL, wystąpienia z przypiętym dokumentem i numerem linii w [LITERATURE_INVENTORY.json](LITERATURE_INVENTORY.json). 53 URL oznaczono INHERITED_UNVERIFIED (nie ponowiono w tej sesji; m.in. pozostałe ogólne źródła parent). Alias/DOI/abstract to nie niezależne badanie. Liczba rekordów tabel nie jest liczbą przeczytanych pełnych artykułów. Wiersze metadata/index nie dowodzą metod i wyników niewidocznych w abstrakcie.
+128 unikalnych zewnętrznych URL, wystąpienia z przypiętym dokumentem i numerem linii w [LITERATURE_INVENTORY.json](LITERATURE_INVENTORY.json). 43 URL oznaczono INHERITED_UNVERIFIED (nie ponowiono w tej sesji; m.in. pozostałe ogólne źródła parent). Alias/DOI/abstract to nie niezależne badanie. Liczba rekordów tabel nie jest liczbą przeczytanych pełnych artykułów. Wiersze metadata/index nie dowodzą metod i wyników niewidocznych w abstrakcie.
 
 ## Wpływ na plan
 
@@ -80,3 +80,18 @@
 3. Dane: zamrożony split, PL, źródła i owner; benchmark zewnętrzny nie jest prywatną MEMORY. Wymogi licencji w [LICENSE_REGISTER](LICENSE_REGISTER.md). Nie pobierać ani trenować na obecnym etapie.
 4. Metryki i bramki: parent T00-D/E oraz EV-01–13 pozostają źródłem protokołu, wartości i zgody. Literatura nie ustanawia gotowych progów, tau, kosztu ani zdolności konkretnej konfiguracji.
 5. Kolejny etap: pełne teksty zgodnie z prawami, ekstrakcja sekcji/metod/warunków/ograniczeń, przypięcie wersji, niezależna weryfikacja wniosków, replikacja tylko po zgodzie. Weryfikować pozostałe inherited źródła. Nie zamykać MAL-B09 na podstawie rejestru.
+
+## Uzupełniająca kontrola źródeł
+- [PEP 440](https://peps.python.org/pep-0440/) — official normative PEP: Wersjonowanie pakietów; nie zastępuje kontraktu MEM.
+- [NASA SWE-052](https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695427/SWE-052%2B-%2BBidirectional%2BTraceability) — official guidance: Dwukierunkowa identyfikowalność; nie certyfikacja projektu.
+- [MTEB](https://aclanthology.org/2023.eacl-main.148/) — publisher/abstract: Ocena wielozadaniowa embeddingów; nie gwarancja recall.
+- [Guo et al. 2017](https://proceedings.mlr.press/v70/guo17a.html) — conference/abstract: Kalibracja prawdopodobieństw klasyfikacji; nie utożsamiać score z prawdą.
+- [Fleming — metacognition](https://doi.org/10.1146/annurev-psych-022423-032425) — publisher: Rozróżnienie metapoznania i pewności; nie claim samoświadomości.
+- [Park et al. Generative Agents](https://arxiv.org/abs/2304.03442) — abstract: Pamięć i refleksja w symulacji zachowania; nie tożsamość Jaźni.
+- [Sumers et al. CoALA](https://arxiv.org/abs/2309.02427) — abstract: Ramy architektury agentów; nie wymagany nowy runtime.
+- [MemGPT](https://arxiv.org/abs/2310.08560) — abstract: Hierarchiczne zarządzanie kontekstem; nie dowód trwałej autobiografii.
+- [Lewis et al. RAG](https://proceedings.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html) — conference/abstract: Połączenie pamięci parametrycznej i nieparametrycznej; retrieval nie gwarantuje prawdy.
+- [LongMemEval repo](https://github.com/xiaowu0162/LongMemEval) — repository: Kod i dane benchmarku osobno; wersja, prawa, freeze i ocena.
+- [MemPalace benchmark](https://github.com/MemPalace/mempalace/blob/develop/benchmarks/BENCHMARKS.md) — repository sections: Autorzy oddzielają R@5 od QA; 96,6% R@5 raw, 100% po strojeniu na 3 błędach, 98,4% R@5 held-out 450 wg projektu; bez replikacji.
+- [MemPalace history](https://github.com/MemPalace/mempalace/blob/develop/docs/HISTORY.md) — repository sections: Korekta porównania metryk i wycofanie wzmocnienia palace; nie dowód przyrostu Jaźni.
+Po uzupełnieniu 48 rekordów publikacji i 19 grup technicznych (dwa linki historii MemPalace to jedna grupa w tabeli pierwotnej). 0 nierozliczonych bezpośrednich URL z czterech źródłowych dokumentów oraz lokalnego RESEARCH_SOURCES; 43 z pozostałych odziedziczonych odniesień parent nadal NOT_RECHECKED. To klasyfikacja źródeł, nie dowód pełnego odczytu artykułów. W szczególności liczby MemPalace pochodzą z deklaracji autorów, nie z wykonania testu. Zachować rozróżnienie retrieval/QA, jawny holdout, ten sam split i brak strojenia na danych testowych.
