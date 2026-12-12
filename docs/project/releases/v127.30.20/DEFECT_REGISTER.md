@@ -91,3 +91,10 @@ AUD-007/008/009/015/016 rozliczone w ograniczonej analizie statycznej na .87 (sz
 ## 2026-12-12 — uzupełnienie zakresu AUD-006
 
 Przegląd źródła export_payload / PrivateDataExportGate: istnieje dodatkowe potwierdzenie profilu private i jawna klasyfikacja write. Do dalszej weryfikacji integralność planu i skutku, atomiczność potwierdzeń oraz privacy classification; bez testu rzeczywistej osiągalności, bez zmiany priorytetu lub deklaracji podatności publicznej. Zob. HARDFIXES_AUDIT_20261212.md §9.
+
+## 2026-12-12 — rzeczywiste kandydaty patchy AUD-001 i AUD-003
+
+- AUD-001 OPEN / CANDIDATE_RED_GREEN: [unified diff z kodem i testami](patch_candidates/AUD-001.patch), przed 14 FAIL/2 PASS, po 16 PASS w izolowanym source slice. Walidacja przed otwarciem RW i zachowanie wcześniejszego indeksu; rollback wymuszonego błędu zapisu. Brak pełnego odbioru provider/query, owner, Windows i CI.
+- AUD-003 OPEN / CANDIDATE_RED_GREEN: [unified diff z kodem i testami](patch_candidates/AUD-003.patch), przed 1 FAIL/2 PASS, po 3 PASS; native FTS5 rebuild + integrity-check rank=1, fallback i rollback. AUD-002/014, pełna autoryzacja, wydajność i odbiór pozostają otwarte.
+
+Oba patche zastosowano i ponownie przetestowano na izolowanej kopii dokładnych źródeł; 19/19 PASS, brak zmian aktywnych ścieżek SYSTEMU. Dane w EVIDENCE_MANIFEST (hardfixes_candidate_batch_01_20261212); nie zamykać AUD ani nie promować gate.

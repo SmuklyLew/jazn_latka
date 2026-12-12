@@ -1,0 +1,187 @@
+--- a/latka_jazn/memory/vector_index.py
++++ b/latka_jazn/memory/vector_index.py
+@@ -65,27 +65,63 @@
+ 
+     def rebuild(self, documents: Iterable[dict[str, Any]]) -> int:
+         rows = list(documents)
++        seen_ids: set[str] = set()
++        for row in rows:
++            document_id = row.get("document_id")
++            if not isinstance(document_id, str) or not document_id.strip() or "\0" in document_id:
++                raise ValueError("invalid_vector_document_id")
++            if document_id in seen_ids:
++                raise ValueError("duplicate_vector_document_id")
++            seen_ids.add(document_id)
++
+         texts = [str(row.get("text") or "") for row in rows]
+         vectors = self.provider.embed(texts) if rows else []
++        if not isinstance(vectors, list) or len(vectors) != len(rows):
++            raise ValueError("embedding_cardinality_mismatch")
++
++        # Validate and serialize the complete replacement before opening the
++        # writable database. The provider may be an untrusted external adapter.
++        dimensions: int | None = None
++        declared_dimensions = getattr(self.provider, "dimensions", None)
++        if type(declared_dimensions) is int and declared_dimensions > 0:
++            dimensions = declared_dimensions
++        prepared: list[tuple[str, str, str, str, str]] = []
++        for row, vector in zip(rows, vectors, strict=True):
++            if not isinstance(vector, list) or not vector:
++                raise ValueError("invalid_embedding_dimension")
++            if dimensions is None:
++                dimensions = len(vector)
++            if len(vector) != dimensions:
++                raise ValueError("invalid_embedding_dimension")
++            try:
++                valid = all(
++                    type(value) in (int, float) and math.isfinite(value)
++                    for value in vector
++                )
++            except OverflowError as exc:
++                raise ValueError("invalid_embedding_value") from exc
++            if not valid:
++                raise ValueError("invalid_embedding_value")
++            prepared.append((
++                row["document_id"],
++                str(row.get("source_locator") or row["document_id"]),
++                str(row["text_hash"]),
++                json.dumps(vector, separators=(",", ":"), allow_nan=False),
++                json.dumps(row.get("metadata") or {}, ensure_ascii=False, sort_keys=True),
++            ))
++
+         connection = self._connect_writable()
+         try:
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000), connection:
+                 connection.execute("DELETE FROM vector_documents")
+-                for row, vector in zip(rows, vectors):
+-                    connection.execute(
+-                        """
+-                        INSERT INTO vector_documents(document_id,source_locator,text_hash,vector_json,metadata_json)
+-                        VALUES(?,?,?,?,?)
+-                        """,
+-                        (
+-                            str(row["document_id"]),
+-                            str(row.get("source_locator") or row["document_id"]),
+-                            str(row["text_hash"]),
+-                            json.dumps(vector, separators=(",", ":")),
+-                            json.dumps(row.get("metadata") or {}, ensure_ascii=False, sort_keys=True),
+-                        ),
+-                    )
+-            return len(rows)
++                connection.executemany(
++                    """
++                    INSERT INTO vector_documents(document_id,source_locator,text_hash,vector_json,metadata_json)
++                    VALUES(?,?,?,?,?)
++                    """,
++                    prepared,
++                )
++            return len(prepared)
+         finally:
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000):
+                 connection.close()
+--- /dev/null
++++ b/tests/test_vector_index_rebuild_validation.py
+@@ -0,0 +1,103 @@
++from contextlib import closing
++from pathlib import Path
++import sqlite3
++from typing import Any, Sequence
++
++import pytest
++
++from latka_jazn.memory.vector_index import VectorIndex
++
++
++class SyntheticProvider:
++    name = "synthetic"
++    networked = False
++    dimensions = 2
++
++    def __init__(self) -> None:
++        self.vectors: Any = [[1.0, 0.0]]
++
++    def embed(self, texts: Sequence[str]) -> list[list[float]]:
++        return self.vectors
++
++
++def document(identifier: Any) -> dict[str, Any]:
++    return {"document_id": identifier, "text": "synthetic", "text_hash": "hash"}
++
++
++def snapshot(path: Path) -> list[tuple[Any, ...]]:
++    with closing(sqlite3.connect(path)) as con:
++        return con.execute("SELECT * FROM vector_documents ORDER BY document_id").fetchall()
++
++
++@pytest.mark.parametrize(
++    ("vectors", "ids", "error"),
++    [
++        ([[1.0, 0.0]], ["a", "b"], "embedding_cardinality_mismatch"),
++        ([[1.0, 0.0], [0.0, 1.0]], ["a"], "embedding_cardinality_mismatch"),
++        ([[]], ["a"], "invalid_embedding_dimension"),
++        ([[1.0]], ["a"], "invalid_embedding_dimension"),
++        ([[1.0, 0.0], [0.0]], ["a", "b"], "invalid_embedding_dimension"),
++        ([[float("nan"), 0.0]], ["a"], "invalid_embedding_value"),
++        ([[float("inf"), 0.0]], ["a"], "invalid_embedding_value"),
++        ([["1", 0.0]], ["a"], "invalid_embedding_value"),
++        ([[True, 0.0]], ["a"], "invalid_embedding_value"),
++        ([[10**400, 0.0]], ["a"], "invalid_embedding_value"),
++        ([[1.0, 0.0]], [""], "invalid_vector_document_id"),
++        ([[1.0, 0.0]], [None], "invalid_vector_document_id"),
++        ([[1.0, 0.0], [0.0, 1.0]], ["a", "a"], "duplicate_vector_document_id"),
++    ],
++    ids=[
++        "short", "long", "empty", "wrong-size", "mixed-size", "nan", "inf",
++        "string", "bool", "huge-int", "blank-id", "null-id", "duplicate-id",
++    ],
++)
++def test_invalid_rebuild_preserves_previous_index(
++    tmp_path: Path, vectors: Any, ids: list[Any], error: str
++) -> None:
++    path = tmp_path / "vector.sqlite3"
++    provider = SyntheticProvider()
++    index = VectorIndex(path, provider)
++    assert index.rebuild([document("old")]) == 1
++    before = snapshot(path)
++    provider.vectors = vectors
++    with pytest.raises(ValueError, match=error):
++        index.rebuild([document(identifier) for identifier in ids])
++    assert snapshot(path) == before
++
++
++def test_invalid_first_rebuild_does_not_create_database(tmp_path: Path) -> None:
++    path = tmp_path / "vector.sqlite3"
++    provider = SyntheticProvider()
++    provider.vectors = []
++    with pytest.raises(ValueError, match="embedding_cardinality_mismatch"):
++        VectorIndex(path, provider).rebuild([document("a")])
++    assert not path.exists()
++
++
++def test_valid_replacement_and_empty_rebuild(tmp_path: Path) -> None:
++    path = tmp_path / "vector.sqlite3"
++    provider = SyntheticProvider()
++    index = VectorIndex(path, provider)
++    assert index.rebuild([document("old")]) == 1
++    provider.vectors = [[1.0, 0.0], [0.0, 1.0]]
++    assert index.rebuild([document("a"), document("b")]) == 2
++    assert [row[0] for row in snapshot(path)] == ["a", "b"]
++    assert index.rebuild([]) == 0
++    assert snapshot(path) == []
++
++
++def test_sql_failure_rolls_back_complete_replacement(tmp_path: Path) -> None:
++    path = tmp_path / "vector.sqlite3"
++    provider = SyntheticProvider()
++    index = VectorIndex(path, provider)
++    index.rebuild([document("old")])
++    before = snapshot(path)
++    with closing(sqlite3.connect(path)) as con, con:
++        con.execute(
++            "CREATE TRIGGER reject_b BEFORE INSERT ON vector_documents "
++            "WHEN NEW.document_id='b' BEGIN SELECT RAISE(ABORT,'synthetic'); END"
++        )
++    provider.vectors = [[1.0, 0.0], [0.0, 1.0]]
++    with pytest.raises(sqlite3.IntegrityError, match="synthetic"):
++        index.rebuild([document("a"), document("b")])
++    assert snapshot(path) == before

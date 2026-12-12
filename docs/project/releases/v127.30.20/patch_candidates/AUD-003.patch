@@ -1,0 +1,147 @@
+--- a/latka_jazn/memory/hybrid_retriever.py
++++ b/latka_jazn/memory/hybrid_retriever.py
+@@ -98,8 +98,17 @@
+         connection = self._connect_writable()
+         try:
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000), connection:
++                schema = connection.execute(
++                    "SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
++                    ("hybrid_documents_fts",),
++                ).fetchone()
++                if schema is None or not isinstance(schema[0], str):
++                    raise sqlite3.DatabaseError("hybrid_index_schema_missing")
++                is_virtual = schema[0].lstrip().upper().startswith("CREATE VIRTUAL TABLE ")
++
+                 connection.execute("DELETE FROM hybrid_documents")
+-                connection.execute("DELETE FROM hybrid_documents_fts")
++                if not is_virtual:
++                    connection.execute("DELETE FROM hybrid_documents_fts")
+                 for row in rows:
+                     connection.execute(
+                         "INSERT INTO hybrid_documents(document_id,text,source_locator,text_hash,metadata_json) VALUES(?,?,?,?,?)",
+@@ -111,9 +120,19 @@
+                             json.dumps(row["metadata"], ensure_ascii=False, sort_keys=True),
+                         ),
+                     )
+-                    connection.execute(
+-                        "INSERT INTO hybrid_documents_fts(document_id,text) VALUES(?,?)",
+-                        (row["document_id"], row["text"]),
++                    if not is_virtual:
++                        connection.execute(
++                            "INSERT INTO hybrid_documents_fts(document_id,text) VALUES(?,?)",
++                            (row["document_id"], row["text"]),
++                        )
++                if is_virtual:
++                    # An external-content FTS5 index must use the current
++                    # content table's rowids. Rebuild and verify before commit.
++                    connection.execute(
++                        "INSERT INTO hybrid_documents_fts(hybrid_documents_fts) VALUES('rebuild')"
++                    )
++                    connection.execute(
++                        "INSERT INTO hybrid_documents_fts(hybrid_documents_fts,rank) VALUES('integrity-check',1)"
+                     )
+         finally:
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000):
+--- /dev/null
++++ b/tests/test_hybrid_fts_rebuild_integrity.py
+@@ -0,0 +1,100 @@
++from contextlib import closing
++from pathlib import Path
++import sqlite3
++
++import pytest
++
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++
++
++def _fts_available() -> bool:
++    with closing(sqlite3.connect(":memory:")) as con:
++        try:
++            con.execute("CREATE VIRTUAL TABLE probe USING fts5(text)")
++        except sqlite3.OperationalError as exc:
++            if "no such module: fts5" not in str(exc):
++                raise
++            return False
++    return True
++
++
++def _match(path: Path, query: str) -> list[tuple[str, str]]:
++    with closing(sqlite3.connect(path)) as con:
++        return con.execute(
++            "SELECT d.document_id,d.text FROM hybrid_documents_fts "
++            "JOIN hybrid_documents d ON d.rowid=hybrid_documents_fts.rowid "
++            "WHERE hybrid_documents_fts MATCH ? ORDER BY d.document_id",
++            (query,),
++        ).fetchall()
++
++
++def _check(path: Path) -> None:
++    with closing(sqlite3.connect(path)) as con, con:
++        con.execute(
++            "INSERT INTO hybrid_documents_fts(hybrid_documents_fts,rank) "
++            "VALUES('integrity-check',1)"
++        )
++
++
++@pytest.mark.skipif(not _fts_available(), reason="SQLite FTS5 unavailable")
++def test_repeated_external_content_rebuild_tracks_actual_rowids(tmp_path: Path) -> None:
++    path = tmp_path / "hybrid.sqlite3"
++    retriever = HybridRetriever(path)
++    assert retriever.rebuild([
++        {"document_id": "a", "text": "alpha"},
++        {"document_id": "b", "text": "beta"},
++    ])["document_count"] == 2
++    _check(path)
++    assert _match(path, "alpha") == [("a", "alpha")]
++    assert _match(path, "beta") == [("b", "beta")]
++    assert retriever.rebuild([
++        {"document_id": "b", "text": "gamma"},
++        {"document_id": "c", "text": "delta"},
++    ])["document_count"] == 2
++    _check(path)
++    assert _match(path, "alpha") == []
++    assert _match(path, "beta") == []
++    assert _match(path, "gamma") == [("b", "gamma")]
++    assert _match(path, "delta") == [("c", "delta")]
++    assert retriever.rebuild([])["document_count"] == 0
++    _check(path)
++    assert _match(path, "gamma") == []
++    retriever.rebuild([{"document_id": "d", "text": "epsilon"}])
++    _check(path)
++    assert _match(path, "epsilon") == [("d", "epsilon")]
++
++
++@pytest.mark.skipif(not _fts_available(), reason="SQLite FTS5 unavailable")
++def test_failed_rebuild_retains_content_and_search_index(tmp_path: Path) -> None:
++    path = tmp_path / "hybrid.sqlite3"
++    retriever = HybridRetriever(path)
++    retriever.rebuild([{"document_id": "old", "text": "alpha"}])
++    with closing(sqlite3.connect(path)) as con, con:
++        con.execute(
++            "CREATE TRIGGER reject_b BEFORE INSERT ON hybrid_documents "
++            "WHEN NEW.document_id='b' BEGIN SELECT RAISE(ABORT,'synthetic'); END"
++        )
++    with pytest.raises(sqlite3.IntegrityError, match="synthetic"):
++        retriever.rebuild([
++            {"document_id": "a", "text": "beta"},
++            {"document_id": "b", "text": "gamma"},
++        ])
++    _check(path)
++    assert _match(path, "alpha") == [("old", "alpha")]
++    assert _match(path, "beta") == []
++
++
++def test_ordinary_fallback_table_rebuild_retains_compatibility(tmp_path: Path) -> None:
++    path = tmp_path / "hybrid.sqlite3"
++    with closing(sqlite3.connect(path)) as con, con:
++        con.execute(
++            "CREATE TABLE hybrid_documents_fts(document_id TEXT PRIMARY KEY,text TEXT NOT NULL)"
++        )
++    retriever = HybridRetriever(path)
++    retriever.rebuild([{"document_id": "a", "text": "alpha"}])
++    retriever.rebuild([{"document_id": "b", "text": "beta"}])
++    with closing(sqlite3.connect(path)) as con:
++        assert con.execute(
++            "SELECT document_id,text FROM hybrid_documents_fts"
++        ).fetchall() == [("b", "beta")]
++    assert [hit.document_id for hit in retriever.search("beta")] == ["b"]

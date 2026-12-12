@@ -33,3 +33,11 @@ T00-B bez mutacji sprawdza realną ścieżkę AUD-006 i możliwość nieuprawnio
 
 ## Statusy
 PASS wymaga aktualnego evidence i przeglądu wszystkich poprzedników; FAIL jest wykonanym negatywnym wynikiem; BLOCKED brak przesłanki; NOT_RUN brak wykonania; PARTIAL tylko część zakresu; UNKNOWN brak wystarczającej obserwacji; SKIP jawna przyczyna. Zmiana kolejności wymaga zapisanej decyzji operatora. Wymogi T00-C/E nie dają dodatkowych uprawnień.
+
+## Decyzja operatora 2026-12-12 — równoległy tor kandydatów Hardfixes
+
+Operator zatwierdził przygotowywanie **rzeczywistych roboczych patchy kodu i testów** równolegle z audytem, bez przedwczesnej integracji z kodem przeznaczonym do wydania. Ta decyzja rozszerza wcześniejsze ograniczenie „praca analityczna bez skutków” wyłącznie o odizolowaną pracę kandydacką. Nie zmienia żadnego poprzednika w tabeli, priorytetu P0, warunku PASS, kolejności formalnej integracji/odbiorów ani uprawnień runtime.
+
+Na WIP można przygotować, zastosować do kontrolowanej kopii źródeł i testować odwracalne patche. Każdy zawiera rzeczywiste zmiany kodu, przypadki regresji, podstawę techniczną, przypięte bloby i aktualne wyniki z ograniczeniami. Przy braku pełnego checkoutu i kanonicznej synchronizacji wersji zachować **unified diff** jako odrębny artefakt, nie aktywny kod SYSTEMU. Takie patche nie są wydaniem ani docs-only payload do MASTER. Nie przenosić ich w docs-only PR. Zintegrować dopiero w odpowiednim gate po spełnieniu jego poprzedników, rewalidacji na uzgodnionym SHA, zgodnej wersji, katalogu testów, metadanych i wymaganym CI. Nie przydzielać kolidującej wersji .88–.90. Lokalna .90 będzie uzgodniona po bieżącym WIP zgodnie z wcześniejszą decyzją.
+
+Formalne statusy T00, CP10, CP5-B0/A/B/C i następnych gate pozostają bez zmian. Nie oznaczać kandydackiego GREEN jako PASS gate ani potwierdzenia produkcji. Zob. plan T00-E i [IMPLEMENTATION_PROGRESS](IMPLEMENTATION_PROGRESS.md).

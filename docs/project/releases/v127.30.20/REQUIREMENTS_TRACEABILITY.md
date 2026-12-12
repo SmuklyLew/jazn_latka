@@ -183,3 +183,12 @@ Source 09426375c3a8005193bfa910990134fa7c7f65e9. Korzystać z istniejących H59-
 | M14/M15/M17/M18/F01-D.4 CP9/B0-P5 | [test_stage05_f01_memory_legacy_enrollment.py::test_v4_upgrade_process_exit_preserves_approval_and_single_reservation[before_commit/after_commit]](https://github.com/SmuklyLew/jazn_latka/blob/09426375c3a8005193bfa910990134fa7c7f65e9/tests/test_stage05_f01_memory_legacy_enrollment.py#L368) | NOT_RUN; t00_a_legacy_v4_dev lists both parameter nodes PASS; later exact test blob matches; raw XML unavailable. |
 
 CP10 common deadline: exact isolated function reproduction, 6 synthetic cases, SHA-256 i parametry w evidence. Historyczny stop test 0.0 i POST 2.0 wymaga uzgodnienia z wymaganiem wspólnego deadline, nie usunięcia asercji. Brak rzeczywistego SYSTEMU i nowych testów CI. T00-A/B PARTIAL, C–E BLOCKED, CP10 PENDING, release BLOCKED.
+
+## Candidate patches — 2026-12-12 (parallel WIP, CP5-B remains blocked)
+
+| Requirement / case family | Source diff + actual regression | Isolated result | Remaining |
+|---|---|---|---|
+| AUD-001 / TC-AUD-001 / SYS-04/06 | [AUD-001.patch](patch_candidates/AUD-001.patch), adds tests/test_vector_index_rebuild_validation.py | 14 RED before, 16 PASS after | full checkout/provider and owner tests; generation consistency |
+| AUD-003 / TC-AUD-003 / SYS-04/06 | [AUD-003.patch](patch_candidates/AUD-003.patch), adds tests/test_hybrid_fts_rebuild_integrity.py | 1 RED before, 3 PASS after | full checkout/target platform, actual mutation authority, AUD-002/014 |
+
+Exact node reverse mapping and environment/hash proof: EVIDENCE_MANIFEST key hardfixes_candidate_batch_01_20261212. No release code applied on repository branch; candidate GREEN only. No gate closure, no version allocation.

@@ -2571,5 +2571,316 @@
     "cp10": "PENDING",
     "full_gate_status": "BLOCKED",
     "next_step": "Complete remaining current caller/sink/lock and exact inherited obligation links (prioritize changed daemon paths, actual effect and lock boundaries), T00 baseline and review. Remote WIP first; no dependence on local .90 for audit."
+  },
+  "hardfixes_candidate_batch_01_20261212": {
+    "date": "2026-12-12",
+    "operator_decision": {
+      "approved": "Prepare actual candidate patches and regressions in parallel with audit; do not prematurely integrate release code; preserve formal gate order.",
+      "implementation_choice": "Store byte-verified unified diffs with code and tests on existing audit WIP; apply only in isolated temporary source slice. No release version allocated yet.",
+      "formal_gate_override": false,
+      "release_integration_authorized": false
+    },
+    "branch": "wip/127.30.20-hardfixes-audit-20261212",
+    "documentation_parent": "9cf705b1ba5e60c203a195c07cbdda83a469f032",
+    "base_source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "base_runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "status": "CANDIDATE_PATCHES_TESTED_NOT_INTEGRATED",
+    "patches": [
+      {
+        "id": "AUD-001",
+        "file": "patch_candidates/AUD-001.patch",
+        "patch_blob": "2bf468803cd6384829d0b97b673cea8057c47a82",
+        "patch_sha256": "b44d2cb47870d7b9bec4fd7f1895c4a7ba08f4bcf00a5d3cff0a8e8f497b9082",
+        "bytes": 7987,
+        "source_path": "latka_jazn/memory/vector_index.py",
+        "source_blob": "3c12ed80ccef9335b7cbc01501db298b5a569acf",
+        "candidate_blob": "6b0c1d98e01bfd273a1020a67dae43d4d42f72fe",
+        "test_path": "tests/test_vector_index_rebuild_validation.py",
+        "test_blob": "028dc097658e88f293ed67b7d4c19e8cdb67bf27",
+        "gate": "CP5-B",
+        "scope": "Reject invalid or duplicate IDs, cardinality mismatches, empty/inconsistent vectors, mismatch against positive integer advertised dimensions when present, nonnumeric/bool/nonfinite/overflowing integer values before writable open; serialize before deletion; use existing transaction and strict zip; return inserted row count.",
+        "limits": "No provider dimension contract across batches where not advertised; query scoring, full authority graph, cross-resource generation AUD-002 and performance AUD-013 remain open.",
+        "before": {
+          "passed": 2,
+          "failed": 14,
+          "skipped": 0,
+          "errors": 0
+        },
+        "after": {
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      },
+      {
+        "id": "AUD-003",
+        "file": "patch_candidates/AUD-003.patch",
+        "patch_blob": "fff350df7db3b7d7141713ad219438e4ef5642ef",
+        "patch_sha256": "eb612d621015e0009ffdceee833e48bb884130ff6382991e3f261067b4a0fd81",
+        "bytes": 6435,
+        "source_path": "latka_jazn/memory/hybrid_retriever.py",
+        "source_blob": "50b202e39bc44263238518e231f9d3715f7560f8",
+        "candidate_blob": "77f556c3048d27afd9fc9645c48b452259367862",
+        "test_path": "tests/test_hybrid_fts_rebuild_integrity.py",
+        "test_blob": "2f10fbdcd4e880a0e1f8e6b0879282d50b1b8fdf",
+        "gate": "CP5-B",
+        "scope": "Detect existing virtual vs ordinary fallback schema, replace content, native external-content FTS5 rebuild using actual rowids and integrity-check rank=1 within same transaction; ordinary fallback retains explicit insert/delete; no silent catch in rebuild.",
+        "limits": "Does not solve cross-database generation AUD-002, false retrieval mode AUD-014, existing unknown/corrupt schemas, power-loss, Windows, or performance budget. Integrity check cost requires measurement.",
+        "before": {
+          "passed": 2,
+          "failed": 1,
+          "skipped": 0,
+          "errors": 0
+        },
+        "after": {
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      }
+    ],
+    "environment": {
+      "platform": "Linux",
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "pytest": "9.0.2",
+      "git": "2.47.3",
+      "journal": "DELETE per central runtime_sqlite policy",
+      "terminal": "ClientError before process",
+      "independent_python": "available with subprocess/git",
+      "full_checkout": false,
+      "source_slice": {
+        "latka_jazn/memory/vector_index.py": "3c12ed80ccef9335b7cbc01501db298b5a569acf",
+        "latka_jazn/memory/hybrid_retriever.py": "50b202e39bc44263238518e231f9d3715f7560f8",
+        "latka_jazn/memory/embedding_provider.py": "4e65e0d419ea68fc5d990f3a4371ae0a34501562",
+        "latka_jazn/db/runtime_sqlite.py": "4d491a5c985876bb7d61eea3d8588379f64e4bc0"
+      },
+      "source_copy_git_blob_verified": true,
+      "isolated_harness_stubs": {
+        "latka_jazn/version.py": "def schema_version(component):\n    return component + '/v1'\n",
+        "latka_jazn/core/turn_execution.py": "from contextlib import nullcontext\n\ndef turn_worker_startup_guard():\n    return nullcontext()\n",
+        "latka_jazn/core/background_execution_authority.py": "from contextlib import nullcontext\n\ndef background_commit_guard(*args, **kwargs):\n    return nullcontext()\n"
+      },
+      "note": "Four exact Git blobs copied; standard SQLite real files and real central runtime_sqlite lock/transaction code. Synthetic embeddings, no network, no live/private data; stubs exist only in ephemeral test harness, never in patch or SYSTEM. Host spreadsheet warmup warning appeared on stderr at child startup; pytest completed and JUnit parsed. No claims of actual runtime auth, project conftest/plugins, Pyright or CI coverage."
+    },
+    "verification": {
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=<isolated-source-slice> python -m pytest -q --tb=short -p no:cacheprovider --junitxml=<temporary-report> tests/test_vector_index_rebuild_validation.py tests/test_hybrid_fts_rebuild_integrity.py",
+      "before": {
+        "exit_code": 1,
+        "passed": 4,
+        "failed": 15,
+        "skipped": 0,
+        "errors": 0,
+        "junit_sha256": "788026d157235bfc484d3cf37238c8d36f469d149f99608478411b9f8342382b"
+      },
+      "candidate": {
+        "exit_code": 0,
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "junit_sha256": "5fe8427a88f2b32bc32c10860db07997ab5e1cefe14116d0ce7f7475a0a32f8b"
+      },
+      "patch_applied": {
+        "exit_code": 0,
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "junit_sha256": "ac061942a5bf75d573efcff4ebe80f7d0f92c77f0f1ea75017f12b36f7011ee9",
+        "git_apply_check_exit_codes": [
+          0,
+          0
+        ],
+        "git_apply_exit_codes": [
+          0,
+          0
+        ],
+        "all_target_bytes_match_tested_candidate": true
+      },
+      "cases": [
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[short]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[long]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[empty]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[wrong-size]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[mixed-size]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[nan]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[inf]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[string]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[bool]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[huge-int]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[blank-id]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[null-id]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_rebuild_preserves_previous_index[duplicate-id]",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "sqlite3.IntegrityError UNIQUE constraint instead of pre-write ValueError"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_invalid_first_rebuild_does_not_create_database",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "expected ValueError not raised"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_valid_replacement_and_empty_rebuild",
+          "baseline": "PASS",
+          "candidate": "PASS",
+          "applied": "PASS"
+        },
+        {
+          "patch": "AUD-001",
+          "node": "tests/test_vector_index_rebuild_validation.py::test_sql_failure_rolls_back_complete_replacement",
+          "baseline": "PASS",
+          "candidate": "PASS",
+          "applied": "PASS"
+        },
+        {
+          "patch": "AUD-003",
+          "node": "tests/test_hybrid_fts_rebuild_integrity.py::test_repeated_external_content_rebuild_tracks_actual_rowids",
+          "baseline": "FAIL",
+          "candidate": "PASS",
+          "applied": "PASS",
+          "baseline_reason": "sqlite3.DatabaseError: database disk image is malformed at integrity-check after second rebuild"
+        },
+        {
+          "patch": "AUD-003",
+          "node": "tests/test_hybrid_fts_rebuild_integrity.py::test_failed_rebuild_retains_content_and_search_index",
+          "baseline": "PASS",
+          "candidate": "PASS",
+          "applied": "PASS"
+        },
+        {
+          "patch": "AUD-003",
+          "node": "tests/test_hybrid_fts_rebuild_integrity.py::test_ordinary_fallback_table_rebuild_retains_compatibility",
+          "baseline": "PASS",
+          "candidate": "PASS",
+          "applied": "PASS"
+        }
+      ],
+      "raw_junit_location": "ephemeral local harness; raw XML not uploaded; per-node statuses and hashes retained here",
+      "execution_status": "ISOLATED_TARGETED_RED_GREEN",
+      "tested_system_sha": null,
+      "full_gate_status": "BLOCKED",
+      "system_full_checkout_tests": "NOT_RUN",
+      "pyright": "NOT_RUN",
+      "ci": "NOT_RUN_AT_AUTHORING",
+      "metadata_sync": "NOT_RUN",
+      "version_bump": "DEFERRED_UNTIL_AUTHORIZED_SYSTEM_APPLICATION",
+      "formal_checkpoint": "NOT_RUN"
+    },
+    "sources": [
+      {
+        "url": "https://docs.python.org/3.12/library/functions.html#zip",
+        "mapping": "AUD-001: strict zip avoids silent truncation"
+      },
+      {
+        "url": "https://docs.python.org/3.12/library/math.html#math.isfinite",
+        "mapping": "AUD-001: finite numeric validation"
+      },
+      {
+        "url": "https://docs.python.org/3.12/library/sqlite3.html#how-to-use-the-connection-context-manager",
+        "mapping": "AUD-001/003: transaction commit/rollback, connection lifetime remains explicit"
+      },
+      {
+        "url": "https://www.sqlite.org/fts5.html",
+        "mapping": "AUD-003: external content, rebuild, integrity-check rank=1"
+      }
+    ],
+    "release_status": "RELEASE_BLOCKED",
+    "cp10": "PENDING",
+    "next": "Continue remote candidate work and T00 audit in parallel. Next candidate AUD-002/014; recheck current owner and generation contracts first. Full integration only after gate predecessors, current source reconciliation, exact reapplication, full checkout regression, canonical version/catalog/metadata sync and CI. Local .90 later per remote-first operator decision."
   }
 }
