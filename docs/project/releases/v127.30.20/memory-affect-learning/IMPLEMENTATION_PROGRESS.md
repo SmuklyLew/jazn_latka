@@ -26,3 +26,7 @@ Append-only indeks pomocniczy; parent [progress](https://github.com/SmuklyLew/ja
 ## 2026-12-12 — audyt spójności
 - Audyt `21809849276132d367116c702241b9573785fcc3`, parent `09426375c3a8005193bfa910990134fa7c7f65e9`. 51/62 par, 17 niesymetrycznych, suma 65 zachowana; obydwa widoki z jednego modelu i 105 indywidualnych planowanych relacji case, 14 etapów bez zmiany. R26 parent-only. [Audyt](REQUIREMENTS_CONSISTENCY_AUDIT.md).
 - A5 vs M3/A6 i M4/A7 OPEN, nie zaliczać SHADOW. Brak executable binding, T00, metadata sync i lokalnych testów. Następny krok: readback, audyt literatury/licencji, wymagane CI i review; bez merge, implementacji ani zmiany wersji.
+
+## 2026-12-12 — audyt literatury i praw
+- Audyt źródeł `21809849276132d367116c702241b9573785fcc3`, parent `09426375c3a8005193bfa910990134fa7c7f65e9`; 41 rekordów publikacji, 16 technicznych, 128 unikalnych URL z wystąpieniami; 53 URL bez ponownego przeglądu, pełnotekstowy audyt PARTIAL. 22 rekordy licencji: {"TERMS_OBSERVED":10,"RESTRICTED":5,"CONFLICT":1,"UNKNOWN":6}; brak clearance, nabycia lub treningu.
+- [Literatura](LITERATURE_AUDIT.md), [inwentarz](LITERATURE_INVENTORY.json), [licencje](LICENSE_REGISTER.md). Bez zmian oryginalnych dokumentów, kodu, workflow, runtime lub wersji. Metadata sync, git diff --check lokalny, testy i odbiór NOT_RUN; CP10 PENDING / RELEASE_BLOCKED. Następny krok: readback, weryfikacja zakresu i bieżącego CI; uzgodnienie ADR/pełne teksty/konkretne licencje przed wykonaniem. Nie scalać ani nie zmieniać DEV/MEM.

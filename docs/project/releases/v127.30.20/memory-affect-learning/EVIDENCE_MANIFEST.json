@@ -785,5 +785,56 @@
     "execution": "NOT_RUN",
     "metadata_sync": "NOT_RUN",
     "next": "verify readback; literature and license audit; review ADR and freeze executable binding"
+  },
+  "literature_rights_audit_20261212": {
+    "audited_sha": "21809849276132d367116c702241b9573785fcc3",
+    "parent_ref": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "source_docs": [
+      {
+        "path": "docs/plans/RESEARCH_EVIDENCE_BASE.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/memory/README.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md",
+        "ref": "21809849276132d367116c702241b9573785fcc3"
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+        "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+      },
+      {
+        "path": "docs/project/PROJECT_ASSUMPTIONS_AND_SCIENTIFIC_BOUNDARIES.md",
+        "ref": "09426375c3a8005193bfa910990134fa7c7f65e9"
+      }
+    ],
+    "bibliography_rows": 41,
+    "technical_rows": 16,
+    "unique_external_urls": 128,
+    "inherited_unverified_urls": 53,
+    "full_text_audit": "PARTIAL",
+    "license_rows": 22,
+    "license_counts": {
+      "TERMS_OBSERVED": 10,
+      "RESTRICTED": 5,
+      "CONFLICT": 1,
+      "UNKNOWN": 6
+    },
+    "license_clearance": "NOT_RUN",
+    "artifact_use_authorization": false,
+    "metadata_sync": "NOT_RUN",
+    "system_execution": "NOT_RUN",
+    "next": "verify candidate readback; review/resolve ADR and full-text/rights preflight before use"
   }
 }

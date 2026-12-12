@@ -30,3 +30,6 @@ Obowiązkowy punkt wznowienia obu ścieżek: [SYSTEM_MEM_SYNC.md](SYSTEM_MEM_SYN
 
 ## Audyt spójności — 2026-12-12
 [Raport](REQUIREMENTS_CONSISTENCY_AUDIT.md), [graf](REQUIREMENT_RELATIONS.json): 65 par w obydwu kierunkach, 105 planowanych indywidualnych mapowań. Odbiór całości, T00 i executable binding otwarte.
+
+## Audyt literatury i licencji — 2026-12-12
+[Audyt literatury](LITERATURE_AUDIT.md), [inwentarz bibliografii](LITERATURE_INVENTORY.json), [licencje](LICENSE_REGISTER.md). 41 rekordów publikacji, 16 technicznych, 22 rekordy praw; nie pełne teksty, replikacja ani clearance. Bez autoryzacji pobierania lub treningu.

@@ -35,3 +35,10 @@ Właściwe dowody i ograniczenia: [AUDIT_REPORT](AUDIT_REPORT_20261212.md).
 | MAL-B18 | DOCS_STATIC_CANDIDATE | 17 niesymetrycznych relacji rozliczono do wspólnego grafu 65; sprawdzić readback/odbiór |
 | MAL-B19 | PARTIAL | 105 indywidualnych mapowań planowanych; executable binding, progi i inherited T00 OPEN |
 | MAL-B22 | OPEN | A5 vs M3/A6 i M4/A7, nie zaliczać SHADOW jako efektu |
+
+## 2026-12-12 — literatura i prawa
+| ID | Status | Działanie |
+|---|---|---|
+| MAL-B20 | PARTIAL | 128 URL zinwentaryzowano; pełne teksty i pozostałe inherited źródła nieukończone |
+| MAL-B21 | BLOCKED | 22 pozycji licencji, brak artifact clearance i zgody; konflikt GoEmotions, ograniczenia NC/SA i custom terms |
+MAL-B09 nie zamknięty. [Audyt](LITERATURE_AUDIT.md), [rejestr](LICENSE_REGISTER.md).
