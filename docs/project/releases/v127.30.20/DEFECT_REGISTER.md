@@ -83,3 +83,7 @@ Nie przenosić stanu SPECIFIED na PASS testów, AUD lub pełnego T00. Zmiana dok
 ## 2026-12-12 — rewalidacja Hardfixes na zdalnym .87
 
 Dodatkowy zakres [HARDFIXES_AUDIT_20261212](HARDFIXES_AUDIT_20261212.md): AUD-001–006/010–014 statycznie w części sprawdzone; AUD-001/003/006/011/012 izolowane reprodukcje mechanizmów, nie testy kodu SYSTEMU. AUD-011 dodatkowo zachowanie confidence=0.0 i odrzucanie NaN; AUD-003 dwie kolejne nieudane odbudowy SQL po pierwszej poprawnej. AUD-006 publiczna osiągalność UNKNOWN; bez zmiany priorytetu lub containment przed T00-B i decyzją operatora. Kandydaci do triage (bez przydzielenia nowego gate): pytest 8.x vs strict_config 9.0, limit plików tymczasowych operator_executor i rzeczywista własność child process. Nie zmieniać wcześniejszych OPEN/PARTIAL, J/F/OR/DOC ani zamykać któregokolwiek AUD na podstawie tych prób. CP10 PENDING, T00 BLOCKED, RELEASE_BLOCKED.
+
+## 2026-12-12 — uzupełnienie statyczne wszystkich AUD
+
+AUD-007/008/009/015/016 rozliczone w ograniczonej analizie statycznej na .87 (szczegóły HARDFIXES_AUDIT_20261212.md §8). Syntetyczne obserwacje AUD-007/009/015 nie są testami modułów. Dodatkowy kandydat do triage: brak jawnego close w ścieżkach McpTaskStore używających connection context manager, nieudowodniony wyciek; ocenić żywotność zasobu i rzeczywiste skutki przed klasyfikacją. Nie zamykać AUD ani zmieniać DAG.

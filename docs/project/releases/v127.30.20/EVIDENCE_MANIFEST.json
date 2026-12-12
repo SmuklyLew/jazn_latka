@@ -562,5 +562,58 @@
     "usage": "usage_unknown",
     "cp10": "PENDING",
     "next_step": "Reconcile original local .90 and CP10 Stage 2B.3 evidence; reconcile audit WIP and DEV, T00-A/B read-only triage; maintain existing DAG."
+  },
+  "hardfixes_audit_20261212_second_checkpoint": {
+    "date": "2026-12-12",
+    "previous_documentation_commit": "13bf42b34ea1c61bb496ed2fc5520c7adf314774",
+    "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "status": "PARTIAL_RELEASE_BLOCKED",
+    "static_triage_count": 16,
+    "additional_static_aud": [
+      "AUD-007",
+      "AUD-008",
+      "AUD-009",
+      "AUD-015",
+      "AUD-016"
+    ],
+    "synthetic": {
+      "AUD_007": {
+        "terminal": true,
+        "same_status_rejected": false,
+        "payload_changed": true
+      },
+      "AUD_009": {
+        "scope": "illustrative digest only, not canonical Jaźń schema",
+        "text_digest_same": true,
+        "recomputed_payload_matches": false
+      },
+      "AUD_015": {
+        "synthetic_included": [
+          "latka_jazn/core/live.py",
+          "tests/archive/old.py",
+          ".venv/lib/dep.py"
+        ]
+      },
+      "sqlite_context_manager": {
+        "connection_closed": false,
+        "actual_leak": "UNVERIFIED"
+      }
+    },
+    "archive_comparison": {
+      "path": "tests/archive/README.md",
+      "master_blob": "450cd5b96ebb3854d5786f98407a221240bd2521",
+      "dev_blob": "7c543fc99abe4d3cc17667c02bd03af21a92dab5",
+      "master_content_exact_prefix": true,
+      "new_paths": 258,
+      "changed_existing_test_source_blobs": 0
+    },
+    "previous_documentation_ci_runs": 0,
+    "system_tests": "NOT_RUN",
+    "tested_system_sha": null,
+    "metadata_sync": "NOT_RUN",
+    "formal_checkpoint": "NOT_RUN",
+    "full_gate_status": "BLOCKED",
+    "cp10": "PENDING",
+    "next_step": "Reconcile local .90/CP10 and repeat triage on reconciled DEV; full audit and implementation remain blocked."
   }
 }
