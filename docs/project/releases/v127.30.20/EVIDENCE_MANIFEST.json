@@ -474,5 +474,93 @@
       "No routing change, phase-2 transfer, or production/paid API authorization."
     ],
     "next": "Reconcile local .90 and original artifacts with authorized DEV; resolve CI and remaining CP10; review NLG proposals in existing T00 plan."
+  },
+  "hardfixes_audit_20261212": {
+    "date": "2026-12-12",
+    "status": "PARTIAL_RELEASE_BLOCKED",
+    "source_branch": "update/127.30.10-to-127.30.20-wzmocnienie-ciaglosci",
+    "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "source_tree": "f8cf3f775d4b8ed98abdc3386d601350ca873bef",
+    "master_commit": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "audit_branch": "wip/127.30.20-hardfixes-audit-20261212",
+    "source_runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "report": "docs/project/releases/v127.30.20/HARDFIXES_AUDIT_20261212.md",
+    "inventory": {
+      "dev": 4765,
+      "master": 4025,
+      "added": 740,
+      "changed": 323,
+      "unchanged": 3702,
+      "removed": 0,
+      "recursive_tree_truncated": false
+    },
+    "workflow_text_scan": {
+      "files": 45,
+      "explicit_permissions": 45,
+      "unpinned_external_uses_detected": 0,
+      "pull_request_target_detected": 0,
+      "workflows_with_write": [
+        "dependency-artifacts",
+        "package-distribution-cleanroom",
+        "pyright-classified-fixes-v3",
+        "release-hardening"
+      ],
+      "scope": "line-based scan; not full YAML/security/conformance audit"
+    },
+    "static_aud": [
+      "AUD-001",
+      "AUD-002",
+      "AUD-003",
+      "AUD-004",
+      "AUD-005",
+      "AUD-006",
+      "AUD-010",
+      "AUD-011",
+      "AUD-012",
+      "AUD-013",
+      "AUD-014"
+    ],
+    "synthetic_reproductions": {
+      "platform": "Linux",
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "scope": "isolated transcribed expressions and in-memory SQL, no repository import",
+      "AUD_001": {
+        "documents": 2,
+        "vectors": 1,
+        "pairs": 1,
+        "reported_count": 2
+      },
+      "AUD_003": {
+        "first_rebuild": "OK",
+        "integrity_check": "OK",
+        "second": "DatabaseError: database disk image is malformed",
+        "third": "DatabaseError: database disk image is malformed"
+      },
+      "AUD_006": {
+        "classification_inconsistency": true,
+        "public_reachability": "UNKNOWN"
+      },
+      "AUD_011": {
+        "false_string_cast": true,
+        "zero_replaced": 0.8,
+        "nan_clamped": 1
+      },
+      "AUD_012": {
+        "conflicting_id_masked": true
+      }
+    },
+    "execution_status": "SYNTHETIC_ONLY",
+    "tested_system_sha": null,
+    "system_tests": "NOT_RUN",
+    "full_gate_status": "BLOCKED",
+    "ci_source_sha_runs": 0,
+    "metadata_sync": "NOT_RUN",
+    "formal_checkpoint": "NOT_RUN",
+    "local_worktree": "UNKNOWN",
+    "terminal": "ClientError",
+    "usage": "usage_unknown",
+    "cp10": "PENDING",
+    "next_step": "Reconcile original local .90 and CP10 Stage 2B.3 evidence; reconcile audit WIP and DEV, T00-A/B read-only triage; maintain existing DAG."
   }
 }

@@ -79,3 +79,7 @@ Nie przenosić stanu SPECIFIED na PASS testów, AUD lub pełnego T00. Zmiana dok
 | CP10-RST-02 | .89: błędne utożsamienie pierwotnego wykonawcy z bezpośrednim poprzednikiem po odzyskaniu tury | .89 RED, .90 celowane i fizyczne GREEN; zaakceptowany binding pozostaje historyczny. Pełny gate cross-instance i phase-2 PENDING |
 
 Źródła: [rejestr postępu](IMPLEMENTATION_PROGRESS.md), [manifest dowodów](EVIDENCE_MANIFEST.json). Nie zmieniać stanu wszystkich AUD z powodu tych wyników. J-012 OPEN. DOC-006 decyzja SYS-14 O z 2026-12-02 jest zapisana; DOC-004 kandydackie progi zaakceptowane przed freeze, baseline/freeze niezaliczone. T00 pozostaje PARTIAL/BLOCKED wg DAG.
+
+## 2026-12-12 — rewalidacja Hardfixes na zdalnym .87
+
+Dodatkowy zakres [HARDFIXES_AUDIT_20261212](HARDFIXES_AUDIT_20261212.md): AUD-001–006/010–014 statycznie w części sprawdzone; AUD-001/003/006/011/012 izolowane reprodukcje mechanizmów, nie testy kodu SYSTEMU. AUD-011 dodatkowo zachowanie confidence=0.0 i odrzucanie NaN; AUD-003 dwie kolejne nieudane odbudowy SQL po pierwszej poprawnej. AUD-006 publiczna osiągalność UNKNOWN; bez zmiany priorytetu lub containment przed T00-B i decyzją operatora. Kandydaci do triage (bez przydzielenia nowego gate): pytest 8.x vs strict_config 9.0, limit plików tymczasowych operator_executor i rzeczywista własność child process. Nie zmieniać wcześniejszych OPEN/PARTIAL, J/F/OR/DOC ani zamykać któregokolwiek AUD na podstawie tych prób. CP10 PENDING, T00 BLOCKED, RELEASE_BLOCKED.
