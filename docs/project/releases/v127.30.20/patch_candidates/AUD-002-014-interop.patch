@@ -1,0 +1,557 @@
+--- a/latka_jazn/memory/hybrid_retriever.py
++++ b/latka_jazn/memory/hybrid_retriever.py
+@@ -6,6 +6,7 @@
+ from pathlib import Path
+ import sqlite3
+ import uuid
++import unicodedata
+ from typing import Any, Iterable
+ 
+ from latka_jazn.db.runtime_sqlite import connect_runtime_readonly, connect_runtime_writable, runtime_sqlite_write_guard
+@@ -18,6 +19,11 @@
+ 
+ def _text_hash(text: str) -> str:
+     return hashlib.sha256(str(text).encode("utf-8")).hexdigest()
++
++
++def _literal_casefold(text: str) -> str:
++    # Normalize only the comparison key. Raw text and source hashes are unchanged.
++    return unicodedata.normalize("NFC", unicodedata.normalize("NFC", text).casefold())
+ 
+ 
+ @dataclass(slots=True)
+@@ -89,6 +95,11 @@
+                 connection.close()
+ 
+     def rebuild(self, documents: Iterable[dict[str, Any]], *, rebuild_vectors: bool = True) -> dict[str, Any]:
++        provider_key: str | None = None
++        if rebuild_vectors and getattr(self.embedding_provider, "name", "disabled") != "disabled":
++            provider_key = self.vector_index.generation_provider_key()
++            if provider_key is None:
++                raise ValueError("embedding_model_revision_required")
+         rows = []
+         for item in documents:
+             text = str(item.get("text") or "")
+@@ -151,8 +162,10 @@
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000):
+                 connection.close()
+         vector_count = 0
+-        if rebuild_vectors and getattr(self.embedding_provider, "name", "disabled") != "disabled":
+-            vector_count = self.vector_index.rebuild(rows, generation=generation)
++        if provider_key is not None:
++            vector_count = self.vector_index.rebuild(
++                rows, generation=generation, expected_provider_key=provider_key,
++            )
+         return {"document_count": len(rows), "vector_count": vector_count, "deterministic_order": True}
+ 
+     @staticmethod
+@@ -195,16 +208,17 @@
+                     (query, excluded, excluded, limit),
+                 ).fetchall()
+             else:
+-                # instr treats % and _ literally; SQLite lower is ASCII-only
+-                # without an extension. No BM25 score exists in this mode.
++                # Literal substring with Unicode caseless comparison. Register
++                # only on this connection; no database or extension changes.
++                connection.create_function("jazn_literal_casefold", 1, _literal_casefold, deterministic=True)
+                 rows = connection.execute(
+                     """
+                     SELECT d.*, NULL AS rank FROM hybrid_documents d
+-                    WHERE instr(lower(d.text), lower(?)) > 0
++                    WHERE instr(jazn_literal_casefold(d.text), ?) > 0
+                     AND (? IS NULL OR d.text_hash <> ?)
+                     ORDER BY d.document_id LIMIT ?
+                     """,
+-                    (query, excluded, excluded, limit),
++                    (_literal_casefold(query), excluded, excluded, limit),
+                 ).fetchall()
+             hits = []
+             for index, row in enumerate(rows):
+@@ -248,6 +262,9 @@
+                     connection=connection,
+                 )
+             }
++            if generation is not None:
++                for hit in merged.values():
++                    hit.provenance["index_generation"] = generation
+         finally:
+             connection.close()
+         if generation is not None and getattr(self.embedding_provider, "name", "disabled") != "disabled":
+@@ -279,6 +296,11 @@
+                     if existing:
+                         existing.confidence = min(1.0, 0.55 * existing.confidence + 0.45 * max(0.0, vector_hit.score))
+                         existing.provenance["lexical_mode"] = existing.retrieval_mode
++                        existing.provenance["lexical_confidence_semantics"] = existing.provenance["confidence_semantics"]
++                        existing.provenance["confidence_semantics"] = (
++                            "weighted_vector_only_heuristic" if existing.retrieval_mode == "substring"
++                            else "weighted_rank_vector_heuristic"
++                        )
+                         existing.retrieval_mode = "hybrid"
+                         existing.provenance["vector_score"] = vector_hit.score
+                         existing.provenance["index_generation"] = generation
+@@ -290,7 +312,8 @@
+                             confidence=max(0.0, vector_hit.score) * 0.85,
+                             retrieval_mode="vector",
+                             provenance={"database": str(self.path), "vector_score": vector_hit.score,
+-                                        "index_generation": generation},
++                                        "index_generation": generation,
++                                        "confidence_semantics": "scaled_cosine_heuristic"},
+                             text_hash=row["text_hash"],
+                         )
+             finally:
+--- a/latka_jazn/memory/vector_index.py
++++ b/latka_jazn/memory/vector_index.py
+@@ -63,17 +63,23 @@
+     def _connect_readonly(self) -> sqlite3.Connection:
+         return connect_runtime_readonly(self.path, timeout_ms=10_000)
+ 
+-    def _provider_key(self) -> str:
+-        # A local dimensions change must invalidate the previous vectors.
+-        # Opaque adapter revision identity still requires an explicit contract.
++    def generation_provider_key(self) -> str | None:
++        # A provider name/class/dimension alone cannot identify its embedding space.
++        # Legacy/unversioned providers may use the standalone API but not
++        # generation-bound evidence. Adapter revision is an assertion, not attestation.
++        revision = getattr(self.provider, "model_revision", None)
++        if not isinstance(revision, str) or not revision.strip() or "\0" in revision:
++            return None
+         return json.dumps(
+-            [type(self.provider).__module__, type(self.provider).__qualname__,
+-             self.provider.name, getattr(self.provider, "dimensions", None)],
++            ["embedding_space/v1", type(self.provider).__module__,
++             type(self.provider).__qualname__, self.provider.name,
++             getattr(self.provider, "dimensions", None), revision],
+             separators=(",", ":"), allow_nan=False,
+         )
+ 
+     def rebuild(
+-        self, documents: Iterable[dict[str, Any]], *, generation: str | None = None
++        self, documents: Iterable[dict[str, Any]], *, generation: str | None = None,
++        expected_provider_key: str | None = None,
+     ) -> int:
+         rows = list(documents)
+         seen_ids: set[str] = set()
+@@ -85,7 +91,12 @@
+                 raise ValueError("duplicate_vector_document_id")
+             seen_ids.add(document_id)
+ 
+-        provider_key = self._provider_key() if generation is not None else None
++        provider_key = self.generation_provider_key() if generation is not None else None
++        if generation is not None:
++            if provider_key is None:
++                raise ValueError("embedding_model_revision_required")
++            if expected_provider_key is not None and provider_key != expected_provider_key:
++                raise ValueError("embedding_provider_changed_before_rebuild")
+         texts = [str(row.get("text") or "") for row in rows]
+         vectors = self.provider.embed(texts) if rows else []
+         if not isinstance(vectors, list) or len(vectors) != len(rows):
+@@ -122,7 +133,7 @@
+                 json.dumps(row.get("metadata") or {}, ensure_ascii=False, sort_keys=True),
+             ))
+ 
+-        if generation is not None and self._provider_key() != provider_key:
++        if generation is not None and self.generation_provider_key() != provider_key:
+             raise ValueError("embedding_provider_changed_during_rebuild")
+         connection = self._connect_writable()
+         try:
+@@ -155,6 +166,8 @@
+     def _matches_generation(
+         connection: sqlite3.Connection, generation: str, provider_key: str | None,
+     ) -> bool:
++        if provider_key is None:
++            return False
+         manifest = connection.execute(
+             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='vector_generation'"
+         ).fetchone()
+@@ -169,8 +182,10 @@
+         self, query: str, *, limit: int = 8, exclude_text_hash: str | None = None,
+         expected_generation: str | None = None,
+     ) -> list[VectorHit]:
+-        provider_key = self._provider_key() if expected_generation is not None else None
++        provider_key = self.generation_provider_key() if expected_generation is not None else None
+         if expected_generation is not None:
++            if provider_key is None:
++                return []
+             try:
+                 preflight = self._connect_readonly()
+             except FileNotFoundError:
+@@ -183,7 +198,7 @@
+                 preflight.close()
+ 
+         query_vector = self.provider.embed([query])[0]
+-        if expected_generation is not None and self._provider_key() != provider_key:
++        if expected_generation is not None and self.generation_provider_key() != provider_key:
+             return []
+         try:
+             connection = self._connect_readonly()
+--- a/latka_jazn/memory/embedding_provider.py
++++ b/latka_jazn/memory/embedding_provider.py
+@@ -4,6 +4,7 @@
+ import hashlib
+ import math
+ import re
++import unicodedata
+ from typing import Callable, Protocol, Sequence
+ 
+ TOKEN_RE = re.compile(r"\w+", flags=re.UNICODE)
+@@ -32,6 +33,11 @@
+     name: str = "local_hash"
+     networked: bool = False
+ 
++    @property
++    def model_revision(self) -> str:
++        # Bump the algorithm revision when tokenization, hashing or normalization changes.
++        return f"local-hash-blake2b16-token-casefold-l2/v1;unicode={unicodedata.unidata_version}"
++
+     def embed(self, texts: Sequence[str]) -> list[list[float]]:
+         result: list[list[float]] = []
+         for text in texts:
+@@ -52,6 +58,9 @@
+     explicit_opt_in: bool = False
+     name: str = "network_opt_in"
+     networked: bool = True
++    # Adapter-supplied stable model/revision identity, not proof of remote model contents.
++    # An unversioned adapter cannot participate in generation-bound retrieval.
++    model_revision: str | None = None
+ 
+     def embed(self, texts: Sequence[str]) -> list[list[float]]:
+         if not self.explicit_opt_in:
+--- a/latka_jazn/core/knowledge_fabric.py
++++ b/latka_jazn/core/knowledge_fabric.py
+@@ -3,6 +3,7 @@
+ from dataclasses import asdict, dataclass, field
+ from pathlib import Path
+ import re
++import unicodedata
+ from typing import Any, Iterable, Mapping
+ 
+ from latka_jazn.memory.hybrid_retriever import HybridRetriever, RetrievalHit
+@@ -67,7 +68,7 @@
+ 
+     @staticmethod
+     def _fold(text: str) -> str:
+-        return re.sub(r"\s+", " ", str(text or "").lower()).translate(
++        return re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(text or "")).lower()).translate(
+             str.maketrans("ąćęłńóśźż", "acelnoszz")
+         ).strip()
+ 
+@@ -116,8 +117,9 @@
+             "znajdz", "wyszukaj", "sprawdz", "pokaz", "przejrzyj", "odnajdz",
+             "prosze", "mi", "nam", "teraz", "zrodla", "zrodlo",
+         }
+-        tokens = [token for token in re.findall(r"[\wąćęłńóśźż]+", str(query or "").lower()) if cls._fold(token) not in stop]
+-        return " ".join(tokens[:12]) or str(query or "").strip()
++        normalized = unicodedata.normalize("NFC", str(query or ""))
++        tokens = [token for token in re.findall(r"[\wąćęłńóśźż]+", normalized.lower()) if cls._fold(token) not in stop]
++        return " ".join(tokens[:12]) or normalized.strip()
+ 
+     def retrieve(
+         self,
+--- /dev/null
++++ b/tests/test_hardfix_generation_retrieval_interop.py
+@@ -0,0 +1,305 @@
++from __future__ import annotations
++
++from contextlib import closing
++from dataclasses import dataclass
++from pathlib import Path
++import sqlite3
++import subprocess
++import sys
++import time
++import unicodedata
++
++import pytest
++
++from latka_jazn.core.knowledge_fabric import KnowledgeFabric
++from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider, OptInNetworkEmbeddingProvider
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++
++
++@dataclass
++class RevisionProvider:
++    model_revision: str | None = "fixture-v1"
++    name: str = "fixture"
++    networked: bool = False
++    dimensions: int = 2
++    calls: int = 0
++
++    def embed(self, texts):
++        self.calls += 1
++        return [[1.0, 0.0] for _ in texts]
++
++
++def _doc(text, locator="source:a"):
++    return {"document_id": "a", "text": text, "source_locator": locator}
++
++
++def _ordinary(path, provider=None):
++    with closing(sqlite3.connect(path)) as con, con:
++        con.execute(
++            "CREATE TABLE hybrid_documents_fts(document_id TEXT PRIMARY KEY,text TEXT NOT NULL)"
++        )
++    return HybridRetriever(path, embedding_provider=provider)
++
++
++@pytest.mark.parametrize("revision", [None, "", "   "])
++def test_unidentified_provider_cannot_publish_new_text_or_vectors(tmp_path, revision):
++    path = tmp_path / "index.db"
++    previous = HybridRetriever(path, embedding_provider=RevisionProvider())
++    previous.rebuild([_doc("alpha")])
++    provider = RevisionProvider(model_revision=revision)
++    retriever = HybridRetriever(path, embedding_provider=provider)
++    with pytest.raises(ValueError, match="embedding_model_revision_required"):
++        retriever.rebuild([_doc("beta")])
++    assert provider.calls == 0
++    assert previous.search("alpha")[0].retrieval_mode == "hybrid"
++    assert previous.search("alpha")[0].text == "alpha"
++    # Explicit text-only rebuild remains supported.
++    retriever.rebuild([_doc("beta")], rebuild_vectors=False)
++    assert retriever.search("beta")[0].retrieval_mode == "fts"
++    assert provider.calls == 0
++
++
++def test_changed_revision_never_calls_embedding_or_uses_old_vectors(tmp_path):
++    path = tmp_path / "index.db"
++    original = RevisionProvider()
++    retriever = HybridRetriever(path, embedding_provider=original)
++    retriever.rebuild([_doc("alpha")])
++    same = RevisionProvider()
++    assert HybridRetriever(path, embedding_provider=same).search("alpha")[0].retrieval_mode == "hybrid"
++    changed = RevisionProvider(model_revision="fixture-v2")
++    hit = HybridRetriever(path, embedding_provider=changed).search("alpha")[0]
++    assert hit.retrieval_mode == "fts"
++    assert "vector_score" not in hit.provenance
++    assert changed.calls == 0
++
++
++def test_legacy_provider_key_does_not_activate_vectors(tmp_path):
++    path = tmp_path / "index.db"
++    provider = RevisionProvider()
++    retriever = HybridRetriever(path, embedding_provider=provider)
++    retriever.rebuild([_doc("alpha")])
++    import json
++    legacy = json.dumps(
++        [type(provider).__module__, type(provider).__qualname__, provider.name, provider.dimensions],
++        separators=(",", ":"), allow_nan=False,
++    )
++    with closing(sqlite3.connect(retriever.vector_index.path)) as con, con:
++        con.execute("UPDATE vector_generation SET provider_key=?", (legacy,))
++    calls = provider.calls
++    assert retriever.search("alpha")[0].retrieval_mode == "fts"
++    assert provider.calls == calls
++
++
++def test_changed_revision_during_query_refuses_vector_evidence(tmp_path, monkeypatch):
++    provider = RevisionProvider()
++    retriever = HybridRetriever(tmp_path / "index.db", embedding_provider=provider)
++    retriever.rebuild([_doc("alpha")])
++    original = provider.embed
++
++    def change(texts):
++        result = original(texts)
++        provider.model_revision = "fixture-v2"
++        return result
++
++    monkeypatch.setattr(provider, "embed", change)
++    assert retriever.search("alpha")[0].retrieval_mode == "fts"
++
++
++@pytest.mark.parametrize("query", ["łódź", "ŁÓDŹ", "Ło\u0301dz\u0301"])
++def test_unicode_fallback_preserves_literal_semantics(tmp_path, query):
++    retriever = _ordinary(tmp_path / "ordinary.db")
++    retriever.rebuild([_doc("ŁÓDŹ")])
++    hits = retriever.search(query)
++    assert len(hits) == 1
++    assert hits[0].text == "ŁÓDŹ"
++    assert hits[0].confidence == 0.0
++    assert hits[0].retrieval_mode == "substring"
++    assert retriever.search("lodz") == []
++
++
++def test_unicode_decomposed_source_remains_unmodified(tmp_path):
++    retriever = _ordinary(tmp_path / "ordinary.db")
++    raw = unicodedata.normalize("NFD", "PAMIĘĆ")
++    retriever.rebuild([_doc(raw)])
++    hit = retriever.search("pamięć")[0]
++    assert hit.text == raw
++    assert hit.source_locator == "source:a"
++
++
++def test_knowledge_fabric_normalizes_query_without_changing_original_source(tmp_path):
++    provider = RevisionProvider()
++    retriever = _ordinary(tmp_path / "ordinary.db", provider)
++    retriever.rebuild([_doc("PAMIĘĆ")])
++    query = unicodedata.normalize("NFD", "znajdź pamięć")
++    plan, evidence = KnowledgeFabric(retriever).retrieve(query)
++    assert plan.retrieval_required
++    assert evidence[0].text == "PAMIĘĆ"
++    assert evidence[0].mode == "hybrid"
++    assert evidence[0].provenance["lexical_mode"] == "substring"
++
++
++def test_unscored_fallback_is_not_promoted_by_knowledge_fabric(tmp_path):
++    retriever = _ordinary(tmp_path / "ordinary.db")
++    retriever.rebuild([_doc("pamięć")])
++    hit = retriever.search("pamięć")[0]
++    assert hit.confidence == 0.0
++    plan, evidence = KnowledgeFabric(retriever).retrieve("znajdź pamięć")
++    assert plan.confidence_threshold == 0.30
++    assert evidence == []
++
++
++def test_current_revision_and_generation_supply_truthful_hybrid_provenance(tmp_path):
++    path = tmp_path / "ordinary.db"
++    retriever = _ordinary(path, RevisionProvider())
++    retriever.rebuild([_doc("pamięć")])
++    plan, evidence = KnowledgeFabric(retriever).retrieve("znajdź pamięć")
++    assert plan.confidence_threshold == 0.30
++    assert len(evidence) == 1
++    item = evidence[0]
++    assert item.score == pytest.approx(0.45)
++    assert item.source_locator == "source:a"
++    assert item.provenance["lexical_mode"] == "substring"
++    assert item.provenance["lexical_confidence_semantics"] == "unscored_literal_match"
++    assert item.provenance["confidence_semantics"] == "weighted_vector_only_heuristic"
++    assert item.provenance["index_generation"]
++    # A revision mismatch and a text-only rebuild must not turn zero into evidence.
++    changed = HybridRetriever(path, embedding_provider=RevisionProvider(model_revision="fixture-v2"))
++    assert KnowledgeFabric(changed).retrieve("znajdź pamięć")[1] == []
++    retriever.rebuild([_doc("pamięć")], rebuild_vectors=False)
++    assert KnowledgeFabric(retriever).retrieve("znajdź pamięć")[1] == []
++
++
++def test_lexical_generation_provenance_survives_without_vectors(tmp_path):
++    retriever = HybridRetriever(tmp_path / "index.db")
++    retriever.rebuild([_doc("alpha")])
++    with closing(sqlite3.connect(retriever.path)) as con:
++        generation = con.execute("SELECT generation FROM hybrid_generation").fetchone()[0]
++    hit = retriever.search("alpha")[0]
++    assert hit.retrieval_mode == "fts"
++    assert hit.provenance["index_generation"] == generation
++
++
++def test_child_exit_after_vector_commit_preserves_matching_generation(tmp_path):
++    path = tmp_path / "index.db"
++    retriever = HybridRetriever(path, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    retriever.rebuild([_doc("alpha")])
++    child = """
++import os, sys
++from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++r = HybridRetriever(sys.argv[1], embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++original = r.vector_index.rebuild
++def finish(*args, **kwargs):
++    original(*args, **kwargs)
++    os._exit(74)
++r.vector_index.rebuild = finish
++r.rebuild([{"document_id": "a", "text": "beta", "source_locator": "source:b"}])
++"""
++    result = subprocess.run([sys.executable, "-c", child, str(path)], timeout=15)
++    assert result.returncode == 74
++    reopened = HybridRetriever(path, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    hit = reopened.search("beta")[0]
++    assert hit.retrieval_mode == "hybrid"
++    assert hit.text == "beta"
++    assert hit.source_locator == "source:b"
++    with closing(sqlite3.connect(path)) as con:
++        text_generation = con.execute("SELECT generation FROM hybrid_generation").fetchone()[0]
++    with closing(sqlite3.connect(reopened.vector_index.path)) as con:
++        vector_generation = con.execute("SELECT generation FROM vector_generation").fetchone()[0]
++    assert text_generation == vector_generation == hit.provenance["index_generation"]
++
++
++def test_late_vector_writer_does_not_mix_generations(tmp_path, record_property):
++    """Safety oracle only; losing latest vector availability remains open."""
++    path = tmp_path / "index.db"
++    ready = tmp_path / "ready"
++    release = tmp_path / "release"
++    child = """
++import sys, time
++from pathlib import Path
++from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++r = HybridRetriever(sys.argv[1], embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++original = r.vector_index.rebuild
++def pause(*args, **kwargs):
++    Path(sys.argv[2]).touch()
++    deadline = time.monotonic() + 10
++    while not Path(sys.argv[3]).exists():
++        if time.monotonic() >= deadline:
++            raise TimeoutError("test barrier")
++        time.sleep(0.01)
++    return original(*args, **kwargs)
++r.vector_index.rebuild = pause
++r.rebuild([{"document_id": "a", "text": "alpha", "source_locator": "source:a"}])
++"""
++    r = HybridRetriever(path, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    with subprocess.Popen([sys.executable, "-c", child, str(path), str(ready), str(release)]) as proc:
++        try:
++            deadline = time.monotonic() + 8
++            while not ready.exists():
++                assert proc.poll() is None
++                assert time.monotonic() < deadline
++                time.sleep(0.01)
++            r.rebuild([_doc("beta", "source:b")])
++            assert r.search("beta")[0].retrieval_mode == "hybrid"
++        finally:
++            release.touch()
++        assert proc.wait(timeout=12) == 0
++    hit = r.search("beta")[0]
++    assert hit.text == "beta"
++    assert hit.source_locator == "source:b"
++    record_property("observed_latest_mode", hit.retrieval_mode)
++    if hit.retrieval_mode == "hybrid":
++        with closing(sqlite3.connect(path)) as con:
++            text_generation = con.execute("SELECT generation FROM hybrid_generation").fetchone()[0]
++        with closing(sqlite3.connect(r.vector_index.path)) as con:
++            vector_generation = con.execute("SELECT generation FROM vector_generation").fetchone()[0]
++        assert text_generation == vector_generation == hit.provenance["index_generation"]
++    else:
++        assert hit.retrieval_mode == "fts"
++        assert "vector_score" not in hit.provenance
++
++def test_declared_network_revision_does_not_bypass_explicit_opt_in(tmp_path):
++    calls = []
++
++    def synthetic_callback(texts):
++        calls.append(list(texts))
++        return [[1.0, 0.0] for _ in texts]
++
++    # This is a local callable, not a network request.
++    provider = OptInNetworkEmbeddingProvider(synthetic_callback)
++    # Assignment is deliberate: old providers have no revision field.
++    provider.model_revision = "fixture-model:revision-1"
++    retriever = HybridRetriever(tmp_path / "index.db", embedding_provider=provider)
++    with pytest.raises(PermissionError, match="network_embedding_requires_explicit_opt_in"):
++        retriever.rebuild([_doc("alpha")])
++    assert calls == []
++    provider.explicit_opt_in = True
++    retriever.rebuild([_doc("alpha")])
++    assert retriever.search("alpha")[0].retrieval_mode == "hybrid"
++    assert len(calls) == 2
++
++
++def test_builtin_revision_identifies_algorithm_and_unicode_database():
++    provider = LocalHashEmbeddingProvider()
++    assert provider.model_revision.startswith("local-hash-blake2b16-token-casefold-l2/v1")
++    assert unicodedata.unidata_version in provider.model_revision
++
++
++def test_provider_change_after_text_commit_refuses_vector_publication(tmp_path, monkeypatch):
++    provider = RevisionProvider()
++    retriever = HybridRetriever(tmp_path / "index.db", embedding_provider=provider)
++    retriever.rebuild([_doc("alpha")])
++    original = retriever.vector_index.rebuild
++    calls = provider.calls
++
++    def change(*args, **kwargs):
++        provider.model_revision = "fixture-v2"
++        return original(*args, **kwargs)
++
++    monkeypatch.setattr(retriever.vector_index, "rebuild", change)
++    with pytest.raises(ValueError, match="embedding_provider_changed_before_rebuild"):
++        retriever.rebuild([_doc("beta")])
++    assert provider.calls == calls
++    assert retriever.search("beta")[0].retrieval_mode == "fts"
++    assert provider.calls == calls

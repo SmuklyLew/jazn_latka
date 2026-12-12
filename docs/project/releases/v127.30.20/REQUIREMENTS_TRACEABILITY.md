@@ -201,3 +201,12 @@ Exact node reverse mapping and environment/hash proof: EVIDENCE_MANIFEST key har
 | AUD-002 / SYS-04/06 | [AUD-002.patch](patch_candidates/AUD-002.patch); tests/test_hybrid_generation_fence.py | 11 FAIL → 11 PASS | partial only; model revision identity, actual parallel writer/reader/commit fault matrix, authority and durable recovery |
 
 Source .87, patch order AUD-001/003/014/002, combined 37 PASS (isolated source slice, runtime_sqlite/version stubs). Exact identities and run evidence: EVIDENCE_MANIFEST hardfixes_candidate_batch_02_20261212. Formal gate statuses and version unchanged.
+
+## Candidate batch 03 — 2026-12-12 (same WIP, CP5-B remains blocked)
+
+| Requirement | Candidate artifact / tests | Result | Remaining |
+|---|---|---|---|
+| AUD-002 / SYS-04/06 | [AUD-002-014-interop.patch](patch_candidates/AUD-002-014-interop.patch), tests/test_hardfix_generation_retrieval_interop.py: model-revision preflight/mismatch/legacy/mid-operation; actual child exit 74 and controlled concurrent writer | isolated safety GREEN; latest B degraded to fts after late A vector commit | atomic publication and availability, full authority, recovery, migration, opaque revision attestation |
+| AUD-014 / SYS-04/06 | same patch and test: literal Unicode, KnowledgeFabric normalization, generation/score semantics; test_knowledge_fabric.py unchanged | threshold and raw source preserved; unscored abstention confirmed; matching vector admitted, mismatch refused | full turn path, calibrated retrieval, morphology/performance and complete platform matrix |
+
+Final baseline 6 PASS/15 FAIL, target 21 PASS, applied cumulative regression 58 PASS. Exact input/output/test blobs, JUnit per-node statuses, observed latest mode and limitations: EVIDENCE_MANIFEST hardfixes_candidate_batch_03_20261212. No additional gate, class, ID or formal closure.

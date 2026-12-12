@@ -3076,5 +3076,216 @@
     "release_status": "RELEASE_BLOCKED",
     "cp10": "PENDING",
     "next": "Finish AUD-002 model revision contract, concurrent writer/reader and publication recovery, AUD-014 consumer/fallback contract, full authority integration and other candidates; then canonical CP5-B gate when predecessors PASS. No gate changes."
+  },
+  "hardfixes_candidate_batch_03_20261212": {
+    "date": "2026-12-12",
+    "status": "PARTIAL_CANDIDATE_PATCH_TESTED_NOT_INTEGRATED",
+    "branch": "wip/127.30.20-hardfixes-memory-generation-retrieval-20261212",
+    "documentation_parent": "007cfe773f12f33f5a3eab39627001a58dba337e",
+    "base_source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "base_runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "scope": [
+      "AUD-002",
+      "AUD-014",
+      "SYS-04",
+      "SYS-06"
+    ],
+    "target_gate": "CP5-B",
+    "operator_decision": "Continue on existing WIP; extend AUD-002 and verify AUD-014 cooperation. Prior parallel candidate-only authorization and formal DAG retained.",
+    "requires": [
+      "AUD-001.patch",
+      "AUD-003.patch",
+      "AUD-014.patch",
+      "AUD-002.patch"
+    ],
+    "patch_application_order": [
+      "AUD-001",
+      "AUD-003",
+      "AUD-014",
+      "AUD-002",
+      "AUD-002-014-interop"
+    ],
+    "patch": {
+      "path": "patch_candidates/AUD-002-014-interop.patch",
+      "blob": "49a4c34aef2b6ccf268629c8b189dcc8294e817a",
+      "sha256": "2673860c4ec4f9ca00f62182fc9cf93e9aad940f1906e845fc713e5ea9ef7ee2",
+      "bytes": 25168,
+      "input_blobs": {
+        "latka_jazn/memory/hybrid_retriever.py": "ad5442d1b2c21d69a9342801749cebab0395f44f",
+        "latka_jazn/memory/vector_index.py": "b6cbb70da1fbccbd7d0af5abb01b1c9a48a3bcb4",
+        "latka_jazn/memory/embedding_provider.py": "4e65e0d419ea68fc5d990f3a4371ae0a34501562",
+        "latka_jazn/core/knowledge_fabric.py": "3c1d4a74c0802a03bf7fe2845ecb5ada4e1b8be3"
+      },
+      "output_blobs": {
+        "latka_jazn/memory/hybrid_retriever.py": "749f102fb469674aeb269775d3c6aa9418b2f655",
+        "latka_jazn/memory/vector_index.py": "16c2357a6ddd2c1225c0cded8a8e277efac7ec55",
+        "latka_jazn/memory/embedding_provider.py": "87f0a900ed2c20384331ef521a6992caa8cafa68",
+        "latka_jazn/core/knowledge_fabric.py": "fb94ac0e12b39d83c79e2585f59816a0e1be34ff",
+        "tests/test_hardfix_generation_retrieval_interop.py": "7f69aa9cb6ccc5f2dc5c7205ee5f9a6b60222035"
+      },
+      "test_sha256": "26bde269bb856e07c3f7b5300eaf3d2e33d433f06f93ae91a424253bc32177fa"
+    },
+    "decisions": [
+      "A versioned embedding-space key binds class/name/dimensions and declared model_revision. LocalHash revision identifies algorithm and Unicode database version; opaque adapter revision remains adapter assertion, not attested model bytes. Reject missing/blank/NUL revision for generation-bound rebuild before replacing text; explicit text-only and standalone vector API retained. Check revision around embedding and before vector publication; legacy keys refuse until rebuild. Keep opt-in requirement.",
+      "Unicode NFC + casefold only for literal fallback comparison; raw source and hashes unchanged. NFC-normalize KnowledgeFabric query preparation. No extension, no FTS MATCH change, no wildcard reinterpretation.",
+      "Preserve lexical generation and lexical score semantics; label blended/scaled vector scores as heuristics. Keep numeric scoring and KnowledgeFabric thresholds unchanged. Unscored fallback remains withheld as evidence; current verified matching vector can supply weighted support; mismatched revision/generation cannot. Direct retrieve() exercised, not ordinary turn's memory_context projection.",
+      "Do not fix two-database atomic publication by introducing another authority or changing CP5-B0. Late vector writer race is a confirmed availability failure in the isolated harness; safety oracle allows future correct hybrid mode, does not require the current degradation."
+    ],
+    "environment": {
+      "platform": "Linux",
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "pytest": "9.0.2",
+      "git": "2.47.3",
+      "unicode": "15.1.0",
+      "journal": "DELETE/FULL (stub)",
+      "terminal": "ClientError before process",
+      "independent_python": "available",
+      "git_network": "ls-remote exit 128: Could not resolve host github.com",
+      "full_checkout": false,
+      "local_worktree": "UNKNOWN",
+      "usage": "UNKNOWN",
+      "source_verified_by_git_blob": true,
+      "prior_tests_verified": {
+        "tests/test_vector_index_rebuild_validation.py": "028dc097658e88f293ed67b7d4c19e8cdb67bf27",
+        "tests/test_hybrid_fts_rebuild_integrity.py": "2f10fbdcd4e880a0e1f8e6b0879282d50b1b8fdf",
+        "tests/test_hybrid_retrieval_mode.py": "67eaf17a889c40a9d8dd25ce8e89b494c0429d40",
+        "tests/test_hybrid_generation_fence.py": "c431dfabdc937666af839192c6f2abd51fb6ce38",
+        "tests/test_knowledge_fabric.py": "78cb80c4153775119bb40e9ead38a5cdaea2ffac"
+      },
+      "harness_stubs": {
+        "latka_jazn/db/runtime_sqlite.py": "0b75f88803dde10e13de7cd72ab8ba934b38655b",
+        "latka_jazn/version.py": "cae576f5abc1a3e5f4b3334dfbef7a6aed3341ab"
+      },
+      "harness_note": "Exact same stubs as batch 02; real SQLite, subprocess, FTS5, actual candidate source and real KnowledgeFabric; local synthetic embeddings only. No project conftest/plugins, no actual authorization or runtime, no network callback. Unrelated host spreadsheet warmup warning on stderr; pytest exit/JUnit authoritative."
+    },
+    "verification": {
+      "command": "PYTHONPATH=<isolated-source-slice> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_ADDOPTS='' python -m pytest -q --color=no --tb=short -p no:cacheprovider -o junit_family=xunit1 --junitxml=<report> <selected test files>",
+      "exploratory_baseline": {
+        "pass": 6,
+        "fail": 12,
+        "note": "Initial smaller suite; extended before final baseline; late writer test changed to permit later safety-preserving availability improvement, not weakened historical repository tests."
+      },
+      "baseline": {
+        "pass": 6,
+        "fail": 15,
+        "skip": 0,
+        "error": 0,
+        "exit": 1,
+        "seconds": 12.821
+      },
+      "candidate": {
+        "pass": 21,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "exit": 0,
+        "seconds": 12.893
+      },
+      "regression_applied": {
+        "pass": 58,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "exit": 0,
+        "seconds": 18.258,
+        "prior": 37,
+        "new": 19,
+        "existing_knowledge_fabric": 2
+      },
+      "git_apply_check_exit": 0,
+      "git_apply_exit": 0,
+      "all_target_bytes_match_tested_candidate": true,
+      "junit_redaction": "Published copies differ from original bytes solely by removal of ephemeral hostname attribute. All test nodes, results, times, failures and observed_latest_mode property retained. Raw hashes preserved; raw originals not committed.",
+      "reports": [
+        {
+          "stage": "baseline",
+          "path": "patch_candidates/evidence/AUD-002-014-interop/baseline.junit.xml",
+          "raw_sha256": "85c05746464887943eb8e8e038e46c378d3cff7c48a6415280f75d1731c57837",
+          "published_sha256": "e416d152a3c749d5e5230dcfc081cc6608771d81dc7d5e3e2c4e684e790301e4",
+          "blob": "7ad2fc09ee9a944845ddb04d53fafe507d980bb5",
+          "bytes": 13798
+        },
+        {
+          "stage": "candidate",
+          "path": "patch_candidates/evidence/AUD-002-014-interop/candidate.junit.xml",
+          "raw_sha256": "77e8cc0b8869fd3d0bc291888d2bc06aedd618ed2d6d4888426717966fb0e232",
+          "published_sha256": "d821a3913c1c941965d1d8c7118d949330fe58a52590418bf472434175eaedf6",
+          "blob": "2c29b855ab73eb0e6d79b54439eecf520a39d434",
+          "bytes": 4929
+        },
+        {
+          "stage": "regression_applied",
+          "path": "patch_candidates/evidence/AUD-002-014-interop/regression_applied.junit.xml",
+          "raw_sha256": "2694fb27d4ca8872433c5370f75ca355b0c84de198de2773baf63e5dedcb5246",
+          "published_sha256": "2fef271b7d88c3b79a5d924320bd60666de38b28073c67c3723d5fcb9bac272a",
+          "blob": "d0d47a64398b0595207aafc2b344f347ad18e58b",
+          "bytes": 12206
+        }
+      ],
+      "observations": {
+        "late_writer": {
+          "test": "test_late_vector_writer_does_not_mix_generations",
+          "before_late_write": "latest B hybrid",
+          "after_late_write": "latest B lexical-only (fts); old A vector excluded",
+          "observed_latest_mode_all_runs": "fts",
+          "availability": "OPEN",
+          "safety": "PASS_ISOLATED"
+        },
+        "child_exit_after_vector_commit": {
+          "test": "test_child_exit_after_vector_commit_preserves_matching_generation",
+          "exit": 74,
+          "readback": "B text+source+matching generation hybrid",
+          "scope": "isolated process, not daemon or power loss"
+        },
+        "knowledge_fabric": {
+          "unscored_only": "0.0, withheld at 0.30 threshold",
+          "current_matching": "0.45 weighted_vector_only_heuristic, admitted; original text/locator preserved",
+          "mismatch_or_text_only_rebuild": "no evidence in ordinary-table fixture"
+        }
+      },
+      "execution_status": "ISOLATED_TARGETED_RED_GREEN",
+      "tested_system_sha": null,
+      "full_gate_status": "BLOCKED",
+      "system_tests": "NOT_RUN",
+      "pyright": "NOT_RUN",
+      "ci": "NOT_RUN_AT_AUTHORING",
+      "metadata_sync": "NOT_RUN",
+      "version_bump": "DEFERRED_UNTIL_AUTHORIZED_SYSTEM_APPLICATION",
+      "formal_checkpoint": "NOT_RUN"
+    },
+    "limitations": [
+      "Not atomic multi-file publication; later writer can erase newest vector availability. Need staged/atomic publication, recovery, previous complete generation, authority/lock order, broader crash and reader/writer matrix.",
+      "Declared opaque revision not verified model weights, provider can misreport or change ABA; query vector validation remains open; assess real adapter compatibility/migration and rollback.",
+      "Unscored lexical fallback still excluded from KnowledgeFabric by design; no threshold lowering or calibrated lexical confidence. Morphology, multiword and retrieval quality/performance benchmarks and actual ordinary turn path NOT_RUN.",
+      "MASTER release records returned 404 in previous verified same-ref session; no equivalent published release docs compared. DEV/WIP lineage and docs checked; no local .90 or real Windows tests."
+    ],
+    "sources": [
+      {
+        "url": "https://www.sqlite.org/lang_corefunc.html",
+        "mapping": "ASCII lower and literal instr"
+      },
+      {
+        "url": "https://docs.python.org/3.13/library/unicodedata.html",
+        "mapping": "canonical Unicode normalization"
+      },
+      {
+        "url": "https://docs.python.org/3.13/library/stdtypes.html#str.casefold",
+        "mapping": "caseless matching"
+      },
+      {
+        "url": "https://www.sqlite.org/lang_attach.html",
+        "mapping": "conditional atomicity of attached DB transaction, not two independent commits"
+      },
+      {
+        "url": "https://www.sqlite.org/lang_transaction.html",
+        "mapping": "read snapshots and write transaction boundaries"
+      }
+    ],
+    "release_status": "RELEASE_BLOCKED",
+    "cp10": "PENDING",
+    "aud_002": "OPEN_PARTIAL_CANDIDATE_RED_GREEN",
+    "aud_014": "OPEN_CANDIDATE_RED_GREEN",
+    "next_step": "Resolve late-writer availability and publication recovery against canonical CP5-B0 generation/authority/lock contract; choose minimal reversible candidate with explicit publication semantics and compatibility tests. Continue T00; no gate promotion before predecessors. Revalidate .90 before actual integration."
   }
 }
