@@ -615,5 +615,26 @@
     "full_gate_status": "BLOCKED",
     "cp10": "PENDING",
     "next_step": "Reconcile local .90/CP10 and repeat triage on reconciled DEV; full audit and implementation remain blocked."
+  },
+  "hardfixes_audit_20261212_export_triage": {
+    "date": "2026-12-12",
+    "previous_documentation_commit": "9223f21e98c3af23ba70250b59fc6ab53efd1376",
+    "source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "status": "PARTIAL_RELEASE_BLOCKED",
+    "scope": "AUD-006 read-only candidate call-site discovery and pinned export gate review",
+    "master_search_only": true,
+    "pinned_sources": {
+      "latka_jazn/cli_commands/export.py": "ea4ba0040a5c4558673d0a116630c995282ab059",
+      "latka_jazn/core/private_data_export_gate.py": "da12f343355530fbd37dabfaa4f4e855604e8064"
+    },
+    "public_reachability": "UNKNOWN",
+    "export_executed": false,
+    "system_tests": "NOT_RUN",
+    "tested_system_sha": null,
+    "metadata_sync": "NOT_RUN",
+    "formal_checkpoint": "NOT_RUN",
+    "cp10": "PENDING",
+    "full_gate_status": "BLOCKED",
+    "previous_documentation_ci_runs": 0
   }
 }

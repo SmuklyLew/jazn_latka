@@ -87,3 +87,7 @@ Dodatkowy zakres [HARDFIXES_AUDIT_20261212](HARDFIXES_AUDIT_20261212.md): AUD-00
 ## 2026-12-12 — uzupełnienie statyczne wszystkich AUD
 
 AUD-007/008/009/015/016 rozliczone w ograniczonej analizie statycznej na .87 (szczegóły HARDFIXES_AUDIT_20261212.md §8). Syntetyczne obserwacje AUD-007/009/015 nie są testami modułów. Dodatkowy kandydat do triage: brak jawnego close w ścieżkach McpTaskStore używających connection context manager, nieudowodniony wyciek; ocenić żywotność zasobu i rzeczywiste skutki przed klasyfikacją. Nie zamykać AUD ani zmieniać DAG.
+
+## 2026-12-12 — uzupełnienie zakresu AUD-006
+
+Przegląd źródła export_payload / PrivateDataExportGate: istnieje dodatkowe potwierdzenie profilu private i jawna klasyfikacja write. Do dalszej weryfikacji integralność planu i skutku, atomiczność potwierdzeń oraz privacy classification; bez testu rzeczywistej osiągalności, bez zmiany priorytetu lub deklaracji podatności publicznej. Zob. HARDFIXES_AUDIT_20261212.md §9.
