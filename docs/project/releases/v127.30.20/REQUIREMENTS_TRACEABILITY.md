@@ -210,3 +210,12 @@ Source .87, patch order AUD-001/003/014/002, combined 37 PASS (isolated source s
 | AUD-014 / SYS-04/06 | same patch and test: literal Unicode, KnowledgeFabric normalization, generation/score semantics; test_knowledge_fabric.py unchanged | threshold and raw source preserved; unscored abstention confirmed; matching vector admitted, mismatch refused | full turn path, calibrated retrieval, morphology/performance and complete platform matrix |
 
 Final baseline 6 PASS/15 FAIL, target 21 PASS, applied cumulative regression 58 PASS. Exact input/output/test blobs, JUnit per-node statuses, observed latest mode and limitations: EVIDENCE_MANIFEST hardfixes_candidate_batch_03_20261212. No additional gate, class, ID or formal closure.
+
+## 2026-12-14 — batch 04 candidate evidence increment
+
+| Requirement | Candidate / test | Evidence | Remaining |
+|---|---|---|---|
+| AUD-002 / SYS-04/06 | [patch](patch_candidates/AUD-002-atomic-publication.patch), [JUnit](patch_candidates/evidence/AUD-002-atomic-publication/), [manifest](EVIDENCE_MANIFEST.json); test_atomic_hybrid_publication.py; strengthened generation fence + interop tests | Single-DB atomic transaction; previous complete state on pre-commit failure; new state after commit; actual competing process conflict preserves hybrid B; 13 targeted and 71 final PASS | Durable snapshot recovery after successful commit/DB loss, independent registry/witness, actual authority and lock graph, migration, opaque provider attestation, Windows/WAL/power-loss and full CI |
+| AUD-014 / SYS-04/06 | same patch; unchanged test_knowledge_fabric.py and retrieval tests | direct regression GREEN, raw source/threshold semantics preserved | full turn path and quality/performance matrix |
+
+Original RED 12 FAIL/1 PASS; unchanged full regression 65 PASS/6 FAIL retained; final 52 unchanged + 6 strengthened + 13 new. Exact identities and blobs in manifest. No new gate or formal closure.

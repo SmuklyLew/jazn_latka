@@ -3287,5 +3287,215 @@
     "aud_002": "OPEN_PARTIAL_CANDIDATE_RED_GREEN",
     "aud_014": "OPEN_CANDIDATE_RED_GREEN",
     "next_step": "Resolve late-writer availability and publication recovery against canonical CP5-B0 generation/authority/lock contract; choose minimal reversible candidate with explicit publication semantics and compatibility tests. Continue T00; no gate promotion before predecessors. Revalidate .90 before actual integration."
+  },
+  "hardfixes_candidate_batch_04_20261214": {
+    "date": "2026-12-14",
+    "scope": "AUD-002 atomic publication candidate; AUD-014 regression; no active source change",
+    "status": "PARTIAL_CANDIDATE_RED_GREEN",
+    "branch": "wip/127.30.20-hardfixes-memory-generation-retrieval-20261212",
+    "parent_wip": "7cfcfcbaee59b8117e5ddfe49c74748903551fe4",
+    "dev": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "master": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "tested_system_sha": null,
+    "local_worktree": "UNKNOWN",
+    "patch_order": [
+      "AUD-001.patch",
+      "AUD-003.patch",
+      "AUD-014.patch",
+      "AUD-002.patch",
+      "AUD-002-014-interop.patch",
+      "AUD-002-atomic-publication.patch"
+    ],
+    "patch": {
+      "path": "patch_candidates/AUD-002-atomic-publication.patch",
+      "blob_sha": "1c48cb340483c87bb155bd89913ce72d6f509581",
+      "sha256": "0c8c4169634629434581fc779fc39c3c4de3a645133db2aa8492e75d3d64fca4",
+      "bytes": 33713,
+      "git_apply_check_exit": 0,
+      "git_apply_exit": 0,
+      "applied_blobs_match": true
+    },
+    "input_blobs": {
+      "latka_jazn/memory/hybrid_retriever.py": "749f102fb469674aeb269775d3c6aa9418b2f655",
+      "latka_jazn/memory/vector_index.py": "16c2357a6ddd2c1225c0cded8a8e277efac7ec55",
+      "latka_jazn/memory/embedding_provider.py": "87f0a900ed2c20384331ef521a6992caa8cafa68",
+      "latka_jazn/core/knowledge_fabric.py": "fb94ac0e12b39d83c79e2585f59816a0e1be34ff",
+      "tests/test_vector_index_rebuild_validation.py": "028dc097658e88f293ed67b7d4c19e8cdb67bf27",
+      "tests/test_hybrid_fts_rebuild_integrity.py": "2f10fbdcd4e880a0e1f8e6b0879282d50b1b8fdf",
+      "tests/test_hybrid_retrieval_mode.py": "67eaf17a889c40a9d8dd25ce8e89b494c0429d40",
+      "tests/test_hybrid_generation_fence.py": "c431dfabdc937666af839192c6f2abd51fb6ce38",
+      "tests/test_hardfix_generation_retrieval_interop.py": "7f69aa9cb6ccc5f2dc5c7205ee5f9a6b60222035",
+      "tests/test_knowledge_fabric.py": "78cb80c4153775119bb40e9ead38a5cdaea2ffac"
+    },
+    "output_blobs": {
+      "latka_jazn/memory/hybrid_retriever.py": "0210081e8c7dd6e79e3100e5cf2f845533b7754e",
+      "latka_jazn/memory/vector_index.py": "7a6f5d9a36d90862e4bc9bfa475bcd473dc20ce2",
+      "tests/test_hybrid_generation_fence.py": "888d4f40a225c4fed16e32e34d5a9e6b96118ddf",
+      "tests/test_hardfix_generation_retrieval_interop.py": "9795a7bbd6b73c8e7790c89c4ded7372fae855a1",
+      "tests/test_atomic_hybrid_publication.py": "03317e4bac1b5037deacd139ec67d689036be038"
+    },
+    "reviewed_contract_blobs": {
+      "latka_jazn/db/runtime_sqlite.py": "4d491a5c985876bb7d61eea3d8588379f64e4bc0",
+      "latka_jazn/core/background_execution_authority.py": "a19723f9c4079cf30499dba1d38f7ab6489a5b96",
+      "latka_jazn/memory/memory_generation_registry.py": "4ea7fdccfc075477c6fd014b9aded47093428ea0",
+      "ARCHITECTURE_DECISIONS.md": "84ad8f4a57bcc61827bccdecb33d992c786ab9d4"
+    },
+    "environment": {
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "pytest": "9.0.2",
+      "journal": "DELETE/FULL",
+      "isolated_reconstructed_exact_source": true,
+      "stubs": {
+        "latka_jazn/db/runtime_sqlite.py": "df3b071663b6e074583709b48d6277449cab245a",
+        "latka_jazn/version.py": "581e95604d6eeab96c391bc7e6b1326f047d172a",
+        "latka_jazn/core/turn_execution.py": "2dd5af360879d59eff3941db95d0ae90931da471",
+        "latka_jazn/core/background_execution_authority.py": "1620440dfa3eb4060e8e982f741f640a4468adb9"
+      },
+      "command": "PYTHONPATH=<isolated-source-slice> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_ADDOPTS='' python -m pytest -q --color=no --tb=short -p no:cacheprovider -o junit_family=xunit1 --junitxml=<report> <selected files>",
+      "full_checkout": "NOT_RUN",
+      "actual_authority": "NOT_RUN",
+      "windows": "NOT_RUN",
+      "fixed_sqlite_wal": "NOT_RUN",
+      "pyright": "NOT_RUN",
+      "ci": "NOT_RUN",
+      "power_loss": "NOT_RUN"
+    },
+    "decision": "ADR-002 candidate evaluation only: co-locate derived text/FTS5/vector tables in existing hybrid DB; prepare embeddings before write; BEGIN IMMEDIATE and expected generation CAS; first successful publisher wins, stale writer explicit conflict; one transaction through commit; existing guard call sites, not actual enforcement proof. Legacy vector sidecar unchanged, no import; lexical until rebuild; reject independent mutation and unbound vector reads of hybrid-owned DB. No independent registry or restore authority replaced.",
+    "test_reconciliation": [
+      [
+        "test_failed_vector_publication_never_uses_prior_generation",
+        "test_failed_vector_publication_retains_previous_complete_generation",
+        "old complete alpha hybrid survives vector failure"
+      ],
+      [
+        "test_independent_vector_rebuild_clears_hybrid_manifest",
+        "test_independent_vector_rebuild_cannot_invalidate_hybrid_generation",
+        "explicit refusal; prior generation survives"
+      ],
+      [
+        "test_child_exit_after_text_commit_does_not_activate_old_vectors",
+        "test_child_exit_after_text_stage_retains_previous_complete_generation",
+        "process exit after staging before commit preserves old complete generation"
+      ],
+      [
+        "test_child_exit_after_vector_commit_preserves_matching_generation",
+        "test_child_exit_after_atomic_commit_preserves_matching_generation",
+        "post-commit exit preserves new complete generation"
+      ],
+      [
+        "test_late_vector_writer_does_not_mix_generations",
+        "test_late_vector_writer_does_not_mix_generations",
+        "strengthened: stale A conflict exit76; B must remain hybrid"
+      ],
+      [
+        "test_provider_change_after_text_commit_refuses_vector_publication",
+        "test_provider_change_after_text_stage_refuses_whole_publication",
+        "provider change rolls back whole generation"
+      ]
+    ],
+    "reports": [
+      {
+        "name": "baseline",
+        "path": "patch_candidates/evidence/AUD-002-atomic-publication/baseline.junit.xml",
+        "bytes": 13390,
+        "blob_sha": "746d2e871b9b5c1acda2051730b6474e184bf763",
+        "raw_sha256": "4de6cb33bbfb2f4ce75f1681c008d2ff289d2e584ec2dcd9f5c1454323287206",
+        "sha256": "9cbbb90825f87852e09e092d7a0efc8eec00bc79530a71c0792408bbb6a7ed63",
+        "tests": 13,
+        "pass": 1,
+        "fail": 12,
+        "skip": 0,
+        "error": 0,
+        "seconds": 16.763,
+        "exit_code": 1
+      },
+      {
+        "name": "candidate",
+        "path": "patch_candidates/evidence/AUD-002-atomic-publication/candidate.junit.xml",
+        "bytes": 2734,
+        "blob_sha": "bc5cd4fd1bb70a32191e363ff85ce82ce44a8615",
+        "raw_sha256": "f627f729d3a9b6535dbc460f54cbb77affbba59f9a6d04468fc92a2a29a18467",
+        "sha256": "a5d99dcbb0bd30e4a47b3e5566c4344d1a9a0fbe86c3bdbaf8adffc96f1d865b",
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 16.051,
+        "exit_code": 0
+      },
+      {
+        "name": "regression_unchanged_37_plus_13",
+        "path": "patch_candidates/evidence/AUD-002-atomic-publication/regression_unchanged_37_plus_13.junit.xml",
+        "bytes": 12105,
+        "blob_sha": "45a710488ef08e9d733fa9a3dded08453f7a9d14",
+        "raw_sha256": "72fa2c54d8d1993658d4947162cee92e9a15ccfda8ca2154fb97336e5838b081",
+        "sha256": "76d7285d9c6f59600f3e32725c8641133e1ebbcfb440d50e0b4ffbb825eb3d1c",
+        "tests": 50,
+        "pass": 47,
+        "fail": 3,
+        "skip": 0,
+        "error": 0,
+        "seconds": 21.787,
+        "exit_code": 1
+      },
+      {
+        "name": "regression_all_unchanged",
+        "path": "patch_candidates/evidence/AUD-002-atomic-publication/regression_all_unchanged.junit.xml",
+        "bytes": 18982,
+        "blob_sha": "137ccc031bb8b29763f9bc2ea81d4107dc807dfb",
+        "raw_sha256": "2427dab50b94a5210c1c530882f52b0b28fa6a9dc25eac6a88619c2504f2a975",
+        "sha256": "fa93a6bfa7d0ade75fcb02e8129aeba62c59ade7886a2a1e11fde44edf58550e",
+        "tests": 71,
+        "pass": 65,
+        "fail": 6,
+        "skip": 0,
+        "error": 0,
+        "seconds": 30.584,
+        "exit_code": 1
+      },
+      {
+        "name": "regression_applied_reconciled",
+        "path": "patch_candidates/evidence/AUD-002-atomic-publication/regression_applied_reconciled.junit.xml",
+        "bytes": 14743,
+        "blob_sha": "6c26cbd6d3a7b4526c668a1cba4ab5d9d3bf5a86",
+        "raw_sha256": "cb75cbadd3786e3b549b601497841dcfae042027a29ed3ee188a7f59b5ea401a",
+        "sha256": "a45e8ab22cddceaaa30827f509ef7fbbe82389e2d9da67d4a1da9ff9cb479559",
+        "tests": 71,
+        "pass": 71,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 36.47,
+        "exit_code": 0
+      }
+    ],
+    "redaction": "Published copies redact ephemeral hostname, temporary fixture paths, object addresses and executable path; raw hashes retained, raw originals not committed. All test identities, outcomes and failure details retained.",
+    "observations": [
+      "Real two-process conflict: delayed A exits 76, B remains hybrid; no auto replay.",
+      "Real child exits before/after commit and SQLite readback/integrity_check; process crash, not power loss.",
+      "Vector SQL failure and mismatched row identity rollback entire transaction; explicit text-only clears vectors.",
+      "Direct KnowledgeFabric regression, not full ordinary runtime path.",
+      "52 previous unchanged + 6 explicitly strengthened + 13 new = 71 final; original 65/71 RED preserved."
+    ],
+    "limitations": [
+      "Previous complete generation survives uncommitted failure, not retained as historical snapshot after successful commit.",
+      "Corrupt/lost committed DB recovery, durable authorized snapshot/restore, registry/witness integration and actual lock graph remain open.",
+      "Legacy migration and mixed-version deployment/rollback not accepted; sidecar untouched.",
+      "Provider attestation/ABA, query vector validation, broader reader matrix, Windows, WAL, full CI and actual authority open.",
+      "No production SYSTEM, MEMORY, version or release changes."
+    ],
+    "references": [
+      "https://www.sqlite.org/atomiccommit.html",
+      "https://www.sqlite.org/lang_transaction.html",
+      "https://www.sqlite.org/lang_attach.html"
+    ],
+    "release_status": "RELEASE_BLOCKED",
+    "cp10": "PENDING",
+    "aud_002": "OPEN_PARTIAL_CANDIDATE_RED_GREEN",
+    "aud_014": "OPEN_CANDIDATE_RED_GREEN",
+    "next_step": "Continue CP5-B0 independent registry/witness and durable authorized snapshot recovery, actual sink/lock audit and crash/migration acceptance; no formal gate advancement; reconcile .90 before actual integration."
   }
 }

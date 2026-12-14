@@ -1,0 +1,729 @@
+--- a/latka_jazn/memory/hybrid_retriever.py
++++ b/latka_jazn/memory/hybrid_retriever.py
+@@ -52,7 +52,9 @@
+     ) -> None:
+         self.path = Path(path)
+         self.embedding_provider = embedding_provider or DisabledEmbeddingProvider()
+-        self.vector_index = VectorIndex(self.path.with_suffix(".vectors.sqlite3"), self.embedding_provider)
++        # Derived text and vector data share one transaction. Legacy vector
++        # sidecars are deliberately not imported or deleted by this constructor.
++        self.vector_index = VectorIndex(self.path, self.embedding_provider)
+         self._ensure_schema()
+ 
+     def _connect_writable(self) -> sqlite3.Connection:
+@@ -95,6 +97,17 @@
+                 connection.close()
+ 
+     def rebuild(self, documents: Iterable[dict[str, Any]], *, rebuild_vectors: bool = True) -> dict[str, Any]:
++        from latka_jazn.core.turn_execution import turn_worker_startup_guard
++        from latka_jazn.core.background_execution_authority import background_commit_guard
++
++        # Capture the base before expensive preparation; no lock is held across
++        # embedding. A delayed writer may not supersede a published successor.
++        base = self._connect_readonly()
++        try:
++            base.execute("BEGIN")
++            expected_generation = self._generation(base)
++        finally:
++            base.close()
+         provider_key: str | None = None
+         if rebuild_vectors and getattr(self.embedding_provider, "name", "disabled") != "disabled":
+             provider_key = self.vector_index.generation_provider_key()
+@@ -114,9 +127,21 @@
+             )
+         rows.sort(key=lambda row: row["document_id"])
+         generation = uuid.uuid4().hex
++        prepared: list[tuple[str, str, str, str, str]] = []
++        if provider_key is not None:
++            prepared, provider_key = self.vector_index._prepare_rebuild(
++                rows, generation=generation, expected_provider_key=provider_key,
++            )
+         connection = self._connect_writable()
+         try:
+-            with runtime_sqlite_write_guard(self.path, timeout_ms=30_000), connection:
++            # Use the central lock order and authority scopes through COMMIT.
++            # SQLite guarantees a single-file transaction, also in WAL mode.
++            with (runtime_sqlite_write_guard(self.path, timeout_ms=30_000),
++                  turn_worker_startup_guard(),
++                  background_commit_guard(self.path, require_resource=True), connection):
++                connection.execute("BEGIN IMMEDIATE")
++                if self._generation(connection) != expected_generation:
++                    raise ValueError("hybrid_generation_conflict")
+                 schema = connection.execute(
+                     "SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
+                     ("hybrid_documents_fts",),
+@@ -153,6 +178,24 @@
+                     connection.execute(
+                         "INSERT INTO hybrid_documents_fts(hybrid_documents_fts,rank) VALUES('integrity-check',1)"
+                     )
++                vector_count = self.vector_index._replace_prepared(
++                    connection, prepared,
++                    generation=generation if provider_key is not None else None,
++                    provider_key=provider_key,
++                )
++                if provider_key is not None:
++                    # Do not publish a manifest if identities or cardinality
++                    # diverge, including changes introduced by a SQL trigger.
++                    actual_count = connection.execute(
++                        "SELECT COUNT(*) FROM vector_documents"
++                    ).fetchone()[0]
++                    matching_count = connection.execute(
++                        "SELECT COUNT(*) FROM vector_documents v JOIN hybrid_documents d "
++                        "ON d.document_id=v.document_id AND d.text_hash=v.text_hash "
++                        "AND d.source_locator=v.source_locator"
++                    ).fetchone()[0]
++                    if actual_count != len(rows) or matching_count != len(rows):
++                        raise sqlite3.DatabaseError("hybrid_vector_identity_mismatch")
+                 connection.execute(
+                     "INSERT INTO hybrid_generation(singleton,generation) VALUES(1,?) "
+                     "ON CONFLICT(singleton) DO UPDATE SET generation=excluded.generation",
+@@ -161,11 +204,6 @@
+         finally:
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000):
+                 connection.close()
+-        vector_count = 0
+-        if provider_key is not None:
+-            vector_count = self.vector_index.rebuild(
+-                rows, generation=generation, expected_provider_key=provider_key,
+-            )
+         return {"document_count": len(rows), "vector_count": vector_count, "deterministic_order": True}
+ 
+     @staticmethod
+--- a/latka_jazn/memory/vector_index.py
++++ b/latka_jazn/memory/vector_index.py
+@@ -45,20 +45,32 @@
+         self.provider = provider
+ 
+     def _connect_writable(self) -> sqlite3.Connection:
+-        connection = connect_runtime_writable(self.path, timeout_ms=30_000, synchronous="FULL")
+-        with runtime_sqlite_write_guard(self.path, timeout_ms=30_000), connection:
+-            connection.execute(
+-                """
+-                CREATE TABLE IF NOT EXISTS vector_documents(
+-                  document_id TEXT PRIMARY KEY,
+-                  source_locator TEXT NOT NULL,
+-                  text_hash TEXT NOT NULL,
+-                  vector_json TEXT NOT NULL,
+-                  metadata_json TEXT NOT NULL
+-                )
+-                """
++        return connect_runtime_writable(self.path, timeout_ms=30_000, synchronous="FULL")
++
++    @staticmethod
++    def _ensure_vector_schema(connection: sqlite3.Connection) -> None:
++        connection.execute(
++            """
++            CREATE TABLE IF NOT EXISTS vector_documents(
++              document_id TEXT PRIMARY KEY,
++              source_locator TEXT NOT NULL,
++              text_hash TEXT NOT NULL,
++              vector_json TEXT NOT NULL,
++              metadata_json TEXT NOT NULL
+             )
+-        return connection
++            """
++        )
++        connection.execute(
++            "CREATE TABLE IF NOT EXISTS vector_generation("
++            "singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
++            "generation TEXT NOT NULL, provider_key TEXT NOT NULL)"
++        )
++
++    @staticmethod
++    def _hybrid_owned(connection: sqlite3.Connection) -> bool:
++        return connection.execute(
++            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='hybrid_generation'"
++        ).fetchone() is not None
+ 
+     def _connect_readonly(self) -> sqlite3.Connection:
+         return connect_runtime_readonly(self.path, timeout_ms=10_000)
+@@ -77,10 +89,11 @@
+             separators=(",", ":"), allow_nan=False,
+         )
+ 
+-    def rebuild(
++    def _prepare_rebuild(
+         self, documents: Iterable[dict[str, Any]], *, generation: str | None = None,
+         expected_provider_key: str | None = None,
+-    ) -> int:
++    ) -> tuple[list[tuple[str, str, str, str, str]], str | None]:
++        """Validate a replacement without opening a writable database."""
+         rows = list(documents)
+         seen_ids: set[str] = set()
+         for row in rows:
+@@ -135,29 +148,67 @@
+ 
+         if generation is not None and self.generation_provider_key() != provider_key:
+             raise ValueError("embedding_provider_changed_during_rebuild")
++        return prepared, provider_key
++
++    def _replace_prepared(
++        self, connection: sqlite3.Connection,
++        prepared: list[tuple[str, str, str, str, str]], *,
++        generation: str | None = None, provider_key: str | None = None,
++    ) -> int:
++        """Write to the caller's existing transaction; never commit here."""
++        if not connection.in_transaction:
++            raise RuntimeError("vector_publication_requires_transaction")
++        if generation is not None and (
++            provider_key is None or self.generation_provider_key() != provider_key
++        ):
++            raise ValueError("embedding_provider_changed_before_publication")
++        self._ensure_vector_schema(connection)
++        connection.execute("DELETE FROM vector_documents")
++        connection.execute("DELETE FROM vector_generation")
++        if generation is not None:
++            connection.execute(
++                "INSERT INTO vector_generation(singleton,generation,provider_key) VALUES(1,?,?)",
++                (generation, provider_key),
++            )
++        connection.executemany(
++            """
++            INSERT INTO vector_documents(document_id,source_locator,text_hash,vector_json,metadata_json)
++            VALUES(?,?,?,?,?)
++            """,
++            prepared,
++        )
++        return len(prepared)
++
++    def rebuild(
++        self, documents: Iterable[dict[str, Any]], *, generation: str | None = None,
++        expected_provider_key: str | None = None,
++    ) -> int:
++        # Standalone vector indexes retain their public API. A co-located hybrid
++        # index has one publication owner and cannot be replaced independently.
++        from latka_jazn.core.turn_execution import turn_worker_startup_guard
++        from latka_jazn.core.background_execution_authority import background_commit_guard
++
++        if self.path.is_file():
++            preflight = self._connect_readonly()
++            try:
++                if self._hybrid_owned(preflight):
++                    raise ValueError("vector_index_owned_by_hybrid")
++            finally:
++                preflight.close()
++        prepared, provider_key = self._prepare_rebuild(
++            documents, generation=generation, expected_provider_key=expected_provider_key,
++        )
+         connection = self._connect_writable()
+         try:
+-            with runtime_sqlite_write_guard(self.path, timeout_ms=30_000), connection:
+-                connection.execute("DELETE FROM vector_documents")
+-                connection.execute(
+-                    "CREATE TABLE IF NOT EXISTS vector_generation("
+-                    "singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
+-                    "generation TEXT NOT NULL, provider_key TEXT NOT NULL)"
++            with (runtime_sqlite_write_guard(self.path, timeout_ms=30_000),
++                  turn_worker_startup_guard(),
++                  background_commit_guard(self.path, require_resource=True), connection):
++                connection.execute("BEGIN IMMEDIATE")
++                if self._hybrid_owned(connection):
++                    raise ValueError("vector_index_owned_by_hybrid")
++                return self._replace_prepared(
++                    connection, prepared, generation=generation, provider_key=provider_key,
+                 )
+-                connection.execute("DELETE FROM vector_generation")
+-                if generation is not None:
+-                    connection.execute(
+-                        "INSERT INTO vector_generation(singleton,generation,provider_key) VALUES(1,?,?)",
+-                        (generation, provider_key),
+-                    )
+-                connection.executemany(
+-                    """
+-                    INSERT INTO vector_documents(document_id,source_locator,text_hash,vector_json,metadata_json)
+-                    VALUES(?,?,?,?,?)
+-                    """,
+-                    prepared,
+-                )
+-            return len(prepared)
+         finally:
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000):
+                 connection.close()
+@@ -183,6 +234,13 @@
+         expected_generation: str | None = None,
+     ) -> list[VectorHit]:
+         provider_key = self.generation_provider_key() if expected_generation is not None else None
++        if expected_generation is None:
++            preflight = self._connect_readonly()
++            try:
++                if self._hybrid_owned(preflight):
++                    raise ValueError("vector_search_requires_hybrid_generation")
++            finally:
++                preflight.close()
+         if expected_generation is not None:
+             if provider_key is None:
+                 return []
+@@ -207,10 +265,12 @@
+                 return []
+             raise
+         try:
++            connection.execute("BEGIN")
+             if expected_generation is not None:
+-                connection.execute("BEGIN")
+                 if not self._matches_generation(connection, expected_generation, provider_key):
+                     return []
++            elif self._hybrid_owned(connection):
++                raise ValueError("vector_search_requires_hybrid_generation")
+             hits: list[VectorHit] = []
+             for row in connection.execute("SELECT * FROM vector_documents").fetchall():
+                 if exclude_text_hash and row["text_hash"] == exclude_text_hash:
+--- a/tests/test_hybrid_generation_fence.py
++++ b/tests/test_hybrid_generation_fence.py
+@@ -43,7 +43,7 @@
+     assert retriever.search("alpha")[0].retrieval_mode == "fts"
+ 
+ 
+-def test_failed_vector_publication_never_uses_prior_generation(
++def test_failed_vector_publication_retains_previous_complete_generation(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     retriever = _retriever(tmp_path / "index.db")
+@@ -52,13 +52,14 @@
+     def fail(*args, **kwargs):
+         raise RuntimeError("synthetic embedding failure")
+ 
+-    monkeypatch.setattr(retriever.vector_index, "rebuild", fail)
++    before = retriever.search("alpha")[0].provenance["index_generation"]
++    monkeypatch.setattr(retriever.vector_index, "_replace_prepared", fail)
+     with pytest.raises(RuntimeError, match="synthetic embedding failure"):
+         retriever.rebuild([_doc("beta")])
+-    assert retriever.search("alpha") == []
+-    hits = retriever.search("beta")
+-    assert [hit.retrieval_mode for hit in hits] == ["fts"]
+-    assert hits[0].text == "beta"
++    hit = retriever.search("alpha")[0]
++    assert hit.retrieval_mode == "hybrid"
++    assert hit.provenance["index_generation"] == before
++    assert all(item.text != "beta" for item in retriever.search("beta"))
+ 
+ 
+ @pytest.mark.parametrize(("column", "value"), [
+@@ -114,19 +115,24 @@
+     assert retriever.search("alpha")[0].retrieval_mode == "fts"
+ 
+ 
+-def test_independent_vector_rebuild_clears_hybrid_manifest(tmp_path: Path) -> None:
++def test_independent_vector_rebuild_cannot_invalidate_hybrid_generation(tmp_path: Path) -> None:
+     retriever = _retriever(tmp_path / "index.db")
+     retriever.rebuild([_doc("alpha")])
+-    retriever.vector_index.rebuild([{
+-        "document_id": "a", "text": "beta", "text_hash": "different", "source_locator": "source:a",
+-    }])
+-    assert retriever.search("alpha")[0].retrieval_mode == "fts"
++    before = retriever.search("alpha")[0].provenance["index_generation"]
++    with pytest.raises(ValueError, match="vector_index_owned_by_hybrid"):
++        retriever.vector_index.rebuild([{
++            "document_id": "a", "text": "beta", "text_hash": "different", "source_locator": "source:a",
++        }])
++    hit = retriever.search("alpha")[0]
++    assert hit.retrieval_mode == "hybrid"
++    assert hit.provenance["index_generation"] == before
+ 
+ 
+-def test_child_exit_after_text_commit_does_not_activate_old_vectors(tmp_path: Path) -> None:
++def test_child_exit_after_text_stage_retains_previous_complete_generation(tmp_path: Path) -> None:
+     path = tmp_path / "index.db"
+     retriever = _retriever(path)
+     retriever.rebuild([_doc("alpha")])
++    before = retriever.search("alpha")[0].provenance["index_generation"]
+     child = """
+ import os
+ import sys
+@@ -134,11 +140,13 @@
+ from latka_jazn.memory.hybrid_retriever import HybridRetriever
+ 
+ retriever = HybridRetriever(sys.argv[1], embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
+-retriever.vector_index.rebuild = lambda *args, **kwargs: os._exit(73)
++retriever.vector_index._replace_prepared = lambda *args, **kwargs: os._exit(73)
+ retriever.rebuild([{"document_id": "a", "text": "beta", "source_locator": "source:a"}])
+ """
+     result = subprocess.run([sys.executable, "-c", child, str(path)], timeout=15)
+     assert result.returncode == 73
+     reopened = _retriever(path)
+-    assert reopened.search("alpha") == []
+-    assert reopened.search("beta")[0].retrieval_mode == "fts"
++    hit = reopened.search("alpha")[0]
++    assert hit.retrieval_mode == "hybrid"
++    assert hit.provenance["index_generation"] == before
++    assert all(item.text != "beta" for item in reopened.search("beta"))
+--- a/tests/test_hardfix_generation_retrieval_interop.py
++++ b/tests/test_hardfix_generation_retrieval_interop.py
+@@ -179,7 +179,7 @@
+     assert hit.provenance["index_generation"] == generation
+ 
+ 
+-def test_child_exit_after_vector_commit_preserves_matching_generation(tmp_path):
++def test_child_exit_after_atomic_commit_preserves_matching_generation(tmp_path):
+     path = tmp_path / "index.db"
+     retriever = HybridRetriever(path, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
+     retriever.rebuild([_doc("alpha")])
+@@ -188,12 +188,8 @@
+ from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
+ from latka_jazn.memory.hybrid_retriever import HybridRetriever
+ r = HybridRetriever(sys.argv[1], embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
+-original = r.vector_index.rebuild
+-def finish(*args, **kwargs):
+-    original(*args, **kwargs)
+-    os._exit(74)
+-r.vector_index.rebuild = finish
+ r.rebuild([{"document_id": "a", "text": "beta", "source_locator": "source:b"}])
++os._exit(74)
+ """
+     result = subprocess.run([sys.executable, "-c", child, str(path)], timeout=15)
+     assert result.returncode == 74
+@@ -210,7 +206,7 @@
+ 
+ 
+ def test_late_vector_writer_does_not_mix_generations(tmp_path, record_property):
+-    """Safety oracle only; losing latest vector availability remains open."""
++    """The late writer must be refused and the winning generation stays hybrid."""
+     path = tmp_path / "index.db"
+     ready = tmp_path / "ready"
+     release = tmp_path / "release"
+@@ -220,17 +216,23 @@
+ from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
+ from latka_jazn.memory.hybrid_retriever import HybridRetriever
+ r = HybridRetriever(sys.argv[1], embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
+-original = r.vector_index.rebuild
++original = r.vector_index._prepare_rebuild
+ def pause(*args, **kwargs):
++    prepared = original(*args, **kwargs)
+     Path(sys.argv[2]).touch()
+     deadline = time.monotonic() + 10
+     while not Path(sys.argv[3]).exists():
+         if time.monotonic() >= deadline:
+             raise TimeoutError("test barrier")
+         time.sleep(0.01)
+-    return original(*args, **kwargs)
+-r.vector_index.rebuild = pause
+-r.rebuild([{"document_id": "a", "text": "alpha", "source_locator": "source:a"}])
++    return prepared
++r.vector_index._prepare_rebuild = pause
++try:
++    r.rebuild([{"document_id": "a", "text": "alpha", "source_locator": "source:a"}])
++except ValueError as exc:
++    if str(exc) != "hybrid_generation_conflict":
++        raise
++    sys.exit(76)
+ """
+     r = HybridRetriever(path, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
+     with subprocess.Popen([sys.executable, "-c", child, str(path), str(ready), str(release)]) as proc:
+@@ -244,20 +246,17 @@
+             assert r.search("beta")[0].retrieval_mode == "hybrid"
+         finally:
+             release.touch()
+-        assert proc.wait(timeout=12) == 0
++        assert proc.wait(timeout=12) == 76
+     hit = r.search("beta")[0]
+     assert hit.text == "beta"
+     assert hit.source_locator == "source:b"
+     record_property("observed_latest_mode", hit.retrieval_mode)
+-    if hit.retrieval_mode == "hybrid":
+-        with closing(sqlite3.connect(path)) as con:
+-            text_generation = con.execute("SELECT generation FROM hybrid_generation").fetchone()[0]
+-        with closing(sqlite3.connect(r.vector_index.path)) as con:
+-            vector_generation = con.execute("SELECT generation FROM vector_generation").fetchone()[0]
+-        assert text_generation == vector_generation == hit.provenance["index_generation"]
+-    else:
+-        assert hit.retrieval_mode == "fts"
+-        assert "vector_score" not in hit.provenance
++    assert hit.retrieval_mode == "hybrid"
++    with closing(sqlite3.connect(path)) as con:
++        text_generation = con.execute("SELECT generation FROM hybrid_generation").fetchone()[0]
++    with closing(sqlite3.connect(r.vector_index.path)) as con:
++        vector_generation = con.execute("SELECT generation FROM vector_generation").fetchone()[0]
++    assert text_generation == vector_generation == hit.provenance["index_generation"]
+ 
+ def test_declared_network_revision_does_not_bypass_explicit_opt_in(tmp_path):
+     calls = []
+@@ -286,20 +285,24 @@
+     assert unicodedata.unidata_version in provider.model_revision
+ 
+ 
+-def test_provider_change_after_text_commit_refuses_vector_publication(tmp_path, monkeypatch):
++def test_provider_change_after_text_stage_refuses_whole_publication(tmp_path, monkeypatch):
+     provider = RevisionProvider()
+     retriever = HybridRetriever(tmp_path / "index.db", embedding_provider=provider)
+     retriever.rebuild([_doc("alpha")])
+-    original = retriever.vector_index.rebuild
++    before = retriever.search("alpha")[0].provenance["index_generation"]
++    original = retriever.vector_index._replace_prepared
+     calls = provider.calls
+ 
+     def change(*args, **kwargs):
+         provider.model_revision = "fixture-v2"
+         return original(*args, **kwargs)
+ 
+-    monkeypatch.setattr(retriever.vector_index, "rebuild", change)
+-    with pytest.raises(ValueError, match="embedding_provider_changed_before_rebuild"):
++    monkeypatch.setattr(retriever.vector_index, "_replace_prepared", change)
++    with pytest.raises(ValueError, match="embedding_provider_changed_before_publication"):
+         retriever.rebuild([_doc("beta")])
+-    assert provider.calls == calls
+-    assert retriever.search("beta")[0].retrieval_mode == "fts"
+-    assert provider.calls == calls
++    assert provider.calls == calls + 1
++    provider.model_revision = "fixture-v1"
++    hit = retriever.search("alpha")[0]
++    assert hit.retrieval_mode == "hybrid"
++    assert hit.provenance["index_generation"] == before
++    assert all(item.text != "beta" for item in retriever.search("beta"))
+--- /dev/null
++++ b/tests/test_atomic_hybrid_publication.py
+@@ -0,0 +1,256 @@
++from __future__ import annotations
++
++from contextlib import closing, contextmanager
++from pathlib import Path
++import sqlite3
++import subprocess
++import sys
++import time
++
++import pytest
++
++from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++from latka_jazn.memory.vector_index import VectorIndex
++
++
++def _retriever(path: Path) -> HybridRetriever:
++    return HybridRetriever(path, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++
++
++def _doc(text: str, locator: str = "source:a") -> dict[str, str]:
++    return {"document_id": "a", "text": text, "source_locator": locator}
++
++
++def _assert_current(retriever: HybridRetriever, text: str, locator: str = "source:a") -> str:
++    hit = retriever.search(text)[0]
++    assert hit.text == text
++    assert hit.source_locator == locator
++    assert hit.retrieval_mode == "hybrid"
++    generation = hit.provenance["index_generation"]
++    with closing(sqlite3.connect(retriever.path)) as con:
++        assert con.execute("SELECT generation FROM hybrid_generation").fetchone()[0] == generation
++    with closing(sqlite3.connect(retriever.vector_index.path)) as con:
++        assert con.execute("SELECT generation FROM vector_generation").fetchone()[0] == generation
++    return generation
++
++
++def test_colocated_publication(tmp_path: Path) -> None:
++    r = _retriever(tmp_path / "index.db")
++    r.rebuild([_doc("alpha")])
++    assert r.vector_index.path == r.path
++    assert not r.path.with_suffix(".vectors.sqlite3").exists()
++    _assert_current(r, "alpha")
++
++
++def test_failed_embedding_preserves_complete_previous_generation(tmp_path, monkeypatch):
++    r = _retriever(tmp_path / "index.db")
++    r.rebuild([_doc("alpha")])
++    before = _assert_current(r, "alpha")
++    def fail(_self, _texts):
++        raise RuntimeError("synthetic embedding failure")
++    with monkeypatch.context() as m:
++        m.setattr(LocalHashEmbeddingProvider, "embed", fail)
++        with pytest.raises(RuntimeError, match="synthetic embedding failure"):
++            r.rebuild([_doc("beta", "source:b")])
++    assert _assert_current(r, "alpha") == before
++    assert all(hit.text != "beta" for hit in r.search("beta"))
++
++
++def test_sql_vector_failure_rolls_back_text_fts_and_vectors(tmp_path):
++    r = _retriever(tmp_path / "index.db")
++    r.rebuild([_doc("alpha")])
++    before = _assert_current(r, "alpha")
++    with closing(sqlite3.connect(r.vector_index.path)) as con, con:
++        con.execute(
++            "CREATE TRIGGER reject_new BEFORE INSERT ON vector_documents "
++            "WHEN NEW.source_locator='source:b' BEGIN SELECT RAISE(ABORT,'synthetic'); END"
++        )
++    with pytest.raises(sqlite3.IntegrityError, match="synthetic"):
++        r.rebuild([_doc("beta", "source:b")])
++    assert _assert_current(r, "alpha") == before
++    assert all(hit.text != "beta" for hit in r.search("beta"))
++
++
++def test_corrupt_inserted_identity_refuses_publication(tmp_path):
++    r = _retriever(tmp_path / "index.db")
++    r.rebuild([_doc("alpha")])
++    before = _assert_current(r, "alpha")
++    with closing(sqlite3.connect(r.vector_index.path)) as con, con:
++        con.execute(
++            "CREATE TRIGGER corrupt_new AFTER INSERT ON vector_documents "
++            "WHEN NEW.source_locator='source:b' BEGIN "
++            "UPDATE vector_documents SET text_hash='wrong' WHERE document_id=NEW.document_id; END"
++        )
++    with pytest.raises(sqlite3.DatabaseError, match="hybrid_vector_identity_mismatch"):
++        r.rebuild([_doc("beta", "source:b")])
++    assert _assert_current(r, "alpha") == before
++
++
++def test_text_only_publication_clears_old_vector_evidence(tmp_path):
++    r = _retriever(tmp_path / "index.db")
++    r.rebuild([_doc("alpha")])
++    before = _assert_current(r, "alpha")
++    r.rebuild([_doc("beta")], rebuild_vectors=False)
++    hit = r.search("beta")[0]
++    assert hit.retrieval_mode == "fts"
++    assert hit.provenance["index_generation"] != before
++    with closing(sqlite3.connect(r.vector_index.path)) as con:
++        assert con.execute("SELECT COUNT(*) FROM vector_generation").fetchone()[0] == 0
++        assert con.execute("SELECT COUNT(*) FROM vector_documents").fetchone()[0] == 0
++
++
++def test_independent_vector_writer_cannot_destroy_hybrid_publication(tmp_path):
++    r = _retriever(tmp_path / "index.db")
++    r.rebuild([_doc("alpha")])
++    before = _assert_current(r, "alpha")
++    with pytest.raises(ValueError, match="vector_index_owned_by_hybrid"):
++        r.vector_index.rebuild([{"document_id": "a", "text": "beta", "text_hash": "different"}])
++    assert _assert_current(r, "alpha") == before
++    with pytest.raises(ValueError, match="vector_search_requires_hybrid_generation"):
++        r.vector_index.search("alpha")
++
++
++def test_legacy_sidecar_is_not_imported_or_modified(tmp_path):
++    path = tmp_path / "index.db"
++    r = HybridRetriever(path)
++    r.rebuild([_doc("alpha")], rebuild_vectors=False)
++    with closing(sqlite3.connect(path)) as con:
++        generation = con.execute("SELECT generation FROM hybrid_generation").fetchone()[0]
++        text_hash = con.execute("SELECT text_hash FROM hybrid_documents").fetchone()[0]
++    sidecar = path.with_suffix(".vectors.sqlite3")
++    provider = LocalHashEmbeddingProvider(dimensions=16)
++    VectorIndex(sidecar, provider).rebuild([
++        {**_doc("alpha"), "text_hash": text_hash},
++    ], generation=generation)
++    original = sidecar.read_bytes()
++    reopened = _retriever(path)
++    assert reopened.search("alpha")[0].retrieval_mode == "fts"
++    reopened.rebuild([_doc("beta", "source:b")])
++    _assert_current(reopened, "beta", "source:b")
++    assert sidecar.read_bytes() == original
++
++
++def test_provider_changed_after_preparation_does_not_replace_previous(tmp_path, monkeypatch):
++    r = _retriever(tmp_path / "index.db")
++    r.rebuild([_doc("alpha")])
++    before = _assert_current(r, "alpha")
++    original = r._connect_writable
++    def changed():
++        r.embedding_provider.dimensions = 32
++        return original()
++    with monkeypatch.context() as m:
++        m.setattr(r, "_connect_writable", changed)
++        with pytest.raises(ValueError, match="embedding_provider_changed_before_publication"):
++            r.rebuild([_doc("beta", "source:b")])
++    r.embedding_provider.dimensions = 16
++    assert _assert_current(r, "alpha") == before
++
++
++def test_physical_late_writer_cannot_replace_newer_generation(tmp_path):
++    path = tmp_path / "index.db"
++    ready, release = tmp_path / "ready", tmp_path / "release"
++    r = _retriever(path)
++    r.rebuild([_doc("initial")])
++    before = _assert_current(r, "initial")
++    child = """
++import sys, time
++from pathlib import Path
++from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++class PausingProvider(LocalHashEmbeddingProvider):
++    def embed(self, texts):
++        vectors = super().embed(texts)
++        Path(sys.argv[2]).touch()
++        deadline = time.monotonic() + 8
++        while not Path(sys.argv[3]).exists():
++            if time.monotonic() >= deadline:
++                raise TimeoutError("test barrier")
++            time.sleep(.01)
++        return vectors
++r = HybridRetriever(sys.argv[1], embedding_provider=PausingProvider(dimensions=16))
++try:
++    r.rebuild([{"document_id":"a","text":"alpha","source_locator":"source:a"}])
++except ValueError as exc:
++    if str(exc) != "hybrid_generation_conflict":
++        raise
++    sys.exit(76)
++"""
++    with subprocess.Popen([sys.executable, "-c", child, str(path), str(ready), str(release)]) as proc:
++        try:
++            deadline = time.monotonic() + 6
++            while not ready.exists():
++                assert proc.poll() is None
++                assert time.monotonic() < deadline
++                time.sleep(.01)
++            # Readers see the previous complete generation during preparation.
++            assert _assert_current(r, "initial") == before
++            r.rebuild([_doc("beta", "source:b")])
++            newest = _assert_current(r, "beta", "source:b")
++        finally:
++            release.touch()
++        assert proc.wait(timeout=10) == 76
++    assert _assert_current(r, "beta", "source:b") == newest
++
++
++@pytest.mark.parametrize("exit_phase", ["embedding", "before_commit", "after_commit"])
++def test_physical_exit_reopens_complete_generation(tmp_path, exit_phase):
++    path = tmp_path / "index.db"
++    r = _retriever(path)
++    r.rebuild([_doc("alpha")])
++    before = _assert_current(r, "alpha")
++    child = """
++import os, sys
++from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++r = HybridRetriever(sys.argv[1], embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++phase = sys.argv[2]
++if phase == "embedding":
++    LocalHashEmbeddingProvider.embed = lambda *args: os._exit(73)
++if phase == "before_commit":
++    original = r._connect_writable
++    def instrument():
++        con = original()
++        state = {"vector": False, "text": False}
++        def trace(sql):
++            if "INSERT INTO vector_documents" in sql:
++                state["vector"] = True
++            if "INSERT INTO hybrid_generation" in sql:
++                state["text"] = True
++            if sql == "COMMIT" and state["vector"] and state["text"]:
++                os._exit(74)
++        con.set_trace_callback(trace)
++        return con
++    r._connect_writable = instrument
++r.rebuild([{"document_id":"a","text":"beta","source_locator":"source:b"}])
++if phase == "after_commit":
++    os._exit(75)
++"""
++    result = subprocess.run([sys.executable, "-c", child, str(path), exit_phase], timeout=15)
++    assert result.returncode == {"embedding": 73, "before_commit": 74, "after_commit": 75}[exit_phase]
++    # A writable reopen can resolve the native SQLite journal; no manual
++    # journal deletion, replay, or reinitialization of the generation.
++    reopened = _retriever(path)
++    if exit_phase == "after_commit":
++        assert _assert_current(reopened, "beta", "source:b") != before
++    else:
++        assert _assert_current(reopened, "alpha") == before
++    with closing(sqlite3.connect(path)) as con:
++        assert con.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
++
++
++def test_publication_requires_commit_scope(tmp_path, monkeypatch):
++    from latka_jazn.core import background_execution_authority as authority
++    r = _retriever(tmp_path / "index.db")
++    r.rebuild([_doc("alpha")])
++    before = _assert_current(r, "alpha")
++    @contextmanager
++    def denied(resource, *, require_resource=False):
++        assert Path(resource) == r.path
++        assert require_resource
++        raise PermissionError("fixture commit denied")
++        yield
++    monkeypatch.setattr(authority, "background_commit_guard", denied)
++    with pytest.raises(PermissionError, match="fixture commit denied"):
++        r.rebuild([_doc("beta")])
++    assert _assert_current(r, "alpha") == before

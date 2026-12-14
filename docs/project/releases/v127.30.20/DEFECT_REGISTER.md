@@ -112,3 +112,10 @@ Combined four-candidate regression 37 PASS / 0 FAIL in source slice with version
 - AUD-014 OPEN / CANDIDATE_RED_GREEN: NFC/casefold literal fallback and KnowledgeFabric query preparation; source untouched, explicit lexical/hybrid score semantics. Withheld unscored fallback confirmed; current matching vector supports evidence without altering threshold, stale generation/revision does not. No calibrated fallback, morphology/quality benchmark or full turn-path claim.
 
 21 targeted PASS; full candidate regression 58 PASS; baseline 15 FAIL/6 PASS, real SQLite and isolated processes, authority/version stubs, [evidence](EVIDENCE_MANIFEST.json) and JUnit under patch_candidates/evidence/AUD-002-014-interop/. No new AUD closed or gate advanced.
+
+### 2026-12-14 batch 04 — AUD-002 / AUD-014
+
+- AUD-002 OPEN / PARTIAL_CANDIDATE_RED_GREEN: atomic same-file publication and pre-commit rollback demonstrated in isolated source. Delayed writer conflict preserves B hybrid. 13 new PASS; 71 final applied regression PASS; original 65 PASS/6 FAIL retained. Six superseded two-commit assertions replaced with stronger atomic guarantees. Retention of prior generation after successful commit, corrupt/lost DB recovery, actual authority/lock order, migration, platform and power-loss matrix remain open. No formal closure.
+- AUD-014 OPEN / CANDIDATE_RED_GREEN: direct KnowledgeFabric and retrieval regression preserved; no full ordinary turn claim.
+
+[patch](patch_candidates/AUD-002-atomic-publication.patch), [JUnit](patch_candidates/evidence/AUD-002-atomic-publication/), [manifest](EVIDENCE_MANIFEST.json). Source parent `7cfcfcbaee59b8117e5ddfe49c74748903551fe4`; test evidence key hardfixes_candidate_batch_04_20261214. No gate advanced.
