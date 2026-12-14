@@ -222,7 +222,10 @@ def git(root: Path, *args: str) -> str:
 
 
 def inspect_repo(root: Path, branch: str, forbid: Path | None) -> dict[str, Any]:
-    if branch != "wip/v12730-10-81-cp10-lifecycle-audit" and not re.fullmatch(
+    if branch not in (
+        "wip/v12730-10-81-cp10-lifecycle-audit",
+        "wip/127.30.20-hardfixes-memory-generation-retrieval-20261212",
+    ) and not re.fullmatch(
         r"(fix|update|hotfix|upgrade|tools)/[A-Za-z0-9._/-]+", branch
     ):
         raise CheckpointError("explicit non-production DEV branch required")
