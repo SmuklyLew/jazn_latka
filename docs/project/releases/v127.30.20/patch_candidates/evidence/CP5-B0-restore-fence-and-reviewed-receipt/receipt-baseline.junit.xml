@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="13" skipped="0" tests="14" time="0.597" timestamp="2026-12-14T13:24:42.749571+00:00" hostname="[redacted]"><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_independent_receipt_survives_source_loss_without_grant" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="91" time="0.037"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:98: in test_independent_receipt_survives_source_loss_without_grant
+    #x1B[0mresult=_verify(ctx)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_old_digest_only_api_still_does_not_grant_publication" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="107" time="0.042" /><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_untrusted_or_nonindependent_review_refused[missing-unverified]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="116" time="0.033"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:158: in test_untrusted_or_nonindependent_review_refused
+    #x1B[0m_verify(ctx,reviewed_receipt=path)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_untrusted_or_nonindependent_review_refused[different_bytes-conflict]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="116" time="0.027"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:158: in test_untrusted_or_nonindependent_review_refused
+    #x1B[0m_verify(ctx,reviewed_receipt=path)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_untrusted_or_nonindependent_review_refused[same_file-unverified]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="116" time="0.029"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:158: in test_untrusted_or_nonindependent_review_refused
+    #x1B[0m_verify(ctx,reviewed_receipt=path)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_untrusted_or_nonindependent_review_refused[inside_retention_parent-unverified]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="116" time="0.032"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:158: in test_untrusted_or_nonindependent_review_refused
+    #x1B[0m_verify(ctx,reviewed_receipt=path)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_untrusted_or_nonindependent_review_refused[inside_system-unverified]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="116" time="0.028"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:158: in test_untrusted_or_nonindependent_review_refused
+    #x1B[0m_verify(ctx,reviewed_receipt=path)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_untrusted_or_nonindependent_review_refused[symlink-unverified]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="116" time="0.031"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:158: in test_untrusted_or_nonindependent_review_refused
+    #x1B[0m_verify(ctx,reviewed_receipt=path)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_untrusted_or_nonindependent_review_refused[hardlink-unverified]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="116" time="0.030"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:158: in test_untrusted_or_nonindependent_review_refused
+    #x1B[0m_verify(ctx,reviewed_receipt=path)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_untrusted_or_nonindependent_review_refused[oversize-conflict]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="116" time="0.034"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:158: in test_untrusted_or_nonindependent_review_refused
+    #x1B[0m_verify(ctx,reviewed_receipt=path)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_receipt_rechecked_after_actual_database_scan[external]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="162" time="0.028"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:173: in test_receipt_rechecked_after_actual_database_scan
+    #x1B[0m_verify(ctx)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_receipt_rechecked_after_actual_database_scan[retained]" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="162" time="0.026"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:173: in test_receipt_rechecked_after_actual_database_scan
+    #x1B[0m_verify(ctx)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_matching_external_receipt_does_not_override_corrupt_database" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="176" time="0.031"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:181: in test_matching_external_receipt_does_not_override_corrupt_database
+    #x1B[0m_verify(ctx)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_independent_hybrid_receipt" name="test_matching_external_receipt_does_not_override_pending_restore" file="tests/test_cp5b0_independent_hybrid_receipt.py" line="183" time="0.028"><failure message="TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'">#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:188: in test_matching_external_receipt_does_not_override_pending_restore
+    #x1B[0m_verify(ctx)#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mtests/test_cp5b0_independent_hybrid_receipt.py#x1B[0m:89: in _verify
+    #x1B[0m#x1B[94mreturn#x1B[39;49;00m snapshots.verify_retained_hybrid_generation(ctx.root,**args)#x1B[90m#x1B[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   TypeError: verify_retained_hybrid_generation() got an unexpected keyword argument 'reviewed_receipt'#x1B[0m</failure></testcase></testsuite></testsuites>

@@ -3864,4 +3864,195 @@
     "aud_001_003_014": "CANDIDATE_CUMULATIVE_REGRESSION_GREEN_ISOLATED",
     "next_step": "Complete canonical CP5-B0 authority/history reconciliation, independent receipt anchor, actual lock graph and Windows durable storage acceptance; resolve text_hash compatibility; then enforce pre-publication retention with the base CAS across actual sinks. Reconcile .90 before dependent integration."
   }
+,
+  "hardfixes_candidate_batch_07_20261214": {
+    "date": "2026-12-14",
+    "scope": "CP5-B0 / AUD-002 candidate negative legacy restore fence, independent reviewed derived-index receipt, partial canonical lock order",
+    "parent_sha": "1f6a89dab03035264822be9b4f6ca1c52a2c52de",
+    "dev_sha": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "master_sha": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "patch": {
+      "path": "patch_candidates/CP5-B0-restore-fence-and-reviewed-receipt.patch",
+      "bytes": 29981,
+      "blob_sha": "ce446a35e46b286a77ef969f2a031b99378f8ae5",
+      "sha256": "302b1c0e2263880c5eea2f1ee5eb5df1be6600bda29fc03e397305f4310426c1",
+      "apply_order": 9,
+      "input_blobs": {
+        "latka_jazn/core/memory_restore_fence.py": "b8fa8edd2e1cffed3bf3469631c8d523ee7c047d",
+        "latka_jazn/tools/verified_memory_restore.py": "82680dfe6a1ca4cd2d9e4aad5438f1e650a2c4ca",
+        "latka_jazn/tools/hybrid_generation_snapshot.py": "e303648fdc7e8941be6187a1fe8ea15b59558163"
+      },
+      "output_blobs": {
+        "latka_jazn/core/memory_restore_fence.py": "2d7c643bad2ac6a099d86527af929d22a335dd1d",
+        "latka_jazn/tools/verified_memory_restore.py": "77d740b7d8736ebaae2ae6ae2f7a7e30e44ad707",
+        "latka_jazn/tools/hybrid_generation_snapshot.py": "5f1825866439755736d333e104e20aa291a0960e",
+        "tests/test_cp5b0_legacy_restore_authority_fence.py": "0265a4285ea1e95a73b5fe7d8543eaebb90b57ed",
+        "tests/test_cp5b0_restore_lock_order.py": "5f4f67cc6248a827321615c80d68e85f330485b6",
+        "tests/test_cp5b0_independent_hybrid_receipt.py": "f47bf41747a3944e9d1ca82fc5a5e61ff42c21a2"
+      },
+      "validation": "git apply --check/apply/reverse --check exit 0 on isolated exact hunk slices; independent complete-file exact-context reconstruction from pinned Git blobs verified six output identities; NOT full checkout"
+    },
+    "source_slices": {
+      "registry_full": "4ea7fdccfc075477c6fd014b9aded47093428ea0",
+      "registry_transaction_methods": "c4db133ca6917ca8c531632da274693c752dc64a",
+      "runtime_sqlite_full": "4d491a5c985876bb7d61eea3d8588379f64e4bc0",
+      "runtime_sqlite_guard_prefix": "176a7d147bf9fbe99163430b6b2a81410b48bc42",
+      "runtime_sqlite_readonly": "b17cc92188d0211e99d752ed1292a2741b4ee250",
+      "runtime_root_full": "3322d0597c5e6ebc58e445b0f9de6a98d2cba6f6",
+      "runtime_root_lock_slice": "d11c4b05264693de777a8239c0b32f08fad41b8a",
+      "verified_restore_context_original": "a392f52bfd8d790949fb78122952a60599d15c0d",
+      "verified_restore_candidate_slice": "f1ca1254ef7d5767e7ea6e53080511de569c59fa",
+      "dedicated_private_context": "52e921d5c6bcceca91a3e706a76c7746346536d0",
+      "sqlite_archive_snapshot": "25b41830fdaddee9deca11dcb5cf429e077a60b4"
+    },
+    "static_review": {
+      "memory_restore_authority.py": "dd1cf29702c3e468143324450ae6c6cfc250c238",
+      "memory_restore_history.py": "0fb3253343f28efab1f0a35193537515ffe9ec22",
+      "memory_restore_snapshot_evidence.py": "a9b77299a5eb8d7f710a3700b682d606384d39dd",
+      "memory_snapshot_runtime.py": "629d102e64bf85aee550fc5457aa206f85b63c65",
+      "memory_restore_storage.py": "a33120c2357aab7847954374c77260571ae959bf",
+      "memory_restore_runner.py": "d5c39fbc61800023de7a9e5c05ecb5b8141fefc5",
+      "memory_cloud_snapshot_runtime.py": "9dfb45240ca7e70419aaf8ae8fc1cbf537f6b9a1",
+      "background_execution_authority.py": "a19723f9c4079cf30499dba1d38f7ab6489a5b96",
+      "turn_execution.py": "f8ac35057206916d68ef1e24da62f59fec16caf5"
+    },
+    "adapters": {
+      "path": "patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/isolation-adapters.json",
+      "bytes": 4083,
+      "blob_sha": "00d768f481933dcbbb0394e2bd761c17d1b71090",
+      "sha256": "4de3b91b559456a98c91e267c031a1e94ba78e16eeef8e62176085be089c9557"
+    },
+    "environment": {
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "pytest": "9.0.2",
+      "os": "Linux POSIX",
+      "primary_executor": "ClientError before execution",
+      "method": "isolated exact source slices, synthetic workspace/fingerprint and registry schema/require_file, receipt RegistryAdapter, actual OS locks and SQLite; no full module restore caller execution"
+    },
+    "reports": [
+      {
+        "name": "baseline",
+        "path": "patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/baseline.junit.xml",
+        "bytes": 11085,
+        "blob_sha": "c4cc7bf60901fef3e671a3a46b0f09beb1f6b396",
+        "raw_sha256": "9575d4d85a13ebde7d5b7e93b67641d026c7226a52a47f5aab4a5f12d4f6de80",
+        "sha256": "fd149e2de63cdcc329080968b19de386e9102954c27d90bfd40e36eca6be86e9",
+        "tests": 16,
+        "pass": 5,
+        "fail": 11,
+        "error": 0,
+        "skip": 0,
+        "seconds": 2.317
+      },
+      {
+        "name": "candidate",
+        "path": "patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/candidate.junit.xml",
+        "bytes": 4299,
+        "blob_sha": "20d9fdd44e7a00bf8d34d22aa46eafe9005bc824",
+        "raw_sha256": "1191a67dde30ebaa565094e836ebf015aa331397b06f107805381a58c003ef02",
+        "sha256": "7f4b062745199410ddd9860d4055312d3a1dd83462148c2a7b93213672c27fd4",
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 2.35
+      },
+      {
+        "name": "lock-order",
+        "path": "patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/lock-order.junit.xml",
+        "bytes": 1048,
+        "blob_sha": "e77720f89226ce82ffb89290e2958107cce78770",
+        "raw_sha256": "18be7815d16022b951c2522c5e5a9ab2873f8d4088796051b004406640728c4b",
+        "sha256": "311c53762720468701d103a13d7c17c51533b0b3a3a4f470eadf35a14b88b102",
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 4.23
+      },
+      {
+        "name": "receipt-baseline",
+        "path": "patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/receipt-baseline.junit.xml",
+        "bytes": 13192,
+        "blob_sha": "327808b44415f7f21c6ee0755af7ae9d320ccd50",
+        "raw_sha256": "aba333b28c012838a54bf3a9045baad9f80a529fcef8c60c9ad5937d663b1cae",
+        "sha256": "ef0c2979b3b29dd054b24058761dbfaf3be860df41a45be29a7cb647b1c36530",
+        "tests": 14,
+        "pass": 1,
+        "fail": 13,
+        "error": 0,
+        "skip": 0,
+        "seconds": 0.597
+      },
+      {
+        "name": "receipt-candidate",
+        "path": "patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/receipt-candidate.junit.xml",
+        "bytes": 3331,
+        "blob_sha": "b95f2eb6c43d96a507061b156531c029ac0bb7eb",
+        "raw_sha256": "7fddf6dc07fe20c0fd84dd561832e24f7d01d426d1000f971083509ccbd85bf8",
+        "sha256": "37c2db562a5ca77e2eb6d5447f4180bf0f841e9482be30d8dc4cbf29af659b78",
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 0.494
+      },
+      {
+        "name": "combined-34",
+        "path": "patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/combined-34.junit.xml",
+        "bytes": 8185,
+        "blob_sha": "abdb04512e511dd267cfe8d36a898f111ac744e0",
+        "raw_sha256": "59a6f78803ec53d2ce2400b0c8246e36900159467459bfd38737e292a01afdc5",
+        "sha256": "62b7292541aa594e511c702e92e3ec3338b5cd552269580bb76d706fe3cfd589",
+        "tests": 34,
+        "pass": 34,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 6.587
+      },
+      {
+        "name": "applied-34",
+        "path": "patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/applied-34.junit.xml",
+        "bytes": 8185,
+        "blob_sha": "2fdd4ab811a21bd69b2881e6af8e2d5f7067bcfc",
+        "raw_sha256": "d7ee94c9bb54725da80e22d166f35395df9983f8bec85230aea56828d0ab953e",
+        "sha256": "b3727c6ef9a262b0bbd7d9f5ba86b823ce2369570953e01baa62a20010d55665",
+        "tests": 34,
+        "pass": 34,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 6.581
+      }
+    ],
+    "report_redaction": "hostname and ephemeral temp paths replaced in copies; original SHA256 retained",
+    "observations": [
+      "Legacy maintenance context previously permitted isolated canary write with witness/enrolled lineage; 11 RED/5 PASS; candidate 16/16. Negative helper rejects unresolved/uncertain fence and enrolled registry under maintenance; preserves legacy pre-registry compatibility. Absence of both is not proof of no historical enrollment.",
+      "Canonical registry transaction lock sequence observed: lifecycle -> maintenance -> phase2-owner -> admission ledger -> BEGIN IMMEDIATE. Four isolated cases include competing real processes, partial acquisition cleanup and rollback. Not all sink/lock graph.",
+      "External reviewed receipt optional and read-only; exact bytes outside SYSTEM/MEMORY/workspace/retention scope matched to pinned digest, read again after SQLite verification. 13 RED/1 PASS baseline (new keyword unavailable); candidate 14/14. Aliases/mismatch/mutation denied. publication_allowed remains false. Not operator identity, canonical history anchor binding, or durable provisioning.",
+      "Combined 34/34 and freshly applied 34/34. Previous 117-case stack NOT_RUN this turn, historical evidence only."
+    ],
+    "limitations": [
+      "Canonical restore authority/history settlement/activation not implemented; registry remains FENCED/RECOVERY_REQUIRED, no synthetic VERIFIED state.",
+      "Independent receipt verification does not provision anchor, guarantee separate physical disk, sign, bind full MEMORY RestoreHistoryAnchor or prevent privileged ABA/path substitution; trusted stable private paths assumed.",
+      "Actual complete restore execution, all sink/lock graph, background authority, Windows retention and power loss, full checkout, CI/Pyright NOT_RUN. Raw text_hash compatibility and automatic retention not implemented; .90 reconciliation required.",
+      "No production SYSTEM/MEMORY operation, no runtime start/stop, no version change, no gate advancement."
+    ],
+    "references": [
+      "https://www.sqlite.org/atomiccommit.html",
+      "https://www.sqlite.org/lang_transaction.html",
+      "https://www.sqlite.org/pragma.html#pragma_synchronous"
+    ],
+    "release_status": "RELEASE_BLOCKED",
+    "cp10": "PENDING",
+    "cp5_b0": "PARTIAL_CANDIDATE_ONLY",
+    "aud_002": "OPEN_PARTIAL_CANDIDATE_RED_GREEN",
+    "next_step": "Complete canonical history reconciliation and publication authorization with durable independent history anchor and actual sink/lock graph; address Windows durability, reconcile .90, then text_hash migration and enforced pre-publication retention CAS. Re-run cumulative stack."
+  }
 }

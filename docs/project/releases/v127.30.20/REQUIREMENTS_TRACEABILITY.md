@@ -237,3 +237,12 @@ No formal closure; independent registry reservation is not publication authoriza
 | AUD-002 / CP5-B0 | Optional expected_base_generation; RED 7/14, first 13/14, corrected 14/14; exact patch application; rejects stale/invalid base and intervening publication | auto retention enforcement, canonical restore authorization, durable independent receipt, raw text_hash compatibility, Windows/power-loss acceptance |
 
 Two characterization cases deliberately document open defects, not completed features. [patch](patch_candidates/AUD-002-retention-base-cas.patch), [evidence](patch_candidates/evidence/AUD-002-retention-base-cas/), [manifest](EVIDENCE_MANIFEST.json). No formal closure.
+
+## 2026-12-14 — batch 07 evidence increment
+
+| Requirement | Evidence | Remaining |
+|---|---|---|
+| CP5-B0 / AUD-002 / SYS-04/06 | Legacy negative fence 16/16; exact canonical lock method slice 4/4; external receipt verification 14/14; combined/applied 34/34 | Actual full restore authority/history settlement, all mutation sinks and lock edges, durable independent canonical anchor, Windows/power-loss, full regression/CI |
+| AUD-001/003/014 | Previous candidate evidence preserved | 117-case cumulative historical, NOT_RUN in this increment |
+
+No new gate, requirement class or closure. [patch](patch_candidates/CP5-B0-restore-fence-and-reviewed-receipt.patch), [evidence](patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/), [manifest](EVIDENCE_MANIFEST.json), [audit](CP5_B0_RESTORE_AUTHORITY_LOCK_AUDIT_20261214.md).

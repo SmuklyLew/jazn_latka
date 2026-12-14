@@ -1,0 +1,655 @@
+--- a/latka_jazn/core/memory_restore_fence.py
++++ b/latka_jazn/core/memory_restore_fence.py
+@@ -120,3 +120,20 @@
+         raise
+     except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
+         raise MemoryRestoreWriteBlocked("memory_restore_registry_unverified") from exc
++
++
++def require_legacy_restore_write_allowed(workspace: Path) -> None:
++    """Refuse offline legacy restore writes on an enrolled installation.
++
++    The caller holds the canonical memory-maintenance lock. Absence of a
++    pending witness is necessary but does not authorize replacing enrolled
++    MEMORY. Pre-registry maintenance keeps its existing quiescence contract.
++    This is containment, not enrollment, reconciliation or restore authority.
++    """
++    workspace = Path(workspace).absolute()
++    require_restore_write_allowed(workspace)
++    try:
++        if _present(workspace / REGISTRY_DIRECTORY_NAME):
++            raise MemoryRestoreWriteBlocked("memory_restore_activation_authority_required")
++    except OSError as exc:
++        raise MemoryRestoreWriteBlocked("memory_restore_registry_unverified") from exc
+--- a/latka_jazn/tools/verified_memory_restore.py
++++ b/latka_jazn/tools/verified_memory_restore.py
+@@ -17,6 +17,9 @@
+ import uuid
+ import zlib
+ 
++from latka_jazn.core.memory_restore_fence import (
++    MemoryRestoreWriteBlocked, require_legacy_restore_write_allowed,
++)
+ from latka_jazn.core.runtime_root import (
+     RuntimeWorkspaceBusyError, runtime_memory_transition_lock, workspace_runtime_path,
+ )
+@@ -1605,6 +1608,15 @@
+ def _exclusive_memory_maintenance(root: Path) -> Iterator[Path]:
+     try:
+         with runtime_memory_transition_lock(root) as lock_path:
++            # The canonical transition lock serializes restore preparation.
++            # Do not stop a daemon, back up or publish legacy MEMORY while
++            # a restore fence exists or the enrolled lineage requires authority.
++            workspace = workspace_runtime_path(root)
++            if lock_path.parent.parent != workspace:
++                raise VerifiedMemoryRestoreError("runtime_memory_transition_scope_changed")
++            require_legacy_restore_write_allowed(workspace)
+             yield lock_path
++    except MemoryRestoreWriteBlocked as exc:
++        raise VerifiedMemoryRestoreError(str(exc)) from exc
+     except RuntimeWorkspaceBusyError as exc:
+         raise VerifiedMemoryRestoreError("runtime_memory_transition_busy") from exc
+--- a/latka_jazn/tools/hybrid_generation_snapshot.py
++++ b/latka_jazn/tools/hybrid_generation_snapshot.py
+@@ -42,6 +42,7 @@
+     document_count: int
+     vector_count: int
+     publication_allowed: bool = field(default=False, init=False)
++    independent_receipt_verified: bool = False
+ 
+ 
+ _SCHEMA = "jazn_retained_hybrid_generation/v1"
+@@ -256,10 +257,12 @@
+ 
+ 
+ def _result(directory: Path, digest: str, binding: dict[str, Any],
+-            observation: dict[str, Any]) -> RetainedHybridGeneration:
++            observation: dict[str, Any], *,
++            independent_receipt_verified: bool = False) -> RetainedHybridGeneration:
+     return RetainedHybridGeneration(directory, digest, binding["index_generation"],
+                                     observation["sha256"], observation["document_count"],
+-                                    observation["vector_count"])
++                                    observation["vector_count"],
++                                    independent_receipt_verified=independent_receipt_verified)
+ 
+ 
+ def retain_hybrid_generation(
+@@ -313,16 +316,48 @@
+         return _result(directory, hashlib.sha256(raw).hexdigest(), binding, observation)
+ 
+ 
++def _read_reviewed_receipt(
++    registry: MemoryGenerationRegistry, retention_parent: Path,
++    reviewed_receipt: Path, expected_digest: str,
++) -> tuple[Path, bytes]:
++    """Read an operator-provisioned receipt outside every recovery scope.
++
++    The independently held digest and protected external file are comparison
++    evidence, not credentials. Never create, update or select that file here.
++    Trusted filesystem permissions and stable private paths are required.
++    """
++    path = Path(reviewed_receipt).expanduser().absolute()
++    try:
++        private_child(Path(path.anchor), path)
++        if path != path.resolve(strict=True) or not path.is_file():
++            raise ValueError("reviewed receipt must be a plain existing file")
++        if any(path.is_relative_to(scope) or scope.is_relative_to(path) for scope in (
++            registry.root, registry.workspace, *registry._memory_roots(), retention_parent,
++        )):
++            raise ValueError("reviewed receipt overlaps recovery scope")
++        with path.open("rb") as stream:
++            raw = stream.read(_MAX_RECEIPT + 1)
++    except (OSError, ValueError, RuntimeError) as exc:
++        raise HybridSnapshotError("hybrid_snapshot_independent_receipt_unverified") from exc
++    if len(raw) > _MAX_RECEIPT or hashlib.sha256(raw).hexdigest() != expected_digest:
++        raise HybridSnapshotError("hybrid_snapshot_independent_receipt_conflict")
++    return path, raw
++
++
+ def verify_retained_hybrid_generation(
+     root: Path, *, source: Path, directory: Path, expected_receipt_sha256: str,
+     expected_lineage_id: str, expected_epoch: int, expected_index_generation: str,
+     legacy_approval: LegacyEnrollmentApproval | None = None,
++    reviewed_receipt: Path | None = None,
+ ) -> RetainedHybridGeneration:
+     """Revalidate exact independent receipt and current registry binding.
+ 
+     The current source file may be missing/corrupt; it is never opened here.
+     A different epoch or pending restore is denied, not silently rolled back.
+     Canonical history reconciliation and activation remain separate duties.
++    An optional independently provisioned receipt file must match the pinned
++    digest and the retained bytes before and after verification. Its presence
++    is evidence only; even a matching external record grants no publication.
+     """
+     digest = _digest(expected_receipt_sha256)
+     lineage, epoch = _identifier(expected_lineage_id), _epoch(expected_epoch)
+@@ -337,6 +372,8 @@
+     with runtime_memory_transition_lock(registry.root):
+         binding = _binding(registry, source, lineage=lineage, epoch=epoch, generation=generation,
+                            legacy_approval=legacy_approval)
++        independent = (_read_reviewed_receipt(registry, parent, reviewed_receipt, digest)
++                       if reviewed_receipt is not None else None)
+         receipt = private_child(directory, directory / _RECEIPT)
+         if {path.name for path in directory.iterdir()} != {_DB, _RECEIPT}:
+             raise HybridSnapshotError("hybrid_snapshot_inventory_conflict")
+@@ -344,6 +381,8 @@
+             raw = stream.read(_MAX_RECEIPT + 1)
+         if len(raw) > _MAX_RECEIPT or hashlib.sha256(raw).hexdigest() != digest:
+             raise HybridSnapshotError("hybrid_snapshot_receipt_conflict")
++        if independent is not None and independent[1] != raw:
++            raise HybridSnapshotError("hybrid_snapshot_independent_receipt_conflict")
+         try:
+             reviewed = json.loads(raw)
+             if (not isinstance(reviewed, dict) or set(reviewed) != {"schema", "directory", "binding", "database"}
+@@ -365,4 +404,11 @@
+         if _binding(registry, source, lineage=lineage, epoch=epoch, generation=generation,
+                     legacy_approval=legacy_approval) != binding:
+             raise HybridSnapshotError("hybrid_snapshot_registry_changed")
+-        return _result(directory, digest, binding, observation)
++        if independent is not None:
++            if _read_reviewed_receipt(registry, parent, independent[0], digest) != independent:
++                raise HybridSnapshotError("hybrid_snapshot_independent_receipt_changed")
++            with private_child(directory, directory / _RECEIPT).open("rb") as stream:
++                if stream.read(_MAX_RECEIPT + 1) != raw:
++                    raise HybridSnapshotError("hybrid_snapshot_receipt_changed")
++        return _result(directory, digest, binding, observation,
++                       independent_receipt_verified=independent is not None)
+--- /dev/null
++++ b/tests/test_cp5b0_legacy_restore_authority_fence.py
+@@ -0,0 +1,172 @@
++from __future__ import annotations
++
++from contextlib import closing
++import hashlib
++import os
++from pathlib import Path
++import sqlite3
++import subprocess
++import sys
++import time
++
++import pytest
++
++from latka_jazn.core import memory_restore_fence as fence
++from latka_jazn.core.runtime_root import workspace_runtime_path, runtime_memory_transition_lock
++from latka_jazn.tools import verified_memory_restore as restore
++
++
++def _registry(workspace: Path, version: int = 1, *, intent: bool = False) -> Path:
++    directory = workspace / fence.REGISTRY_DIRECTORY_NAME
++    directory.mkdir()
++    path = directory / "registry.sqlite3"
++    with closing(sqlite3.connect(path)) as con, con:
++        con.execute("CREATE TABLE registry(singleton INTEGER PRIMARY KEY)")
++        con.execute("INSERT INTO registry VALUES (1)")
++        con.execute(f"PRAGMA user_version={version}")
++        if intent:
++            con.execute("CREATE TABLE restore_intent(singleton INTEGER PRIMARY KEY)")
++    return path
++
++
++def _workspace(root: Path) -> Path:
++    path = workspace_runtime_path(root)
++    path.mkdir(parents=True, exist_ok=True)
++    return path
++
++
++def _inventory(workspace: Path) -> dict[str, str]:
++    return {p.relative_to(workspace).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++            for p in workspace.rglob("*")
++            if p.is_file() and not p.is_symlink() and ".locks" not in p.parts}
++
++
++def test_pre_registry_legacy_maintenance_keeps_existing_scope(tmp_path: Path):
++    workspace = _workspace(tmp_path)
++    with restore._exclusive_memory_maintenance(tmp_path) as lock:
++        assert lock.exists()
++        assert lock.parent.parent == workspace
++    assert not lock.exists()
++    assert _inventory(workspace) == {}
++
++
++@pytest.mark.parametrize(("damage", "reason"), [
++    ("pending", "memory_restore_recovery_required"),
++    ("partial_witness", "memory_restore_recovery_required"),
++    ("dangling_witness", "memory_restore_recovery_required"),
++    ("enrolled_v1", "memory_restore_activation_authority_required"),
++    ("enrolled_v2", "memory_restore_activation_authority_required"),
++    ("unknown_version", "memory_restore_recovery_required"),
++    ("hidden_intent", "memory_restore_registry_unverified"),
++    ("missing_db", "memory_restore_registry_unverified"),
++    ("corrupt_db", "memory_restore_registry_unverified"),
++    ("dangling_registry", "memory_restore_registry_unverified"),
++])
++def test_legacy_maintenance_denies_unresolved_or_enrolled_authority(tmp_path, damage, reason):
++    workspace = _workspace(tmp_path)
++    witness = fence.pending_witness_path(workspace)
++    directory = workspace / fence.REGISTRY_DIRECTORY_NAME
++    if damage == "pending":
++        fence.establish_pending_witness(workspace, {"schema":"synthetic"})
++    elif damage == "partial_witness":
++        witness.write_bytes(b"{")
++    elif damage == "dangling_witness":
++        try:
++            witness.symlink_to(workspace / "not-present")
++        except OSError:
++            pytest.skip("symlinks unavailable")
++    elif damage in {"enrolled_v1", "enrolled_v2", "unknown_version", "hidden_intent"}:
++        _registry(workspace, {"enrolled_v1":1,"enrolled_v2":2,"unknown_version":99,
++                              "hidden_intent":1}[damage], intent=damage=="hidden_intent")
++    elif damage in {"missing_db", "corrupt_db"}:
++        directory.mkdir()
++        if damage == "corrupt_db":
++            (directory / "registry.sqlite3").write_bytes(b"not SQLite")
++    else:
++        try:
++            directory.symlink_to(workspace / "not-present", target_is_directory=True)
++        except OSError:
++            pytest.skip("symlinks unavailable")
++    before = _inventory(workspace)
++    reached = []
++    with pytest.raises(restore.VerifiedMemoryRestoreError, match=reason):
++        with restore._exclusive_memory_maintenance(tmp_path):
++            reached.append("legacy_mutation")
++    assert reached == []
++    assert _inventory(workspace) == before
++    assert not (workspace / ".locks" / "memory-maintenance.lock").exists()
++    if damage == "dangling_witness":
++        assert witness.is_symlink()
++    if damage == "dangling_registry":
++        assert directory.is_symlink()
++
++
++@pytest.mark.parametrize("version", [1,2])
++def test_negative_fence_for_ordinary_writes_is_not_changed(tmp_path, version):
++    workspace = _workspace(tmp_path)
++    path = _registry(workspace, version)
++    before = path.read_bytes()
++    fence.require_restore_write_allowed(workspace)
++    assert path.read_bytes() == before
++
++
++def test_scope_change_after_acquiring_lock_is_denied(tmp_path, monkeypatch):
++    workspace = _workspace(tmp_path)
++    other = tmp_path / "other-workspace"
++    monkeypatch.setattr(restore, "workspace_runtime_path", lambda _root: other)
++    with pytest.raises(restore.VerifiedMemoryRestoreError, match="runtime_memory_transition_scope_changed"):
++        with restore._exclusive_memory_maintenance(tmp_path):
++            pytest.fail("legacy mutation reached")
++    assert not (workspace / ".locks" / "memory-maintenance.lock").exists()
++
++
++def test_physical_competing_maintenance_owner_is_not_reclaimed(tmp_path):
++    workspace = _workspace(tmp_path)
++    ready, release = tmp_path / "ready", tmp_path / "release"
++    child = """
++import sys, time
++from pathlib import Path
++from latka_jazn.core.runtime_root import runtime_memory_transition_lock
++with runtime_memory_transition_lock(Path(sys.argv[1])):
++    Path(sys.argv[2]).touch()
++    deadline=time.monotonic()+10
++    while not Path(sys.argv[3]).exists():
++        if time.monotonic()>deadline: raise TimeoutError("fixture barrier")
++        time.sleep(.01)
++"""
++    with subprocess.Popen([sys.executable,"-c",child,str(tmp_path),str(ready),str(release)]) as proc:
++        try:
++            deadline = time.monotonic()+6
++            while not ready.exists():
++                assert proc.poll() is None
++                assert time.monotonic()<deadline
++                time.sleep(.01)
++            lock = workspace / ".locks" / "memory-maintenance.lock"
++            old = lock.read_bytes()
++            with pytest.raises(restore.VerifiedMemoryRestoreError, match="runtime_memory_transition_busy"):
++                with restore._exclusive_memory_maintenance(tmp_path):
++                    pytest.fail("legacy mutation reached")
++            assert lock.read_bytes() == old
++        finally:
++            release.touch()
++        assert proc.wait(timeout=10)==0
++    assert not lock.exists()
++
++
++def test_physical_interrupted_maintenance_owner_stays_blocked(tmp_path):
++    workspace = _workspace(tmp_path)
++    child = """
++import os,sys
++from pathlib import Path
++from latka_jazn.core.runtime_root import runtime_memory_transition_lock
++with runtime_memory_transition_lock(Path(sys.argv[1])):
++    os._exit(79)
++"""
++    result=subprocess.run([sys.executable,"-c",child,str(tmp_path)],timeout=15)
++    assert result.returncode==79
++    lock=workspace / ".locks" / "memory-maintenance.lock"
++    old=lock.read_bytes()
++    with pytest.raises(restore.VerifiedMemoryRestoreError, match="runtime_memory_transition_busy"):
++        with restore._exclusive_memory_maintenance(tmp_path):
++            pytest.fail("legacy mutation reached")
++    assert lock.read_bytes()==old
+--- /dev/null
++++ b/tests/test_cp5b0_restore_lock_order.py
+@@ -0,0 +1,130 @@
++"""CP5-B0: exact canonical restore transaction lock ordering.
++
++These are isolated ordering checks, not authorization or activation tests.
++The registry schema and root binding are deliberately synthetic; no production
++workspace, daemon, witness or data is touched.
++"""
++from __future__ import annotations
++
++from contextlib import closing, contextmanager
++from pathlib import Path
++import sqlite3
++import subprocess
++import sys
++import time
++
++import pytest
++
++from latka_jazn.core.runtime_root import workspace_runtime_path
++from latka_jazn.memory import memory_generation_registry as registry_module
++
++
++@pytest.fixture
++def isolated_registry(tmp_path, monkeypatch):
++    registry = object.__new__(registry_module.MemoryGenerationRegistry)
++    registry.root = tmp_path
++    registry.workspace = workspace_runtime_path(tmp_path)
++    registry.directory = registry.workspace / "memory-generation-authority"
++    registry.path = registry.directory / "registry.sqlite3"
++    registry.directory.mkdir(parents=True)
++    with closing(sqlite3.connect(registry.path)) as con, con:
++        con.execute("CREATE TABLE canary(value TEXT)")
++        con.execute("INSERT INTO canary VALUES ('original')")
++    # Scope is transaction/lock ordering, not registry schema or root enrollment.
++    monkeypatch.setattr(registry, "_require_file", lambda: None)
++    return registry
++
++
++def _trace(monkeypatch, registry):
++    events=[]
++    real_sql = registry_module.runtime_sqlite_write_guard
++    real_maintenance = registry_module.runtime_memory_transition_lock
++
++    @contextmanager
++    def sql_guard(path, *, timeout_ms):
++        name=Path(path).name
++        events.append("try:"+name)
++        with real_sql(path, timeout_ms=min(timeout_ms, 250)):
++            events.append("enter:"+name)
++            try:
++                yield
++            finally:
++                events.append("exit:"+name)
++
++    @contextmanager
++    def maintenance(root):
++        events.append("try:memory-maintenance")
++        with real_maintenance(root) as lock:
++            events.append("enter:memory-maintenance")
++            assert lock.parent.parent==registry.workspace
++            try:
++                yield lock
++            finally:
++                events.append("exit:memory-maintenance")
++    monkeypatch.setattr(registry_module, "runtime_sqlite_write_guard", sql_guard)
++    monkeypatch.setattr(registry_module, "runtime_memory_transition_lock", maintenance)
++    return events
++
++
++def test_canonical_restore_order_and_rollback(isolated_registry, monkeypatch):
++    registry=isolated_registry
++    events=_trace(monkeypatch,registry)
++    ordered=["daemon-lifecycle","memory-maintenance","daemon_chat_jobs.phase2-owner","daemon_chat_jobs.json"]
++    with pytest.raises(RuntimeError, match="fixture abort"):
++        with registry._restore_transaction() as con:
++            assert con.in_transaction
++            assert events==[item for name in ordered for item in ("try:"+name,"enter:"+name)]
++            assert (registry.workspace / ".locks" / "memory-maintenance.lock").exists()
++            con.execute("UPDATE canary SET value='uncommitted'")
++            raise RuntimeError("fixture abort")
++    assert events==[item for name in ordered for item in ("try:"+name,"enter:"+name)]+[
++        "exit:"+name for name in reversed(ordered)]
++    assert not (registry.workspace / ".locks" / "memory-maintenance.lock").exists()
++    with closing(sqlite3.connect(registry.path)) as con:
++        assert con.execute("SELECT value FROM canary").fetchone()==("original",)
++
++
++@pytest.mark.parametrize("blocked", ["daemon-lifecycle", "daemon_chat_jobs.phase2-owner", "daemon_chat_jobs.json"])
++def test_physical_contention_releases_earlier_locks(isolated_registry, monkeypatch, tmp_path, blocked):
++    registry=isolated_registry
++    events=_trace(monkeypatch,registry)
++    path=(registry.workspace / ".locks" / blocked if blocked=="daemon-lifecycle" else registry.workspace / blocked)
++    ready,release=tmp_path/"ready",tmp_path/"release"
++    child="""
++import sys,time
++from pathlib import Path
++from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
++with runtime_sqlite_write_guard(Path(sys.argv[1]), timeout_ms=1000):
++    Path(sys.argv[2]).touch()
++    deadline=time.monotonic()+10
++    while not Path(sys.argv[3]).exists():
++        if time.monotonic()>deadline: raise TimeoutError("fixture barrier")
++        time.sleep(.01)
++"""
++    with subprocess.Popen([sys.executable,"-c",child,str(path),str(ready),str(release)]) as proc:
++        try:
++            deadline=time.monotonic()+6
++            while not ready.exists():
++                assert proc.poll() is None
++                assert time.monotonic()<deadline
++                time.sleep(.01)
++            error=("memory_restore_daemon_lifecycle_busy" if blocked=="daemon-lifecycle"
++                   else "memory_generation_reservation_unverified")
++            with pytest.raises(registry_module.MemoryGenerationRegistryError,match=error):
++                with registry._restore_transaction():
++                    pytest.fail("registry write transaction reached")
++            assert "try:"+blocked in events
++            assert "enter:"+blocked not in events
++            if blocked=="daemon-lifecycle":
++                assert events==["try:daemon-lifecycle"]
++            else:
++                assert "exit:daemon-lifecycle" in events
++                assert "exit:memory-maintenance" in events
++            assert not (registry.workspace / ".locks" / "memory-maintenance.lock").exists()
++        finally:
++            release.touch()
++        assert proc.wait(timeout=10)==0
++    events.clear()
++    with registry._restore_transaction() as con:
++        assert con.in_transaction
++        assert con.execute("SELECT value FROM canary").fetchone()==("original",)
+--- /dev/null
++++ b/tests/test_cp5b0_independent_hybrid_receipt.py
+@@ -0,0 +1,188 @@
++"""Independent retained receipt comparison; not restore activation."""
++from __future__ import annotations
++
++from contextlib import closing
++import hashlib
++import json
++import os
++from pathlib import Path
++import sqlite3
++from types import SimpleNamespace
++
++import pytest
++
++from latka_jazn.core.runtime_root import workspace_runtime_path
++from latka_jazn.tools import hybrid_generation_snapshot as snapshots
++
++
++@pytest.fixture
++def reviewed_generation(tmp_path, monkeypatch):
++    # Explicit registry adapter: the contract being tested is external receipt
++    # binding, not enrollment, actual authority, or historical reconciliation.
++    root=tmp_path/"system"
++    root.mkdir()
++    memory=root/"memory"
++    memory.mkdir()
++    workspace=workspace_runtime_path(root)
++    workspace.mkdir(parents=True,exist_ok=True)
++    retained=tmp_path/"retention"
++    retained.mkdir()
++    review=tmp_path/"review"
++    review.mkdir()
++    source=memory/"hybrid.sqlite3"
++    generation="a"*32
++    lineage="fixture"
++    state=SimpleNamespace(lineage_id=lineage,reserved_epoch=0,restore_intent=None,
++                          legacy_baseline_sha256=None)
++
++    class RegistryAdapter:
++        def __init__(self, _root):
++            assert _root==root
++            self.root,self.memory_root,self.workspace=root,memory,workspace
++
++        def _memory_roots(self):
++            return (memory,)
++
++        def read(self, **kwargs):
++            assert kwargs["expected_lineage_id"]==lineage
++            assert kwargs["minimum_epoch"]==0
++            return state
++
++    monkeypatch.setattr(snapshots,"MemoryGenerationRegistry",RegistryAdapter)
++    text="synthetic alpha"
++    text_hash=hashlib.sha256(text.encode()).hexdigest()
++    provider=json.dumps(["embedding_space/v1","fixture","Provider","local",2,"v1"],
++                        separators=(",",":"))
++    with closing(sqlite3.connect(source)) as con, con:
++        con.execute("CREATE TABLE hybrid_documents(document_id TEXT PRIMARY KEY,text TEXT NOT NULL,"
++                    "source_locator TEXT NOT NULL,text_hash TEXT NOT NULL,metadata_json TEXT NOT NULL)")
++        con.execute("CREATE TABLE hybrid_generation(singleton INTEGER PRIMARY KEY,generation TEXT NOT NULL)")
++        con.execute("CREATE TABLE vector_documents(document_id TEXT PRIMARY KEY,source_locator TEXT NOT NULL,"
++                    "text_hash TEXT NOT NULL,vector_json TEXT NOT NULL,metadata_json TEXT NOT NULL)")
++        con.execute("CREATE TABLE vector_generation(singleton INTEGER PRIMARY KEY,generation TEXT NOT NULL,"
++                    "provider_key TEXT NOT NULL)")
++        con.execute(snapshots._TABLE_SQL)
++        con.execute("INSERT INTO hybrid_documents VALUES (?,?,?,?,?)",("a",text,"source:a",text_hash,"{}"))
++        con.execute("INSERT INTO hybrid_generation VALUES (1,?)",(generation,))
++        con.execute("INSERT INTO hybrid_documents_fts VALUES (?,?)",("a",text))
++        con.execute("INSERT INTO vector_documents VALUES (?,?,?,?,?)",("a","source:a",text_hash,"[1,0]","{}"))
++        con.execute("INSERT INTO vector_generation VALUES (1,?,?)",(generation,provider))
++    # Retention is intentionally fail-closed on Windows in the preceding patch.
++    if os.name!="posix":
++        pytest.skip("existing POSIX retention candidate; Windows durability not accepted")
++    record=snapshots.retain_hybrid_generation(root,source=source,destination_parent=retained,
++        expected_lineage_id=lineage,expected_epoch=0,expected_index_generation=generation)
++    local=record.directory/"receipt.json"
++    external=review/"reviewed-receipt.json"
++    external.write_bytes(local.read_bytes())  # independently provisioned synthetic operator fixture
++    return SimpleNamespace(root=root,memory=memory,workspace=workspace,retained=retained,
++                           source=source,generation=generation,lineage=lineage,record=record,
++                           local=local,external=external,state=state)
++
++
++def _verify(ctx, **overrides):
++    args=dict(source=ctx.source,directory=ctx.record.directory,
++              expected_receipt_sha256=ctx.record.receipt_sha256,
++              expected_lineage_id=ctx.lineage,expected_epoch=0,
++              expected_index_generation=ctx.generation,reviewed_receipt=ctx.external)
++    args.update(overrides)
++    return snapshots.verify_retained_hybrid_generation(ctx.root,**args)
++
++
++def test_independent_receipt_survives_source_loss_without_grant(reviewed_generation):
++    ctx=reviewed_generation
++    raw=ctx.external.read_bytes()
++    database=ctx.record.directory/"index.sqlite3"
++    before=database.read_bytes()
++    ctx.source.unlink()
++    result=_verify(ctx)
++    assert result.independent_receipt_verified is True
++    assert result.publication_allowed is False
++    assert result.receipt_sha256==ctx.record.receipt_sha256
++    assert result.database_sha256==ctx.record.database_sha256
++    assert ctx.external.read_bytes()==ctx.local.read_bytes()==raw
++    assert database.read_bytes()==before
++    assert not ctx.source.exists()
++
++
++def test_old_digest_only_api_still_does_not_grant_publication(reviewed_generation):
++    ctx=reviewed_generation
++    result=snapshots.verify_retained_hybrid_generation(ctx.root,source=ctx.source,
++        directory=ctx.record.directory,expected_receipt_sha256=ctx.record.receipt_sha256,
++        expected_lineage_id=ctx.lineage,expected_epoch=0,expected_index_generation=ctx.generation)
++    assert result.publication_allowed is False
++    assert not getattr(result,"independent_receipt_verified",False)
++
++
++@pytest.mark.parametrize(("fault","reason"),[
++    ("missing","unverified"),
++    ("different_bytes","conflict"),
++    ("same_file","unverified"),
++    ("inside_retention_parent","unverified"),
++    ("inside_system","unverified"),
++    ("symlink","unverified"),
++    ("hardlink","unverified"),
++    ("oversize","conflict"),
++])
++def test_untrusted_or_nonindependent_review_refused(reviewed_generation,fault,reason):
++    ctx=reviewed_generation
++    path=ctx.external
++    if fault=="missing":
++        path.unlink()
++    elif fault=="different_bytes":
++        path.write_bytes(b"{}")
++    elif fault=="same_file":
++        path=ctx.local
++    elif fault=="inside_retention_parent":
++        path=ctx.retained/"external.json"
++        path.write_bytes(ctx.local.read_bytes())
++    elif fault=="inside_system":
++        path=ctx.root/"external.json"
++        path.write_bytes(ctx.local.read_bytes())
++    elif fault=="symlink":
++        path.unlink()
++        try:
++            path.symlink_to(ctx.local)
++        except OSError:
++            pytest.skip("symlinks unavailable")
++    elif fault=="hardlink":
++        path.unlink()
++        try:
++            os.link(ctx.local,path)
++        except OSError:
++            pytest.skip("hardlinks unavailable")
++    else:
++        path.write_bytes(b"x"*(64*1024+1))
++    with pytest.raises(snapshots.HybridSnapshotError,
++                       match="hybrid_snapshot_independent_receipt_"+reason):
++        _verify(ctx,reviewed_receipt=path)
++    assert ctx.source.exists()
++    assert not (ctx.workspace/".locks"/"memory-maintenance.lock").exists()
++
++
++@pytest.mark.parametrize("changed",["external","retained"])
++def test_receipt_rechecked_after_actual_database_scan(reviewed_generation,monkeypatch,changed):
++    ctx=reviewed_generation
++    original=snapshots._observe
++    def changed_after_scan(*args,**kwargs):
++        observation=original(*args,**kwargs)
++        (ctx.external if changed=="external" else ctx.local).write_bytes(b"changed")
++        return observation
++    monkeypatch.setattr(snapshots,"_observe",changed_after_scan)
++    with pytest.raises(snapshots.HybridSnapshotError,match="hybrid_snapshot_.*receipt_(conflict|changed)"):
++        _verify(ctx)
++    assert ctx.source.exists()
++
++
++def test_matching_external_receipt_does_not_override_corrupt_database(reviewed_generation):
++    ctx=reviewed_generation
++    (ctx.record.directory/"index.sqlite3").write_bytes(b"corrupt")
++    with pytest.raises(snapshots.HybridSnapshotError):
++        _verify(ctx)
++
++
++def test_matching_external_receipt_does_not_override_pending_restore(reviewed_generation):
++    ctx=reviewed_generation
++    ctx.state.restore_intent=object()
++    with pytest.raises(snapshots.HybridSnapshotError,match="hybrid_snapshot_registry_conflict_or_pending"):
++        _verify(ctx)
