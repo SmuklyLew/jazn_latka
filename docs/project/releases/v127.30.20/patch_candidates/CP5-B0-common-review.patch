@@ -1,0 +1,514 @@
+diff --git a/latka_jazn/tools/memory_restore_history.py b/latka_jazn/tools/memory_restore_history.py
+index 445fa98c739dc77ee3be4784f5635a00bac0dc8d..cdf3c79c2cc30e0d01b1ebc5cc8c6d2e79dc3c9d 100644
+--- a/latka_jazn/tools/memory_restore_history.py
++++ b/latka_jazn/tools/memory_restore_history.py
+@@ -188,7 +188,10 @@ def _validate_bound_reports(primary: object, semantic: object, source: object,
+             if outcome in ignored:
+                 raise RestoreHistoryError("memory_restore_bound_report_conflict")
+             observed[outcome] = observed.get(outcome, 0) + 1
+-            _digest(entry.get("memory_id_sha256"))
++            memory_digest = entry.get("memory_id_sha256")
++            if not isinstance(memory_digest, str):
++                raise RestoreHistoryError("memory_restore_bound_report_conflict")
++            _digest(memory_digest)
+         if observed != {k: v for k, v in values.items() if k not in ignored}:
+             raise RestoreHistoryError("memory_restore_bound_report_conflict")
+
+@@ -216,6 +219,8 @@ def _validate_bound_reports(primary: object, semantic: object, source: object,
+             ))):
+         raise RestoreHistoryError("memory_restore_bound_report_conflict")
+     for value in (primary.get("source_sha256"), primary.get("binding_sha256"), semantic.get("binding_sha256")):
++        if not isinstance(value, str):
++            raise RestoreHistoryError("memory_restore_bound_report_conflict")
+         _digest(value)
+     counts(primary, "unresolved", frozenset({"verified_chat_links"}))
+     if primary["counts"].get("verified_chat_links", 0) <= 0:
+diff --git a/tests/archive/cp5_b0_127_30_10_87_batch14_15/README.md b/tests/archive/cp5_b0_127_30_10_87_batch14_15/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c1a010d29cc9392862bec0e682ce0d360dcc623
+--- /dev/null
++++ b/tests/archive/cp5_b0_127_30_10_87_batch14_15/README.md
+@@ -0,0 +1 @@
++Unintegrated .87 TEST originals from tree 947c44911dcd9a8827fdc7cb1d6f619aae1bd7fd, tests/ with identical filenames, before batch 16 typing. Blobs 815f01e24c9dba149a4cdf1e4f25b7ede496d2ff and 590e0e26d86e6c0a2d9193a1c165df01d295fd3f.
+diff --git a/tests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_prepare_review.py b/tests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_prepare_review.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..815f01e24c9dba149a4cdf1e4f25b7ede496d2ff
+--- /dev/null
++++ b/tests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_prepare_review.py
+@@ -0,0 +1,155 @@
++"""Synthetic review preparation only. No approval or execution."""
++from contextlib import closing
++import hashlib
++from pathlib import Path
++import sqlite3
++
++import pytest
++
++from latka_jazn.config import JaznConfig
++from latka_jazn.memory.memory_generation_registry import MemoryGenerationRegistry
++from latka_jazn.memory.memory_snapshot_runtime import SQLiteSnapshotSource
++from latka_jazn.memory.memory_sync_backend import InMemoryMemorySyncBackend
++from latka_jazn.memory.memory_sync_contracts import canonical_json_bytes
++from latka_jazn.memory.memory_sync_crypto import PyNaClXChaCha20Poly1305Provider
++from latka_jazn.memory.memory_tier_store import MemoryTierStore
++from latka_jazn.tools.memory_restore_authority import advance_restore_authority
++from latka_jazn.tools.memory_restore_checkpoint import (
++    observe_restore_history_checkpoint, verify_sealed_restore_history_checkpoint,
++)
++from latka_jazn.tools.memory_restore_history import claim_restore_history, observe_restore_history_candidate
++from latka_jazn.tools.memory_restore_remote_contract import observe_remote_prefix
++from latka_jazn.tools.memory_restore_remote_evidence import verify_reviewed_remote_history
++from latka_jazn.tools.memory_restore_snapshot_evidence import verify_staged_restore_snapshot
++from test_memory_cloud_sync import _record_pair
++from test_memory_snapshot_runtime import _manager
++from test_stage05_f01_memory_restore_history import _provision
++from test_stage05_f01_memory_restore_intent import _authority_ledger, _mock_live_status
++from test_stage05_f01_memory_restore_primary_evidence import source_bundle
++from test_stage05_f01_memory_restore_remote_evidence import KEYS, _events
++
++
++def _sha(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def test_prepare_review(tmp_path, monkeypatch, source_bundle):
++    pytest.importorskip("nacl.bindings")
++    monkeypatch.delenv("JAZN_MEMORY_ROOT", raising=False)
++    monkeypatch.delenv("JAZN_RUNTIME_WORKSPACE_DIR", raising=False)
++    root = tmp_path / "system"
++    (root / "local_resources").mkdir(parents=True)
++    registry = MemoryGenerationRegistry(root)
++    registry.initialize_empty_lineage(lineage_id="lineage-1")
++    registry.reserve(expected_lineage_id="lineage-1", expected_epoch=0,
++                     operation_id="prior", snapshot_manifest_sha256="b" * 64)
++    registry.memory_root.mkdir(parents=True)
++    (registry.memory_root / "history.txt").write_bytes(b"synthetic current history")
++    _authority_ledger(registry)
++    _mock_live_status(monkeypatch, root)
++    original, archive, tier = source_bundle
++    events = _events(2, PyNaClXChaCha20Poly1305Provider())
++    from latka_jazn.memory.memory_cloud_gateway import InMemoryMemoryCloudRepository
++    from latka_jazn.memory.memory_sync_contracts import MemorySyncBatch
++    repo = InMemoryMemoryCloudRepository()
++    for seq, event in events:
++        token = hashlib.sha256(str(seq).encode()).hexdigest()
++        lease = repo.acquire_writer_lease(stream_id=event.stream_id, device_id=event.device_id,
++                                          lease_token_sha256=token, ttl_seconds=60, generation_fencing=True)
++        owner = dict(stream_id=event.stream_id, device_id=event.device_id,
++                     lease_token_sha256=token, expected_generation=lease.generation)
++        receipt, = repo.ingest(MemorySyncBatch((event,)), writer_lease_generation=lease.generation,
++                               writer_lease_token_sha256=token)
++        assert receipt.remote_seq == seq
++        if seq == 1:
++            assert repo.release_writer_lease(**owner)
++    assert repo.pull(stream_id="stream-1", after_remote_seq=0, limit=3) == tuple(events)
++    prefix = observe_remote_prefix(events, stream_id="stream-1", base_seq=1, tip_seq=2)
++    with MemoryTierStore(tier) as store:
++        for record in _record_pair("synthetic record 1"):
++            store.save_record(record)
++    cfg = JaznConfig(root=root)
++    tier_logical = (Path("memory") / cfg.memory_tier_db_path.relative_to(registry.memory_root)).as_posix()
++    archive_logical = "memory/sqlite/l0.sqlite3"
++    manager = _manager(InMemoryMemorySyncBackend())
++    created = manager.create_snapshot(
++        stream_id="stream-1",
++        sources=(SQLiteSnapshotSource(archive_logical, archive), SQLiteSnapshotSource(tier_logical, tier)),
++        source_memory_generation="generation-1", base_remote_seq=1,
++        event_chain_head_sha256=prefix.base_sha256,
++    )
++    manifest = created.manifest
++    restored = manager.restore_snapshot(manifest, destination_parent=tmp_path / "staging")
++    staging = restored.staging_root
++    observed = observe_restore_history_candidate(root, expected_lineage_id="lineage-1", expected_epoch=1)
++    anchor = _provision(tmp_path / "anchor.sqlite3", registry, observed)
++    with closing(sqlite3.connect(anchor.path)) as con:
++        con.execute("UPDATE memory_restore_history_anchor SET operation_id='review-14',source_snapshot_id=?,snapshot_manifest_sha256=?",
++                    (manifest.snapshot_id, manifest.manifest_sha256()))
++        con.commit()
++    registry.prepare_restore(
++        expected_lineage_id="lineage-1", expected_epoch=1, operation_id="review-14",
++        source_snapshot_id=manifest.snapshot_id, snapshot_manifest_sha256=manifest.manifest_sha256(),
++        history_checkpoint_sha256=observed.history_checkpoint_sha256,
++    )
++    for stage in ("QUIESCED", "FENCED"):
++        advance_restore_authority(root, expected_lineage_id="lineage-1", expected_epoch=2,
++                                  operation_id="review-14", stage=stage)
++    binding = dict(expected_lineage_id="lineage-1", expected_epoch=2,
++                   operation_id="review-14", anchor=anchor)
++    claim_restore_history(root, **binding)
++    source = verify_staged_restore_snapshot(root, **binding, manifest=manifest, staging_root=staging)
++    review = {"schema": "jazn_restore_remote_review/v1", "anchor_id": anchor.anchor_id,
++              "lineage_id": "lineage-1", "operation_id": "review-14", "epoch": 2,
++              "snapshot_id": manifest.snapshot_id, "manifest_sha256": manifest.manifest_sha256(),
++              "source_proof_sha256": source.proof_sha256, "stream_id": manifest.stream_id,
++              "base_seq": 1, "tip_seq": 2, "base_sha256": prefix.base_sha256, "tip_sha256": prefix.tip_sha256}
++    raw = canonical_json_bytes(review)
++    with closing(sqlite3.connect(anchor.path)) as con:
++        con.execute("CREATE TABLE memory_restore_remote_review ("
++                    "singleton INTEGER PRIMARY KEY CHECK(singleton=1), review_json TEXT NOT NULL,"
++                    "review_sha256 TEXT NOT NULL, proof_json TEXT, proof_sha256 TEXT)")
++        con.execute("INSERT INTO memory_restore_remote_review VALUES(1,?,?,NULL,NULL)",
++                    (raw.decode(), hashlib.sha256(raw).hexdigest()))
++        con.commit()
++    verify_reviewed_remote_history(root, **binding, manifest=manifest, staging_root=staging,
++                                   events=events, key_provider=KEYS)
++    checkpoint = observe_restore_history_checkpoint(root, **binding)
++    import json
++    from latka_jazn.tools.memory_restore_history import RestoreHistoryError
++    assert not checkpoint.sealed and not checkpoint.reviewed_commitment_matches
++    assert not checkpoint.publication_allowed and not checkpoint.reconciliation_complete
++    raw = checkpoint.review_bytes
++    assert "review_bytes=" not in repr(checkpoint)
++    claim = json.loads(raw)["claim"]
++    assert claim[9:12] == ["review-14", manifest.snapshot_id, manifest.manifest_sha256()]
++    assert claim[13] == 2 and claim[2] == "lineage-1"
++    before = _sha(anchor.path), _sha(registry.path)
++    for pin, error in [(checkpoint.checkpoint_sha256, "not_sealed"), ("0" * 64, "review_conflict")]:
++        with pytest.raises(RestoreHistoryError, match=error):
++            verify_sealed_restore_history_checkpoint(root, **binding, expected_checkpoint_sha256=pin)
++    assert before == (_sha(anchor.path), _sha(registry.path))
++    with closing(sqlite3.connect(anchor.path.as_uri() + "?mode=ro", uri=True)) as con:
++        proof, = con.execute("SELECT proof_json FROM memory_restore_snapshot_evidence").fetchone()
++        remote, = con.execute("SELECT proof_json FROM memory_restore_remote_review").fetchone()
++        assert con.execute("PRAGMA user_version").fetchone() == (3,)
++    assert repo.validate_writer_lease(**owner)
++    packet = tmp_path / "review"
++    packet.mkdir()
++    for name, data, expected in (
++        ("history", raw, checkpoint.checkpoint_sha256),
++        ("source", proof.encode(), checkpoint.source_proof_sha256),
++        ("remote", remote.encode(), checkpoint.remote_proof_sha256),
++        ("prefix", canonical_json_bytes(review), checkpoint.remote_review_sha256),
++        ("manifest", canonical_json_bytes(manifest.to_dict()), manifest.manifest_sha256()),
++    ):
++        assert hashlib.sha256(data).hexdigest() == expected
++        (packet / (name + ".json")).write_bytes(data)
++    assert repo.release_writer_lease(**owner)
++    assert not repo.validate_writer_lease(**owner)
++    (packet / "observations.json").write_bytes(canonical_json_bytes({
++        "binding": review, "history_digest": checkpoint.checkpoint_sha256,
++        "original_sha256": _sha(original), "writer": lease.device_id,
++        "generation": lease.generation, "backend": "in-memory", "released": True,
++        "stage": "FENCED", "reconciliation_complete": False, "publication_allowed": False,
++    }))
+diff --git a/tests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_writer_effect.py b/tests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_writer_effect.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..590e0e26d86e6c0a2d9193a1c165df01d295fd3f
+--- /dev/null
++++ b/tests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_writer_effect.py
+@@ -0,0 +1,73 @@
++"""Repository-level writer boundaries with deterministic contention and expiry."""
++from concurrent.futures import ThreadPoolExecutor
++from datetime import datetime, timedelta
++from threading import Event
++
++import pytest
++
++from latka_jazn.memory import memory_cloud_gateway as gateway
++from latka_jazn.memory.memory_sync_contracts import MemorySyncBatch
++from test_memory_cloud_gateway import wire_event
++
++
++def _owner(repo):
++    owner = dict(stream_id="stream-1", device_id="device-1", lease_token_sha256="b" * 64)
++    lease = repo.acquire_writer_lease(**owner, ttl_seconds=10, generation_fencing=True)
++    return owner, dict(writer_lease_generation=lease.generation, writer_lease_token_sha256="b" * 64)
++
++
++def test_batch_stream_cannot_redirect_locked_writer():
++    repo = gateway.InMemoryMemoryCloudRepository()
++    _owner(repo)
++    batch = MemorySyncBatch((wire_event(),))
++    batch.stream_id = "other"
++    with pytest.raises(gateway.MemoryCloudRepositoryError, match="stream"):
++        repo.ingest(batch)
++    assert repo.status("other").remote_seq == repo.status("stream-1").remote_seq == 0
++
++
++def test_expiry_during_preparation_has_no_partial_effect(monkeypatch):
++    repo = gateway.InMemoryMemoryCloudRepository()
++    owner, args = _owner(repo)
++    batch = MemorySyncBatch((wire_event(), wire_event(event_id="second")))
++    receipt = gateway.PostgresMemoryCloudRepository._receipt
++
++    class Later(datetime):
++        @classmethod
++        def now(cls, tz=None):
++            return datetime.now(tz) + timedelta(seconds=90)
++
++    def delayed(*a, **kw):
++        monkeypatch.setattr(gateway, "datetime", Later)
++        return receipt(*a, **kw)
++
++    monkeypatch.setattr(gateway.PostgresMemoryCloudRepository, "_receipt", staticmethod(delayed))
++    with pytest.raises(gateway.MemoryCloudRepositoryError, match="expired"):
++        repo.ingest(batch, **args)
++    assert repo.status("stream-1").remote_seq == 0
++    assert not repo.pull(stream_id="stream-1", after_remote_seq=0, limit=2)
++    assert not repo.validate_writer_lease(**owner, expected_generation=1)
++    assert repo.acquire_writer_lease(**owner, ttl_seconds=10, generation_fencing=True).generation == 2
++
++
++def test_delayed_old_writer_cannot_obtain_duplicate_receipt():
++    repo = gateway.InMemoryMemoryCloudRepository()
++    owner, args = _owner(repo)
++    batch = MemorySyncBatch((wire_event(),))
++    assert repo.ingest(batch, **args)[0].remote_seq == 1
++    ready = Event()
++
++    def delayed():
++        ready.set()
++        return repo.ingest(batch, **args)
++
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        with repo._lease_ingest_lock:
++            task = pool.submit(delayed)
++            assert ready.wait(5)
++            assert repo.release_writer_lease(**owner, expected_generation=1)
++            owner.update(device_id="device-2", lease_token_sha256="c" * 64)
++            assert repo.acquire_writer_lease(**owner, ttl_seconds=60, generation_fencing=True).generation == 2
++        with pytest.raises(gateway.MemoryCloudRepositoryError, match="generation"):
++            task.result(timeout=5)
++    assert repo.status("stream-1").remote_seq == 1
+diff --git a/tests/test_cp5_common_review.py b/tests/test_cp5_common_review.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..4923f60a98a7a448ccaf093c797a73a4f32793a1
+--- /dev/null
++++ b/tests/test_cp5_common_review.py
+@@ -0,0 +1,82 @@
++"""One fenced review with owner-created local effects and no settlement inference."""
++import hashlib
++import json
++
++import pytest
++
++import test_cp5_prepare_review as preparation
++from test_stage05_f01_memory_restore_primary_evidence import source_bundle
++from test_stage05_f01_phase2_settlement_fence import _committed_job
++from test_stage05_f01_execution_settlement_fence import _server
++from test_stage05_f01_rest_l2_intent_recovery import _prepare
++from test_memory_cloud_sync import _stage_runtime_event
++from latka_jazn.memory.memory_tier_store import MemoryTierStore
++from latka_jazn.memory.rest_consolidation import RestConsolidationGate
++from latka_jazn.memory.rest_cycle_store import RestCycleStore
++
++
++def _sha(value):
++    return hashlib.sha256(value.encode()).hexdigest()
++
++
++@pytest.mark.parametrize("project", [False, True])
++def test_common_review(tmp_path, monkeypatch, source_bundle, project):
++    ids = {}
++
++    def prepare_owners(registry):
++        root = registry.root
++        monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", "$ROOT/workspace_runtime")
++        with _committed_job(root, monkeypatch) as (server, job):
++            if project:
++                with server._chat_jobs_lock:
++                    assert server._reconcile_committed_notification_locked(job)
++            ids["admission"] = _sha(job.request_id)
++            ids["turn"] = _sha(job.host_turn_id)
++            assert server._chat_state_path.parent == registry.workspace
++        with _server(root, monkeypatch, bootstrap_background_owner=True) as server:
++            config = server.config
++            resources = (config.rest_cycle_db_path, config.memory_tier_db_path)
++            with server._background_authority.scope("rest", resources=resources):
++                with RestCycleStore(config.rest_cycle_db_path) as rest:
++                    _, scene, evaluation, item = _prepare(rest)
++                    decision = RestConsolidationGate(config, shadow_mode=False, intent_store=rest).decide(
++                        scene, evaluation, [item],
++                    )
++                    ids["decision"] = _sha(decision.decision_id)
++                    ids["memory"] = _sha(decision.materialized_memory_id)
++                    if project:
++                        rest.project_l2_decision(config, decision)
++                    assert bool(rest.pending_l2_scene_ids()) is not project
++            with server._background_authority.scope("memory_sync", resources=(config.memory_tier_db_path,)):
++                with MemoryTierStore(config.memory_tier_db_path) as store:
++                    event, _ = _stage_runtime_event(store)
++                    ids["outbox"] = _sha(event)
++            for kind in ("rest", "memory_sync"):
++                path = registry.workspace / ("daemon_chat_jobs.background-" + kind + ".json")
++                ids[kind] = _sha(json.loads(path.read_bytes())["operation_id"])
++
++    monkeypatch.setattr(preparation, "_authority_ledger", prepare_owners)
++    preparation.test_prepare_review(tmp_path, monkeypatch, source_bundle)
++    packet = tmp_path / "review"
++    source = json.loads((packet / "source.json").read_bytes())
++    inventory = source["observation"]["authority_inventory"]
++    assert not inventory["settlement_verified"]
++    record, = inventory["phase2_bidirectional"]["records"]
++    assert record["admission_id_sha256"] == ids["admission"]
++    assert record["turn_id_sha256"] == ids["turn"]
++    assert inventory["admission_status_counts"] == {"completed": 1}
++    assert record["outcome"] == ("accepted_capture_acknowledged" if project
++                                 else "accepted_capture_projection_unresolved")
++    event, = inventory["local_sync_evidence"]["events"]
++    assert event["event_id_sha256"] == ids["outbox"]
++    assert event["outcome"] == "outbox_without_envelope"
++    assert event["replay_policy"] == "never_replay_during_restore"
++    effect, = inventory["local_rest_evidence"]["effects"]
++    assert effect["decision_id_sha256"] == ids["decision"]
++    assert effect["memory_id_sha256"] == ids["memory"]
++    assert effect["projection_verified"] is project
++    for kind in ("rest", "memory_sync"):
++        grant = inventory["background_records"][kind]
++        assert grant["operation_id_sha256"] == ids[kind]
++        assert not grant["effect_verified"]
++    (packet / "owner-ids.json").write_text(json.dumps(ids, sort_keys=True))
+diff --git a/tests/test_cp5_postgres_effect.py b/tests/test_cp5_postgres_effect.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..514b80926d8f5b82de614a20d39fda7a6f80fbf8
+--- /dev/null
++++ b/tests/test_cp5_postgres_effect.py
+@@ -0,0 +1,56 @@
++"""Additional cases for the existing disposable PostgreSQL test service only."""
++from dataclasses import replace
++from datetime import datetime, timedelta
++import hashlib
++import os
++import uuid
++
++import pytest
++
++from latka_jazn.memory import memory_cloud_gateway as gateway
++from latka_jazn.memory.memory_sync_contracts import MemorySyncBatch, canonical_json_bytes
++from test_memory_cloud_gateway import snapshot_manifest, wire_event
++
++
++@pytest.mark.parametrize("case", ["expiry", "released", "successor"])
++def test_postgres_effect_rollback_and_unbound_snapshot(monkeypatch, case):
++    dsn = os.environ.get("JAZN_TEST_POSTGRES_DSN")
++    if not dsn:
++        pytest.skip("isolated PostgreSQL CI service not configured")
++    repo = gateway.PostgresMemoryCloudRepository(dsn)
++    repo.ensure_schema()
++    stream = "cp5-test-" + uuid.uuid4().hex
++    event = wire_event()
++    aad = dict(event.aad_dict(), stream_id=stream)
++    batch = MemorySyncBatch((replace(event, stream_id=stream,
++                                    aad_sha256=hashlib.sha256(canonical_json_bytes(aad)).hexdigest()),))
++    owner = dict(stream_id=stream, device_id=event.device_id, lease_token_sha256="b" * 64)
++    lease = repo.acquire_writer_lease(**owner, ttl_seconds=60, generation_fencing=True)
++    if case == "expiry":
++        receipt = gateway.PostgresMemoryCloudRepository._receipt
++
++        class Later(datetime):
++            @classmethod
++            def now(cls, tz=None):
++                return datetime.now(tz) + timedelta(seconds=120)
++
++        def after_insert(*args, **kwargs):
++            monkeypatch.setattr(gateway, "datetime", Later)
++            return receipt(*args, **kwargs)
++
++        monkeypatch.setattr(repo, "_receipt", after_insert)
++    else:
++        assert repo.release_writer_lease(**owner, expected_generation=lease.generation)
++        if case == "successor":
++            owner.update(device_id="device-2", lease_token_sha256="c" * 64)
++            assert repo.acquire_writer_lease(**owner, ttl_seconds=60, generation_fencing=True).generation == 2
++    with pytest.raises(gateway.MemoryCloudRepositoryError, match="expired|generation|missing"):
++        repo.ingest(batch, writer_lease_token_sha256="b" * 64, writer_lease_generation=lease.generation)
++    data = b"synthetic"
++    manifest = snapshot_manifest(object_id="objects/" + hashlib.sha256(data).hexdigest(), data=data)
++    with pytest.raises(gateway.MemoryCloudRepositoryError, match="snapshot_writer_binding_required"):
++        repo.commit_snapshot(replace(manifest, stream_id=stream))
++    reopened = gateway.PostgresMemoryCloudRepository(dsn)
++    assert reopened.status(stream).remote_seq == 0
++    assert not reopened.pull(stream_id=stream, after_remote_seq=0, limit=1)
++    assert reopened.latest_snapshot(stream) is None
+diff --git a/tests/test_cp5_prepare_review.py b/tests/test_cp5_prepare_review.py
+index 815f01e24c9dba149a4cdf1e4f25b7ede496d2ff..9cbc7ebcb2ada06c6e52df556e589acf89504566 100644
+--- a/tests/test_cp5_prepare_review.py
++++ b/tests/test_cp5_prepare_review.py
+@@ -1,5 +1,7 @@
+ """Synthetic review preparation only. No approval or execution."""
+ from contextlib import closing
++from typing import TypedDict
++from latka_jazn.tools.memory_restore_history import RestoreHistoryAnchor
+ import hashlib
+ from pathlib import Path
+ import sqlite3
+@@ -29,6 +31,20 @@ from test_stage05_f01_memory_restore_primary_evidence import source_bundle
+ from test_stage05_f01_memory_restore_remote_evidence import KEYS, _events
+
+
++class _Owner(TypedDict):
++    stream_id: str
++    device_id: str
++    lease_token_sha256: str
++    expected_generation: int
++
++
++class _Binding(TypedDict):
++    expected_lineage_id: str
++    expected_epoch: int
++    operation_id: str
++    anchor: RestoreHistoryAnchor
++
++
+ def _sha(path):
+     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+@@ -52,17 +68,19 @@ def test_prepare_review(tmp_path, monkeypatch, source_bundle):
+     from latka_jazn.memory.memory_cloud_gateway import InMemoryMemoryCloudRepository
+     from latka_jazn.memory.memory_sync_contracts import MemorySyncBatch
+     repo = InMemoryMemoryCloudRepository()
++    owner = lease = None
+     for seq, event in events:
+         token = hashlib.sha256(str(seq).encode()).hexdigest()
+         lease = repo.acquire_writer_lease(stream_id=event.stream_id, device_id=event.device_id,
+                                           lease_token_sha256=token, ttl_seconds=60, generation_fencing=True)
+-        owner = dict(stream_id=event.stream_id, device_id=event.device_id,
++        owner = _Owner(stream_id=event.stream_id, device_id=event.device_id,
+                      lease_token_sha256=token, expected_generation=lease.generation)
+         receipt, = repo.ingest(MemorySyncBatch((event,)), writer_lease_generation=lease.generation,
+                                writer_lease_token_sha256=token)
+         assert receipt.remote_seq == seq
+         if seq == 1:
+             assert repo.release_writer_lease(**owner)
++    assert owner is not None and lease is not None
+     assert repo.pull(stream_id="stream-1", after_remote_seq=0, limit=3) == tuple(events)
+     prefix = observe_remote_prefix(events, stream_id="stream-1", base_seq=1, tip_seq=2)
+     with MemoryTierStore(tier) as store:
+@@ -95,7 +113,7 @@ def test_prepare_review(tmp_path, monkeypatch, source_bundle):
+     for stage in ("QUIESCED", "FENCED"):
+         advance_restore_authority(root, expected_lineage_id="lineage-1", expected_epoch=2,
+                                   operation_id="review-14", stage=stage)
+-    binding = dict(expected_lineage_id="lineage-1", expected_epoch=2,
++    binding = _Binding(expected_lineage_id="lineage-1", expected_epoch=2,
+                    operation_id="review-14", anchor=anchor)
+     claim_restore_history(root, **binding)
+     source = verify_staged_restore_snapshot(root, **binding, manifest=manifest, staging_root=staging)
+diff --git a/tests/test_cp5_writer_effect.py b/tests/test_cp5_writer_effect.py
+index 590e0e26d86e6c0a2d9193a1c165df01d295fd3f..ec05cf7fb1f507060b82c40d6419a6bb61a35537 100644
+--- a/tests/test_cp5_writer_effect.py
++++ b/tests/test_cp5_writer_effect.py
+@@ -2,6 +2,7 @@
+ from concurrent.futures import ThreadPoolExecutor
+ from datetime import datetime, timedelta
+ from threading import Event
++from typing import TypedDict
+
+ import pytest
+
+@@ -10,10 +11,15 @@ from latka_jazn.memory.memory_sync_contracts import MemorySyncBatch
+ from test_memory_cloud_gateway import wire_event
+
+
++class _Writer(TypedDict):
++    writer_lease_generation: int
++    writer_lease_token_sha256: str
++
++
+ def _owner(repo):
+     owner = dict(stream_id="stream-1", device_id="device-1", lease_token_sha256="b" * 64)
+     lease = repo.acquire_writer_lease(**owner, ttl_seconds=10, generation_fencing=True)
+-    return owner, dict(writer_lease_generation=lease.generation, writer_lease_token_sha256="b" * 64)
++    return owner, _Writer(writer_lease_generation=lease.generation, writer_lease_token_sha256="b" * 64)
+
+
+ def test_batch_stream_cannot_redirect_locked_writer():

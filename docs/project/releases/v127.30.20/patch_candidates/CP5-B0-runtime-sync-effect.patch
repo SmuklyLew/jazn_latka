@@ -1,0 +1,174 @@
+diff --git a/latka_jazn/tools/memory_rebuild_app/runtime_sync.py b/latka_jazn/tools/memory_rebuild_app/runtime_sync.py
+index 4da83df0faa05ce24cee1644217b4ee33bcd2b9a..9dfd83aab64d62cd42448f6d79051b342bd7a604 100644
+--- a/latka_jazn/tools/memory_rebuild_app/runtime_sync.py
++++ b/latka_jazn/tools/memory_rebuild_app/runtime_sync.py
+@@ -1,6 +1,12 @@
+ from __future__ import annotations
+
++from contextlib import nullcontext
+ from datetime import datetime, timezone
++
++from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked, require_legacy_restore_write_allowed
++from latka_jazn.core.runtime_root import _owns_memory_transition, runtime_memory_transition_lock, workspace_runtime_path
++from latka_jazn.db.runtime_sqlite import require_safe_sqlite_write, runtime_sqlite_write_guard, readonly_sqlite_uri
++from latka_jazn.memory.memory_root import default_memory_root, previous_host_memory_root, resolve_memory_root
+ from pathlib import Path
+ from typing import Any, Iterable, Iterator
+ import hashlib
+@@ -188,7 +194,31 @@ def _source_locator(path: Path, runtime_root: Path) -> str:
+         return path.name
+
+
++def _managed(db: Path, root: Path) -> bool:
++    # The source root by itself does not establish ownership of an external project.
++    return any(db.resolve().is_relative_to(base) for base in (
++        default_memory_root(root), previous_host_memory_root(root), resolve_memory_root(root),
++    ))
++
++
++def _check_target(db: Path, root: Path) -> None:
++    if _managed(db, root):
++        workspace = workspace_runtime_path(root)
++        if not _owns_memory_transition(root, workspace):
++            raise MemoryRestoreWriteBlocked("runtime_memory_transition_owner_unverified")
++        require_legacy_restore_write_allowed(workspace)
++    require_safe_sqlite_write(db)
++
++
++def _closed_identity(db: Path) -> tuple[int, int, str]:
++    stat = db.stat()
++    if stat.st_nlink != 1 or any(os.path.lexists(str(db) + suffix) for suffix in ("-wal", "-shm", "-journal")):
++        raise MemoryRestoreWriteBlocked("runtime_sync_target_not_closed")
++    return stat.st_dev, stat.st_ino, sha256_file(db)
++
++
+ def import_runtime_l0_source(database: Path, path: Path, kind: str, *, runtime_root: Path) -> dict[str, Any]:
++    _check_target(database, runtime_root)
+     if kind not in GENERIC_RUNTIME_KINDS:
+         raise ValueError(f"unsupported generic runtime kind: {kind}")
+     source_sha = sha256_file(path)
+@@ -321,7 +351,7 @@ def _copy_sqlite_snapshot(source: Path, target: Path) -> None:
+     target.parent.mkdir(parents=True, exist_ok=True)
+     if target.exists():
+         target.unlink()
+-    uri = f"file:{source.as_posix()}?mode=ro"
++    uri = readonly_sqlite_uri(source)
+     with sqlite3.connect(
+         uri, uri=True, timeout=30, factory=ClosingSQLiteConnection,
+     ) as src, sqlite3.connect(
+@@ -331,6 +361,7 @@ def _copy_sqlite_snapshot(source: Path, target: Path) -> None:
+
+
+ def _sync_runtime_in_place(db: Path, root: Path, sources: list[tuple[Path, str]], *, full_validation: bool) -> dict[str, Any]:
++    _check_target(db, root)
+     store = UnifiedMemoryDatabase(db)
+     results: list[dict[str, Any]] = []
+     errors: list[dict[str, Any]] = []
+@@ -381,10 +412,17 @@ def sync_runtime(database: str | Path, runtime_root: str | Path, *, full_validat
+     root = Path(runtime_root).expanduser().resolve()
+     if not db.is_file():
+         raise FileNotFoundError(f"sync-runtime requires existing unified DB: {db}")
++    with runtime_memory_transition_lock(root) if _managed(db, root) else nullcontext():
++        return _sync_scoped(db, root, full_validation=full_validation)
++
++
++def _sync_scoped(db: Path, root: Path, *, full_validation: bool) -> dict[str, Any]:
++    _check_target(db, root)
+     sources = discover_runtime_sources(root)
+     if not sources:
+         raise FileNotFoundError(f"no runtime memory sources found under {root}")
+-    before_sha = sha256_file(db)
++    before = _closed_identity(db)
++    before_sha = before[2]
+     staging = db.with_name(f".{db.name}.sync-runtime-{uuid.uuid4().hex}.staging.sqlite3")
+     try:
+         _copy_sqlite_snapshot(db, staging)
+@@ -402,7 +440,13 @@ def sync_runtime(database: str | Path, runtime_root: str | Path, *, full_validat
+                 "automatic_l2": False,
+                 "automatic_l3": False,
+             }
+-        os.replace(staging, db)
++        # No source reads or staging transactions under the target writer guard.
++        _check_target(db, root)
++        with runtime_sqlite_write_guard(db):
++            if _closed_identity(db) != before:
++                raise MemoryRestoreWriteBlocked("runtime_sync_target_changed")
++            _closed_identity(staging)
++            os.replace(staging, db)
+         return {
+             **result,
+             "ok": True,
+diff --git a/tests/test_cp5_runtime_sync_effect.py b/tests/test_cp5_runtime_sync_effect.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c91e6a385ef76c7606f8c590a7ccc99f6f019f8
+--- /dev/null
++++ b/tests/test_cp5_runtime_sync_effect.py
+@@ -0,0 +1,68 @@
++"""Prevent lost updates at runtime L0 replacement and direct enrolled writes."""
++from contextlib import closing
++import sqlite3
++
++import pytest
++
++from latka_jazn.core import memory_restore_fence as fence
++from latka_jazn.tools.memory_rebuild_app import runtime_sync as sync
++from test_cp5b0_legacy_restore_authority_fence import _registry, _workspace
++from test_memory_rebuild_v16 import _seed_unified
++
++
++def _inputs(root):
++    folder = root / "memory" / "layered"
++    folder.mkdir(parents=True)
++    source = folder / "runtime_events.jsonl"
++    source.write_text('{"event_id":"e1","turn_id":"t1","trace_id":"x1","event_type":"turn"}\n')
++    (folder / "episodic.jsonl").write_text('{"episode_id":"e1","content":"synthetic"}\n')
++    return source
++
++
++@pytest.mark.parametrize("entry", ["replace", "direct", "in_place"])
++@pytest.mark.parametrize("state", ["pending", "enrolled"])
++def test_managed_database_refuses(tmp_path, state, entry):
++    source = _inputs(tmp_path)
++    db, _, _ = _seed_unified(tmp_path / "memory")
++    workspace = _workspace(tmp_path)
++    if state == "pending":
++        fence.establish_pending_witness(workspace, {"schema": "synthetic"})
++    else:
++        _registry(workspace)
++    before = db.read_bytes()
++    with pytest.raises(fence.MemoryRestoreWriteBlocked):
++        if entry == "direct":
++            sync.import_runtime_l0_source(db, source, "runtime_events", runtime_root=tmp_path)
++        elif entry == "in_place":
++            sync._sync_runtime_in_place(db, tmp_path, [(source, "runtime_events")], full_validation=True)
++        else:
++            sync.sync_runtime(db, tmp_path)
++    assert db.read_bytes() == before
++
++
++def test_stale_backup_does_not_replace_newer_commit(tmp_path, monkeypatch):
++    root = tmp_path / "runtime"
++    _inputs(root)
++    db, _, _ = _seed_unified(tmp_path)
++    copy = sync._copy_sqlite_snapshot
++
++    def intervening(source, target):
++        copy(source, target)
++        with closing(sqlite3.connect(source)) as con, con:
++            con.execute("CREATE TABLE newer_commit(id INTEGER PRIMARY KEY)")
++
++    monkeypatch.setattr(sync, "_copy_sqlite_snapshot", intervening)
++    with pytest.raises(fence.MemoryRestoreWriteBlocked, match="changed"):
++        result = sync.sync_runtime(db, root)
++        assert result["ok"], result["errors"]
++    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as con:
++        assert con.execute("SELECT COUNT(*) FROM newer_commit").fetchone() == (0,)
++    assert not list(db.parent.glob("*.staging.sqlite3"))
++
++
++def test_pre_registry_sync_with_managed_target(tmp_path):
++    _inputs(tmp_path)
++    db, _, _ = _seed_unified(tmp_path / "memory")
++    result = sync.sync_runtime(db, tmp_path)
++    assert result["ok"], result["errors"]
++    assert result["target_modified"]

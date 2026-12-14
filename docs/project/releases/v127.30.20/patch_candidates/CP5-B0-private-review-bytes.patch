@@ -1,0 +1,215 @@
+diff --git a/latka_jazn/tools/memory_restore_checkpoint.py b/latka_jazn/tools/memory_restore_checkpoint.py
+index 6b6722d03e423fa8441c0ef2413f9e2c91cf881a..99ac9b965f94b6f4bd307fdbbc233738f87d0e5e 100644
+--- a/latka_jazn/tools/memory_restore_checkpoint.py
++++ b/latka_jazn/tools/memory_restore_checkpoint.py
+@@ -19,7 +19,7 @@ from latka_jazn.memory.memory_generation_registry import (
+ )
+ from latka_jazn.tools.memory_restore_history import (
+     RestoreHistoryAnchor, RestoreHistoryError, _anchor_path, _begin_anchor_write,
+-    _checkpoint_commitment, _match_fence, _observe, _read_anchor, _reservation_digest,
++    _checkpoint_bytes, _checkpoint_commitment, _match_fence, _observe, _read_anchor, _reservation_digest,
+ )
+
+
+@@ -35,6 +35,7 @@ class RestoreHistoryCheckpoint:
+     checkpoint_sha256: str
+     sealed: bool
+     reviewed_commitment_matches: bool
++    review_bytes: bytes = field(default=b"", repr=False, compare=False)
+     history_continuity_verified: bool = field(default=False, init=False)
+     reconciliation_complete: bool = field(default=False, init=False)
+     publication_allowed: bool = field(default=False, init=False)
+@@ -130,6 +131,7 @@ def _checkpoint(
+                 return RestoreHistoryCheckpoint(
+                     anchor.anchor_id, lineage, op, epoch, source, review, remote,
+                     digest, version in (4, 5), pin is not None,
++                    review_bytes=_checkpoint_bytes(claim, source, review, remote),
+                 )
+         except sqlite3.Error as exc:
+             raise RestoreHistoryError("memory_restore_checkpoint_unverified") from exc
+diff --git a/latka_jazn/tools/memory_restore_history.py b/latka_jazn/tools/memory_restore_history.py
+index a283b35d9e56fc449e61da62e1895c2674496f5e..445fa98c739dc77ee3be4784f5635a00bac0dc8d 100644
+--- a/latka_jazn/tools/memory_restore_history.py
++++ b/latka_jazn/tools/memory_restore_history.py
+@@ -144,12 +144,17 @@ def _checkpoint_commitment(con: sqlite3.Connection, claim: tuple[object, ...]) -
+     if raw is None or proof != remote:
+         raise RestoreHistoryError("memory_restore_checkpoint_unverified")
+     review = _digest(review)
+-    digest = hashlib.sha256(MemoryGenerationRegistry._canonical_json({
++    digest = hashlib.sha256(_checkpoint_bytes(claim, source, review, remote)).hexdigest()
++    return source, review, remote, digest
++
++
++def _checkpoint_bytes(claim: tuple[object, ...], source: str, review: str, remote: str) -> bytes:
++    """Exact private operator review input, including absolute root bindings."""
++    return MemoryGenerationRegistry._canonical_json({
+         "schema": "jazn_restore_history_checkpoint/v1",
+         "claim": list(claim), "source_proof_sha256": source,
+         "remote_review_sha256": review, "remote_proof_sha256": remote,
+-    }).encode("utf-8")).hexdigest()
+-    return source, review, remote, digest
++    }).encode("utf-8")
+
+
+ def _begin_anchor_write(con: sqlite3.Connection) -> None:
+diff --git a/tests/test_cp5_prepare_review.py b/tests/test_cp5_prepare_review.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..815f01e24c9dba149a4cdf1e4f25b7ede496d2ff
+--- /dev/null
++++ b/tests/test_cp5_prepare_review.py
+@@ -0,0 +1,155 @@
++"""Synthetic review preparation only. No approval or execution."""
++from contextlib import closing
++import hashlib
++from pathlib import Path
++import sqlite3
++
++import pytest
++
++from latka_jazn.config import JaznConfig
++from latka_jazn.memory.memory_generation_registry import MemoryGenerationRegistry
++from latka_jazn.memory.memory_snapshot_runtime import SQLiteSnapshotSource
++from latka_jazn.memory.memory_sync_backend import InMemoryMemorySyncBackend
++from latka_jazn.memory.memory_sync_contracts import canonical_json_bytes
++from latka_jazn.memory.memory_sync_crypto import PyNaClXChaCha20Poly1305Provider
++from latka_jazn.memory.memory_tier_store import MemoryTierStore
++from latka_jazn.tools.memory_restore_authority import advance_restore_authority
++from latka_jazn.tools.memory_restore_checkpoint import (
++    observe_restore_history_checkpoint, verify_sealed_restore_history_checkpoint,
++)
++from latka_jazn.tools.memory_restore_history import claim_restore_history, observe_restore_history_candidate
++from latka_jazn.tools.memory_restore_remote_contract import observe_remote_prefix
++from latka_jazn.tools.memory_restore_remote_evidence import verify_reviewed_remote_history
++from latka_jazn.tools.memory_restore_snapshot_evidence import verify_staged_restore_snapshot
++from test_memory_cloud_sync import _record_pair
++from test_memory_snapshot_runtime import _manager
++from test_stage05_f01_memory_restore_history import _provision
++from test_stage05_f01_memory_restore_intent import _authority_ledger, _mock_live_status
++from test_stage05_f01_memory_restore_primary_evidence import source_bundle
++from test_stage05_f01_memory_restore_remote_evidence import KEYS, _events
++
++
++def _sha(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def test_prepare_review(tmp_path, monkeypatch, source_bundle):
++    pytest.importorskip("nacl.bindings")
++    monkeypatch.delenv("JAZN_MEMORY_ROOT", raising=False)
++    monkeypatch.delenv("JAZN_RUNTIME_WORKSPACE_DIR", raising=False)
++    root = tmp_path / "system"
++    (root / "local_resources").mkdir(parents=True)
++    registry = MemoryGenerationRegistry(root)
++    registry.initialize_empty_lineage(lineage_id="lineage-1")
++    registry.reserve(expected_lineage_id="lineage-1", expected_epoch=0,
++                     operation_id="prior", snapshot_manifest_sha256="b" * 64)
++    registry.memory_root.mkdir(parents=True)
++    (registry.memory_root / "history.txt").write_bytes(b"synthetic current history")
++    _authority_ledger(registry)
++    _mock_live_status(monkeypatch, root)
++    original, archive, tier = source_bundle
++    events = _events(2, PyNaClXChaCha20Poly1305Provider())
++    from latka_jazn.memory.memory_cloud_gateway import InMemoryMemoryCloudRepository
++    from latka_jazn.memory.memory_sync_contracts import MemorySyncBatch
++    repo = InMemoryMemoryCloudRepository()
++    for seq, event in events:
++        token = hashlib.sha256(str(seq).encode()).hexdigest()
++        lease = repo.acquire_writer_lease(stream_id=event.stream_id, device_id=event.device_id,
++                                          lease_token_sha256=token, ttl_seconds=60, generation_fencing=True)
++        owner = dict(stream_id=event.stream_id, device_id=event.device_id,
++                     lease_token_sha256=token, expected_generation=lease.generation)
++        receipt, = repo.ingest(MemorySyncBatch((event,)), writer_lease_generation=lease.generation,
++                               writer_lease_token_sha256=token)
++        assert receipt.remote_seq == seq
++        if seq == 1:
++            assert repo.release_writer_lease(**owner)
++    assert repo.pull(stream_id="stream-1", after_remote_seq=0, limit=3) == tuple(events)
++    prefix = observe_remote_prefix(events, stream_id="stream-1", base_seq=1, tip_seq=2)
++    with MemoryTierStore(tier) as store:
++        for record in _record_pair("synthetic record 1"):
++            store.save_record(record)
++    cfg = JaznConfig(root=root)
++    tier_logical = (Path("memory") / cfg.memory_tier_db_path.relative_to(registry.memory_root)).as_posix()
++    archive_logical = "memory/sqlite/l0.sqlite3"
++    manager = _manager(InMemoryMemorySyncBackend())
++    created = manager.create_snapshot(
++        stream_id="stream-1",
++        sources=(SQLiteSnapshotSource(archive_logical, archive), SQLiteSnapshotSource(tier_logical, tier)),
++        source_memory_generation="generation-1", base_remote_seq=1,
++        event_chain_head_sha256=prefix.base_sha256,
++    )
++    manifest = created.manifest
++    restored = manager.restore_snapshot(manifest, destination_parent=tmp_path / "staging")
++    staging = restored.staging_root
++    observed = observe_restore_history_candidate(root, expected_lineage_id="lineage-1", expected_epoch=1)
++    anchor = _provision(tmp_path / "anchor.sqlite3", registry, observed)
++    with closing(sqlite3.connect(anchor.path)) as con:
++        con.execute("UPDATE memory_restore_history_anchor SET operation_id='review-14',source_snapshot_id=?,snapshot_manifest_sha256=?",
++                    (manifest.snapshot_id, manifest.manifest_sha256()))
++        con.commit()
++    registry.prepare_restore(
++        expected_lineage_id="lineage-1", expected_epoch=1, operation_id="review-14",
++        source_snapshot_id=manifest.snapshot_id, snapshot_manifest_sha256=manifest.manifest_sha256(),
++        history_checkpoint_sha256=observed.history_checkpoint_sha256,
++    )
++    for stage in ("QUIESCED", "FENCED"):
++        advance_restore_authority(root, expected_lineage_id="lineage-1", expected_epoch=2,
++                                  operation_id="review-14", stage=stage)
++    binding = dict(expected_lineage_id="lineage-1", expected_epoch=2,
++                   operation_id="review-14", anchor=anchor)
++    claim_restore_history(root, **binding)
++    source = verify_staged_restore_snapshot(root, **binding, manifest=manifest, staging_root=staging)
++    review = {"schema": "jazn_restore_remote_review/v1", "anchor_id": anchor.anchor_id,
++              "lineage_id": "lineage-1", "operation_id": "review-14", "epoch": 2,
++              "snapshot_id": manifest.snapshot_id, "manifest_sha256": manifest.manifest_sha256(),
++              "source_proof_sha256": source.proof_sha256, "stream_id": manifest.stream_id,
++              "base_seq": 1, "tip_seq": 2, "base_sha256": prefix.base_sha256, "tip_sha256": prefix.tip_sha256}
++    raw = canonical_json_bytes(review)
++    with closing(sqlite3.connect(anchor.path)) as con:
++        con.execute("CREATE TABLE memory_restore_remote_review ("
++                    "singleton INTEGER PRIMARY KEY CHECK(singleton=1), review_json TEXT NOT NULL,"
++                    "review_sha256 TEXT NOT NULL, proof_json TEXT, proof_sha256 TEXT)")
++        con.execute("INSERT INTO memory_restore_remote_review VALUES(1,?,?,NULL,NULL)",
++                    (raw.decode(), hashlib.sha256(raw).hexdigest()))
++        con.commit()
++    verify_reviewed_remote_history(root, **binding, manifest=manifest, staging_root=staging,
++                                   events=events, key_provider=KEYS)
++    checkpoint = observe_restore_history_checkpoint(root, **binding)
++    import json
++    from latka_jazn.tools.memory_restore_history import RestoreHistoryError
++    assert not checkpoint.sealed and not checkpoint.reviewed_commitment_matches
++    assert not checkpoint.publication_allowed and not checkpoint.reconciliation_complete
++    raw = checkpoint.review_bytes
++    assert "review_bytes=" not in repr(checkpoint)
++    claim = json.loads(raw)["claim"]
++    assert claim[9:12] == ["review-14", manifest.snapshot_id, manifest.manifest_sha256()]
++    assert claim[13] == 2 and claim[2] == "lineage-1"
++    before = _sha(anchor.path), _sha(registry.path)
++    for pin, error in [(checkpoint.checkpoint_sha256, "not_sealed"), ("0" * 64, "review_conflict")]:
++        with pytest.raises(RestoreHistoryError, match=error):
++            verify_sealed_restore_history_checkpoint(root, **binding, expected_checkpoint_sha256=pin)
++    assert before == (_sha(anchor.path), _sha(registry.path))
++    with closing(sqlite3.connect(anchor.path.as_uri() + "?mode=ro", uri=True)) as con:
++        proof, = con.execute("SELECT proof_json FROM memory_restore_snapshot_evidence").fetchone()
++        remote, = con.execute("SELECT proof_json FROM memory_restore_remote_review").fetchone()
++        assert con.execute("PRAGMA user_version").fetchone() == (3,)
++    assert repo.validate_writer_lease(**owner)
++    packet = tmp_path / "review"
++    packet.mkdir()
++    for name, data, expected in (
++        ("history", raw, checkpoint.checkpoint_sha256),
++        ("source", proof.encode(), checkpoint.source_proof_sha256),
++        ("remote", remote.encode(), checkpoint.remote_proof_sha256),
++        ("prefix", canonical_json_bytes(review), checkpoint.remote_review_sha256),
++        ("manifest", canonical_json_bytes(manifest.to_dict()), manifest.manifest_sha256()),
++    ):
++        assert hashlib.sha256(data).hexdigest() == expected
++        (packet / (name + ".json")).write_bytes(data)
++    assert repo.release_writer_lease(**owner)
++    assert not repo.validate_writer_lease(**owner)
++    (packet / "observations.json").write_bytes(canonical_json_bytes({
++        "binding": review, "history_digest": checkpoint.checkpoint_sha256,
++        "original_sha256": _sha(original), "writer": lease.device_id,
++        "generation": lease.generation, "backend": "in-memory", "released": True,
++        "stage": "FENCED", "reconciliation_complete": False, "publication_allowed": False,
++    }))

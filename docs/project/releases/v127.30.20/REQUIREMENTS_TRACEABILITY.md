@@ -264,3 +264,7 @@ No new gate, class or closure. [patch](patch_candidates/CP5-B0-history-checkpoin
 | AUD-001/003/014 | Previous candidate evidence preserved | Earlier 117 and 34 historical NOT_RUN in this increment |
 
 No new gate, class or closure. [patch](patch_candidates/CP5-B0-bound-source-semantic-evidence.patch), [evidence](patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/), [manifest](EVIDENCE_MANIFEST.json), [checkpoint](CP5_B0_BOUND_EVIDENCE_20261214.md).
+
+### 2026-12-14 CP5-B0 B0-P3/P4 and recovery prerequisites
+
+A-R1/R2 and B-R1/R2 additions scoped to R04-01–13, LK04, H59 and MU in [operator review](CP5_B0_INDEPENDENT_REVIEW_20261214.md). A-R3 links the candidate case lists and JUnit hashes in [evidence](EVIDENCE_MANIFEST.json), entries cp5_b0_batch_14_20261214 through cp5_b0_batch_20_20261214. No new inherited PASS. T00-A/B partial. Independent review, current writer evidence, effect reconciliation and later positive publication recovery remain gated.

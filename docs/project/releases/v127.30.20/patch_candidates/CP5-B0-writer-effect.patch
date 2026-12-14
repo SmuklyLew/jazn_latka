@@ -1,0 +1,175 @@
+diff --git a/latka_jazn/memory/memory_cloud_gateway.py b/latka_jazn/memory/memory_cloud_gateway.py
+index e3ab9cc22dc42d40e1223c4ee9eef6665069a744..467fae3f882481669b56890440fa21d5dd2de415 100644
+--- a/latka_jazn/memory/memory_cloud_gateway.py
++++ b/latka_jazn/memory/memory_cloud_gateway.py
+@@ -226,6 +226,11 @@ class PostgresMemoryCloudRepository:
+         self, batch: MemorySyncBatch, *, writer_lease_token_sha256: str | None = None,
+         writer_lease_generation: int | None = None,
+     ) -> Sequence[MemorySyncReceipt]:
++        # Bind the stream lock and the actual writes to one private tuple.
++        stream = batch.stream_id
++        batch = MemorySyncBatch(batch.events)
++        if batch.stream_id != stream:
++            raise MemoryCloudRepositoryError("batch stream changed")
+         receipts: list[MemorySyncReceipt] = []
+         now = datetime.now(timezone.utc)
+         with self._connection() as con:
+@@ -246,6 +251,7 @@ class PostgresMemoryCloudRepository:
+                     raise MemoryCloudRepositoryError("writer lease generation is missing or stale")
+                 if writer_lease_generation is not None and writer_lease_token_sha256 is None:
+                     raise MemoryCloudRepositoryError("writer lease token is required with generation")
++                expires = None
+                 if writer_lease_token_sha256 is not None:
+                     # Stream -> lease order is shared with acquire/renew/release.
+                     # Both row locks survive through event insertion and COMMIT.
+@@ -259,6 +265,7 @@ class PostgresMemoryCloudRepository:
+                             or not secrets.compare_digest(str(lease[1]), writer_lease_token_sha256)
+                             or lease[2] <= datetime.now(timezone.utc)):
+                         raise MemoryCloudRepositoryError("writer lease is missing, expired or owned by another device")
++                    expires = lease[2]
+                 now = datetime.now(timezone.utc)
+                 next_seq = int(stream_row[0])
+                 for event in batch.events:
+@@ -308,6 +315,8 @@ class PostgresMemoryCloudRepository:
+                     "UPDATE jazn_memory_streams SET next_remote_seq=%s,updated_at_utc=%s WHERE stream_id=%s",
+                     (next_seq, now, batch.stream_id),
+                 )
++                if expires is not None and expires <= datetime.now(timezone.utc):
++                    raise MemoryCloudRepositoryError("writer lease expired before commit")
+         return tuple(receipts)
+
+     def pull(self, *, stream_id: str, after_remote_seq: int, limit: int) -> Sequence[tuple[int, MemorySyncEvent]]:
+@@ -554,6 +563,11 @@ class InMemoryMemoryCloudRepository:
+         self, batch: MemorySyncBatch, *, writer_lease_token_sha256: str | None = None,
+         writer_lease_generation: int | None = None,
+     ) -> Sequence[MemorySyncReceipt]:
++        # Bind the stream lock and the actual writes to one private tuple.
++        stream = batch.stream_id
++        batch = MemorySyncBatch(batch.events)
++        if batch.stream_id != stream:
++            raise MemoryCloudRepositoryError("batch stream changed")
+         with self._lease_ingest_lock:
+             if not _generation_matches(self._lease_generations.get(batch.stream_id, 0),
+                                        batch.stream_id in self._generation_required, writer_lease_generation):
+@@ -569,12 +583,15 @@ class InMemoryMemoryCloudRepository:
+                 ):
+                     raise MemoryCloudRepositoryError("writer lease is missing, expired or owned by another device")
+             now = datetime.now(timezone.utc)
+-            values = self._events.setdefault(batch.stream_id, [])
++            base = len(self._events.get(stream, ()))
++            pending: list[tuple[int, MemorySyncEvent]] = []
++            by_key: dict[tuple[str, str], tuple[int, MemorySyncEvent]] = {}
+             receipts: list[MemorySyncReceipt] = []
+             for event in batch.events:
+                 existing = self._event_ids.get((event.stream_id, event.event_id)) or self._idempotency.get(
+                     (event.stream_id, event.idempotency_key)
+                 )
++                existing = existing or by_key.get((stream, event.idempotency_key))
+                 if existing is not None:
+                     seq, stored = existing
+                     if (
+@@ -591,13 +608,21 @@ class InMemoryMemoryCloudRepository:
+                             error_code="identity_hash_conflict",
+                         ))
+                     continue
+-                seq = len(values) + 1
+-                values.append((seq, event))
+-                self._event_ids[(event.stream_id, event.event_id)] = (seq, event)
+-                self._idempotency[(event.stream_id, event.idempotency_key)] = (seq, event)
++                seq = base + len(pending) + 1
++                pending.append((seq, event))
++                by_key[(stream, event.idempotency_key)] = (seq, event)
+                 receipts.append(PostgresMemoryCloudRepository._receipt(
+                     event, MemorySyncReceiptStatus.ACCEPTED, seq, now
+                 ))
++            if writer_lease_token_sha256 is not None and not self.validate_writer_lease(
++                stream_id=stream, device_id=batch.events[0].device_id,
++                lease_token_sha256=writer_lease_token_sha256, expected_generation=writer_lease_generation,
++            ):
++                raise MemoryCloudRepositoryError("writer lease expired or changed before commit")
++            for seq, event in pending:
++                self._event_ids[(stream, event.event_id)] = (seq, event)
++            self._idempotency.update(by_key)
++            self._events.setdefault(stream, []).extend(pending)
+             return tuple(receipts)
+
+     def pull(self, *, stream_id: str, after_remote_seq: int, limit: int) -> Sequence[tuple[int, MemorySyncEvent]]:
+diff --git a/tests/test_cp5_writer_effect.py b/tests/test_cp5_writer_effect.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..590e0e26d86e6c0a2d9193a1c165df01d295fd3f
+--- /dev/null
++++ b/tests/test_cp5_writer_effect.py
+@@ -0,0 +1,73 @@
++"""Repository-level writer boundaries with deterministic contention and expiry."""
++from concurrent.futures import ThreadPoolExecutor
++from datetime import datetime, timedelta
++from threading import Event
++
++import pytest
++
++from latka_jazn.memory import memory_cloud_gateway as gateway
++from latka_jazn.memory.memory_sync_contracts import MemorySyncBatch
++from test_memory_cloud_gateway import wire_event
++
++
++def _owner(repo):
++    owner = dict(stream_id="stream-1", device_id="device-1", lease_token_sha256="b" * 64)
++    lease = repo.acquire_writer_lease(**owner, ttl_seconds=10, generation_fencing=True)
++    return owner, dict(writer_lease_generation=lease.generation, writer_lease_token_sha256="b" * 64)
++
++
++def test_batch_stream_cannot_redirect_locked_writer():
++    repo = gateway.InMemoryMemoryCloudRepository()
++    _owner(repo)
++    batch = MemorySyncBatch((wire_event(),))
++    batch.stream_id = "other"
++    with pytest.raises(gateway.MemoryCloudRepositoryError, match="stream"):
++        repo.ingest(batch)
++    assert repo.status("other").remote_seq == repo.status("stream-1").remote_seq == 0
++
++
++def test_expiry_during_preparation_has_no_partial_effect(monkeypatch):
++    repo = gateway.InMemoryMemoryCloudRepository()
++    owner, args = _owner(repo)
++    batch = MemorySyncBatch((wire_event(), wire_event(event_id="second")))
++    receipt = gateway.PostgresMemoryCloudRepository._receipt
++
++    class Later(datetime):
++        @classmethod
++        def now(cls, tz=None):
++            return datetime.now(tz) + timedelta(seconds=90)
++
++    def delayed(*a, **kw):
++        monkeypatch.setattr(gateway, "datetime", Later)
++        return receipt(*a, **kw)
++
++    monkeypatch.setattr(gateway.PostgresMemoryCloudRepository, "_receipt", staticmethod(delayed))
++    with pytest.raises(gateway.MemoryCloudRepositoryError, match="expired"):
++        repo.ingest(batch, **args)
++    assert repo.status("stream-1").remote_seq == 0
++    assert not repo.pull(stream_id="stream-1", after_remote_seq=0, limit=2)
++    assert not repo.validate_writer_lease(**owner, expected_generation=1)
++    assert repo.acquire_writer_lease(**owner, ttl_seconds=10, generation_fencing=True).generation == 2
++
++
++def test_delayed_old_writer_cannot_obtain_duplicate_receipt():
++    repo = gateway.InMemoryMemoryCloudRepository()
++    owner, args = _owner(repo)
++    batch = MemorySyncBatch((wire_event(),))
++    assert repo.ingest(batch, **args)[0].remote_seq == 1
++    ready = Event()
++
++    def delayed():
++        ready.set()
++        return repo.ingest(batch, **args)
++
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        with repo._lease_ingest_lock:
++            task = pool.submit(delayed)
++            assert ready.wait(5)
++            assert repo.release_writer_lease(**owner, expected_generation=1)
++            owner.update(device_id="device-2", lease_token_sha256="c" * 64)
++            assert repo.acquire_writer_lease(**owner, ttl_seconds=60, generation_fencing=True).generation == 2
++        with pytest.raises(gateway.MemoryCloudRepositoryError, match="generation"):
++            task.result(timeout=5)
++    assert repo.status("stream-1").remote_seq == 1

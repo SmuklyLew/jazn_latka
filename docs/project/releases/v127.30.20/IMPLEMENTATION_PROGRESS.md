@@ -277,3 +277,46 @@ CLI and bootstrap can reach MemoryRecoveryPipeline.run outside verified restore.
 RED 10 failed (including missing internal method and two missing input database errors), GREEN 15 passed. Final guarded.py final with final-modules.txt, Windows Python 3.14.4 pytest 9.1.1 isolated TEST outside sandbox after hardlink refusal, child hook assertion on spawn, outbound Python socket denial. Tree 11952a0fe54637a2c90c9e159a15bf50a3688e18, 417 cases, 354 passed 0 failed 0 errors 63 skipped. Same 216 original nodes included and all skips identical by node and reason. One record_property xunit2 warning. No OS-wide firewall claim.
 
 Independent readback of synthetic fixture anchor and registry matched lineage-1 restore-1 epoch 2 FENCED, bound evidence 7466b74cfd7b073aab6b6d51ab759cdbb1f1b3a96546b00857942797d63e33ea. All five settlement_verified false. Separate domain probes do not settle this operation. BLOCKED pending independently provisioned operator review for exact operation and protected external pin, verified current remote writer fence across sinks and actual effect dispositions. Never reuse this fixture digest as authority. No positive restore transaction or replay. Next verify these inputs under canonical owners before publication transaction and recovery testing. PostgreSQL, power loss, POSIX durability, CI/Pyright, migration and .90 reconciliation NOT_RUN. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED.
+
+## CP5-B0 batch 14 (2026-12-14)
+
+Private review bytes from the canonical history commitment. RED missing review_bytes. GREEN preparation and 32 existing cases, one sandbox hardlink denial passed on isolated retry. Synthetic review-14 v3 remains unsealed. Writer generation 2 released. Next verify actual event write boundaries. Windows Python 3.14.4 pytest 9.1.1 isolated TEST. See EVIDENCE_MANIFEST.json cp5_b0_batch_14_20261214 for exact trees and hashes. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED.
+
+## CP5-B0 batch 15 (2026-12-14)
+
+RED 2 failed 1 passed. GREEN 9 passed 1 PostgreSQL unavailable 2 deselected. Reject mutable stream mismatch, stage event batch and revalidate lease immediately before effects. PostgreSQL precommit guard unexecuted. Snapshot refusal preserved. Next exercise common owner evidence. Windows Python 3.14.4 pytest 9.1.1 isolated TEST. See EVIDENCE_MANIFEST.json cp5_b0_batch_15_20261214 for exact trees and hashes. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED.
+
+## CP5-B0 batch 16 (2026-12-14)
+
+Common review baseline completed admission with unresolved projection, first assertion failed. Owner reconciliation and partial variant 2 passed. Targeted 34 passed 4 skipped including three new PostgreSQL scenarios. Reverse check overlapped targeted run, repeat cumulative on stable tree. Pyright 51 then 2 then 0 errors on seven files. Originals archived. Next check lower recovery entry under shared process. Windows Python 3.14.4 pytest 9.1.1 isolated TEST. See EVIDENCE_MANIFEST.json cp5_b0_batch_16_20261214 for exact trees and hashes. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED.
+
+## CP5-B0 batch 17 (2026-12-14)
+
+RED 4 failed. GREEN 24 passed. Legacy SQLite rebuild requires the existing maintenance scope on this thread. Recheck witness before backup and replacements. Two separate replacements still lack atomic recovery. Pyright 11 files clean. Next inspect remaining authority paths and recovery refusals. Windows Python 3.14.4 pytest 9.1.1 isolated TEST. See EVIDENCE_MANIFEST.json cp5_b0_batch_17_20261214 for exact trees and hashes. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED.
+
+## CP5-B0 batch 18 (2026-12-14)
+
+RED 4 crossed guarded canaries. GREEN 34 passed 1 host path skipped. Shared attach and converge install and marker writes under maintenance. Staging and transport remain outside. Pyright 13 files clean. Next examine v5 interruption and replay refusal. Windows Python 3.14.4 pytest 9.1.1 isolated TEST. See EVIDENCE_MANIFEST.json cp5_b0_batch_18_20261214 for exact trees and hashes. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED.
+
+## CP5-B0 batch 19 (2026-12-14)
+
+RED 4 failed 1 passed including lower SQL without schema and unexpected activation. GREEN 12 passed including two isolated runtime_sync controls. HTML working copy and activation guarded, reuse maintenance on L2 and L3. Pyright 15 files clean. Next cumulative verification and independent operator review. Windows Python 3.14.4 pytest 9.1.1 isolated TEST. See EVIDENCE_MANIFEST.json cp5_b0_batch_19_20261214 for exact trees and hashes. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED.
+
+## CP5-B0 batch 20 (2026-12-14)
+
+R04-12 Stage 4 CLI and library. First 7 RED then 8 pass 1 failure, original stale probe did not publish. Added episodic input, baseline 7 failed 1 passed with lost intervening table confirmed. GREEN 10 passed. Target identity and sidecars rechecked under existing SQLite guard, maintenance for known MEMORY roots. External project ownership unresolved. Pyright 17 files clean. Next final regression and review packet. Windows Python 3.14.4 pytest 9.1.1 isolated TEST. See EVIDENCE_MANIFEST.json cp5_b0_batch_20_20261214 for exact trees and hashes. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED.
+
+## 2026-12-14 CP5-B0 batches 14–20 — isolated verification
+
+Continuation 88b1b6f168423b6de687b235e6390fd2a37bcba8 checked online EXACT against operator-supplied digest 2b7d0246d67bc4fff92081fbff513ffd4e72a6a73ab8e8a1264228bd6e10e7cc. Independent local clone, Windows 3.14.4, pytest 9.1.1. Original 15 SHA-256 and intermediate trees matched. Separate index verified all 22 forwards and backwards to 069869afba9306aaa190c3d28226d7b750383458. See [review and authority procedure](CP5_B0_INDEPENDENT_REVIEW_20261214.md) and cp5_b0_review_14_20_20261214 in [evidence](EVIDENCE_MANIFEST.json).
+
+| TEST tree | Run | Pass | Fail | Error | Skip |
+|---|---|---:|---:|---:|---:|
+| 2c10f9f87e08c91d0345c25a6f2c860ea29edd04 | full | 366 | 0 | 0 | 66 |
+| 1f77190de67e91bd3d8279b5b03cec4a4b27f047 | final | 412 | 0 | 0 | 67 |
+| 7b4824c3eb13d2d764641330b5d3cdd83e108833 | regression | 420 | 0 | 0 | 67 |
+| 7b4824c3eb13d2d764641330b5d3cdd83e108833 | owners | 89 | 0 | 0 | 0 |
+
+All 417 baseline IDs, outcomes and skip reasons unchanged in each cumulative run. Only the last two rows are disjoint. Owners covers 14 startup/recovery, 22 execution settlement, 15 Phase2, 10 Rest, 18 SQLite, 7 snapshot staging/denial and 3 sync. Positive controls are independent of the selected operation. Skips 60 POSIX durability, 3 symlink, 3 PostgreSQL, 1 host path. One record_property xunit2 warning. Cumulative runs outside sandbox for hardlinks with the existing Python audit hook and isolated homes, child checks, ephemeral loopback bind only. Initial online verifier and local clone sandbox denials resolved outside sandbox. WSL list denied in sandbox, read-only retry found Ubuntu. No approved Linux interpreter or isolated POSIX checkout identified. No WSL distribution execution, dependency install or environment change. Targeted Node Pyright on 17 files clean, no project-wide result. Initial 51 errors included two optional digest arguments and candidate fixture typing. Batch 14 EOF whitespace normalized before packaging.
+
+Selected synthetic review-14 v3 is unsealed. Test operator fixture includes an observed generation 2 then explicit release. Phase2 acknowledged, admission completed, Rest effect and projection verified within scope. Sync identity missing and outbox has no envelope. Background grants remain without causal proof. Alternative case has unresolved ACK and missing projection, cannot be combined. Current external reviewed pins, protected execution channel, fresh writer across sinks, complete causal reconciliation and positive publication recovery absent. Continue at those boundaries. No new SYSTEM version, no formal gate acceptance. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED.

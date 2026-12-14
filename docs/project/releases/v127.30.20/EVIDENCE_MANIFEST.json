@@ -4869,5 +4869,488 @@
     "publication_allowed": false,
     "full_gate_status": "BLOCKED_BY_PLAN",
     "report": "## 2026-12-14 — CP5-B0 batch 13 direct recovery and cumulative boundary\n\nApply [patch 13](patch_candidates/CP5-B0-direct-recovery-fence.patch) after 10–12. WIP source 7378c6435986db60af68414892a4c53b06d38a3f. Independent TEST cb2e1da75e35d8fded4ca8529ab5a395dc174336 plus 11 prior and four new patches. Manifest cp5_b0_direct_recovery_20261214 records trees and local evidence in CP5-B0-DOM-7378c643-1214. Both original and Git suppressBlankEmpty encodings reversed and reapplied through all exact trees. Only latter patch files shipped. No SYSTEM activation.\n\nCLI and bootstrap can reach MemoryRecoveryPipeline.run outside verified restore. HTML ingest can call L2 and L3 preparation. Public pipeline methods now hold canonical maintenance through rebuild, normalization, wake, tier transactions and manifest changes. Existing verified prepare, apply_l2_review and activate reuse their non-reentrant lock. Internal entry checks workspace, process fingerprint and legacy eligibility. Process check does not attest individual threads. Registry restore order remains lifecycle, maintenance, Phase2 owner, admission ledger, SQLite BEGIN IMMEDIATE. No new daemon stop or witness release. Direct lower-level callers outside this graph and atomic rollback across stores remain unproven.\n\nRED 10 failed (including missing internal method and two missing input database errors), GREEN 15 passed. Final guarded.py final with final-modules.txt, Windows Python 3.14.4 pytest 9.1.1 isolated TEST outside sandbox after hardlink refusal, child hook assertion on spawn, outbound Python socket denial. Tree 11952a0fe54637a2c90c9e159a15bf50a3688e18, 417 cases, 354 passed 0 failed 0 errors 63 skipped. Same 216 original nodes included and all skips identical by node and reason. One record_property xunit2 warning. No OS-wide firewall claim.\n\nIndependent readback of synthetic fixture anchor and registry matched lineage-1 restore-1 epoch 2 FENCED, bound evidence 7466b74cfd7b073aab6b6d51ab759cdbb1f1b3a96546b00857942797d63e33ea. All five settlement_verified false. Separate domain probes do not settle this operation. BLOCKED pending independently provisioned operator review for exact operation and protected external pin, verified current remote writer fence across sinks and actual effect dispositions. Never reuse this fixture digest as authority. No positive restore transaction or replay. Next verify these inputs under canonical owners before publication transaction and recovery testing. PostgreSQL, power loss, POSIX durability, CI/Pyright, migration and .90 reconciliation NOT_RUN. CP5-B0 BLOCKED_BY_PLAN T00-E, CP10 PENDING, RELEASE_BLOCKED."
+  },
+  "cp5_b0_batch_14_20261214": {
+  "blobs": [
+    ":100644 100644 6b6722d03e423fa8441c0ef2413f9e2c91cf881a 99ac9b965f94b6f4bd307fdbbc233738f87d0e5e M\tlatka_jazn/tools/memory_restore_checkpoint.py",
+    ":100644 100644 a283b35d9e56fc449e61da62e1895c2674496f5e 445fa98c739dc77ee3be4784f5635a00bac0dc8d M\tlatka_jazn/tools/memory_restore_history.py",
+    ":000000 100644 0000000000000000000000000000000000000000 815f01e24c9dba149a4cdf1e4f25b7ede496d2ff A\ttests/test_cp5_prepare_review.py"
+  ],
+  "sha256": "9c03a9a9aa4818ca0c8433831217dd0cede1fc39d98b09cff27370bd403c729f",
+  "input_tree": "11952a0fe54637a2c90c9e159a15bf50a3688e18",
+  "patch_blob": "7c3048c1f939056c334fd7c6b722f1eafc20b1ca",
+  "output_tree": "8bd13543dedac9036ad414b070e26a0186aa7c73",
+  "patch": "CP5-B0-private-review-bytes.patch",
+  "result": "Private review bytes from the canonical history commitment. RED missing review_bytes. GREEN preparation and 32 existing cases, one sandbox hardlink denial passed on isolated retry. Synthetic review-14 v3 remains unsealed. Writer generation 2 released. Next verify actual event write boundaries.",
+  "source_wip": "88b1b6f168423b6de687b235e6390fd2a37bcba8",
+  "checkpoint": "CP5-B0-AUTH-88b1b6f1-1214",
+  "local_sha256": {
+    "alias14/junit.xml": "97214323e4086fbe56317074639a48fb9cc68bcf1f214903a43429390180be76",
+    "alias14/cases.json": "f6c5643d7914a0874cec6c473b11d7635f25a47d6f883b0a3d3b9510ce95e468",
+    "red14/junit.xml": "ffdef7636a5fe6ec6ad7057ca2fc881e7069fcb0561eb4158aee140669e9a589",
+    "alias14/run.json": "0b2ce1e0fc452f5f6c9b70abe0c7d8c37715c64f7bc2c30cfaab61bad13a49ec",
+    "green14/run.json": "b7a918d740b8cd19767c3b6833808ec71d54ca8587d0f6892930374a1d109eee",
+    "green14/junit.xml": "fdb95b7a13cbf01c3d348d0f536f0fd6267f0e5ef81cfe5c7d2227081f46449e",
+    "red14/cases.json": "cd1ae6175203c623360e81b53421fd27f98a419e2f1f88a72593d61f13dde99a",
+    "green14/cases.json": "e242aba29cd187f19bbbbb0c11f47323bfd5b7e2f61bd6e161a6bda4ca3ce0f7",
+    "red14/run.json": "b7a918d740b8cd19767c3b6833808ec71d54ca8587d0f6892930374a1d109eee"
   }
+},
+  "cp5_b0_batch_15_20261214": {
+  "output_tree": "947c44911dcd9a8827fdc7cb1d6f619aae1bd7fd",
+  "patch": "CP5-B0-writer-effect.patch",
+  "input_tree": "8bd13543dedac9036ad414b070e26a0186aa7c73",
+  "sha256": "39d48fe5a60fcc538a563912b101788aad0add3ecb0f2d0ab7e3a4b3a6d2ff80",
+  "patch_blob": "9ecda17b824c2e1179d23f54224cee3978a62eb2",
+  "blobs": [
+    ":100644 100644 e3ab9cc22dc42d40e1223c4ee9eef6665069a744 467fae3f882481669b56890440fa21d5dd2de415 M\tlatka_jazn/memory/memory_cloud_gateway.py",
+    ":000000 100644 0000000000000000000000000000000000000000 590e0e26d86e6c0a2d9193a1c165df01d295fd3f A\ttests/test_cp5_writer_effect.py"
+  ],
+  "result": "RED 2 failed 1 passed. GREEN 9 passed 1 PostgreSQL unavailable 2 deselected. Reject mutable stream mismatch, stage event batch and revalidate lease immediately before effects. PostgreSQL precommit guard unexecuted. Snapshot refusal preserved. Next exercise common owner evidence.",
+  "source_wip": "88b1b6f168423b6de687b235e6390fd2a37bcba8",
+  "checkpoint": "CP5-B0-AUTH-88b1b6f1-1214",
+  "local_sha256": {
+    "green15/cases.json": "8c1902f3c6e5fddeaaaae2ac876045d6c2a1e036e6af6f64571a2e18453d5f5b",
+    "green15/junit.xml": "0eafbb97886225339c379969a3cd0629d45866601a6360c952f613c3a27b230c",
+    "green15/run.json": "93ae611835b92c53e01800e6e25f65161a63ccc64f26de4701c3b92e2b43531b",
+    "red15/cases.json": "e66195b742761e41eff58f2dd886b186a52c683ed0fdb839c120cddde9334386",
+    "red15/junit.xml": "cd3b07afb9247e84f8322ed9c2ed3bfe92bade17d3af52cefaaafa94d344662f",
+    "red15/run.json": "02983bd133b7666e24fe987821d65849457664dd7df15658bdb099b0616b55b7"
+  }
+},
+  "cp5_b0_batch_16_20261214": {
+  "patch": "CP5-B0-common-review.patch",
+  "input_tree": "947c44911dcd9a8827fdc7cb1d6f619aae1bd7fd",
+  "patch_blob": "d8d189213bb358d0966a58061dfe4ba5a7e9bbcd",
+  "output_tree": "97597b102292e166bad46fb8eb878382ffc3c609",
+  "blobs": [
+    ":100644 100644 445fa98c739dc77ee3be4784f5635a00bac0dc8d cdf3c79c2cc30e0d01b1ebc5cc8c6d2e79dc3c9d M\tlatka_jazn/tools/memory_restore_history.py",
+    ":000000 100644 0000000000000000000000000000000000000000 8c1a010d29cc9392862bec0e682ce0d360dcc623 A\ttests/archive/cp5_b0_127_30_10_87_batch14_15/README.md",
+    ":000000 100644 0000000000000000000000000000000000000000 815f01e24c9dba149a4cdf1e4f25b7ede496d2ff A\ttests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_prepare_review.py",
+    ":000000 100644 0000000000000000000000000000000000000000 590e0e26d86e6c0a2d9193a1c165df01d295fd3f A\ttests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_writer_effect.py",
+    ":000000 100644 0000000000000000000000000000000000000000 4923f60a98a7a448ccaf093c797a73a4f32793a1 A\ttests/test_cp5_common_review.py",
+    ":000000 100644 0000000000000000000000000000000000000000 514b80926d8f5b82de614a20d39fda7a6f80fbf8 A\ttests/test_cp5_postgres_effect.py",
+    ":100644 100644 815f01e24c9dba149a4cdf1e4f25b7ede496d2ff 9cbc7ebcb2ada06c6e52df556e589acf89504566 M\ttests/test_cp5_prepare_review.py",
+    ":100644 100644 590e0e26d86e6c0a2d9193a1c165df01d295fd3f ec05cf7fb1f507060b82c40d6419a6bb61a35537 M\ttests/test_cp5_writer_effect.py"
+  ],
+  "sha256": "0801045add288d552c34ffc98d3b29af364ec9f8503997c8963435c22850e683",
+  "result": "Common review baseline completed admission with unresolved projection, first assertion failed. Owner reconciliation and partial variant 2 passed. Targeted 34 passed 4 skipped including three new PostgreSQL scenarios. Reverse check overlapped targeted run, repeat cumulative on stable tree. Pyright 51 then 2 then 0 errors on seven files. Originals archived. Next check lower recovery entry under shared process.",
+  "source_wip": "88b1b6f168423b6de687b235e6390fd2a37bcba8",
+  "checkpoint": "CP5-B0-AUTH-88b1b6f1-1214",
+  "local_sha256": {
+    "project16/junit.xml": "b1fd3383097afb2c1a4ac24e0b613c4ce1e446179aa7826d2226bc6a9826f018",
+    "green16/run.json": "bd13d15829580604a3954a97588f303a4525917c403940668a0f9bf64f0ada3b",
+    "project16/run.json": "a6bc4f532fddd0fb1a0978e683a40656627333c9fa32ad6a5a6709a879095088",
+    "green16/junit.xml": "ccff48982718aacf18ab2a2301c27e71e222031cddf5960c1a7ff2261f620301",
+    "green16/cases.json": "e4d5c8e800421d3a8038355ba933d4cada27009e63cbe10408018a418258f273",
+    "probe16/run.json": "0097500131a6b99ed021fa7e4f910ddce9f48a9adac7b38c413614a64e621db6",
+    "probe16/junit.xml": "7082a36c913f17a28858a82a9179a28f07cdbb161c9bb49c16c0903fa4a45c6e",
+    "project16/cases.json": "cde7aae19b3f5cb33f636d0b63ddb26b200640a500d6a4bda7827d8585f21433",
+    "probe16/cases.json": "cde7aae19b3f5cb33f636d0b63ddb26b200640a500d6a4bda7827d8585f21433"
+  }
+},
+  "cp5_b0_batch_17_20261214": {
+  "sha256": "18cbb312a6cebd41f7fb862983972f673773a64979a8a55b21618f7f8ffee371",
+  "patch": "CP5-B0-lower-rebuild.patch",
+  "input_tree": "97597b102292e166bad46fb8eb878382ffc3c609",
+  "patch_blob": "96e518bc3562d36a3a751061f68de3a688a5ca9d",
+  "output_tree": "2c10f9f87e08c91d0345c25a6f2c860ea29edd04",
+  "blobs": [
+    ":100644 100644 3322d0597c5e6ebc58e445b0f9de6a98d2cba6f6 c43cc337a66a5fdacfb0e5597a65e2073d45ced3 M\tlatka_jazn/core/runtime_root.py",
+    ":100644 100644 b357b1b4fcb4ee11900a030da47cacbf07807105 f212bec6ce68e64a46339d8e475a4e2fd95431c3 M\tlatka_jazn/memory/legacy_memory_recovery.py",
+    ":100644 100644 328a7a6548802b752f7dffd88327eaadb22200c8 2c8c3c8adde73d5f161c8727a481263c32a9dbbc M\tlatka_jazn/memory/memory_recovery_pipeline.py",
+    ":000000 100644 0000000000000000000000000000000000000000 48ab1558e7661c58f0a9efb6602725d553537ca6 A\ttests/test_cp5_lower_rebuild.py"
+  ],
+  "result": "RED 4 failed. GREEN 24 passed. Legacy SQLite rebuild requires the existing maintenance scope on this thread. Recheck witness before backup and replacements. Two separate replacements still lack atomic recovery. Pyright 11 files clean. Next inspect remaining authority paths and recovery refusals.",
+  "source_wip": "88b1b6f168423b6de687b235e6390fd2a37bcba8",
+  "checkpoint": "CP5-B0-AUTH-88b1b6f1-1214",
+  "local_sha256": {
+    "red17/junit.xml": "9c1b312d47145794b71e693fbb9599080ea67ac7e6983a10a51d483c811db950",
+    "green17/cases.json": "3ed4d1fa0174b64c52ebf5fbe235b52423bea09e057b9dc6b385c0ed563e7c0d",
+    "green17/run.json": "83b42e33c4da4962a70c5a9eb80fe54f649de3138b3745257f3d972b454b2364",
+    "red17/run.json": "c5317d7ddb6d79f6fc1c19bb447b295fe9e664e01898495d40b0be337f03949a",
+    "green17/junit.xml": "eb80aab35141956d2ea26568d96ddb07640a7b25540a704eb083255a9ebeac92",
+    "red17/cases.json": "2f1bbf436089d7a2aaa17ccbaba18faa4e62665dd6815057e174ca98bdcd05ec"
+  }
+},
+  "cp5_b0_batch_18_20261214": {
+  "patch_blob": "065701612568e7eb310fd94bb81f8655077f4417",
+  "output_tree": "a33fc40702dcae25acb222c4ade2a10a9469934f",
+  "patch": "CP5-B0-attach-effect.patch",
+  "sha256": "606cc82681710e80d23910ca80852f86defac0da1acf8d1c493b484a993f0fb0",
+  "blobs": [
+    ":100644 100644 bcfa4174a0143efdb457eeaf464939b9a0ad4a4d 92422bf71efe287f2d6cc1b3808e1dd9fb065653 M\tlatka_jazn/packaging/memory_package_attach.py",
+    ":000000 100644 0000000000000000000000000000000000000000 57f310f0b20a145ca014c0e63da10998ff4efd04 A\ttests/test_cp5_attach_effect.py"
+  ],
+  "input_tree": "2c10f9f87e08c91d0345c25a6f2c860ea29edd04",
+  "result": "RED 4 crossed guarded canaries. GREEN 34 passed 1 host path skipped. Shared attach and converge install and marker writes under maintenance. Staging and transport remain outside. Pyright 13 files clean. Next examine v5 interruption and replay refusal.",
+  "source_wip": "88b1b6f168423b6de687b235e6390fd2a37bcba8",
+  "checkpoint": "CP5-B0-AUTH-88b1b6f1-1214",
+  "local_sha256": {
+    "green18/run.json": "b172b70000c56cea0e3632f790539ab998e332e44a32cb6301790c7febd7fdd9",
+    "green18/cases.json": "ca38ff2ba38cf26c4c221a97bb9a5efdd8347512980189aa63a10c766d490dc1",
+    "red18/run.json": "eefc95f984e7087413cadaac455a1e3da445686898ede4ed3ce594b873ffefa9",
+    "red18/junit.xml": "b8c5189ded0f3f74431d42b1993a16f8f06829bae03d7c37277c3764827c9d51",
+    "red18/cases.json": "b065327b5083a425ded48213308b94788aee0da79d8b9248c79438c53e41f42c",
+    "green18/junit.xml": "abd2561d2808a4a60669121ef90aa634f18b6cf20c22e119ea159142c49d667d"
+  }
+},
+  "cp5_b0_batch_19_20261214": {
+  "patch": "CP5-B0-html-effect.patch",
+  "input_tree": "a33fc40702dcae25acb222c4ade2a10a9469934f",
+  "output_tree": "1f77190de67e91bd3d8279b5b03cec4a4b27f047",
+  "sha256": "3fffce73f859666049eb0f273dc83c88c720101a3f61cfc843264e8c0a32c336",
+  "blobs": [
+    ":100644 100644 0dde591e8c98d167dc10793d258909c65392091c 522ddd82f354292cb993fbf9033028f44db938b3 M\tlatka_jazn/memory/html_memory_ingest.py",
+    ":000000 100644 0000000000000000000000000000000000000000 358ac41d237a47a68a8d34b6409e092015350625 A\ttests/test_cp5_html_effect.py"
+  ],
+  "patch_blob": "a78913c47ddd8633bbea424b4925d3807cebaaa4",
+  "result": "RED 4 failed 1 passed including lower SQL without schema and unexpected activation. GREEN 12 passed including two isolated runtime_sync controls. HTML working copy and activation guarded, reuse maintenance on L2 and L3. Pyright 15 files clean. Next cumulative verification and independent operator review.",
+  "source_wip": "88b1b6f168423b6de687b235e6390fd2a37bcba8",
+  "checkpoint": "CP5-B0-AUTH-88b1b6f1-1214",
+  "local_sha256": {
+    "red19/cases.json": "23c412a96795a828bd006672d2bef6efb210b18c3dd156780e3e4d51ac7a0dfc",
+    "green19/run.json": "bc61a9cbcc68c499b2a73f2adafbce4ff1f6c396ff7db4b1949f9a1c8374b42b",
+    "red19/run.json": "c2856b5fc488ee8e678c92f213962a41fc307b19d369e4fad21fd762f4cac1da",
+    "green19/junit.xml": "adb03d7d7b60f6b5eb3646267263529b6bb8bfb8d534ecb0e78c09222f34738e",
+    "red19/junit.xml": "8e46dd585566dfaa502e44c622ec7dd46231a4c446beb387847757a771f23319",
+    "green19/cases.json": "4fcbc8722a2f7cc9fd3d8c469c360cfad0fc618ae30deb5e1117016154549d2a"
+  }
+},
+  "cp5_b0_batch_20_20261214": {
+  "patch_blob": "20d8a0144362e4eae9606ee831f70e139c2cd5c4",
+  "output_tree": "7b4824c3eb13d2d764641330b5d3cdd83e108833",
+  "blobs": [
+    ":100644 100644 4da83df0faa05ce24cee1644217b4ee33bcd2b9a 9dfd83aab64d62cd42448f6d79051b342bd7a604 M\tlatka_jazn/tools/memory_rebuild_app/runtime_sync.py",
+    ":000000 100644 0000000000000000000000000000000000000000 9c91e6a385ef76c7606f8c590a7ccc99f6f019f8 A\ttests/test_cp5_runtime_sync_effect.py"
+  ],
+  "patch": "CP5-B0-runtime-sync-effect.patch",
+  "input_tree": "1f77190de67e91bd3d8279b5b03cec4a4b27f047",
+  "sha256": "696d45d2e97766ff4a854c4ae78d4d2f1c555f21b45a80b5b56c3c2441277847",
+  "result": "R04-12 Stage 4 CLI and library. First 7 RED then 8 pass 1 failure, original stale probe did not publish. Added episodic input, baseline 7 failed 1 passed with lost intervening table confirmed. GREEN 10 passed. Target identity and sidecars rechecked under existing SQLite guard, maintenance for known MEMORY roots. External project ownership unresolved. Pyright 17 files clean. Next final regression and review packet.",
+  "source_wip": "88b1b6f168423b6de687b235e6390fd2a37bcba8",
+  "checkpoint": "CP5-B0-AUTH-88b1b6f1-1214",
+  "local_sha256": {
+    "red20/junit.xml": "64ee651f94bfa9d94e04813a9834a5ceaa5f8f0d68fe418c6c8c1a52cf19f32b",
+    "green20/cases.json": "e8d11728dd0dbf68a741f22562ae2d9a97f9e880ae0b3d8b295be0678f4697bb",
+    "probe20/cases.json": "80814554314633ea24be0ff2da228455a31b773224380395f1e8470c952f4c79",
+    "greenb20/junit.xml": "1515915b1d842dc451bb3a3d72d0256316d1adca32a3597590b53893874c9eb0",
+    "probe20/run.json": "de2404fddd7e55180019c45cc6a6d09aac3be96398e181853df66e189cb2d138",
+    "probe20/junit.xml": "9e3564eaa7f7ad5120711d645c13446bc0b1a10ccca80c2d418666ea61e4a5ab",
+    "green20/run.json": "3348f2d912400f92655da9f13beb7e44e551fcd0426bb7509041b5944aa93f12",
+    "greenb20/run.json": "153f7192d57e144f91c803b206534c66ec12a5ca0f47baa97a06040c31f49de1",
+    "redb20/cases.json": "a96e90ad86e495b46f1e447fc3e3b886d4876a94ea50c192222a28f7bdd9c995",
+    "red20/cases.json": "a5fd781df96ae5ca34b6fef8578f27f7a1cd4c709f998e5ca18cb3f779ae5a02",
+    "red20/run.json": "0600e78d752184604e1e77e62b8e02420aeab44c9b8abedeec93306d57844320",
+    "redb20/run.json": "0600e78d752184604e1e77e62b8e02420aeab44c9b8abedeec93306d57844320",
+    "green20/junit.xml": "8592118e444b0593da767038105dfb18b198e39d9d7aa0342d2dcbe591499b96",
+    "greenb20/cases.json": "ccc384710c4f1aa43ef28039c78828c1c505f7c7de49de5ec212f588371aad85",
+    "redb20/junit.xml": "07552747bee2b2414a2dfefe7a35ccb419132b60c23ecfa2d1f75c9e879e81f8"
+  }
+},
+  "cp5_b0_review_14_20_20261214": {
+  "source_wip": "88b1b6f168423b6de687b235e6390fd2a37bcba8",
+  "test_base": "cb2e1da75e35d8fded4ca8529ab5a395dc174336",
+  "test_tree": "7b4824c3eb13d2d764641330b5d3cdd83e108833",
+  "checkpoint": "CP5-B0-AUTH-88b1b6f1-1214",
+  "test_root": "cp5-auth-88b1b6f1-1214",
+  "chain": [
+    {
+      "sha256": "b44d2cb47870d7b9bec4fd7f1895c4a7ba08f4bcf00a5d3cff0a8e8f497b9082",
+      "blob": "2bf468803cd6384829d0b97b673cea8057c47a82",
+      "tree": "7f744b45fc97267a5d1f7e8387f159ef82ec6f63",
+      "file": "AUD-001.patch"
+    },
+    {
+      "sha256": "eb612d621015e0009ffdceee833e48bb884130ff6382991e3f261067b4a0fd81",
+      "blob": "fff350df7db3b7d7141713ad219438e4ef5642ef",
+      "tree": "430ad7474ed1d920d40233db88726236e09003ee",
+      "file": "AUD-003.patch"
+    },
+    {
+      "sha256": "7cafa5d91f4a0dc2f1f1a777d0453909b18c665274cc098e43dbfd626f22a8f5",
+      "blob": "7bf988c45a7132cfcf422a3548cdc1635052d9c0",
+      "tree": "84b0b97b563479dfeb8c2345cfb42e99626f68d6",
+      "file": "AUD-014.patch"
+    },
+    {
+      "sha256": "402ac719e15ab5c041d88c37b1c8d2dc3e32c9bb7536717d622a836d35a88975",
+      "blob": "79c31ef963b9ac7cd8f7210dfe30a683b43e45fd",
+      "tree": "86a811b9e825e09be4071e1fe59f2efb41d8147c",
+      "file": "AUD-002.patch"
+    },
+    {
+      "sha256": "2673860c4ec4f9ca00f62182fc9cf93e9aad940f1906e845fc713e5ea9ef7ee2",
+      "blob": "49a4c34aef2b6ccf268629c8b189dcc8294e817a",
+      "tree": "408cfa5171615453490d1041c64abeb0753df08f",
+      "file": "AUD-002-014-interop.patch"
+    },
+    {
+      "sha256": "0c8c4169634629434581fc779fc39c3c4de3a645133db2aa8492e75d3d64fca4",
+      "blob": "1c48cb340483c87bb155bd89913ce72d6f509581",
+      "tree": "a22490cb756671f40352646c23f0f1bd6ac1a92b",
+      "file": "AUD-002-atomic-publication.patch"
+    },
+    {
+      "sha256": "1cb5ad999cf7edc47432c74c3773a87cc31bafbaef9e3b75d642d4cbb4f43daf",
+      "blob": "7f0e3a6337a6f87caf757f55df6694e66f95267f",
+      "tree": "2409870b3cefc6151802ec447c414b9f602fa8d1",
+      "file": "AUD-002-retained-generation.patch"
+    },
+    {
+      "sha256": "8211588e7d6bc00c7c28c3829989643f242893c413120974ab994fc2507d97cc",
+      "blob": "7fdff9c66b597677c8db4d3564a6b33f1a0d73a3",
+      "tree": "c9bcca344c104d2751ecd9f63d18a5d276c80043",
+      "file": "AUD-002-retention-base-cas.patch"
+    },
+    {
+      "sha256": "302b1c0e2263880c5eea2f1ee5eb5df1be6600bda29fc03e397305f4310426c1",
+      "blob": "ce446a35e46b286a77ef969f2a031b99378f8ae5",
+      "tree": "fcba11d1c71e2b56a7f3e9928730d5d3e2409e65",
+      "file": "CP5-B0-restore-fence-and-reviewed-receipt.patch"
+    },
+    {
+      "sha256": "322e8f245ed58d71a26135dcc319b44615a19b519cfc1a40b059f161d104c400",
+      "blob": "6a31c61b725b60c71e829ec54c2e6f70c8523b03",
+      "tree": "a6e463cb92a425f7cf387ce065f661311d73cbcb",
+      "file": "CP5-B0-history-checkpoint-seal.patch"
+    },
+    {
+      "sha256": "182b7f3d98dc7259113389297ffea450b6851b24fa17f62063e2729d3be998e6",
+      "blob": "bd58f4b867a0c0e1bd3e0fc435125ce058dab163",
+      "tree": "070ca80684a8a3e39d0c16c78fe5bc1c4b472288",
+      "file": "CP5-B0-bound-source-semantic-evidence.patch"
+    },
+    {
+      "sha256": "6d2a04b1a3fd639ce1fa8d6b8a5b0dcce7b5abdefce8701194be5e81bd8537ba",
+      "blob": "4ebfa1bca9c9da1514fbda4b9519d5e5e74e712f",
+      "tree": "f25a90ccf283b7a531eda1423310cd985f6bb28e",
+      "file": "CP5-B0-phase2-admission-ack.patch"
+    },
+    {
+      "sha256": "43981df5f6e0b172678ad4287d105e9d1bd0c21e03c1989115a60f1078e6dfec",
+      "blob": "4d1031848fc1dcf2c51d8524522913fe3e99a3a2",
+      "tree": "15d74b150c1c4046bc8fe8ca0536296296715b56",
+      "file": "CP5-B0-domain-effects.patch"
+    },
+    {
+      "sha256": "3439a873d787a7aaffeef43a6192348c598803b2f7ee48eed9054f7b1100d3ff",
+      "blob": "ba973ab3499cb0d040e17624a95b36eef5baf1bc",
+      "tree": "194e017fead58d0270f055ae6e46a478bbf30ec2",
+      "file": "CP5-B0-snapshot-writer-fence.patch"
+    },
+    {
+      "sha256": "96f8e60b470fa630e591c1df6fd550bf114177710828756d9f472f9b62bcd021",
+      "blob": "84ac0052bfd1bfd10e22800a613001ed56440733",
+      "tree": "11952a0fe54637a2c90c9e159a15bf50a3688e18",
+      "file": "CP5-B0-direct-recovery-fence.patch"
+    },
+    {
+      "sha256": "9c03a9a9aa4818ca0c8433831217dd0cede1fc39d98b09cff27370bd403c729f",
+      "blob": "7c3048c1f939056c334fd7c6b722f1eafc20b1ca",
+      "tree": "8bd13543dedac9036ad414b070e26a0186aa7c73",
+      "file": "CP5-B0-private-review-bytes.patch"
+    },
+    {
+      "sha256": "39d48fe5a60fcc538a563912b101788aad0add3ecb0f2d0ab7e3a4b3a6d2ff80",
+      "blob": "9ecda17b824c2e1179d23f54224cee3978a62eb2",
+      "tree": "947c44911dcd9a8827fdc7cb1d6f619aae1bd7fd",
+      "file": "CP5-B0-writer-effect.patch"
+    },
+    {
+      "sha256": "0801045add288d552c34ffc98d3b29af364ec9f8503997c8963435c22850e683",
+      "blob": "d8d189213bb358d0966a58061dfe4ba5a7e9bbcd",
+      "tree": "97597b102292e166bad46fb8eb878382ffc3c609",
+      "file": "CP5-B0-common-review.patch"
+    },
+    {
+      "sha256": "18cbb312a6cebd41f7fb862983972f673773a64979a8a55b21618f7f8ffee371",
+      "blob": "96e518bc3562d36a3a751061f68de3a688a5ca9d",
+      "tree": "2c10f9f87e08c91d0345c25a6f2c860ea29edd04",
+      "file": "CP5-B0-lower-rebuild.patch"
+    },
+    {
+      "sha256": "606cc82681710e80d23910ca80852f86defac0da1acf8d1c493b484a993f0fb0",
+      "blob": "065701612568e7eb310fd94bb81f8655077f4417",
+      "tree": "a33fc40702dcae25acb222c4ade2a10a9469934f",
+      "file": "CP5-B0-attach-effect.patch"
+    },
+    {
+      "sha256": "3fffce73f859666049eb0f273dc83c88c720101a3f61cfc843264e8c0a32c336",
+      "blob": "a78913c47ddd8633bbea424b4925d3807cebaaa4",
+      "tree": "1f77190de67e91bd3d8279b5b03cec4a4b27f047",
+      "file": "CP5-B0-html-effect.patch"
+    },
+    {
+      "sha256": "696d45d2e97766ff4a854c4ae78d4d2f1c555f21b45a80b5b56c3c2441277847",
+      "blob": "20d8a0144362e4eae9606ee831f70e139c2cd5c4",
+      "tree": "7b4824c3eb13d2d764641330b5d3cdd83e108833",
+      "file": "CP5-B0-runtime-sync-effect.patch"
+    }
+  ],
+  "regression": {
+    "failed": 0,
+    "unchanged_previous": 417,
+    "errors": 0,
+    "skipped": 67,
+    "passed": 420
+  },
+  "owners": {
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 89
+  },
+  "pyright": "17 files, 0 errors 0 warnings",
+  "authority": "FENCED",
+  "independent_review": false,
+  "publication_allowed": false,
+  "reconciliation_complete": false,
+  "selected_review": "regression/tmp/test_common_review_True_0/review",
+  "local_test_sha256": {
+    "alias14/cases.json": "f6c5643d7914a0874cec6c473b11d7635f25a47d6f883b0a3d3b9510ce95e468",
+    "alias14/run.json": "0b2ce1e0fc452f5f6c9b70abe0c7d8c37715c64f7bc2c30cfaab61bad13a49ec",
+    "alias14/junit.xml": "97214323e4086fbe56317074639a48fb9cc68bcf1f214903a43429390180be76",
+    "alias14.log": "6f738f98f735e1ddb9aff0e1c94377861ebe644a4f97129b4732f29c49542864",
+    "final/cases.json": "122312dbf6d8dfac2a706bf2d2e449b65a3097bbff1417f4e0bbe14689b9f1c3",
+    "final/run.json": "a9475dfaff3a5213b2d7dea8e6d82394675464c070987c6ccc0935e59c028aef",
+    "final/junit.xml": "24397ab4a58578353f648d4f34a1f40e898ecb1d4b907ff3c08b4bd152ee416b",
+    "final.log": "fe05cdfb3058b38684ba6579e522eb67ea16f568dc58df9b8d97efeffbb29463",
+    "full/cases.json": "45216f752ba30ff776996bc6f5ef5e7d0bdac0f583455b82a1caf031e8a4b076",
+    "full/run.json": "38847d2c60fbf7cfa1e3dc694e5fafb2e161600700433f636aa9d78ba0b4f2d3",
+    "full/junit.xml": "61a995bf29a261d046413a0e790341346147c21784e6b37ee11b60ee172fcc1d",
+    "full.log": "0bf8627e3a50d3e863dee46653106fbc7dc79753daeda3f1849866d55e298282",
+    "green14/cases.json": "e242aba29cd187f19bbbbb0c11f47323bfd5b7e2f61bd6e161a6bda4ca3ce0f7",
+    "green14/run.json": "b7a918d740b8cd19767c3b6833808ec71d54ca8587d0f6892930374a1d109eee",
+    "green14/junit.xml": "fdb95b7a13cbf01c3d348d0f536f0fd6267f0e5ef81cfe5c7d2227081f46449e",
+    "green14.log": "8330f757051efc4e0bbe429d2da55f9771c143ca72af61e0d637f10b4d459a53",
+    "green15/cases.json": "8c1902f3c6e5fddeaaaae2ac876045d6c2a1e036e6af6f64571a2e18453d5f5b",
+    "green15/run.json": "93ae611835b92c53e01800e6e25f65161a63ccc64f26de4701c3b92e2b43531b",
+    "green15/junit.xml": "0eafbb97886225339c379969a3cd0629d45866601a6360c952f613c3a27b230c",
+    "green15.log": "4d99f1fa0cf07abec89845321beab50c700834e752622b826999e11a36d86211",
+    "green16/cases.json": "e4d5c8e800421d3a8038355ba933d4cada27009e63cbe10408018a418258f273",
+    "green16/run.json": "bd13d15829580604a3954a97588f303a4525917c403940668a0f9bf64f0ada3b",
+    "green16/junit.xml": "ccff48982718aacf18ab2a2301c27e71e222031cddf5960c1a7ff2261f620301",
+    "green16.log": "c95beff8154f453c730c17e08e07afdff823edd97a96d15dae274b758482c98b",
+    "green17/cases.json": "3ed4d1fa0174b64c52ebf5fbe235b52423bea09e057b9dc6b385c0ed563e7c0d",
+    "green17/run.json": "83b42e33c4da4962a70c5a9eb80fe54f649de3138b3745257f3d972b454b2364",
+    "green17/junit.xml": "eb80aab35141956d2ea26568d96ddb07640a7b25540a704eb083255a9ebeac92",
+    "green17.log": "24f5567cdf4ee30cb050a42337a7d0882d575e0c6b9bdcbf42c62e6c0fb8c67b",
+    "green18/cases.json": "ca38ff2ba38cf26c4c221a97bb9a5efdd8347512980189aa63a10c766d490dc1",
+    "green18/run.json": "b172b70000c56cea0e3632f790539ab998e332e44a32cb6301790c7febd7fdd9",
+    "green18/junit.xml": "abd2561d2808a4a60669121ef90aa634f18b6cf20c22e119ea159142c49d667d",
+    "green18.log": "0643fefa98b2ea19f850c3dd3baad1ce33355533077dea26ec4c2e790b9fe30f",
+    "green19/cases.json": "4fcbc8722a2f7cc9fd3d8c469c360cfad0fc618ae30deb5e1117016154549d2a",
+    "green19/run.json": "bc61a9cbcc68c499b2a73f2adafbce4ff1f6c396ff7db4b1949f9a1c8374b42b",
+    "green19/junit.xml": "adb03d7d7b60f6b5eb3646267263529b6bb8bfb8d534ecb0e78c09222f34738e",
+    "green19.log": "efa42e855234d3eadcf92dfbeacbda05718dd65b9080634b71e89024fce49817",
+    "green20/cases.json": "e8d11728dd0dbf68a741f22562ae2d9a97f9e880ae0b3d8b295be0678f4697bb",
+    "green20/run.json": "3348f2d912400f92655da9f13beb7e44e551fcd0426bb7509041b5944aa93f12",
+    "green20/junit.xml": "8592118e444b0593da767038105dfb18b198e39d9d7aa0342d2dcbe591499b96",
+    "green20.log": "7c26003cf27dc7e2d745a3f3807ccc2a843dd822eee38b26c35417b7ca2ecd86",
+    "greenb20/cases.json": "ccc384710c4f1aa43ef28039c78828c1c505f7c7de49de5ec212f588371aad85",
+    "greenb20/run.json": "153f7192d57e144f91c803b206534c66ec12a5ca0f47baa97a06040c31f49de1",
+    "greenb20/junit.xml": "1515915b1d842dc451bb3a3d72d0256316d1adca32a3597590b53893874c9eb0",
+    "greenb20.log": "03f60ccb7a256bd0ac16dcea320326ef161530df02199f46ac07f2e5e3928520",
+    "owners/cases.json": "57c54e6f938bc36d7496df14514b38fcbe901fe1b79e0649b410a827ab206edd",
+    "owners/run.json": "1070f8b341d31c6480ef9fc19947849d9c3193f69e0bb3a55b2083910d8fd18b",
+    "owners/junit.xml": "0583edb8ddfc656c71db488e83896865ca0c5fe6cae89b7c0f685ab17d47bcda",
+    "owners.log": "690e8038dda620bec728497cb94042c1b07b29a37196ffcf24770ef2d1e9e0af",
+    "probe16/cases.json": "cde7aae19b3f5cb33f636d0b63ddb26b200640a500d6a4bda7827d8585f21433",
+    "probe16/run.json": "0097500131a6b99ed021fa7e4f910ddce9f48a9adac7b38c413614a64e621db6",
+    "probe16/junit.xml": "7082a36c913f17a28858a82a9179a28f07cdbb161c9bb49c16c0903fa4a45c6e",
+    "probe16.log": "0b7218053fdd459d1df7914e979967e42a685d32ac794051be53ac2f1e72a5be",
+    "probe20/cases.json": "80814554314633ea24be0ff2da228455a31b773224380395f1e8470c952f4c79",
+    "probe20/run.json": "de2404fddd7e55180019c45cc6a6d09aac3be96398e181853df66e189cb2d138",
+    "probe20/junit.xml": "9e3564eaa7f7ad5120711d645c13446bc0b1a10ccca80c2d418666ea61e4a5ab",
+    "probe20.log": "5aa2e94f70f41d0e4d37413f470187b509fd31ea8fcc43ee201d6adedb3eeda0",
+    "project16/cases.json": "cde7aae19b3f5cb33f636d0b63ddb26b200640a500d6a4bda7827d8585f21433",
+    "project16/run.json": "a6bc4f532fddd0fb1a0978e683a40656627333c9fa32ad6a5a6709a879095088",
+    "project16/junit.xml": "b1fd3383097afb2c1a4ac24e0b613c4ce1e446179aa7826d2226bc6a9826f018",
+    "project16.log": "2d4bab8c53176e409467cfda19af579a7c177e4dbce82222d868ac616423a953",
+    "red14/cases.json": "cd1ae6175203c623360e81b53421fd27f98a419e2f1f88a72593d61f13dde99a",
+    "red14/run.json": "b7a918d740b8cd19767c3b6833808ec71d54ca8587d0f6892930374a1d109eee",
+    "red14/junit.xml": "ffdef7636a5fe6ec6ad7057ca2fc881e7069fcb0561eb4158aee140669e9a589",
+    "red14.log": "2a408488c0eff70402282bf0aeaa04cf61b9f70d7fec2eda53f1aefcd2b9d376",
+    "red15/cases.json": "e66195b742761e41eff58f2dd886b186a52c683ed0fdb839c120cddde9334386",
+    "red15/run.json": "02983bd133b7666e24fe987821d65849457664dd7df15658bdb099b0616b55b7",
+    "red15/junit.xml": "cd3b07afb9247e84f8322ed9c2ed3bfe92bade17d3af52cefaaafa94d344662f",
+    "red15.log": "b34a747b1120092efa1846270930898e04e24c4d10d8e3c4799e724e63e56353",
+    "red17/cases.json": "2f1bbf436089d7a2aaa17ccbaba18faa4e62665dd6815057e174ca98bdcd05ec",
+    "red17/run.json": "c5317d7ddb6d79f6fc1c19bb447b295fe9e664e01898495d40b0be337f03949a",
+    "red17/junit.xml": "9c1b312d47145794b71e693fbb9599080ea67ac7e6983a10a51d483c811db950",
+    "red17.log": "3888200336ec9d7175c822401569df5cefd04657fc5ebe242ae804511943f408",
+    "red18/cases.json": "b065327b5083a425ded48213308b94788aee0da79d8b9248c79438c53e41f42c",
+    "red18/run.json": "eefc95f984e7087413cadaac455a1e3da445686898ede4ed3ce594b873ffefa9",
+    "red18/junit.xml": "b8c5189ded0f3f74431d42b1993a16f8f06829bae03d7c37277c3764827c9d51",
+    "red18.log": "4aa8c9a07d675e699103d2f6177702e804c65460d78e1a7a211ec68ff111e814",
+    "red19/cases.json": "23c412a96795a828bd006672d2bef6efb210b18c3dd156780e3e4d51ac7a0dfc",
+    "red19/run.json": "c2856b5fc488ee8e678c92f213962a41fc307b19d369e4fad21fd762f4cac1da",
+    "red19/junit.xml": "8e46dd585566dfaa502e44c622ec7dd46231a4c446beb387847757a771f23319",
+    "red19.log": "0ee5edff89fb84361694f2140bc2097eff6d846f4ceacbae1071d43193ab8d35",
+    "red20/cases.json": "a5fd781df96ae5ca34b6fef8578f27f7a1cd4c709f998e5ca18cb3f779ae5a02",
+    "red20/run.json": "0600e78d752184604e1e77e62b8e02420aeab44c9b8abedeec93306d57844320",
+    "red20/junit.xml": "64ee651f94bfa9d94e04813a9834a5ceaa5f8f0d68fe418c6c8c1a52cf19f32b",
+    "red20.log": "289d88800f9638b3902641d56f9f8964b1f471e5ef1150fb877dd8643f392d31",
+    "redb20/cases.json": "a96e90ad86e495b46f1e447fc3e3b886d4876a94ea50c192222a28f7bdd9c995",
+    "redb20/run.json": "0600e78d752184604e1e77e62b8e02420aeab44c9b8abedeec93306d57844320",
+    "redb20/junit.xml": "07552747bee2b2414a2dfefe7a35ccb419132b60c23ecfa2d1f75c9e879e81f8",
+    "redb20.log": "ea3977c83d03eceee886149b8d00e70d91b2f0bf75b99b551eb5b30eeafef6c7",
+    "regression/cases.json": "5db42c90d26f7fc29ebea050c1995e91beb61ff44a59341ddfdae594bfba46e3",
+    "regression/run.json": "33fd58a5d3cbd8c94c86daa7b8e31e5c4731333ee1dc5a20e288b21175ae86e7",
+    "regression/junit.xml": "2d6883f682f6b81a9a7d66b813f7cb7e64735504e967b6b103656bd7c2972841",
+    "regression.log": "984167098de5e50cc85a7b79dc410d5ed5a626e98c030b933d0a7380064928dd",
+    "children.log": "0c43a12d8e16063f2c8e272c35fc182f7e317c42ad7cc0e4de26c02e4ae633cc",
+    "guarded.py": "daaf2e9f2681256324c92bc25c4751d7a50bb07abe3f2a368d6c5497051e0571",
+    "sitecustomize.py": "dd8e47212f4ff5bc8e8961c1862eb2cdc1cc5c8a8db19a4f38375553ad94a726",
+    "regression/tmp/test_common_review_True_0/review/history.json": "bb8ca04fd1cdcdd21f8c37aaea478bb9f4c864bfd4ef09db34414fc3cdf21eba",
+    "regression/tmp/test_common_review_True_0/review/manifest.json": "7d44cf113ddc31b0dd2a7b0b10822387c0b8d222b7cf19e1787940a1b5ebe301",
+    "regression/tmp/test_common_review_True_0/review/observations.json": "e0274cd93552a4c6e1c1940a33f21e2494cb64a6c950b4e6b47b7d38e1299c4c",
+    "regression/tmp/test_common_review_True_0/review/owner-ids.json": "a73da2ebffadb6912f9d06d63bde74f9b7db027dd6f35ac8e1f5e5063eb23a56",
+    "regression/tmp/test_common_review_True_0/review/prefix.json": "d0c11161d85ea059613cbdd4b0515e9a396bd3dea4a68dec4988c9536883b5dd",
+    "regression/tmp/test_common_review_True_0/review/remote.json": "01e09f82368a1351318f8008cf191eae907120ba74d73fe8803e06edcb556548",
+    "regression/tmp/test_common_review_True_0/review/source.json": "3ef4d8b51c46bcb24a8944dc595bbe6fff14ac8dfd6c467af19fb53e72d5cc43",
+    "regression/tmp/test_common_review_False_0/review/history.json": "ea3490705abb10c0fde5649056629bd3093199ac21d2ebc0c08f2f093db1af00",
+    "regression/tmp/test_common_review_False_0/review/manifest.json": "37aba1d0566f4692166e72e2222c4037cb5e81350afa9edd6ec1e183203dadd5",
+    "regression/tmp/test_common_review_False_0/review/observations.json": "5d095b559b2eb53244873dae2c41f706a2d242be4bc0daa52c6b71889cdc7011",
+    "regression/tmp/test_common_review_False_0/review/owner-ids.json": "c639ebcf55e8afd2e4c8cf0119e0e246b0f8707d66c56da1ff4190207a9127d0",
+    "regression/tmp/test_common_review_False_0/review/prefix.json": "85b29afb7f4c7c49c87f83082db68650151c1b7e365840d5231bcf35592eca40",
+    "regression/tmp/test_common_review_False_0/review/remote.json": "01476d60d84007164ae1001978ce524006ba5eaa1d6a3fe3ead809203218a253",
+    "regression/tmp/test_common_review_False_0/review/source.json": "db5ac364fbbe246125fadf3dc553af5bc89cf792d69c40532a050ed04bdeb9b2"
+  },
+  "local_checkpoint_sha256": {
+    "batch14.json": "be71d85808394c0b20fc626c5f5526703ad1a25bf29f6b4b36684c00debbe436",
+    "batch15.json": "590d5e7d41bfcebaeb76a46c34aa2d608d506d71cda5e3fee449c9c2aec89137",
+    "batch16.json": "80417ca647aec129e9f8d5e6a3a87a1baf0f0443cffc7dbb224f5937a5b90be6",
+    "batch17.json": "f3162965c003ae78fcb61195e38bfcbfae5818276f41a7419ea31de97093cede",
+    "batch18.json": "c3b0b92216264520dd44fbfee1729930fd6f0a02598fe6ee2071d0a7e126290f",
+    "batch19.json": "1715b9f2ba083123a2f9a3efd970f595366c29fc8413925e02ed1cf7093d1e65",
+    "batch20.json": "a99974d42c42a23ff9d04c4addc292b81f2e831858e77f8a02a98d5107df5bd1",
+    "chain.json": "afe57483072c66e0c84dc3615ee79e38e22f18aa63f0be44dbf4d1c002d2e2d6",
+    "change20.diff": "33a9a03190d4e82b14f10197569f70f9d0e24b8f8eed5840b1feb887ee0f4aea",
+    "compare.py": "ac280c95f76b7dad4a98b89aa0c1f3464bfae798591aa6c41a96fc2c966acbc2",
+    "comparison.log": "1e432ad2199c936e41bbf14e3adc61a0267289be680428ec90ebd4ef52765f6e",
+    "final-modules.txt": "a6bb84f29252650b33fee2779dc1e69087106c16c8a1e0ca94457695c2f29736",
+    "inspect_packet.py": "3f2d65e3e0ad055207c91d933395c2c527307fec3a48fd63c896bf4acbe4c65d",
+    "modules.txt": "c0d852ac01d88037f75f6a37ecd252d80be3e5dc5402917dee81d15656e43f54",
+    "OPERATOR.md": "6fef741d4eddd764d690e5c536523d743d6d482b46dd83f608aed0a5bde3e39d",
+    "owners-modules.txt": "07d4a356f0a670ec1ed45a3ca760c18077e21a81eeeb1f22443b15d7260ee570",
+    "owners.junit.xml": "0583edb8ddfc656c71db488e83896865ca0c5fe6cae89b7c0f685ab17d47bcda",
+    "probe20.original.py": "559de5f60c7a4c598dcfa1bc84143da3148c63c4c01aa1080f95b8cf8209b806",
+    "pyright.log": "26b5cd15b9e0b9138ab10c01e096991a4ef92a7f8c6a5b1dabb2a650e40a2692",
+    "pyright2.log": "d11c482021604666585da5f5ccd4c28e3931abec766f5b3da53b6b06811128be",
+    "pyright3.log": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "pyright4.log": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "pyright5.log": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "pyright6.log": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "pyright7.log": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "pyright8.log": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "regression-modules.txt": "43c70dce2a15fb59f72debb6cc59d428196414c2f7700f38ecb6b49aa3fc1e5e",
+    "regression.junit.xml": "2d6883f682f6b81a9a7d66b813f7cb7e64735504e967b6b103656bd7c2972841",
+    "review-False.json": "aa71a771fda34b0d5f04782f0a534d55c14660bf6051abc05111c6b9119183b7",
+    "review-True.json": "eb178d5c2cc594b29ff7cac37af3963f461dd35aa4b49ea2448f069d04ac923c",
+    "sync20.candidate.py": "87923b2ac4046307ee36a557107ceed1de6d27ef794440d89b86c0715fb8de31",
+    "verified-chain.json": "b1928115527822e061b27ea2dd920dc66ffe3b606c0a22055f6a125ac26876a0"
+  }
+}
 }

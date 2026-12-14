@@ -1,0 +1,150 @@
+diff --git a/latka_jazn/memory/html_memory_ingest.py b/latka_jazn/memory/html_memory_ingest.py
+index 0dde591e8c98d167dc10793d258909c65392091c..522ddd82f354292cb993fbf9033028f44db938b3 100644
+--- a/latka_jazn/memory/html_memory_ingest.py
++++ b/latka_jazn/memory/html_memory_ingest.py
+@@ -22,6 +22,9 @@ from latka_jazn.memory.chat_html_importer import (
+     warsaw_time,
+ )
+ from latka_jazn.memory.legacy_memory_recovery import RECOVERY_SCHEMA
++from contextlib import nullcontext
++from latka_jazn.core.runtime_root import runtime_memory_transition_lock
++from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked
+ from latka_jazn.memory.memory_recovery_pipeline import MemoryRecoveryPipeline
+ from latka_jazn.memory.memory_tier_status import inspect_memory_tier_store
+ from latka_jazn.memory.memory_tier_store import MemoryTierStore
+@@ -306,6 +309,38 @@ class HtmlMemoryIngestor:
+         backup_dir: str | Path | None = None,
+         progress: ProgressCallback | None = None,
+     ) -> HtmlMemoryIngestReport:
++        with nullcontext() if dry_run else runtime_memory_transition_lock(self.root):
++            return self._run_scoped(
++                sources, dry_run=dry_run, force_reimport=force_reimport,
++                limit_conversations=limit_conversations, normalize_limit=normalize_limit,
++                prepare_l2=prepare_l2, l2_limit=l2_limit, build_l3_manifest=build_l3_manifest,
++                l3_limit=l3_limit, backup_dir=backup_dir, progress=progress,
++            )
++
++    def _require_import_scope(self) -> None:
++        pipeline = MemoryRecoveryPipeline(self.root)
++        pipeline._require_locked_legacy_scope()
++        if (self.target_database != pipeline.config.recovered_memory_db_path
++                or self.config.memory_tier_db_path != pipeline.config.memory_tier_db_path):
++            raise MemoryRestoreWriteBlocked("runtime_memory_transition_scope_changed")
++
++    def _run_scoped(
++        self,
++        sources: Iterable[str | Path],
++        *,
++        dry_run: bool = False,
++        force_reimport: bool = False,
++        limit_conversations: int | None = None,
++        normalize_limit: int | None = None,
++        prepare_l2: bool = False,
++        l2_limit: int = 120,
++        build_l3_manifest: bool = False,
++        l3_limit: int = 25,
++        backup_dir: str | Path | None = None,
++        progress: ProgressCallback | None = None,
++    ) -> HtmlMemoryIngestReport:
++        if not dry_run:
++            self._require_import_scope()
+         paths = _resolve_sources(sources)
+         errors: list[str] = []
+         source_reports: list[HtmlSourceImportReport] = []
+@@ -362,6 +397,7 @@ class HtmlMemoryIngestor:
+
+         target = self.target_database
+         target.parent.mkdir(parents=True, exist_ok=True)
++        self._require_import_scope()
+         backup_root = (
+             Path(backup_dir).expanduser().resolve()
+             if backup_dir is not None
+@@ -426,6 +462,7 @@ class HtmlMemoryIngestor:
+             _remove_stale_sidecars(working)
+
+             self._progress(progress, total_steps - 2, total_steps, "Aktywuję zweryfikowaną bazę pamięci")
++            self._require_import_scope()
+             if target.exists():
+                 _remove_stale_sidecars(target)
+             os.replace(working, target)
+@@ -481,11 +518,11 @@ class HtmlMemoryIngestor:
+
+             pipeline = MemoryRecoveryPipeline(self.root)
+             if prepare_l2:
+-                l2 = pipeline.prepare_l2(limit=max(1, int(l2_limit)))
++                l2 = pipeline._prepare_l2_locked(limit=max(1, int(l2_limit)))
+                 _settle_database(tier_database)
+                 memory_tiers = inspect_memory_tier_store(tier_database, full=True).to_dict()
+             if build_l3_manifest:
+-                l3_manifest = pipeline.build_l3_manifest(limit=max(0, int(l3_limit)))
++                l3_manifest = pipeline._build_l3_manifest_locked(limit=max(0, int(l3_limit)))
+
+             status = "ready"
+             if l2 and int(l2.get("written") or 0) > 0:
+@@ -571,6 +608,7 @@ class HtmlMemoryIngestor:
+         force_reimport: bool,
+         limit_conversations: int | None,
+     ) -> HtmlSourceImportReport:
++        self._require_import_scope()
+         source_sha = sha256_file(path)
+         source_size = path.stat().st_size
+         existing = con.execute(
+diff --git a/tests/test_cp5_html_effect.py b/tests/test_cp5_html_effect.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..358ac41d237a47a68a8d34b6409e092015350625
+--- /dev/null
++++ b/tests/test_cp5_html_effect.py
+@@ -0,0 +1,53 @@
++"""HTML import must be fenced before opening a writable working database."""
++import sqlite3
++
++import pytest
++
++from latka_jazn.core import memory_restore_fence as fence
++from latka_jazn.memory.html_memory_ingest import HtmlMemoryIngestor
++from test_cp5b0_legacy_restore_authority_fence import _registry, _workspace
++from test_html_memory_ingest import _write_html, _conversation
++
++
++@pytest.mark.parametrize("state", ["pending", "enrolled", "lower"])
++def test_html_write_denied(tmp_path, state):
++    source = _write_html(tmp_path / "chat.html", _conversation())
++    workspace = _workspace(tmp_path)
++    if state == "enrolled":
++        _registry(workspace)
++    else:
++        fence.establish_pending_witness(workspace, {"schema": "synthetic"})
++    ingestor = HtmlMemoryIngestor(tmp_path)
++    assert ingestor.run([source], dry_run=True).ok
++    with pytest.raises(fence.MemoryRestoreWriteBlocked):
++        if state == "lower":
++            con = sqlite3.connect(":memory:")
++            try:
++                ingestor._import_source(con, source, force_reimport=False, limit_conversations=None)
++            finally:
++                con.close()
++        else:
++            ingestor.run([source])
++    assert not ingestor.target_database.exists()
++    assert not ingestor.config.memory_tier_db_path.exists()
++
++
++def test_html_pending_before_activation(tmp_path):
++    source = _write_html(tmp_path / "chat.html", _conversation())
++    workspace = _workspace(tmp_path)
++    ingestor = HtmlMemoryIngestor(tmp_path)
++
++    def interrupt(step, total, label):
++        if label.startswith("Aktywuję"):
++            fence.establish_pending_witness(workspace, {"schema": "synthetic"})
++
++    result = ingestor.run([source], progress=interrupt)
++    assert not result.ok and any("MemoryRestoreWriteBlocked" in e for e in result.errors)
++    assert not ingestor.target_database.exists()
++    assert not ingestor.config.memory_tier_db_path.exists()
++
++
++def test_html_nested_pipeline_under_one_lock(tmp_path):
++    source = _write_html(tmp_path / "chat.html", _conversation())
++    result = HtmlMemoryIngestor(tmp_path).run([source], prepare_l2=True, build_l3_manifest=True)
++    assert result.ok and result.l2 is not None and result.l3_manifest is not None

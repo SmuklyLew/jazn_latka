@@ -1,0 +1,145 @@
+diff --git a/latka_jazn/packaging/memory_package_attach.py b/latka_jazn/packaging/memory_package_attach.py
+index bcfa4174a0143efdb457eeaf464939b9a0ad4a4d..92422bf71efe287f2d6cc1b3808e1dd9fb065653 100644
+--- a/latka_jazn/packaging/memory_package_attach.py
++++ b/latka_jazn/packaging/memory_package_attach.py
+@@ -15,7 +15,8 @@ from latka_jazn.bootstrap.chatgpt_recovery import runtime_preflight
+ from latka_jazn.config import JaznConfig
+ from latka_jazn.core.package_integrity_manifest import sha256_file
+ from latka_jazn.core.runtime_daemon import status_daemon
+-from latka_jazn.core.runtime_root import workspace_runtime_path
++from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked, require_legacy_restore_write_allowed
++from latka_jazn.core.runtime_root import _owns_memory_transition, runtime_memory_transition_lock, workspace_runtime_path
+ from latka_jazn.memory.memory_root import resolve_memory_root
+ from latka_jazn.memory.runtime_memory_install import initialize_transactional_memory_store
+ from latka_jazn.packaging.split_zip_package import infer_base_zip_name
+@@ -246,12 +247,30 @@ def _materialize_raw_segments(
+     }
+
+
++def _require_attach_scope(root: Path) -> None:
++    workspace = workspace_runtime_path(root)
++    if not _owns_memory_transition(root, workspace):
++        raise MemoryRestoreWriteBlocked("runtime_memory_transition_owner_unverified")
++    require_legacy_restore_write_allowed(workspace)
++
++
+ def _install_memory_tree(
+     runtime_root: Path,
+     workspace: Path,
+     source_memory: Path,
+     report: dict[str, Any],
+ ) -> tuple[Path, bool]:
++    with runtime_memory_transition_lock(runtime_root):
++        return _install_memory_tree_locked(runtime_root, workspace, source_memory, report)
++
++
++def _install_memory_tree_locked(
++    runtime_root: Path,
++    workspace: Path,
++    source_memory: Path,
++    report: dict[str, Any],
++) -> tuple[Path, bool]:
++    _require_attach_scope(runtime_root)
+     transaction_id = f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:8]}"
+     target_memory = resolve_memory_root(runtime_root, prefer_existing_legacy=False)
+     target_memory.parent.mkdir(parents=True, exist_ok=True)
+@@ -319,6 +338,7 @@ def _finalize_memory_attach(
+     had_previous: bool,
+     report: dict[str, Any],
+ ) -> MemoryAttachResult:
++    _require_attach_scope(runtime_root)
+     target_memory = resolve_memory_root(runtime_root, prefer_existing_legacy=False)
+     marker = {
+         "schema_version": MEMORY_ATTACH_SCHEMA_VERSION,
+@@ -469,21 +489,23 @@ def attach_memory_package(
+                 exit_code=15,
+             )
+
+-        backup_memory, had_previous = _install_memory_tree(
+-            runtime_root,
+-            workspace,
+-            source_memory,
+-            report,
+-        )
+-        return _finalize_memory_attach(
+-            runtime_root,
+-            runtime_version=runtime_version,
+-            zip_name=verified.zip_name,
+-            manifest=verified.manifest,
+-            backup_memory=backup_memory,
+-            had_previous=had_previous,
+-            report=report,
+-        )
++        # Extraction and transport stay outside the maintenance scope.
++        with runtime_memory_transition_lock(runtime_root):
++            backup_memory, had_previous = _install_memory_tree_locked(
++                runtime_root,
++                workspace,
++                source_memory,
++                report,
++            )
++            return _finalize_memory_attach(
++                runtime_root,
++                runtime_version=runtime_version,
++                zip_name=verified.zip_name,
++                manifest=verified.manifest,
++                backup_memory=backup_memory,
++                had_previous=had_previous,
++                report=report,
++            )
+     except MemoryPackageSourceError as exc:
+         code, etype, detail = "memory_source_materialization_failed", type(exc).__name__, str(exc)
+     except MemoryStreamingTransportError as exc:
+@@ -507,4 +529,4 @@ def attach_memory_package(
+         str(runtime_root),
+         report,
+         exit_code=17,
+-    )
+\ No newline at end of file
++    )
+diff --git a/tests/test_cp5_attach_effect.py b/tests/test_cp5_attach_effect.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..57f310f0b20a145ca014c0e63da10998ff4efd04
+--- /dev/null
++++ b/tests/test_cp5_attach_effect.py
+@@ -0,0 +1,40 @@
++"""Attach and converge share the same tree and marker boundaries."""
++import pytest
++
++from latka_jazn.core import memory_restore_fence as fence
++from latka_jazn.core.runtime_root import runtime_memory_transition_lock
++from latka_jazn.packaging import memory_package_attach as attach
++from test_cp5b0_legacy_restore_authority_fence import _registry, _workspace
++
++
++@pytest.mark.parametrize("state", ["pending", "enrolled"])
++@pytest.mark.parametrize("effect", ["install", "marker"])
++def test_attach_refuses_before_effect(tmp_path, monkeypatch, state, effect):
++    root = tmp_path / "system"
++    target = root / "memory"
++    target.mkdir(parents=True)
++    (target / "MEMORY_PACKAGE_MANIFEST.json").write_bytes(b"{}")
++    source = tmp_path / "candidate"
++    source.mkdir()
++    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", "$ROOT/workspace_runtime")
++    monkeypatch.setenv("JAZN_MEMORY_ROOT", str(target))
++    workspace = _workspace(root)
++    if state == "pending":
++        fence.establish_pending_witness(workspace, {"schema": "synthetic"})
++    else:
++        _registry(workspace)
++
++    def unexpected(*args, **kwargs):
++        pytest.fail("crossed effect boundary")
++
++    monkeypatch.setattr(attach.os, "replace", unexpected)
++    monkeypatch.setattr(attach, "write_json_atomic", unexpected)
++    with pytest.raises(fence.MemoryRestoreWriteBlocked):
++        if effect == "install":
++            attach._install_memory_tree(root, tmp_path / "alternate", source, {})
++        else:
++            with runtime_memory_transition_lock(root):
++                attach._finalize_memory_attach(root, runtime_version="test", zip_name="test.zip",
++                                               manifest={}, backup_memory=source, had_previous=False, report={})
++    assert source.is_dir() and (target / "MEMORY_PACKAGE_MANIFEST.json").read_bytes() == b"{}"
++    assert not (tmp_path / "alternate").exists()

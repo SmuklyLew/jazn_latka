@@ -140,3 +140,7 @@ AUD-002 OPEN / PARTIAL: canonical external anchor older-stage proof inconsistenc
 ### 2026-12-14 batch 09 — CP5-B0 / AUD-002
 
 AUD-002 OPEN / PARTIAL: source and semantic evidence previously lacked exact reviewed checkpoint/operation binding and unresolved per-record identities. Bound candidate + explicit reviewed evidence seal, 33 new cases; combined and freshly applied 66/66 with prior33. Real parser/AEAD/live authority adapters not exercised end-to-end, domain settlement not completed. No publication authorization, no actual integration, no closure. Full acceptance test NOT_RUN; previous 117 and 34 historical. [patch](patch_candidates/CP5-B0-bound-source-semantic-evidence.patch), [evidence](patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/), [manifest](EVIDENCE_MANIFEST.json), [checkpoint](CP5_B0_BOUND_EVIDENCE_20261214.md).
+
+### 2026-12-14 CP5-B0 / AUD-002 — OPEN, candidate 14–20
+
+Reproduced mutable stream redirection and expiry during ingest, lower legacy rebuild, cross-thread lock borrowing, install and marker canaries, HTML writes before pipeline checks, raw L0 import and actual loss of an intervening SQLite commit. Candidate refusals and scope in [the effect map](CP5_B0_INDEPENDENT_REVIEW_20261214.md). Unresolved outbox identity, causal grant evidence, external target authority, daemon freshness, uncoordinated writers and cross-store rollback preclude closure. No live unauthorized effect inferred.

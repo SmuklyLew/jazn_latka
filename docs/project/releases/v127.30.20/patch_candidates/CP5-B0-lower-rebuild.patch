@@ -1,0 +1,201 @@
+diff --git a/latka_jazn/core/runtime_root.py b/latka_jazn/core/runtime_root.py
+index 3322d0597c5e6ebc58e445b0f9de6a98d2cba6f6..c43cc337a66a5fdacfb0e5597a65e2073d45ced3 100644
+--- a/latka_jazn/core/runtime_root.py
++++ b/latka_jazn/core/runtime_root.py
+@@ -9,6 +9,7 @@ import json
+ import os
+ from pathlib import Path, PureWindowsPath
+ import shutil
++import threading
+ import time
+ from typing import Any, Iterator
+
+@@ -506,6 +507,17 @@ def runtime_workspace_transition_lock(
+         f"runtime workspace transition busy: {lock_path}"
+     )
+
++_maintenance_scope = threading.local()
++
++
++def _owns_memory_transition(root: Path, workspace: Path) -> bool:
++    path = workspace / WORKSPACE_LOCK_DIR_NAME / "memory-maintenance.lock"
++    if (Path(root).resolve(), path) not in getattr(_maintenance_scope, "held", ()):
++        return False
++    owner = _runtime_workspace_lock_owner_observation(path)
++    return owner.get("pid") == os.getpid() and owner.get("process_fingerprint_match") is True
++
++
+ @contextmanager
+ def runtime_memory_transition_lock(root: Path) -> Iterator[Path]:
+     """Serialize cooperating startup and offline memory maintenance.
+@@ -518,7 +530,12 @@ def runtime_memory_transition_lock(root: Path) -> Iterator[Path]:
+     with runtime_workspace_transition_lock(
+         root, "memory-maintenance", reclaim_stale=False,
+     ) as lock_path:
+-        yield lock_path
++        previous = getattr(_maintenance_scope, "held", ())
++        _maintenance_scope.held = (*previous, (Path(root).resolve(), lock_path))
++        try:
++            yield lock_path
++        finally:
++            _maintenance_scope.held = previous
+
+
+ def migrate_legacy_runtime_workspace(
+diff --git a/latka_jazn/memory/legacy_memory_recovery.py b/latka_jazn/memory/legacy_memory_recovery.py
+index b357b1b4fcb4ee11900a030da47cacbf07807105..f212bec6ce68e64a46339d8e475a4e2fd95431c3 100644
+--- a/latka_jazn/memory/legacy_memory_recovery.py
++++ b/latka_jazn/memory/legacy_memory_recovery.py
+@@ -13,6 +13,8 @@ import sqlite3
+ import uuid
+
+ from latka_jazn.config import JaznConfig
++from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked, require_legacy_restore_write_allowed
++from latka_jazn.core.runtime_root import _owns_memory_transition, runtime_memory_transition_lock, workspace_runtime_path
+ from latka_jazn.memory.store import SCHEMA as LEGACY_MEMORY_SCHEMA
+ from latka_jazn.version import schema_version
+
+@@ -302,6 +304,24 @@ class LegacyMemoryRecovery:
+         force: bool = False,
+         progress: ProgressCallback | None = None,
+     ) -> LegacyRecoveryReport:
++        if dry_run:
++            return self._rebuild_locked(dry_run=True, force=force, progress=progress)
++        with runtime_memory_transition_lock(self.root):
++            return self._rebuild_locked(dry_run=False, force=force, progress=progress)
++
++    def _require_write_scope(self) -> None:
++        workspace = workspace_runtime_path(self.root)
++        if not _owns_memory_transition(self.root, workspace):
++            raise MemoryRestoreWriteBlocked("runtime_memory_transition_owner_unverified")
++        if self.memory_root != JaznConfig(root=self.root).memory_root:
++            raise MemoryRestoreWriteBlocked("runtime_memory_transition_scope_changed")
++        require_legacy_restore_write_allowed(workspace)
++
++    def _rebuild_locked(
++        self, *, dry_run: bool, force: bool, progress: ProgressCallback | None,
++    ) -> LegacyRecoveryReport:
++        if not dry_run:
++            self._require_write_scope()
+         inspection = self.inspect()
+         inventory = inspection.sources
+         fingerprint = _sha256_text(_canonical_json([
+@@ -408,10 +428,12 @@ class LegacyMemoryRecovery:
+                 con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+             self._progress(progress, 7, total_steps, "Publikuję recovery atomowo")
++            self._require_write_scope()
+             if self.output_path.exists():
+                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+                 backup_path = self.output_path.with_name(f"{self.output_path.name}.bak-{stamp}")
+                 shutil.copy2(self.output_path, backup_path)
++            self._require_write_scope()
+             os.replace(temp_path, self.output_path)
+             manifest = {
+                 "schema_version": SCHEMA_VERSION,
+@@ -431,6 +453,7 @@ class LegacyMemoryRecovery:
+             }
+             temp_manifest = self.manifest_path.with_name(f".{self.manifest_path.name}.{uuid.uuid4().hex}.tmp")
+             temp_manifest.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++            self._require_write_scope()
+             os.replace(temp_manifest, self.manifest_path)
+             self._progress(progress, total_steps, total_steps, "Recovery gotowe")
+             return LegacyRecoveryReport(
+diff --git a/latka_jazn/memory/memory_recovery_pipeline.py b/latka_jazn/memory/memory_recovery_pipeline.py
+index 328a7a6548802b752f7dffd88327eaadb22200c8..2c8c3c8adde73d5f161c8727a481263c32a9dbbc 100644
+--- a/latka_jazn/memory/memory_recovery_pipeline.py
++++ b/latka_jazn/memory/memory_recovery_pipeline.py
+@@ -7,12 +7,12 @@ from typing import Any
+ import hashlib
+ import json
+ import sqlite3
+-import os
++
+
+ from latka_jazn.config import JaznConfig
+ from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked, require_legacy_restore_write_allowed
+ from latka_jazn.core.runtime_root import (
+-    WORKSPACE_LOCK_DIR_NAME, _runtime_workspace_lock_owner_observation,
++    _owns_memory_transition,
+     runtime_memory_transition_lock, workspace_runtime_path,
+ )
+ from latka_jazn.memory.legacy_memory_recovery import LegacyMemoryRecovery
+@@ -115,10 +115,7 @@ class MemoryRecoveryPipeline:
+         workspace = workspace_runtime_path(self.root)
+         if workspace != self.config.runtime_workspace_dir or self.manifest_path.parent.parent != workspace:
+             raise MemoryRestoreWriteBlocked("runtime_memory_transition_scope_changed")
+-        owner = _runtime_workspace_lock_owner_observation(
+-            workspace / WORKSPACE_LOCK_DIR_NAME / "memory-maintenance.lock"
+-        )
+-        if owner.get("pid") != os.getpid() or owner.get("process_fingerprint_match") is not True:
++        if not _owns_memory_transition(self.root, workspace):
+             raise MemoryRestoreWriteBlocked("runtime_memory_transition_owner_unverified")
+         require_legacy_restore_write_allowed(workspace)
+
+@@ -157,7 +154,7 @@ class MemoryRecoveryPipeline:
+     ) -> MemoryRecoveryPipelineReport:
+         self._require_locked_legacy_scope()
+         errors: list[str] = []
+-        recovery_report = self.recovery.rebuild(force=force_recovery, progress=progress)
++        recovery_report = self.recovery._rebuild_locked(dry_run=False, force=force_recovery, progress=progress)
+         if not recovery_report.ok:
+             return self._report("recovery_failed", recovery=recovery_report.to_dict(), errors=recovery_report.errors)
+
+diff --git a/tests/test_cp5_lower_rebuild.py b/tests/test_cp5_lower_rebuild.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..48ab1558e7661c58f0a9efb6602725d553537ca6
+--- /dev/null
++++ b/tests/test_cp5_lower_rebuild.py
+@@ -0,0 +1,52 @@
++"""Legacy SQLite and file effects require the current maintenance thread."""
++from concurrent.futures import ThreadPoolExecutor
++
++import pytest
++
++from latka_jazn.core import memory_restore_fence as fence
++from latka_jazn.core.runtime_root import runtime_memory_transition_lock
++from latka_jazn.memory.memory_recovery_pipeline import MemoryRecoveryPipeline
++from test_cp5b0_legacy_restore_authority_fence import _registry, _workspace
++from test_memory_recovery_pipeline import _root
++
++
++@pytest.mark.parametrize("state", ["pending", "enrolled"])
++def test_lower_rebuild_refuses(tmp_path, state):
++    root = _root(tmp_path)
++    recovery = MemoryRecoveryPipeline(root).recovery
++    workspace = _workspace(root)
++    if state == "pending":
++        fence.establish_pending_witness(workspace, {"schema": "synthetic"})
++    else:
++        _registry(workspace)
++    assert recovery.rebuild(dry_run=True).status == "dry_run_ok"
++    with pytest.raises(fence.MemoryRestoreWriteBlocked):
++        recovery.rebuild()
++    assert not recovery.output_path.exists() and not recovery.manifest_path.exists()
++
++
++def test_other_thread_cannot_borrow_maintenance(tmp_path):
++    root = _root(tmp_path)
++    pipeline = MemoryRecoveryPipeline(root)
++    with runtime_memory_transition_lock(root), ThreadPoolExecutor(max_workers=1) as pool:
++        with pytest.raises(fence.MemoryRestoreWriteBlocked):
++            pool.submit(pipeline._run_locked).result(timeout=15)
++        assert not pipeline.recovery.output_path.exists()
++    assert pipeline.run().ok
++
++
++def test_new_witness_before_replace(tmp_path):
++    root = _root(tmp_path)
++    recovery = MemoryRecoveryPipeline(root).recovery
++    workspace = _workspace(root)
++
++    def interrupt(step, total, label):
++        if step == 7:
++            fence.establish_pending_witness(workspace, {"schema": "synthetic"})
++
++    result = recovery.rebuild(progress=interrupt)
++    assert result.status == "recovery_failed"
++    assert any("MemoryRestoreWriteBlocked" in error for error in result.errors)
++    assert not recovery.output_path.exists() and not recovery.manifest_path.exists()
++    with pytest.raises(fence.MemoryRestoreWriteBlocked):
++        fence.require_restore_write_allowed(workspace)
