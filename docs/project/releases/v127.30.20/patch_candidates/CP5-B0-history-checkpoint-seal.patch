@@ -1,0 +1,797 @@
+--- a/latka_jazn/tools/memory_restore_history.py
++++ b/latka_jazn/tools/memory_restore_history.py
+@@ -129,10 +129,52 @@
++def _checkpoint_commitment(con: sqlite3.Connection, claim: tuple[object, ...]) -> tuple[str, str, str, str]:
++    """Bind the complete validated claim and both proof latches, not file layout.
++
++    Call only after the snapshot and remote proofs have been verified in this
++    transaction. The digest is stable across SQLite page-layout changes.
++    """
++    from latka_jazn.tools.memory_restore_remote_contract import read_review
++
++    latches = con.execute(
++        "SELECT snapshot_proof_sha256,remote_proof_sha256 FROM " + _TABLE + " WHERE singleton=1"
++    ).fetchone()
++    if latches is None:
++        raise RestoreHistoryError("memory_restore_checkpoint_unverified")
++    source, remote = _digest(latches[0]), _digest(latches[1])
++    _, review, raw, proof = read_review(con, claim)
++    if raw is None or proof != remote:
++        raise RestoreHistoryError("memory_restore_checkpoint_unverified")
++    review = _digest(review)
++    digest = hashlib.sha256(MemoryGenerationRegistry._canonical_json({
++        "schema": "jazn_restore_history_checkpoint/v1",
++        "claim": list(claim), "source_proof_sha256": source,
++        "remote_review_sha256": review, "remote_proof_sha256": remote,
++    }).encode("utf-8")).hexdigest()
++    return source, review, remote, digest
++
++
++def _begin_anchor_write(con: sqlite3.Connection) -> None:
++    """Keep the existing independent DELETE journal; require EXTRA durability.
++
++    Never convert journals or treat a successful PRAGMA as hardware evidence.
++    SQLite EXTRA adds directory sync after journal unlink in DELETE mode.
++    """
++    if str(con.execute("PRAGMA journal_mode").fetchone()[0]).upper() != "DELETE":
++        raise RestoreHistoryError("memory_restore_history_anchor_unverified")
++    con.execute("PRAGMA synchronous=EXTRA")
++    if con.execute("PRAGMA synchronous").fetchone() != (3,):
++        raise RestoreHistoryError("memory_restore_history_anchor_durability_unverified")
++    con.execute("BEGIN IMMEDIATE")
++
++
+ def _read_anchor(con: sqlite3.Connection) -> tuple[object, ...]:
+     version = con.execute("PRAGMA user_version").fetchone()[0]
+-    columns = (*_COLUMNS, _SOURCE_PROOF_COLUMN) if version in (2, 3) else _COLUMNS
+-    if version == 3:
++    columns = (*_COLUMNS, _SOURCE_PROOF_COLUMN) if version in (2, 3, 4) else _COLUMNS
++    if version in (3, 4):
+         columns = (*columns, "remote_proof_sha256")
++    if version == 4:
++        columns = (*columns, "reviewed_checkpoint_sha256")
+     if (str(con.execute("PRAGMA journal_mode").fetchone()[0]).upper() != "DELETE"
+-            or version not in (1, 2, 3)
++            or version not in (1, 2, 3, 4)
+             or [row[0] for row in con.execute("PRAGMA integrity_check")] != ["ok"]
+             or [row[1] for row in con.execute("PRAGMA table_info(" + _TABLE + ")")] != list(columns)
+             or con.execute("SELECT 1 FROM sqlite_schema WHERE type='trigger'").fetchone() is not None):
+@@ -150,14 +192,37 @@
+         raise RestoreHistoryError("memory_restore_history_anchor_unverified")
+     if any(value is not None and not isinstance(value, str) for value in row[14:]):
+         raise RestoreHistoryError("memory_restore_history_anchor_unverified")
+-    if version in (2, 3):
++    # Each proof and its schema latch are committed atomically. An older
++    # declared version with later proof objects is not a fresh review.
++    remote_table = con.execute(
++        "SELECT type FROM sqlite_schema WHERE name='memory_restore_remote_review' COLLATE NOCASE"
++    ).fetchone()
++    if version == 1 and (remote_table is not None or con.execute(
++        "SELECT 1 FROM sqlite_schema WHERE name=? COLLATE NOCASE", (_SOURCE_PROOF_TABLE,),
++    ).fetchone() is not None):
++        raise RestoreHistoryError("memory_restore_history_proof_stage_conflict")
++    if version in (2, 3, 4):
+         _require_snapshot_proof(con, row)
+-    if version == 3:
++    if version == 2 and remote_table is not None:
++        from latka_jazn.tools.memory_restore_remote_contract import read_review
++        try:
++            _, _, raw, digest = read_review(con, row)
++            if raw is not None or digest is not None:
++                raise RestoreHistoryError("memory_restore_remote_proof_stage_conflict")
++        except (ValueError, TypeError, sqlite3.Error, RecursionError) as exc:
++            raise RestoreHistoryError("memory_restore_remote_proof_conflict") from exc
++    if version in (3, 4):
+         from latka_jazn.tools.memory_restore_remote_contract import require_remote_proof
+         try:
+             require_remote_proof(con, row)
+-        except (ValueError, TypeError, sqlite3.Error) as exc:
++        except (ValueError, TypeError, sqlite3.Error, RecursionError) as exc:
+             raise RestoreHistoryError("memory_restore_remote_proof_conflict") from exc
++    if version == 4:
++        latch = con.execute(
++            "SELECT reviewed_checkpoint_sha256 FROM " + _TABLE + " WHERE singleton=1"
++        ).fetchone()
++        if latch != (_checkpoint_commitment(con, row)[3],):
++            raise RestoreHistoryError("memory_restore_checkpoint_conflict")
+     return row
+ 
+ 
+@@ -292,8 +357,7 @@
+     try:
+         require_safe_sqlite_write(path)
+         with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as con:
+-            con.execute("PRAGMA synchronous=FULL")
+-            con.execute("BEGIN IMMEDIATE")
++            _begin_anchor_write(con)
+             observed = _read_anchor(con)
+             # Exact retry only: the external floor cannot go backwards or
+             # bind another operation even if the local state was restored.
+@@ -325,7 +389,7 @@
+     Compare the entire preceding reservation prefix, exact present MEMORY
+     bytes and current canonical local authority with the reviewed checkpoint
+     and the persisted FENCED proof. Only then advance the external floor by
+-    one in its own DELETE/FULL transaction. A repeat re-observes evidence.
++    one in its own DELETE/EXTRA transaction. A repeat re-observes evidence.
+ 
+     No remote/legacy settlement or source snapshot data verification follows.
+     The existing pending witness remains, and the local state stays FENCED.
+--- a/latka_jazn/tools/memory_restore_snapshot_evidence.py
++++ b/latka_jazn/tools/memory_restore_snapshot_evidence.py
+@@ -33,7 +33,7 @@
+ from latka_jazn.memory.memory_sync_contracts import MemorySnapshotChunk, MemorySnapshotManifest
+ from latka_jazn.tools.memory_generation_baseline import MemoryBaselineError, _inventory, _read_file
+ from latka_jazn.tools.memory_restore_history import (
+-    RestoreHistoryAnchor, RestoreHistoryError, _anchor_path, _match_fence,
++    RestoreHistoryAnchor, RestoreHistoryError, _anchor_path, _begin_anchor_write, _match_fence,
+     _observe, _read_anchor, _reservation_digest,
+ )
+ 
+@@ -290,8 +290,7 @@
+         require_safe_sqlite_write(path)
+         uri = writable_sqlite_uri(path).removesuffix("?mode=rwc") + "?mode=rw"
+         with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as con:
+-            con.execute("PRAGMA synchronous=FULL")
+-            con.execute("BEGIN IMMEDIATE")
++            _begin_anchor_write(con)
+             if _read_snapshot_anchor(con) != expected_claim:
+                 raise RestoreSnapshotEvidenceError("memory_restore_snapshot_anchor_conflict")
+             existing = con.execute(
+--- a/latka_jazn/tools/memory_restore_remote_evidence.py
++++ b/latka_jazn/tools/memory_restore_remote_evidence.py
+@@ -26,7 +26,7 @@
+ from latka_jazn.memory.memory_sync_crypto import MemoryKeyProvider
+ from latka_jazn.tools.memory_generation_baseline import _read_file
+ from latka_jazn.tools.memory_restore_history import (
+-    RestoreHistoryAnchor, RestoreHistoryError, _anchor_path, _match_fence,
++    RestoreHistoryAnchor, RestoreHistoryError, _anchor_path, _begin_anchor_write, _match_fence,
+     _observe, _read_anchor, _reservation_digest,
+ )
+ from latka_jazn.tools.memory_restore_remote_contract import (
+@@ -135,7 +135,7 @@
+         if (claim[1:6] != (anchor.anchor_id, lineage, str(registry.root),
+                            str(registry.memory_root), str(registry.workspace))
+                 or claim[9:14] != (op, manifest.snapshot_id, manifest.manifest_sha256(), "claimed", epoch)
+-                or external.execute("PRAGMA user_version").fetchone()[0] not in (2, 3)):
++                or external.execute("PRAGMA user_version").fetchone()[0] not in (2, 3, 4)):
+             raise RemoteHistoryContractError("remote_history_claim_conflict")
+         review, review_digest, _, _ = read_review(external, claim)
+     if review["stream_id"] != manifest.stream_id or review["base_seq"] != manifest.base_remote_seq:
+@@ -207,15 +207,14 @@
+     require_safe_sqlite_write(path)
+     uri = writable_sqlite_uri(path).removesuffix("?mode=rwc") + "?mode=rw"
+     with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as con:
+-        con.execute("PRAGMA synchronous=FULL")
+-        con.execute("BEGIN IMMEDIATE")
++        _begin_anchor_write(con)
+         if _read_anchor(con) != claim:
+             raise RemoteHistoryContractError("remote_history_claim_conflict")
+         existing_review, existing_digest, old_raw, old_digest = read_review(con, claim)
+         if existing_review != review or existing_digest != review_digest:
+             raise RemoteHistoryContractError("remote_history_review_changed")
+         version = con.execute("PRAGMA user_version").fetchone()[0]
+-        if version == 3:
++        if version in (3, 4):
+             if (old_raw, old_digest) != (raw, digest):
+                 raise RemoteHistoryContractError("remote_history_proof_conflict")
+             return
+--- /dev/null
++++ b/latka_jazn/tools/memory_restore_checkpoint.py
+@@ -0,0 +1,163 @@
++"""CP5-B0: independently reviewed, durable history evidence checkpoint.
++
++A checkpoint seal is not settlement, a restore grant, or MEMORY activation.
++Only a protected operator may review/pin the digest independently of the
++anchor. The same canonical registry/fence and external anchor remain owners.
++No network, source replay, new reservation, or local stage advance occurs.
++"""
++from __future__ import annotations
++
++from contextlib import closing
++from dataclasses import dataclass, field
++from pathlib import Path
++import sqlite3
++from typing import Literal
++
++from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri, require_safe_sqlite_write, writable_sqlite_uri
++from latka_jazn.memory.memory_generation_registry import (
++    LegacyEnrollmentApproval, MemoryGenerationRegistry, _digest, _epoch, _identifier,
++)
++from latka_jazn.tools.memory_restore_history import (
++    RestoreHistoryAnchor, RestoreHistoryError, _anchor_path, _begin_anchor_write,
++    _checkpoint_commitment, _match_fence, _observe, _read_anchor, _reservation_digest,
++)
++
++
++@dataclass(frozen=True, slots=True)
++class RestoreHistoryCheckpoint:
++    anchor_id: str
++    lineage_id: str
++    operation_id: str
++    floor_epoch: int
++    source_proof_sha256: str
++    remote_review_sha256: str
++    remote_proof_sha256: str
++    checkpoint_sha256: str
++    sealed: bool
++    reviewed_commitment_matches: bool
++    history_continuity_verified: bool = field(default=False, init=False)
++    reconciliation_complete: bool = field(default=False, init=False)
++    publication_allowed: bool = field(default=False, init=False)
++
++
++def _checkpoint(
++    root: Path, *, expected_lineage_id: str, expected_epoch: int, operation_id: str,
++    anchor: RestoreHistoryAnchor, mode: Literal["observe", "seal", "verify"],
++    expected_checkpoint_sha256: str | None,
++    legacy_approval: LegacyEnrollmentApproval | None,
++) -> RestoreHistoryCheckpoint:
++    lineage, epoch, op = _identifier(expected_lineage_id), _epoch(expected_epoch), _identifier(operation_id)
++    if epoch == 0:
++        raise RestoreHistoryError("memory_restore_checkpoint_intent_conflict")
++    if mode != "observe" and expected_checkpoint_sha256 is None:
++        raise RestoreHistoryError("memory_restore_checkpoint_review_conflict")
++    pin = _digest(expected_checkpoint_sha256) if expected_checkpoint_sha256 is not None else None
++    registry = MemoryGenerationRegistry(root)
++    with registry._restore_transaction() as local:
++        state = registry._state(local, lineage_id=lineage, minimum_epoch=epoch, legacy_approval=legacy_approval)
++        pending = state.restore_intent
++        if (pending is None or pending.stage != "FENCED" or pending.epoch != epoch
++                or state.reserved_epoch != epoch or pending.operation_id != op):
++            raise RestoreHistoryError("memory_restore_checkpoint_intent_conflict")
++        path = _anchor_path(registry, anchor)
++        observation, baseline = _observe(registry, local, lineage, epoch)
++        if observation.history_checkpoint_sha256 != pending.history_checkpoint_sha256:
++            raise RestoreHistoryError("memory_restore_checkpoint_history_conflict")
++        fence = _match_fence(registry, local, pending, baseline)
++        expected = (
++            1, _identifier(anchor.anchor_id), lineage, str(registry.root),
++            str(registry.memory_root), str(registry.workspace), epoch - 1,
++            _reservation_digest(registry, local, lineage, epoch - 1),
++            pending.history_checkpoint_sha256, op, pending.source_snapshot_id,
++            pending.snapshot_manifest_sha256, "claimed", epoch, observation.reservations_sha256, fence,
++        )
++        registry._validate_location()
++        if _anchor_path(registry, anchor) != path:
++            raise RestoreHistoryError("memory_restore_checkpoint_anchor_changed")
++        # Canonical lock order: local restore transaction before external
++        # anchor. No semantic writer, lifecycle restart or network in this scope.
++        try:
++            if mode == "seal":
++                require_safe_sqlite_write(path)
++                uri = writable_sqlite_uri(path).removesuffix("?mode=rwc") + "?mode=rw"
++            else:
++                uri = readonly_sqlite_uri(path)
++            with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as external:
++                if mode == "seal":
++                    _begin_anchor_write(external)
++                else:
++                    external.execute("PRAGMA query_only=ON")
++                    external.execute("BEGIN")
++                claim = _read_anchor(external)
++                version = external.execute("PRAGMA user_version").fetchone()[0]
++                if claim != expected or version not in (3, 4):
++                    raise RestoreHistoryError("memory_restore_checkpoint_claim_conflict")
++                source, review, remote, digest = _checkpoint_commitment(external, claim)
++                if pin is not None and digest != pin:
++                    raise RestoreHistoryError("memory_restore_checkpoint_review_conflict")
++                if mode == "verify" and version != 4:
++                    raise RestoreHistoryError("memory_restore_checkpoint_not_sealed")
++                if mode == "seal" and version == 3:
++                    external.execute(
++                        "ALTER TABLE memory_restore_history_anchor ADD COLUMN reviewed_checkpoint_sha256 TEXT"
++                    )
++                    updated = external.execute(
++                        "UPDATE memory_restore_history_anchor SET reviewed_checkpoint_sha256=? WHERE singleton=1",
++                        (digest,),
++                    )
++                    if updated.rowcount != 1:
++                        raise RestoreHistoryError("memory_restore_checkpoint_conflict")
++                    external.execute("PRAGMA user_version=4")
++                    if _read_anchor(external) != claim:
++                        raise RestoreHistoryError("memory_restore_checkpoint_conflict")
++                    # Latch + schema version commit together; ambiguous COMMIT
++                    # must be inspected as this same request, never re-provisioned.
++                    external.commit()
++                    version = 4
++                return RestoreHistoryCheckpoint(
++                    anchor.anchor_id, lineage, op, epoch, source, review, remote,
++                    digest, version == 4, pin is not None,
++                )
++        except sqlite3.Error as exc:
++            raise RestoreHistoryError("memory_restore_checkpoint_unverified") from exc
++
++
++def observe_restore_history_checkpoint(
++    root: Path, *, expected_lineage_id: str, expected_epoch: int, operation_id: str,
++    anchor: RestoreHistoryAnchor, legacy_approval: LegacyEnrollmentApproval | None = None,
++) -> RestoreHistoryCheckpoint:
++    """Read candidate evidence for separate review, never approve from it."""
++    return _checkpoint(root, expected_lineage_id=expected_lineage_id, expected_epoch=expected_epoch,
++                       operation_id=operation_id, anchor=anchor, mode="observe",
++                       expected_checkpoint_sha256=None, legacy_approval=legacy_approval)
++
++
++def seal_reviewed_restore_history_checkpoint(
++    root: Path, *, expected_lineage_id: str, expected_epoch: int, operation_id: str,
++    anchor: RestoreHistoryAnchor, expected_checkpoint_sha256: str,
++    legacy_approval: LegacyEnrollmentApproval | None = None,
++) -> RestoreHistoryCheckpoint:
++    """Commit a separately reviewed digest to the existing protected anchor.
++
++    The caller must independently retain the reviewed digest. This API does
++    not provision an anchor, authenticate an operator, or verify domain
++    materialization. Exact retry is readback, not a replacement operation.
++    """
++    return _checkpoint(root, expected_lineage_id=expected_lineage_id, expected_epoch=expected_epoch,
++                       operation_id=operation_id, anchor=anchor, mode="seal",
++                       expected_checkpoint_sha256=expected_checkpoint_sha256, legacy_approval=legacy_approval)
++
++
++def verify_sealed_restore_history_checkpoint(
++    root: Path, *, expected_lineage_id: str, expected_epoch: int, operation_id: str,
++    anchor: RestoreHistoryAnchor, expected_checkpoint_sha256: str,
++    legacy_approval: LegacyEnrollmentApproval | None = None,
++) -> RestoreHistoryCheckpoint:
++    """Read exact sealed checkpoint with the independent pin; no repair.
++
++    A valid older anchor is insufficient. A copied anchor and copied pin
++    together are outside this trust boundary; stable private paths required.
++    """
++    return _checkpoint(root, expected_lineage_id=expected_lineage_id, expected_epoch=expected_epoch,
++                       operation_id=operation_id, anchor=anchor, mode="verify",
++                       expected_checkpoint_sha256=expected_checkpoint_sha256, legacy_approval=legacy_approval)
+--- /dev/null
++++ b/tests/test_cp5b0_restore_history_checkpoint.py
+@@ -0,0 +1,451 @@
++"""CP5-B0: exact canonical anchor proof stages and independently pinned seal.
++
++Synthetic reviewed proof bodies and local observations are deliberate. The
++canonical anchor readers/writers and OS/SQLite transactions are exercised;
++this does not prove real domain settlement or production authorization.
++"""
++from __future__ import annotations
++
++from contextlib import closing, contextmanager
++import hashlib
++import importlib
++import json
++import os
++from pathlib import Path
++import shutil
++import sqlite3
++import subprocess
++import sys
++from types import SimpleNamespace
++
++import pytest
++
++from latka_jazn.core.runtime_root import workspace_runtime_path
++from latka_jazn.memory.memory_generation_registry import MemoryGenerationRegistry
++from latka_jazn.tools import memory_restore_history as history
++from latka_jazn.tools import memory_restore_snapshot_evidence as snapshot
++from latka_jazn.tools import memory_restore_remote_evidence as remote
++from latka_jazn.tools.memory_restore_remote_contract import canonical_json_bytes
++
++PRIOR, HISTORY, RESERVED, FENCE, MANIFEST = (c * 64 for c in "abcde")
++ANCHOR = "memory_restore_history_anchor"
++SOURCE = "memory_restore_snapshot_evidence"
++REMOTE = "memory_restore_remote_review"
++ERROR = history.RestoreHistoryError
++
++
++@contextmanager
++def db(path):
++    with closing(sqlite3.connect(path)) as con, con:
++        yield con
++
++
++def _sha(raw):
++    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
++
++
++def _version(path):
++    with db(path) as con:
++        return con.execute("PRAGMA user_version").fetchone()[0]
++
++
++def _claim(path):
++    with db(path) as con:
++        return history._read_anchor(con)
++
++
++def _paths(root, monkeypatch):
++    root.mkdir(exist_ok=True)
++    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", "$ROOT/workspace_runtime")
++    workspace = workspace_runtime_path(root)
++    memory = root / "memory"
++    workspace.mkdir(parents=True, exist_ok=True)
++    memory.mkdir(exist_ok=True)
++    return workspace, memory
++
++
++def _initialize(root, path, monkeypatch):
++    workspace, memory = _paths(root, monkeypatch)
++    expected = (1, "anchor-1", "lineage-1", str(root), str(memory), str(workspace),
++                1, PRIOR, HISTORY, "restore-1", "snapshot-1", MANIFEST)
++    with db(path) as con:
++        con.execute("PRAGMA journal_mode=DELETE")
++        con.execute("PRAGMA user_version=1")
++        con.execute(
++            "CREATE TABLE " + ANCHOR + " (singleton INTEGER PRIMARY KEY, anchor_id TEXT NOT NULL,"
++            "lineage_id TEXT NOT NULL, root TEXT NOT NULL, memory_root TEXT NOT NULL,"
++            "workspace TEXT NOT NULL, prior_epoch INTEGER NOT NULL, prior_reservations_sha256 TEXT NOT NULL,"
++            "history_checkpoint_sha256 TEXT NOT NULL, operation_id TEXT NOT NULL, source_snapshot_id TEXT NOT NULL,"
++            "snapshot_manifest_sha256 TEXT NOT NULL, state TEXT NOT NULL, floor_epoch INTEGER NOT NULL,"
++            "claimed_reservations_sha256 TEXT, claimed_fence_sha256 TEXT)"
++        )
++        con.execute("INSERT INTO " + ANCHOR + " VALUES (" + ",".join("?" for _ in range(16)) + ")",
++                    (*expected, "reviewed", 1, None, None))
++    return expected
++
++
++def _source_body(claim):
++    raw = MemoryGenerationRegistry._canonical_json({
++        "schema": "jazn_memory_restore_source_snapshot/v1",
++        "binding": {"schema": "jazn_memory_restore_pending/v1", "root": claim[3],
++                    "workspace": claim[5], "memory_root": claim[4], "lineage_id": claim[2],
++                    "epoch": claim[13], "operation_id": claim[9], "source_snapshot_id": claim[10],
++                    "snapshot_manifest_sha256": claim[11], "history_checkpoint_sha256": claim[8]},
++        "observation": {"scope": "reviewed_manifest_plaintext_sqlite_staging",
++                        "anchor_id": claim[1], "reservations_sha256": claim[14],
++                        "fence_sha256": claim[15], "history_continuity_verified": False,
++                        "reconciliation_complete": False, "publication_allowed": False},
++    })
++    return raw, _sha(raw)
++
++
++def _review_body(claim, source):
++    review = {"schema": "jazn_restore_remote_review/v1", "anchor_id": claim[1],
++              "lineage_id": claim[2], "operation_id": claim[9], "epoch": claim[13],
++              "snapshot_id": claim[10], "manifest_sha256": claim[11],
++              "source_proof_sha256": source, "stream_id": "stream-1",
++              "base_seq": 1, "tip_seq": 2, "base_sha256": "1" * 64, "tip_sha256": "2" * 64}
++    raw = canonical_json_bytes(review).decode("utf-8")
++    return review, raw, _sha(raw)
++
++
++def _remote_body(review, review_digest):
++    raw = canonical_json_bytes({
++        "schema": "jazn_restore_remote_evidence/v1", "review": review, "review_sha256": review_digest,
++        "remote_prefix_verified": True, "event_payloads_authenticated": True,
++        "payload_records_checked": 2, "primary_sources_verified": False,
++        "history_continuity_verified": False, "reconciliation_complete": False, "publication_allowed": False,
++    }).decode("utf-8")
++    return raw, _sha(raw)
++
++
++def _advance(path, expected, version=3):
++    history._claim_locked(path, expected, epoch=2, reservation_digest=RESERVED, fence_digest=FENCE)
++    claim = _claim(path)
++    if version == 1:
++        return claim
++    raw, digest = _source_body(claim)
++    snapshot._persist_proof(path, claim, raw, digest)
++    review, raw, review_digest = _review_body(claim, digest)
++    with db(path) as con:
++        con.execute("CREATE TABLE " + REMOTE + " (singleton INTEGER PRIMARY KEY, review_json TEXT NOT NULL,"
++                    "review_sha256 TEXT NOT NULL, proof_json TEXT, proof_sha256 TEXT)")
++        con.execute("INSERT INTO " + REMOTE + " VALUES(1,?,?,NULL,NULL)", (raw, review_digest))
++    if version == 2:
++        return claim
++    raw, digest = _remote_body(review, review_digest)
++    remote._persist_remote_proof(path, claim, review, review_digest, raw, digest)
++    return claim
++
++
++@pytest.fixture
++def anchor(tmp_path, monkeypatch):
++    root = tmp_path / "system"
++    path = tmp_path / "anchor.sqlite3"
++    expected = _initialize(root, path, monkeypatch)
++    return root, path, expected
++
++
++@pytest.mark.parametrize("version", [1, 2, 3])
++def test_existing_valid_stages_and_exact_claim_retry(anchor, version):
++    _, path, expected = anchor
++    claim = _advance(path, expected, version)
++    before = path.read_bytes()
++    history._claim_locked(path, expected, epoch=2, reservation_digest=RESERVED, fence_digest=FENCE)
++    assert _version(path) == version
++    assert _claim(path) == claim
++    assert path.read_bytes() == before
++
++
++@pytest.mark.parametrize("damage", ["source_orphan", "remote_orphan", "remote_proof_orphan", "half_remote_proof",
++                                     "source_case_alias", "remote_case_alias"])
++def test_declared_older_stage_cannot_hide_later_evidence(anchor, damage):
++    _, path, expected = anchor
++    _advance(path, expected, 3 if damage == "remote_proof_orphan" else 2 if damage in ("source_orphan", "half_remote_proof") else 1)
++    with db(path) as con:
++        if damage == "source_orphan":
++            con.execute("DROP TABLE " + REMOTE)
++            con.execute("ALTER TABLE " + ANCHOR + " DROP COLUMN snapshot_proof_sha256")
++            con.execute("PRAGMA user_version=1")
++        elif damage == "remote_orphan":
++            con.execute("CREATE TABLE " + REMOTE + " (singleton INTEGER)")
++        elif damage in ("source_case_alias", "remote_case_alias"):
++            con.execute("CREATE TABLE " + (SOURCE if damage == "source_case_alias" else REMOTE).upper()
++                        + " (singleton INTEGER)")
++        elif damage == "remote_proof_orphan":
++            con.execute("ALTER TABLE " + ANCHOR + " DROP COLUMN remote_proof_sha256")
++            con.execute("PRAGMA user_version=2")
++        else:
++            con.execute("UPDATE " + REMOTE + " SET proof_sha256=?", ("f" * 64,))
++    before = path.read_bytes()
++    with pytest.raises(ERROR):
++        _claim(path)
++    assert path.read_bytes() == before
++
++
++def test_all_existing_anchor_commits_require_extra(anchor, monkeypatch):
++    _, path, expected = anchor
++    original = sqlite3.connect
++    modes = []
++
++    class RecordConnection(sqlite3.Connection):
++        def commit(self):
++            modes.append((self.execute("PRAGMA journal_mode").fetchone()[0],
++                          self.execute("PRAGMA synchronous").fetchone()[0]))
++            super().commit()
++
++    def connect(database, *args, **kwargs):
++        if str(database).endswith("/anchor.sqlite3?mode=rw"):
++            kwargs["factory"] = RecordConnection
++        return original(database, *args, **kwargs)
++
++    monkeypatch.setattr(sqlite3, "connect", connect)
++    _advance(path, expected)
++    assert modes == [("delete", 3)] * 3
++
++
++def _checkpoint_module():
++    return importlib.import_module("latka_jazn.tools.memory_restore_checkpoint")
++
++
++def _synthetic_local(root, monkeypatch):
++    """Actual registry transaction methods; synthetic state and observations."""
++    module = _checkpoint_module()
++    workspace, memory = _paths(root, monkeypatch)
++    path = workspace / "memory-generation-authority" / "registry.sqlite3"
++    path.parent.mkdir(exist_ok=True)
++    if not path.exists():
++        with db(path) as con:
++            con.execute("CREATE TABLE fixture_canary(value TEXT)")
++            con.execute("INSERT INTO fixture_canary VALUES('unchanged')")
++    pending = SimpleNamespace(stage="FENCED", epoch=2, operation_id="restore-1",
++                              source_snapshot_id="snapshot-1", snapshot_manifest_sha256=MANIFEST,
++                              history_checkpoint_sha256=HISTORY)
++    state = SimpleNamespace(reserved_epoch=2, restore_intent=pending)
++    observation = SimpleNamespace(history_checkpoint_sha256=HISTORY, reservations_sha256=RESERVED)
++
++    class FixtureRegistry(MemoryGenerationRegistry):
++        def __init__(self, value):
++            assert value == root
++            self.root, self.workspace, self.memory_root, self.path = root, workspace, memory, path
++        def _validate_location(self):
++            assert self.path.is_file()
++        def _memory_roots(self):
++            return (memory,)
++        def _state(self, con, *, lineage_id, minimum_epoch, legacy_approval):
++            assert con.in_transaction
++            if (lineage_id, minimum_epoch) != ("lineage-1", 2):
++                raise ERROR("fixture_lineage_or_epoch")
++            return state
++
++    monkeypatch.setattr(module, "MemoryGenerationRegistry", FixtureRegistry)
++    monkeypatch.setattr(module, "_observe", lambda *_: (observation, object()))
++    monkeypatch.setattr(module, "_match_fence", lambda *_: FENCE)
++    monkeypatch.setattr(module, "_reservation_digest", lambda *_: PRIOR)
++    return module, path, pending, observation
++
++
++def _args(root, path):
++    return dict(root=root, expected_lineage_id="lineage-1", expected_epoch=2,
++                operation_id="restore-1", anchor=history.RestoreHistoryAnchor(path, "anchor-1"))
++
++
++@pytest.fixture
++def reviewed(anchor, monkeypatch):
++    root, path, expected = anchor
++    claim = _advance(path, expected)
++    module, registry_path, pending, observation = _synthetic_local(root, monkeypatch)
++    return module, _args(root, path), path, registry_path, claim, pending, observation
++
++
++def _seal(reviewed):
++    module, args, *_ = reviewed
++    observed = module.observe_restore_history_checkpoint(**args)
++    result = module.seal_reviewed_restore_history_checkpoint(
++        **args, expected_checkpoint_sha256=observed.checkpoint_sha256)
++    return observed, result
++
++
++def test_observation_seal_and_verify_are_distinct_and_exact(reviewed):
++    module, args, path, registry_path, claim, *_ = reviewed
++    registry_before, anchor_before = registry_path.read_bytes(), path.read_bytes()
++    observed = module.observe_restore_history_checkpoint(**args)
++    assert not observed.sealed and not observed.reviewed_commitment_matches
++    assert not observed.publication_allowed and path.read_bytes() == anchor_before
++    with pytest.raises(ERROR, match="not_sealed"):
++        module.verify_sealed_restore_history_checkpoint(**args, expected_checkpoint_sha256=observed.checkpoint_sha256)
++    observed, sealed = _seal(reviewed)
++    assert sealed.sealed and sealed.reviewed_commitment_matches and _version(path) == 4
++    assert sealed.checkpoint_sha256 == observed.checkpoint_sha256
++    assert not sealed.history_continuity_verified and not sealed.reconciliation_complete and not sealed.publication_allowed
++    assert _claim(path) == claim
++    before = path.read_bytes()
++    assert module.verify_sealed_restore_history_checkpoint(**args, expected_checkpoint_sha256=sealed.checkpoint_sha256) == sealed
++    assert module.seal_reviewed_restore_history_checkpoint(**args, expected_checkpoint_sha256=sealed.checkpoint_sha256) == sealed
++    assert path.read_bytes() == before and registry_path.read_bytes() == registry_before
++
++
++def test_existing_writers_retry_sealed_anchor_without_downgrade(reviewed):
++    _, _, path, _, claim, *_ = reviewed
++    _seal(reviewed)
++    before = path.read_bytes()
++    history._claim_locked(path, claim[:12], epoch=2, reservation_digest=RESERVED, fence_digest=FENCE)
++    raw, digest = _source_body(claim)
++    snapshot._persist_proof(path, claim, raw, digest)
++    review, _, review_digest = _review_body(claim, digest)
++    raw, digest = _remote_body(review, review_digest)
++    remote._persist_remote_proof(path, claim, review, review_digest, raw, digest)
++    assert _version(path) == 4 and path.read_bytes() == before
++
++
++@pytest.mark.parametrize("damage", ["wrong_pin", "wrong_operation", "wrong_lineage", "wrong_epoch",
++                                     "history_changed", "not_fenced", "wrong_fence", "wrong_prior",
++                                     "anchor_alias", "inside_system", "missing_anchor"])
++def test_reject_stale_or_unreviewed_seal_before_commit(reviewed, monkeypatch, damage):
++    module, args, path, registry_path, _, pending, observation = reviewed
++    pin = module.observe_restore_history_checkpoint(**args).checkpoint_sha256
++    before = path.read_bytes()
++    if damage == "wrong_pin":
++        pin = "f" * 64
++    elif damage == "wrong_operation":
++        args["operation_id"] = "restore-other"
++    elif damage == "wrong_lineage":
++        args["expected_lineage_id"] = "other"
++    elif damage == "wrong_epoch":
++        args["expected_epoch"] = 3
++    elif damage == "history_changed":
++        observation.history_checkpoint_sha256 = "f" * 64
++    elif damage == "not_fenced":
++        pending.stage = "RECOVERY_REQUIRED"
++    elif damage == "wrong_fence":
++        monkeypatch.setattr(module, "_match_fence", lambda *_: "f" * 64)
++    elif damage == "wrong_prior":
++        monkeypatch.setattr(module, "_reservation_digest", lambda *_: "f" * 64)
++    elif damage == "inside_system":
++        alternate = args["root"] / "anchor.sqlite3"
++        shutil.copyfile(path, alternate)
++        args["anchor"] = history.RestoreHistoryAnchor(alternate, "anchor-1")
++    elif damage == "missing_anchor":
++        args["anchor"] = history.RestoreHistoryAnchor(path.with_name("missing.sqlite3"), "anchor-1")
++    else:
++        alias = path.with_name("alias.sqlite3")
++        os.link(path, alias)
++        args["anchor"] = history.RestoreHistoryAnchor(alias, "anchor-1")
++    registry_before = registry_path.read_bytes()
++    with pytest.raises(ERROR):
++        module.seal_reviewed_restore_history_checkpoint(**args, expected_checkpoint_sha256=pin)
++    assert _version(path) == 3 and path.read_bytes() == before
++    assert registry_path.read_bytes() == registry_before
++    assert not path.with_name("missing.sqlite3").exists()
++
++
++@pytest.mark.parametrize("damage", ["clear_seal", "wrong_seal", "drop_remote_proof", "downgrade", "coherent_rehash"])
++def test_sealed_checkpoint_cannot_be_substituted(reviewed, damage):
++    module, args, path, _, claim, *_ = reviewed
++    _, sealed = _seal(reviewed)
++    with db(path) as con:
++        if damage == "clear_seal":
++            con.execute("UPDATE " + ANCHOR + " SET reviewed_checkpoint_sha256=NULL")
++        elif damage == "wrong_seal":
++            con.execute("UPDATE " + ANCHOR + " SET reviewed_checkpoint_sha256=?", ("f" * 64,))
++        elif damage == "drop_remote_proof":
++            con.execute("DROP TABLE " + REMOTE)
++        elif damage == "downgrade":
++            con.execute("ALTER TABLE " + ANCHOR + " DROP COLUMN reviewed_checkpoint_sha256")
++            con.execute("PRAGMA user_version=3")
++        else:
++            raw = con.execute("SELECT proof_json FROM " + REMOTE).fetchone()[0]
++            proof = json.loads(raw)
++            proof["payload_records_checked"] += 1
++            raw = canonical_json_bytes(proof).decode("utf-8")
++            digest = _sha(raw)
++            con.execute("UPDATE " + REMOTE + " SET proof_json=?,proof_sha256=?", (raw,digest))
++            con.execute("UPDATE " + ANCHOR + " SET remote_proof_sha256=?", (digest,))
++            con.execute("UPDATE " + ANCHOR + " SET reviewed_checkpoint_sha256=?",
++                        (history._checkpoint_commitment(con, claim)[3],))
++    before = path.read_bytes()
++    with pytest.raises(ERROR):
++        module.verify_sealed_restore_history_checkpoint(**args, expected_checkpoint_sha256=sealed.checkpoint_sha256)
++    assert path.read_bytes() == before
++
++
++@pytest.mark.parametrize("after_commit", [False, True])
++def test_actual_process_exit_at_checkpoint_commit(reviewed, after_commit):
++    module, args, path, registry_path, claim, *_ = reviewed
++    pin = module.observe_restore_history_checkpoint(**args).checkpoint_sha256
++    script = """
++import os, sqlite3, sys
++from pathlib import Path
++import pytest
++from test_cp5b0_restore_history_checkpoint import _synthetic_local, _args
++root, path = Path(sys.argv[1]), Path(sys.argv[2])
++with pytest.MonkeyPatch.context() as monkeypatch:
++    module, *_ = _synthetic_local(root, monkeypatch)
++    original = sqlite3.connect
++    class ExitConnection(sqlite3.Connection):
++        def commit(self):
++            assert self.execute('PRAGMA synchronous').fetchone()[0] == 3
++            if sys.argv[4] == 'after':
++                super().commit()
++            os._exit(73)
++    def connect(database, *args, **kwargs):
++        if str(database).endswith('/anchor.sqlite3?mode=rw'):
++            kwargs['factory'] = ExitConnection
++        return original(database,*args,**kwargs)
++    sqlite3.connect = connect
++    module.seal_reviewed_restore_history_checkpoint(**_args(root,path), expected_checkpoint_sha256=sys.argv[3])
++raise AssertionError('no process exit')
++"""
++    env = os.environ.copy()
++    env["PYTHONPATH"] = os.pathsep.join([str(Path(__file__).parent), str(Path(__file__).parent.parent),
++                                         env.get("PYTHONPATH", "")])
++    before = registry_path.read_bytes()
++    child = subprocess.run([sys.executable, "-c", script, str(args["root"]), str(path), pin,
++                            "after" if after_commit else "before"], env=env, capture_output=True, timeout=30)
++    assert child.returncode == 73, child.stderr
++    # Inspect only; never clear interrupted maintenance or replay the operation.
++    assert _version(path) == (4 if after_commit else 3)
++    assert _claim(path) == claim
++    assert registry_path.read_bytes() == before
++    assert (workspace_runtime_path(args["root"]) / ".locks" / "memory-maintenance.lock").is_file()
++
++def test_extra_readback_failure_does_not_commit(anchor, monkeypatch):
++    _, path, expected = anchor
++    before = path.read_bytes()
++    original = sqlite3.connect
++
++    class NoExtraConnection(sqlite3.Connection):
++        def execute(self, sql, *args, **kwargs):
++            if sql == "PRAGMA synchronous=EXTRA":
++                sql = "PRAGMA synchronous=FULL"
++            return super().execute(sql, *args, **kwargs)
++
++    def connect(database, *args, **kwargs):
++        if str(database).endswith("/anchor.sqlite3?mode=rw"):
++            kwargs["factory"] = NoExtraConnection
++        return original(database, *args, **kwargs)
++
++    monkeypatch.setattr(sqlite3, "connect", connect)
++    with pytest.raises(ERROR, match="durability_unverified"):
++        history._claim_locked(path, expected, epoch=2, reservation_digest=RESERVED, fence_digest=FENCE)
++    assert path.read_bytes() == before
++
++
++def test_sealed_checkpoint_logical_digest_survives_vacuum(reviewed):
++    module, args, path, *_ = reviewed
++    _, sealed = _seal(reviewed)
++    with closing(sqlite3.connect(path)) as con:
++        con.execute("VACUUM")
++    assert module.verify_sealed_restore_history_checkpoint(
++        **args, expected_checkpoint_sha256=sealed.checkpoint_sha256) == sealed
++
++
++def test_older_complete_anchor_is_not_a_sealed_checkpoint(reviewed):
++    module, args, path, *_ = reviewed
++    older = path.read_bytes()
++    _, sealed = _seal(reviewed)
++    path.write_bytes(older)  # synthetic rollback, never an actual MEMORY operation
++    with pytest.raises(ERROR, match="not_sealed"):
++        module.verify_sealed_restore_history_checkpoint(
++            **args, expected_checkpoint_sha256=sealed.checkpoint_sha256)
++    assert path.read_bytes() == older and _version(path) == 3

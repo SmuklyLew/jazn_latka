@@ -1,0 +1,23 @@
+# CP5-B0 — reviewed history evidence checkpoint (2026-12-14)
+
+Status: PARTIAL_CANDIDATE. Parent e59f5ab0209178355e1007069be5a0bbd3678d56. No production operation, formal acceptance or release.
+
+## Existing source ownership and reproduced defects
+
+The existing protected RestoreHistoryAnchor is the independent owner of the reservation floor, source snapshot proof and reviewed remote-prefix evidence. memory_restore_history.py uses _read_anchor, source proof uses _persist_proof and remote proof uses _persist_remote_proof. Baseline read accepts later proof tables under declared v1 and already populated remote proof rows under v2, including case aliases and partial remote proof. A normal v2 pre-provisioned review with no proof remains legal. The existing external writers used DELETE/FULL. Expanded baseline 3 PASS / 8 FAIL (six stage cases and two durability checks). New feature baseline cases deselected, not claimed RED. No new independent owner.
+
+## Candidate contract
+
+The existing read path rejects inconsistent stage objects. The three external writer bodies use _begin_anchor_write, requiring DELETE and synchronous=EXTRA readback before BEGIN IMMEDIATE; never convert journal or weaken central policy. Schema v4 is a new external evidence seal only. The new memory_restore_checkpoint.py exposes three explicit operations: observe candidate (no independent match, no write); seal exact independently reviewed pin (atomic latch plus schema version); verify sealed exact independently pinned state (read-only, no repair). The logical digest binds the complete claim (lineage, epoch, operation, roots, reservation prefix, history checkpoint, snapshot, fence) plus source proof, remote review and remote proof SHA-256. It is not a hash of the SQLite page layout. Use same canonical local restore transaction and fresh local observations before the external anchor; no network under locks or semantic writer. Existing exact writer retries preserve v4. Public remote caller recognizes v4, but full execution NOT_RUN. Old code rejects v4 by design; no mixed-version operation, unreviewed migration or downgrade.
+
+## Evidence boundary
+
+33/33 isolated twice, prior batch07 34/34 separately. Actual SQLite and OS locks, synthetic state/authority observations and proof data. Process exit before/after commit observes v3/v4, unchanged fixture registry, maintenance lock preserved. Coherent anchor rehash rejected against independent pin, valid v3 rollback refused by sealed verify; VACUUM preserves logical commitment. Actual source/remote proof generation, fresh staging re-scan and semantic authorization not tested or claimed. Pin supplied by independently trusted operator; no pin provisioning, signing or identity proof. Rollback of anchor and pin together, privileged path substitution and physical media failure outside tested boundary. Current local state stays FENCED. Publication_allowed, reconciliation_complete and history_continuity_verified remain false.
+
+## Next concrete CP5-B0 dependency
+
+1. Bind real, freshly re-observed primary sources (memory_restore_primary_evidence.audit_reviewed_chat_source) and authenticated record observations (memory_restore_semantic_evidence.audit_reviewed_event_records) to this same reviewed anchor and exact operation; distinguish exact matches from missing, inactive, changed and promotion-decision-unresolved, and account for unsupported source types. No replay or inferred materialization from matching bytes.
+2. Reconcile canonical Phase2/admission and actual durable Rest/Sync/background operation evidence, including ambiguous ACK, orphan/missing binding and terminal-but-unverified effects. Require stable independent remote writer fence, fresh reviewed remote tip and exact per-domain disposition; retain unresolved IDs, never synthesize settlement or replay.
+3. Only after actual authority and completeness evidence design/review a canonical publication transaction and its recovery; preserve independent epoch/witness and verify all actual sinks/lock ordering. Acceptance on Windows, physical durability boundary, .90 reconciliation, full test stack/CI/Pyright required. No hash compatibility or automatic retention until prerequisites are met.
+
+Evidence: [patch](patch_candidates/CP5-B0-history-checkpoint-seal.patch), [evidence](patch_candidates/evidence/CP5-B0-history-checkpoint-seal/), [manifest](EVIDENCE_MANIFEST.json). Technical source: https://www.sqlite.org/pragma.html#pragma_synchronous and https://www.sqlite.org/atomiccommit.html . SQLite EXTRA adds directory sync to DELETE journal commit, not hardware acceptance. MASTER corresponding docs 404; DEV continuity/plan match WIP; gate candidate exception verified. No gate advancement.

@@ -246,3 +246,12 @@ Two characterization cases deliberately document open defects, not completed fea
 | AUD-001/003/014 | Previous candidate evidence preserved | 117-case cumulative historical, NOT_RUN in this increment |
 
 No new gate, requirement class or closure. [patch](patch_candidates/CP5-B0-restore-fence-and-reviewed-receipt.patch), [evidence](patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/), [manifest](EVIDENCE_MANIFEST.json), [audit](CP5_B0_RESTORE_AUTHORITY_LOCK_AUDIT_20261214.md).
+
+## 2026-12-14 — batch 08 evidence increment
+
+| Requirement | Evidence | Remaining |
+|---|---|---|
+| CP5-B0 / AUD-002 / SYS-04/06 | Canonical anchor proof-stage integrity, DELETE/EXTRA readback and independent v4 reviewed checkpoint seal; expanded baseline 3/11, candidate/applied 33/33, previous isolated 34/34 separately; exact bound claim, proof latches and pin, crash before/after commit | Actual primary/semantic/Phase2/admission/background/Rest/Sync history reconciliation and remote writer fence, actual publication authority, pin lifecycle, Windows and power loss, full stack and CI |
+| AUD-001/003/014 | Previous candidate evidence preserved | 117-case stack historical NOT_RUN in this increment |
+
+No new gate, class or closure. [patch](patch_candidates/CP5-B0-history-checkpoint-seal.patch), [evidence](patch_candidates/evidence/CP5-B0-history-checkpoint-seal/), [manifest](EVIDENCE_MANIFEST.json), [checkpoint](CP5_B0_HISTORY_CHECKPOINT_20261214.md).

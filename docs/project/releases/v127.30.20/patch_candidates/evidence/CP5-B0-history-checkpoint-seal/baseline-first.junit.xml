@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="8" time="0.300" timestamp="2026-12-14T13:50:57.402879+00:00" hostname="[isolated-host]"><testcase classname="tests.test_cp5b0_restore_history_checkpoint" name="test_existing_valid_stages_and_exact_claim_retry[1]" file="tests/test_cp5b0_restore_history_checkpoint.py" line="148" time="0.018" /><testcase classname="tests.test_cp5b0_restore_history_checkpoint" name="test_existing_valid_stages_and_exact_claim_retry[2]" file="tests/test_cp5b0_restore_history_checkpoint.py" line="148" time="0.023" /><testcase classname="tests.test_cp5b0_restore_history_checkpoint" name="test_existing_valid_stages_and_exact_claim_retry[3]" file="tests/test_cp5b0_restore_history_checkpoint.py" line="148" time="0.020" /><testcase classname="tests.test_cp5b0_restore_history_checkpoint" name="test_declared_older_stage_cannot_hide_later_evidence[source_orphan]" file="tests/test_cp5b0_restore_history_checkpoint.py" line="159" time="0.020"><failure message="Failed: DID NOT RAISE &lt;class 'latka_jazn.tools.memory_restore_history.RestoreHistoryError'&gt;">#x1B[1m#x1B[31mtests/test_cp5b0_restore_history_checkpoint.py#x1B[0m:177: in test_declared_older_stage_cannot_hide_later_evidence
+    #x1B[0m#x1B[94mwith#x1B[39;49;00m pytest.raises(ERROR):#x1B[90m#x1B[39;49;00m
+         ^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   Failed: DID NOT RAISE &lt;class 'latka_jazn.tools.memory_restore_history.RestoreHistoryError'&gt;#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_restore_history_checkpoint" name="test_declared_older_stage_cannot_hide_later_evidence[remote_orphan]" file="tests/test_cp5b0_restore_history_checkpoint.py" line="159" time="0.021"><failure message="Failed: DID NOT RAISE &lt;class 'latka_jazn.tools.memory_restore_history.RestoreHistoryError'&gt;">#x1B[1m#x1B[31mtests/test_cp5b0_restore_history_checkpoint.py#x1B[0m:177: in test_declared_older_stage_cannot_hide_later_evidence
+    #x1B[0m#x1B[94mwith#x1B[39;49;00m pytest.raises(ERROR):#x1B[90m#x1B[39;49;00m
+         ^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   Failed: DID NOT RAISE &lt;class 'latka_jazn.tools.memory_restore_history.RestoreHistoryError'&gt;#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_restore_history_checkpoint" name="test_declared_older_stage_cannot_hide_later_evidence[remote_proof_orphan]" file="tests/test_cp5b0_restore_history_checkpoint.py" line="159" time="0.020"><failure message="Failed: DID NOT RAISE &lt;class 'latka_jazn.tools.memory_restore_history.RestoreHistoryError'&gt;">#x1B[1m#x1B[31mtests/test_cp5b0_restore_history_checkpoint.py#x1B[0m:177: in test_declared_older_stage_cannot_hide_later_evidence
+    #x1B[0m#x1B[94mwith#x1B[39;49;00m pytest.raises(ERROR):#x1B[90m#x1B[39;49;00m
+         ^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   Failed: DID NOT RAISE &lt;class 'latka_jazn.tools.memory_restore_history.RestoreHistoryError'&gt;#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_restore_history_checkpoint" name="test_declared_older_stage_cannot_hide_later_evidence[half_remote_proof]" file="tests/test_cp5b0_restore_history_checkpoint.py" line="159" time="0.017"><failure message="Failed: DID NOT RAISE &lt;class 'latka_jazn.tools.memory_restore_history.RestoreHistoryError'&gt;">#x1B[1m#x1B[31mtests/test_cp5b0_restore_history_checkpoint.py#x1B[0m:177: in test_declared_older_stage_cannot_hide_later_evidence
+    #x1B[0m#x1B[94mwith#x1B[39;49;00m pytest.raises(ERROR):#x1B[90m#x1B[39;49;00m
+         ^^^^^^^^^^^^^^^^^^^^#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   Failed: DID NOT RAISE &lt;class 'latka_jazn.tools.memory_restore_history.RestoreHistoryError'&gt;#x1B[0m</failure></testcase><testcase classname="tests.test_cp5b0_restore_history_checkpoint" name="test_all_existing_anchor_commits_require_extra" file="tests/test_cp5b0_restore_history_checkpoint.py" line="181" time="0.020"><failure message="AssertionError: assert [('delete', 2...('delete', 2)] == [('delete', 3...('delete', 3)]&#10;  &#10;  At index 0 diff: ('delete', 2) != ('delete', 3)&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            'delete',&#10;  -         3,&#10;  ?         ^&#10;  +         2,&#10;  ?         ^&#10;        ),&#10;        (&#10;            'delete',&#10;  -         3,&#10;  ?         ^&#10;  +         2,&#10;  ?         ^&#10;        ),&#10;        (&#10;            'delete',&#10;  -         3,&#10;  ?         ^&#10;  +         2,&#10;  ?         ^&#10;        ),&#10;    ]">#x1B[1m#x1B[31mtests/test_cp5b0_restore_history_checkpoint.py#x1B[0m:200: in test_all_existing_anchor_commits_require_extra
+    #x1B[0m#x1B[94massert#x1B[39;49;00m modes == [(#x1B[33m"#x1B[39;49;00m#x1B[33mdelete#x1B[39;49;00m#x1B[33m"#x1B[39;49;00m, #x1B[94m3#x1B[39;49;00m)] * #x1B[94m3#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+#x1B[1m#x1B[31mE   AssertionError: assert [('delete', 2...('delete', 2)] == [('delete', 3...('delete', 3)]#x1B[0m
+#x1B[1m#x1B[31mE     #x1B[0m
+#x1B[1m#x1B[31mE     At index 0 diff: ('delete', 2) != ('delete', 3)#x1B[0m
+#x1B[1m#x1B[31mE     #x1B[0m
+#x1B[1m#x1B[31mE     Full diff:#x1B[0m
+#x1B[1m#x1B[31mE       [#x1B[0m
+#x1B[1m#x1B[31mE           (#x1B[0m
+#x1B[1m#x1B[31mE               'delete',#x1B[0m
+#x1B[1m#x1B[31mE     -         3,#x1B[0m
+#x1B[1m#x1B[31mE     ?         ^#x1B[0m
+#x1B[1m#x1B[31mE     +         2,#x1B[0m
+#x1B[1m#x1B[31mE     ?         ^#x1B[0m
+#x1B[1m#x1B[31mE           ),#x1B[0m
+#x1B[1m#x1B[31mE           (#x1B[0m
+#x1B[1m#x1B[31mE               'delete',#x1B[0m
+#x1B[1m#x1B[31mE     -         3,#x1B[0m
+#x1B[1m#x1B[31mE     ?         ^#x1B[0m
+#x1B[1m#x1B[31mE     +         2,#x1B[0m
+#x1B[1m#x1B[31mE     ?         ^#x1B[0m
+#x1B[1m#x1B[31mE           ),#x1B[0m
+#x1B[1m#x1B[31mE           (#x1B[0m
+#x1B[1m#x1B[31mE               'delete',#x1B[0m
+#x1B[1m#x1B[31mE     -         3,#x1B[0m
+#x1B[1m#x1B[31mE     ?         ^#x1B[0m
+#x1B[1m#x1B[31mE     +         2,#x1B[0m
+#x1B[1m#x1B[31mE     ?         ^#x1B[0m
+#x1B[1m#x1B[31mE           ),#x1B[0m
+#x1B[1m#x1B[31mE       ]#x1B[0m</failure></testcase></testsuite></testsuites>

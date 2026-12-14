@@ -4055,4 +4055,174 @@
     "aud_002": "OPEN_PARTIAL_CANDIDATE_RED_GREEN",
     "next_step": "Complete canonical history reconciliation and publication authorization with durable independent history anchor and actual sink/lock graph; address Windows durability, reconcile .90, then text_hash migration and enforced pre-publication retention CAS. Re-run cumulative stack."
   }
+,
+  "hardfixes_candidate_batch_08_20261214": {
+    "date": "2026-12-14",
+    "scope": "CP5-B0 / AUD-002 candidate canonical independent history-anchor proof-stage integrity, reviewed checkpoint seal and DELETE/EXTRA durability",
+    "parent_sha": "e59f5ab0209178355e1007069be5a0bbd3678d56",
+    "dev_sha": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "master_sha": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "patch": {
+      "path": "patch_candidates/CP5-B0-history-checkpoint-seal.patch",
+      "bytes": 40276,
+      "blob_sha": "6a31c61b725b60c71e829ec54c2e6f70c8523b03",
+      "sha256": "322e8f245ed58d71a26135dcc319b44615a19b519cfc1a40b059f161d104c400",
+      "apply_order": 10,
+      "input_blobs": {
+        "latka_jazn/tools/memory_restore_history.py": "0fb3253343f28efab1f0a35193537515ffe9ec22",
+        "latka_jazn/tools/memory_restore_snapshot_evidence.py": "a9b77299a5eb8d7f710a3700b682d606384d39dd",
+        "latka_jazn/tools/memory_restore_remote_evidence.py": "80233f65f2d4c0e320f7e7346f8132e792c3e9be"
+      },
+      "output_blobs": {
+        "latka_jazn/tools/memory_restore_history.py": "1b58ba35c74bab1085109299b74fe367d9f6453c",
+        "latka_jazn/tools/memory_restore_snapshot_evidence.py": "70b8204da101abe4fc012bdc52463041deb3d940",
+        "latka_jazn/tools/memory_restore_remote_evidence.py": "72dbf675b91e338e460f0efc59a0dc449ab9e0f3",
+        "latka_jazn/tools/memory_restore_checkpoint.py": "d64807ce4ef52c62c09960876f70644b08a27ee5",
+        "tests/test_cp5b0_restore_history_checkpoint.py": "ab44d753a82eafa94104428b8bb5ebceec775bba"
+      },
+      "validation": "git apply --check/apply/reverse --check exit 0 in hunk fixture with exact original source blocks and filler outside scope; 33/33 using applied code slices; final docstring-only hunk reapplied and exact contexts verified. Independent full-file pinned Git exact hunk reconstruction confirmed all five output blobs; no full checkout"
+    },
+    "source_slices": {
+      "history_reader": "e482217b3743d9a052a1dd66bf8a0f876dd93b61",
+      "history_writer": "9b8f205cc0d460a393c363e77e5502e0003df108",
+      "remote_reader": "cdb65f89b04fc6217e785c96cd652ef6b2ddf3ab",
+      "snapshot_writer": "8f6bb2c56328503d6f58e7c87427821dae60125a",
+      "remote_writer": "91280ad8aa9be424bc81b9f19b06191bd6580e39",
+      "anchor_path": "f016249a803493ad72f90cf29417a8db66c61c79",
+      "registry_transaction_methods": "c4db133ca6917ca8c531632da274693c752dc64a",
+      "runtime_sqlite_guard_prefix": "176a7d147bf9fbe99163430b6b2a81410b48bc42",
+      "runtime_sqlite_readonly": "b17cc92188d0211e99d752ed1292a2741b4ee250",
+      "runtime_root_lock_slice": "d11c4b05264693de777a8239c0b32f08fad41b8a"
+    },
+    "static_review": {
+      "memory_restore_remote_contract.py": "9bb84a3f529f4613041597fef5677ea6966d1868",
+      "memory_restore_primary_evidence.py": "3353ed021597334ad84dbe8ca4b31b16853b2670",
+      "memory_restore_semantic_evidence.py": "be900f2122bbfbc8910661221a10db0ef4a7a2d2",
+      "tests/test_stage05_f01_memory_restore_remote_evidence.py": "998738f52c48a12e61a2dea0c2d628130381bf69",
+      "tests/test_stage05_f01_memory_restore_proof_latch.py": "25d29dde5f03e82373f697bbc7112ded3274d025"
+    },
+    "adapters": {
+      "path": "patch_candidates/evidence/CP5-B0-history-checkpoint-seal/isolation-adapters.json",
+      "bytes": 4823,
+      "blob_sha": "68c71da171ece28f8fc69615678bcf652c7d0c0b",
+      "sha256": "444cf610557c56a89fd276defe80cca870efd8b562c08408c8316ab2176d381d"
+    },
+    "environment": {
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "pytest": "9.0.2",
+      "os": "Linux POSIX",
+      "method": "available Python executor reused isolated batch07 source infrastructure; synthetic local state/history/fence and reviewed proof bodies, real SQLite and OS locking. No full checkout"
+    },
+    "reports": [
+      {
+        "name": "baseline-first",
+        "path": "patch_candidates/evidence/CP5-B0-history-checkpoint-seal/baseline-first.junit.xml",
+        "bytes": 6194,
+        "blob_sha": "1883e022a3dbb475295ab40147b0d07fe2fa8069",
+        "raw_sha256": "ced760648aeca26e84cf270a63f1e36dee698535110b6904cd1e220777bb3643",
+        "sha256": "49f6ce098ee77b067a6ab1534b383f984fa32bcb80526912ca5f7ee4f659ec4c",
+        "tests": 8,
+        "pass": 3,
+        "fail": 5,
+        "error": 0,
+        "skip": 0,
+        "seconds": 0.3
+      },
+      {
+        "name": "candidate-first",
+        "path": "patch_candidates/evidence/CP5-B0-history-checkpoint-seal/candidate-first.junit.xml",
+        "bytes": 6255,
+        "blob_sha": "71cbbd29952bd14b5b9537390e08374f7d9c8b1f",
+        "raw_sha256": "7ced8705ee508d6a5c1e4a94361fb45415e7c55aa084fced1a05e693a027049e",
+        "sha256": "2713cc3b5ed88137b6224f29fadee6ce4658c93b85724fcd3ff2eb2493b8e306",
+        "tests": 28,
+        "pass": 28,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 3.019
+      },
+      {
+        "name": "baseline-expanded",
+        "path": "patch_candidates/evidence/CP5-B0-history-checkpoint-seal/baseline-expanded.junit.xml",
+        "bytes": 8530,
+        "blob_sha": "700e086816ea4297ef91c6d625f7055d776ab255",
+        "raw_sha256": "0405c9f1b4b936824d46f5358400047ef437832e92bd2fb3ed6fb20324626701",
+        "sha256": "6ce5cf65ff546db812e7e47231e989bc98475dbdce72fac8c8e5784fa6281df5",
+        "tests": 11,
+        "pass": 3,
+        "fail": 8,
+        "error": 0,
+        "skip": 0,
+        "seconds": 0.367
+      },
+      {
+        "name": "candidate-expanded",
+        "path": "patch_candidates/evidence/CP5-B0-history-checkpoint-seal/candidate-expanded.junit.xml",
+        "bytes": 7316,
+        "blob_sha": "d369f32850b53d349b60897430bdd5c3391644ce",
+        "raw_sha256": "2c5d7b6ab90ac8eb93e1c3c761035a8485b744788be28cc5db2c1deb2fc5ee73",
+        "sha256": "6cd0c2a9a94f5b55dcd7a34ef09e8a63f4e040583ba2f86d11ed58273d9abe98",
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 3.416
+      },
+      {
+        "name": "applied-33",
+        "path": "patch_candidates/evidence/CP5-B0-history-checkpoint-seal/applied-33.junit.xml",
+        "bytes": 7316,
+        "blob_sha": "95ec16d214c5a945a1558de34b4cb706ef3c68b8",
+        "raw_sha256": "ccf3917861cc11331f52d80436b6ab0d1cc0e02ebd2daa4621ee6fda1fe54e67",
+        "sha256": "218dbab511497210b35a62fd2b6558fcea0cd38476c948cc594cb25a86057cfa",
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 3.104
+      },
+      {
+        "name": "prior34",
+        "path": "patch_candidates/evidence/CP5-B0-history-checkpoint-seal/prior34.junit.xml",
+        "bytes": 8190,
+        "blob_sha": "6b594c02f650372bdb2eaf71760a89f93e0fe125",
+        "raw_sha256": "67b2a93248cd72b92a18e5af7a39e81bfa47d24cbc2c6d62fac4cdb0b272cf80",
+        "sha256": "43d8144d3b81d8e47f1c9b9759e9d43fb306edb06802efd9332a57860ce55854",
+        "tests": 34,
+        "pass": 34,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 6.528
+      }
+    ],
+    "report_redaction": "hostname and ephemeral synthetic paths replaced; original hashes retained",
+    "observations": [
+      "Baseline 3 PASS/5 FAIL: four hidden later-proof objects/partial stage cases and existing FULL durability setting. Expanded baseline 3 PASS/8 FAIL; six proof-stage inconsistency cases including case aliases, FULL setting, rejected EXTRA readback. 22 new-feature cases intentionally deselected at baseline because new checkpoint module does not exist.",
+      "First candidate 28/28, expanded 33/33, freshly applied 33/33; old 34 separately 34/34 using prior isolation environment, not a combined 67 or 184-case regression. Historical 117 not rerun.",
+      "New helper enforces existing DELETE journal and synchronous=EXTRA with readback before BEGIN IMMEDIATE for all three existing external-anchor write bodies. No central runtime policy change. Actual child exit before/after seal COMMIT observed anchor v3/v4 respectively, registry fixture bytes unchanged, maintenance lock preserved.",
+      "Explicit external schema v4 candidate seal binds exact canonical claim, source proof latch, independent remote review and remote proof hashes. Observe only, seal with externally reviewed digest, verify sealed state with same independently retained digest are separate APIs. Schema/latch update in one SQLite transaction. Existing v1-3 valid and exact claim/remote/source retries retained at writer-body scope; public remote version admission updated but full caller NOT_RUN.",
+      "Six cases of later proof objects under older schema denied; valid reviewed remote table in v2 with NULL proof allowed. Coherent rehash of anchor rejected against unchanged external pin. Whole rollback to valid v3 not accepted by sealed verify. VACUUM preserves logical digest. No automatic provisioning, publication or clearing of witness."
+    ],
+    "limitations": [
+      "This is not canonical domain history settlement, not operator authentication, not real publication authority. Local registry remains FENCED; no grant/start/stop/replay/promotion. Source/remote persisted evidence binds bytes observed previously; current staging and remote export are not rescanned by checkpoint API.",
+      "Expected pin must be reviewed and held independently by authorized operator; no durable pin provisioning/management or protection against rollback of both pin and anchor, privileged path substitution, or proof of separate disk. Candidate external schema v4 intentionally fails closed in older code; actual migration/mixed-version/rollback acceptance open.",
+      "Real current authority observations, AEAD, primary source linkage, semantic materialization, Phase2/admission/background/rest/sync settlement, remote writer fence and full actual sink/lock graph NOT_RUN. Windows and physical power loss not tested; EXTRA improves SQLite durability contract but is not hardware evidence.",
+      "MASTER counterpart files returned 404; DEV plan/continuity blobs match WIP and gate addition is authorized candidate exception only. Full MASTER comparison unavailable. .90 reconciliation required before dependent integration. Full checkout/CI/Pyright NOT_RUN. Raw text_hash compatibility and automatic retention not implemented. No SYSTEM/MEMORY/deployment/version changes; CP5-B0/A/B/C/T00 unchanged."
+    ],
+    "references": [
+      "https://www.sqlite.org/pragma.html#pragma_synchronous",
+      "https://www.sqlite.org/atomiccommit.html"
+    ],
+    "release_status": "RELEASE_BLOCKED",
+    "cp10": "PENDING",
+    "cp5_b0": "PARTIAL_CANDIDATE_ONLY",
+    "aud_002": "OPEN_PARTIAL_CANDIDATE_RED_GREEN",
+    "next_step": "Use existing primary/semantic and Phase2/rest/sync evidence producers to develop actual per-domain reconciliation with fresh source and remote fence observations and independently reviewed decisions bound to the same canonical anchor, preserving no-replay and local pending witness. Complete real authorization and publication transaction, lock graph, Windows and .90 acceptance before raw text_hash compatibility and automatic retention. Re-run cumulative stack."
+  }
 }
