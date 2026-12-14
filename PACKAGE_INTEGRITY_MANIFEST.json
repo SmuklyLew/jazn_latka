@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-14T15:21:19+00:00",
-  "updated_at_utc": "2026-12-14T15:21:19+00:00",
+  "generated_at_utc": "2026-12-14T15:38:41+00:00",
+  "updated_at_utc": "2026-12-14T15:38:41+00:00",
   "start_file": "run.py",
-  "file_count": 4453,
-  "static_file_count": 4453,
+  "file_count": 4454,
+  "static_file_count": 4454,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -671,7 +671,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3013,
-      "sha256": "1ecd120c8897b5757ac791df16f5aaf855a151048557a65f630699b407c70742",
+      "sha256": "76c704fed851ef509e7c26c951d2c91aa9fb0bd7ccf73c8f98218ea6525ec446",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3109,8 +3109,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
-      "size_bytes": 196622,
-      "sha256": "5a106cb2858a0b00c1e69bd4b55fc7967277bafecfe56c7d585eacd156eaf733",
+      "size_bytes": 199089,
+      "sha256": "7717101d710bb2327e1f95096c8b0f38b33c47dc5d084e75f97ac9469ad12747",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3163,8 +3163,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 61665,
-      "sha256": "68212391c20c14e5ce3c5ceba017ec80de44ec878aded2ac8c49c8543f5c867f",
+      "size_bytes": 62849,
+      "sha256": "de6c51e9d16dccbbd3bcf1d426d0736fdc676f2d4bf4d48769782323bee5f551",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -31674,6 +31674,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_cp5_checkpoint_branch.py",
+      "size_bytes": 530,
+      "sha256": "0c895ae44cc8a597617fe4ddd3d0abb392d592b042f38f1e332286c66689b1d1",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_cp5_durable_recovery.py",
       "size_bytes": 5116,
       "sha256": "2ce25cc516d86ae7d6ca1122feeef035ebd36612757cab229da1876e6abb2596",
@@ -40063,8 +40072,8 @@
     },
     {
       "path": "tools/verify_checkpoint.py",
-      "size_bytes": 21425,
-      "sha256": "629861b3af3c283a0382e53bad42a7121ed650aadec0ea58461fa33509620589",
+      "size_bytes": 21518,
+      "sha256": "0a328f45e8d5eacb8b5f87367b66b3ab305916a6b283f81893d2c452aea86084",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
