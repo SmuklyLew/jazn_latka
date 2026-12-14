@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-14T15:38:41+00:00",
-  "updated_at_utc": "2026-12-14T15:38:41+00:00",
+  "generated_at_utc": "2026-12-14T15:57:14+00:00",
+  "updated_at_utc": "2026-12-14T15:57:14+00:00",
   "start_file": "run.py",
-  "file_count": 4454,
-  "static_file_count": 4454,
+  "file_count": 4458,
+  "static_file_count": 4458,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -671,7 +671,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3013,
-      "sha256": "76c704fed851ef509e7c26c951d2c91aa9fb0bd7ccf73c8f98218ea6525ec446",
+      "sha256": "f824310af25ab3d218c158d69b4a286b3f193ba729826ae22aafa6ae1ae0601c",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3109,8 +3109,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
-      "size_bytes": 199089,
-      "sha256": "7717101d710bb2327e1f95096c8b0f38b33c47dc5d084e75f97ac9469ad12747",
+      "size_bytes": 227790,
+      "sha256": "cba6d49c5c500439378b7add925927dc02f775231c07884ca56a75db001f4260",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3163,8 +3163,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 62849,
-      "sha256": "de6c51e9d16dccbbd3bcf1d426d0736fdc676f2d4bf4d48769782323bee5f551",
+      "size_bytes": 69422,
+      "sha256": "7245d008e8a5aa88c3b3fde50255af54afb464ad6dad23711d250b7eacbb8cdf",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -4053,6 +4053,24 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-direct-recovery-fence.patch",
+      "size_bytes": 10520,
+      "sha256": "96f8e60b470fa630e591c1df6fd550bf114177710828756d9f472f9b62bcd021",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-domain-effects.patch",
+      "size_bytes": 13828,
+      "sha256": "43981df5f6e0b172678ad4287d105e9d1bd0c21e03c1989115a60f1078e6dfec",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-history-checkpoint-seal.patch",
       "size_bytes": 40276,
       "sha256": "322e8f245ed58d71a26135dcc319b44615a19b519cfc1a40b059f161d104c400",
@@ -4062,9 +4080,27 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-phase2-admission-ack.patch",
+      "size_bytes": 13140,
+      "sha256": "6d2a04b1a3fd639ce1fa8d6b8a5b0dcce7b5abdefce8701194be5e81bd8537ba",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-restore-fence-and-reviewed-receipt.patch",
       "size_bytes": 29981,
       "sha256": "302b1c0e2263880c5eea2f1ee5eb5df1be6600bda29fc03e397305f4310426c1",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-snapshot-writer-fence.patch",
+      "size_bytes": 6067,
+      "sha256": "3439a873d787a7aaffeef43a6192348c598803b2f7ee48eed9054f7b1100d3ff",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
