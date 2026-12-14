@@ -1,0 +1,1285 @@
+--- a/latka_jazn/tools/memory_restore_primary_evidence.py
++++ b/latka_jazn/tools/memory_restore_primary_evidence.py
+@@ -224,6 +224,18 @@
+         raise PrimarySourceEvidenceError("primary_source_tier_binding")
+     verified: set[str] = set()
+     outcomes: Counter[str] = Counter()
++    unresolved: list[dict[str, str | None]] = []
++
++    def mark_unresolved(outcome: str, memory_id: str, evidence_key: str | None = None) -> None:
++        if len(unresolved) >= 100_000:
++            raise PrimarySourceEvidenceError("primary_source_observation_limit")
++        outcomes[outcome] += 1
++        unresolved.append({
++            "memory_id_sha256": _hash(memory_id.encode("utf-8")),
++            "evidence_key_sha256": _hash(evidence_key.encode("utf-8")) if evidence_key is not None else None,
++            "outcome": outcome,
++        })
++
+     digest = hashlib.sha256(b"jazn_primary_chat_source/v1\n")
+     with closing(_open(archive)) as l0, closing(_open(tier)) as records:
+         imports = l0.execute(
+@@ -235,13 +247,13 @@
+         for row in records.execute("SELECT memory_id,record_json FROM memory_records ORDER BY memory_id"):
+             record = record_from_dict(json.loads(row["record_json"]))
+             if not record.evidence:
+-                outcomes["records_without_source"] += 1
+-            for evidence in sorted(record.evidence, key=lambda item: item.evidence_key):
+-                if evidence.source_type != "chat_export_archive":
+-                    outcomes["other_source_type_unresolved"] += 1
+-                    continue
+-                if evidence.source_id != import_id and evidence.source_sha256 != review.source_sha256:
+-                    outcomes["other_import_unresolved"] += 1
++                mark_unresolved("records_without_source", record.memory_id)
++            for evidence in sorted(record.evidence, key=lambda item: item.evidence_key):
++                if evidence.source_type != "chat_export_archive":
++                    mark_unresolved("other_source_type_unresolved", record.memory_id, evidence.evidence_key)
++                    continue
++                if evidence.source_id != import_id and evidence.source_sha256 != review.source_sha256:
++                    mark_unresolved("other_import_unresolved", record.memory_id, evidence.evidence_key)
+                     continue
+                 if evidence.source_id != import_id or evidence.source_sha256 != review.source_sha256:
+                     raise PrimarySourceEvidenceError("primary_source_import_binding")
+@@ -254,9 +266,9 @@
+                 _verify_link(evidence, graph, imports[0]["source_name"])
+                 outcomes["verified_chat_links"] += 1
+                 if evidence.segment_id is not None:
+-                    outcomes["segment_locator_unresolved"] += 1
+-                if any(node.assets for node in graph.nodes):
+-                    outcomes["conversation_assets_unresolved"] += 1
++                    mark_unresolved("segment_locator_unresolved", record.memory_id, evidence.evidence_key)
++                if any(node.assets for node in graph.nodes):
++                    mark_unresolved("conversation_assets_unresolved", record.memory_id, evidence.evidence_key)
+                 digest.update(_json_bytes([_hash(record.memory_id.encode("utf-8")),
+                                            record.content_sha256, evidence.evidence_key,
+                                            graph.raw_tree_sha256, graph.semantic_tree_sha256]) + b"\n")
+@@ -270,7 +282,7 @@
+         "schema": "jazn_primary_chat_source_observation/v1",
+         "source_sha256": source_stamp.sha256, "archive_sha256": archive_stamp.sha256,
+         "tier_sha256": tier_stamp.sha256, "verified_conversations": len(verified),
+-        "counts": dict(outcomes), "binding_sha256": digest.hexdigest(),
++        "counts": dict(outcomes), "binding_sha256": digest.hexdigest(), "unresolved": unresolved,
+         "reviewed_chat_links_verified": True, "all_primary_sources_verified": False,
+         "history_continuity_verified": False, "reconciliation_complete": False,
+         "publication_allowed": False,
+--- a/latka_jazn/tools/memory_restore_semantic_evidence.py
++++ b/latka_jazn/tools/memory_restore_semantic_evidence.py
+@@ -78,6 +78,20 @@
+             or counts.get("orphan_source_rows", 0) or counts.get("source_metadata_differs", 0)):
+         raise RemoteHistoryContractError("semantic_evidence_local_provenance")
+     outcomes: Counter[str] = Counter()
++    observations: list[dict[str, Any]] = []
++
++    def remember(binding: Any, outcome: str, observed_sha: str | None) -> None:
++        if len(observations) >= 100_000:
++            raise RemoteHistoryContractError("semantic_evidence_observation_limit")
++        observations.append({
++            "remote_seq": binding.remote_seq,
++            "memory_id_sha256": _hash(binding.memory_id.encode("utf-8")),
++            "event_type": binding.event_type,
++            "expected_record_sha256": binding.record_sha256,
++            "observed_record_sha256": observed_sha,
++            "outcome": outcome,
++        })
++
+     digest = hashlib.sha256(b"jazn_remote_record_observation/v1\n")
+     with closing(sqlite3.connect(readonly_sqlite_uri(tier) + "&immutable=1", uri=True, timeout=5.0)) as con:
+         con.execute("PRAGMA query_only=ON")
+@@ -88,6 +102,7 @@
+         for binding in prefix.record_bindings:
+             if binding.remote_seq > review.through_seq:
+                 outcomes["after_reviewed_position"] += 1
++                remember(binding, "after_reviewed_position", None)
+                 continue
+             row = con.execute(
+                 "SELECT record_json,active FROM memory_records WHERE memory_id=?", (binding.memory_id,),
+@@ -110,6 +125,7 @@
+                 else:
+                     outcome = "exact_active_record_match"
+             outcomes[outcome] += 1
++            remember(binding, outcome, observed_sha)
+             digest.update(canonical_json_bytes([
+                 binding.remote_seq, _hash(binding.memory_id.encode("utf-8")), binding.event_type,
+                 binding.record_sha256, observed_sha, outcome,
+@@ -121,6 +137,7 @@
+         "schema": "jazn_remote_record_observation/v1", "stream_id_sha256": _hash(prefix.stream_id.encode("utf-8")),
+         "base_sha256": prefix.base_sha256, "tip_sha256": prefix.tip_sha256, "through_seq": review.through_seq,
+         "tier_sha256": before.sha256, "counts": dict(outcomes), "binding_sha256": digest.hexdigest(),
++        "record_observations": observations,
+         "event_payloads_authenticated": True, "causal_materialization_verified": False,
+         "history_continuity_verified": False, "reconciliation_complete": False,
+         "publication_allowed": False, "replay_policy": "never_replay_during_restore",
+--- a/latka_jazn/tools/memory_restore_history.py
++++ b/latka_jazn/tools/memory_restore_history.py
+@@ -166,15 +166,153 @@
+     con.execute("BEGIN IMMEDIATE")
+ 
+ 
+-def _read_anchor(con: sqlite3.Connection) -> tuple[object, ...]:
+-    version = con.execute("PRAGMA user_version").fetchone()[0]
+-    columns = (*_COLUMNS, _SOURCE_PROOF_COLUMN) if version in (2, 3, 4) else _COLUMNS
+-    if version in (3, 4):
+-        columns = (*columns, "remote_proof_sha256")
+-    if version == 4:
+-        columns = (*columns, "reviewed_checkpoint_sha256")
+-    if (str(con.execute("PRAGMA journal_mode").fetchone()[0]).upper() != "DELETE"
+-            or version not in (1, 2, 3, 4)
++def _validate_bound_reports(primary: object, semantic: object, source: object,
++                            review: dict, remote_proof: object,
++                            archive_logical: str, tier_logical: str) -> None:
++    """Check coverage and scope, not causal settlement or operator authorization."""
++    def counts(report: dict, key: str, ignored: frozenset[str]) -> None:
++        values, entries = report.get("counts"), report.get(key)
++        if (not isinstance(values, dict) or not isinstance(entries, list) or len(entries) > 100_000
++                or any(not isinstance(k, str) or type(v) is not int or v <= 0 for k, v in values.items())):
++            raise RestoreHistoryError("memory_restore_bound_report_conflict")
++        observed: dict[str, int] = {}
++        for entry in entries:
++            if not isinstance(entry, dict) or not isinstance(entry.get("outcome"), str):
++                raise RestoreHistoryError("memory_restore_bound_report_conflict")
++            outcome = entry["outcome"]
++            if outcome in ignored:
++                raise RestoreHistoryError("memory_restore_bound_report_conflict")
++            observed[outcome] = observed.get(outcome, 0) + 1
++            _digest(entry.get("memory_id_sha256"))
++        if observed != {k: v for k, v in values.items() if k not in ignored}:
++            raise RestoreHistoryError("memory_restore_bound_report_conflict")
++
++    if (not isinstance(primary, dict) or not isinstance(semantic, dict) or not isinstance(source, dict)
++            or not isinstance(remote_proof, dict) or not isinstance(source.get("files"), list)):
++        raise RestoreHistoryError("memory_restore_bound_report_conflict")
++    files = {item["logical_path"]: item["sha256"] for item in source["files"]}
++    if (archive_logical == tier_logical or archive_logical not in files or tier_logical not in files
++            or primary.get("schema") != "jazn_primary_chat_source_observation/v1"
++            or primary.get("archive_sha256") != files[archive_logical]
++            or primary.get("tier_sha256") != files[tier_logical]
++            or primary.get("reviewed_chat_links_verified") is not True
++            or primary.get("all_primary_sources_verified") is not False
++            or semantic.get("schema") != "jazn_remote_record_observation/v1"
++            or semantic.get("tier_sha256") != files[tier_logical]
++            or semantic.get("event_payloads_authenticated") is not True
++            or semantic.get("causal_materialization_verified") is not False
++            or semantic.get("replay_policy") != "never_replay_during_restore"
++            or semantic.get("base_sha256") != review["base_sha256"]
++            or semantic.get("tip_sha256") != review["tip_sha256"]
++            or type(semantic.get("through_seq")) is not int or semantic["through_seq"] != review["base_seq"]
++            or semantic.get("stream_id_sha256") != hashlib.sha256(review["stream_id"].encode("utf-8")).hexdigest()
++            or any(report.get(flag) is not False for report in (primary, semantic) for flag in (
++                "history_continuity_verified", "reconciliation_complete", "publication_allowed",
++            ))):
++        raise RestoreHistoryError("memory_restore_bound_report_conflict")
++    for value in (primary.get("source_sha256"), primary.get("binding_sha256"), semantic.get("binding_sha256")):
++        _digest(value)
++    counts(primary, "unresolved", frozenset({"verified_chat_links"}))
++    if primary["counts"].get("verified_chat_links", 0) <= 0:
++        raise RestoreHistoryError("memory_restore_bound_report_conflict")
++    for item in primary["unresolved"]:
++        if set(item) != {"memory_id_sha256", "evidence_key_sha256", "outcome"}:
++            raise RestoreHistoryError("memory_restore_bound_report_conflict")
++        if item["evidence_key_sha256"] is not None:
++            _digest(item["evidence_key_sha256"])
++    counts(semantic, "record_observations", frozenset())
++    if (type(remote_proof.get("payload_records_checked")) is not int
++            or len(semantic["record_observations"]) != remote_proof["payload_records_checked"]):
++        raise RestoreHistoryError("memory_restore_bound_report_conflict")
++    for item in semantic["record_observations"]:
++        if (set(item) != {"remote_seq", "memory_id_sha256", "event_type", "expected_record_sha256",
++                          "observed_record_sha256", "outcome"} or type(item["remote_seq"]) is not int
++                or not 1 <= item["remote_seq"] <= review["tip_seq"]
++                or (item["remote_seq"] > review["base_seq"]) != (item["outcome"] == "after_reviewed_position")):
++            raise RestoreHistoryError("memory_restore_bound_report_conflict")
++        _digest(item["expected_record_sha256"])
++        if item["outcome"] in ("historical_record_missing", "after_reviewed_position"):
++            if item["observed_record_sha256"] is not None:
++                raise RestoreHistoryError("memory_restore_bound_report_conflict")
++        else:
++            _digest(item["observed_record_sha256"])
++
++
++def _require_bound_evidence(con: sqlite3.Connection, claim: tuple[object, ...], checkpoint: str) -> str:
++    """Validate the v5 scope-only evidence latch, never grant publication."""
++    try:
++        table = con.execute(
++            "SELECT type FROM sqlite_schema WHERE name='memory_restore_bound_evidence'"
++        ).fetchone()
++        columns = [row[1] for row in con.execute("PRAGMA table_info(memory_restore_bound_evidence)")]
++        latch = con.execute(
++            "SELECT bound_evidence_sha256 FROM " + _TABLE + " WHERE singleton=1"
++        ).fetchone()
++        if table != ("table",) or columns != ["singleton", "proof_json", "proof_sha256"]:
++            raise RestoreHistoryError("memory_restore_bound_evidence_conflict")
++        rows = con.execute("SELECT singleton,proof_json,proof_sha256 FROM memory_restore_bound_evidence").fetchall()
++        if (len(rows) != 1 or type(rows[0][0]) is not int or rows[0][0] != 1
++                or not isinstance(rows[0][1], str) or len(rows[0][1]) > 32 * 1024 * 1024
++                or latch != (rows[0][2],)):
++            raise RestoreHistoryError("memory_restore_bound_evidence_conflict")
++        raw, digest = rows[0][1], _digest(rows[0][2])
++        encoded = raw.encode("utf-8")
++        if len(encoded) > 32 * 1024 * 1024 or hashlib.sha256(encoded).hexdigest() != digest:
++            raise RestoreHistoryError("memory_restore_bound_evidence_conflict")
++        value = json.loads(raw)
++        expected = {"anchor_id": claim[1], "lineage_id": claim[2], "operation_id": claim[9],
++                    "epoch": claim[13], "snapshot_id": claim[10], "manifest_sha256": claim[11],
++                    "checkpoint_sha256": checkpoint}
++        if (not isinstance(value, dict) or set(value) != {
++                "schema", "binding", "archive_logical", "tier_logical", "primary", "semantic",
++                "authority_inventory_sha256", "domains", "history_continuity_verified",
++                "reconciliation_complete", "publication_allowed",
++            } or value.get("schema") != "jazn_restore_bound_evidence/v1"
++                or MemoryGenerationRegistry._canonical_json(value) != raw
++                or MemoryGenerationRegistry._canonical_json(value.get("binding"))
++                   != MemoryGenerationRegistry._canonical_json(expected)
++                or any(value.get(key) is not False for key in (
++                    "history_continuity_verified", "reconciliation_complete", "publication_allowed",
++                ))):
++            raise RestoreHistoryError("memory_restore_bound_evidence_conflict")
++        _digest(value["authority_inventory_sha256"])
++        domains = value["domains"]
++        if (not isinstance(domains, dict) or set(domains) != {"phase2", "admission", "rest", "sync", "background"}
++                or any(not isinstance(item, dict) or item.get("settlement_verified") is not False
++                       for item in domains.values())):
++            raise RestoreHistoryError("memory_restore_bound_evidence_conflict")
++        from latka_jazn.tools.memory_restore_remote_contract import read_review
++        review, _, remote_raw, _ = read_review(con, claim)
++        source_raw = con.execute(
++            "SELECT proof_json FROM " + _SOURCE_PROOF_TABLE + " WHERE singleton=1"
++        ).fetchone()
++        if (source_raw is None or remote_raw is None or not isinstance(value["archive_logical"], str)
++                or not isinstance(value["tier_logical"], str)):
++            raise RestoreHistoryError("memory_restore_bound_evidence_conflict")
++        source_observation = json.loads(source_raw[0])["observation"]
++        if value["authority_inventory_sha256"] != hashlib.sha256(
++            MemoryGenerationRegistry._canonical_json(source_observation["authority_inventory"]).encode("utf-8")
++        ).hexdigest():
++            raise RestoreHistoryError("memory_restore_bound_evidence_conflict")
++        _validate_bound_reports(value["primary"], value["semantic"], source_observation["source"],
++                                review, json.loads(remote_raw), value["archive_logical"], value["tier_logical"])
++        return digest
++    except (ValueError, TypeError, KeyError, AttributeError, IndexError, sqlite3.Error,
++            MemoryGenerationRegistryError, RecursionError) as exc:
++        raise RestoreHistoryError("memory_restore_bound_evidence_conflict") from exc
++
++
++def _read_anchor(con: sqlite3.Connection) -> tuple[object, ...]:
++    version = con.execute("PRAGMA user_version").fetchone()[0]
++    columns = (*_COLUMNS, _SOURCE_PROOF_COLUMN) if version in (2, 3, 4, 5) else _COLUMNS
++    if version in (3, 4, 5):
++        columns = (*columns, "remote_proof_sha256")
++    if version in (4, 5):
++        columns = (*columns, "reviewed_checkpoint_sha256")
++    if version == 5:
++        columns = (*columns, "bound_evidence_sha256")
++    if (str(con.execute("PRAGMA journal_mode").fetchone()[0]).upper() != "DELETE"
++            or version not in (1, 2, 3, 4, 5)
+             or [row[0] for row in con.execute("PRAGMA integrity_check")] != ["ok"]
+             or [row[1] for row in con.execute("PRAGMA table_info(" + _TABLE + ")")] != list(columns)
+             or con.execute("SELECT 1 FROM sqlite_schema WHERE type='trigger'").fetchone() is not None):
+@@ -197,11 +335,15 @@
+     remote_table = con.execute(
+         "SELECT type FROM sqlite_schema WHERE name='memory_restore_remote_review' COLLATE NOCASE"
+     ).fetchone()
+-    if version == 1 and (remote_table is not None or con.execute(
+-        "SELECT 1 FROM sqlite_schema WHERE name=? COLLATE NOCASE", (_SOURCE_PROOF_TABLE,),
+-    ).fetchone() is not None):
+-        raise RestoreHistoryError("memory_restore_history_proof_stage_conflict")
+-    if version in (2, 3, 4):
++    if version < 5 and con.execute(
++        "SELECT 1 FROM sqlite_schema WHERE name='memory_restore_bound_evidence' COLLATE NOCASE"
++    ).fetchone() is not None:
++        raise RestoreHistoryError("memory_restore_bound_evidence_stage_conflict")
++    if version == 1 and (remote_table is not None or con.execute(
++        "SELECT 1 FROM sqlite_schema WHERE name=? COLLATE NOCASE", (_SOURCE_PROOF_TABLE,),
++    ).fetchone() is not None):
++        raise RestoreHistoryError("memory_restore_history_proof_stage_conflict")
++    if version in (2, 3, 4, 5):
+         _require_snapshot_proof(con, row)
+     if version == 2 and remote_table is not None:
+         from latka_jazn.tools.memory_restore_remote_contract import read_review
+@@ -211,18 +353,21 @@
+                 raise RestoreHistoryError("memory_restore_remote_proof_stage_conflict")
+         except (ValueError, TypeError, sqlite3.Error, RecursionError) as exc:
+             raise RestoreHistoryError("memory_restore_remote_proof_conflict") from exc
+-    if version in (3, 4):
+-        from latka_jazn.tools.memory_restore_remote_contract import require_remote_proof
+-        try:
+-            require_remote_proof(con, row)
+-        except (ValueError, TypeError, sqlite3.Error, RecursionError) as exc:
+-            raise RestoreHistoryError("memory_restore_remote_proof_conflict") from exc
+-    if version == 4:
+-        latch = con.execute(
+-            "SELECT reviewed_checkpoint_sha256 FROM " + _TABLE + " WHERE singleton=1"
+-        ).fetchone()
+-        if latch != (_checkpoint_commitment(con, row)[3],):
+-            raise RestoreHistoryError("memory_restore_checkpoint_conflict")
++    if version in (3, 4, 5):
++        from latka_jazn.tools.memory_restore_remote_contract import require_remote_proof
++        try:
++            require_remote_proof(con, row)
++        except (ValueError, TypeError, sqlite3.Error, RecursionError) as exc:
++            raise RestoreHistoryError("memory_restore_remote_proof_conflict") from exc
++    if version in (4, 5):
++        latch = con.execute(
++            "SELECT reviewed_checkpoint_sha256 FROM " + _TABLE + " WHERE singleton=1"
++        ).fetchone()
++        checkpoint = _checkpoint_commitment(con, row)[3]
++        if latch != (checkpoint,):
++            raise RestoreHistoryError("memory_restore_checkpoint_conflict")
++        if version == 5:
++            _require_bound_evidence(con, row, checkpoint)
+     return row
+ 
+ 
+--- a/latka_jazn/tools/memory_restore_checkpoint.py
++++ b/latka_jazn/tools/memory_restore_checkpoint.py
+@@ -15,7 +15,7 @@
+ 
+ from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri, require_safe_sqlite_write, writable_sqlite_uri
+ from latka_jazn.memory.memory_generation_registry import (
+-    LegacyEnrollmentApproval, MemoryGenerationRegistry, _digest, _epoch, _identifier,
++    LegacyEnrollmentApproval, MemoryGenerationRegistry, MemoryRestoreIntent, _digest, _epoch, _identifier,
+ )
+ from latka_jazn.tools.memory_restore_history import (
+     RestoreHistoryAnchor, RestoreHistoryError, _anchor_path, _begin_anchor_write,
+@@ -40,6 +40,35 @@
+     publication_allowed: bool = field(default=False, init=False)
+ 
+ 
++def _locked_checkpoint_claim(
++    registry: MemoryGenerationRegistry, local: sqlite3.Connection, *,
++    lineage: str, epoch: int, op: str, anchor: RestoreHistoryAnchor,
++    legacy_approval: LegacyEnrollmentApproval | None,
++) -> tuple[MemoryRestoreIntent, tuple[object, ...], Path]:
++    """Compare the live fenced intent with the exact canonical anchor claim."""
++    state = registry._state(local, lineage_id=lineage, minimum_epoch=epoch, legacy_approval=legacy_approval)
++    pending = state.restore_intent
++    if (pending is None or pending.stage != "FENCED" or pending.epoch != epoch
++            or state.reserved_epoch != epoch or pending.operation_id != op):
++        raise RestoreHistoryError("memory_restore_checkpoint_intent_conflict")
++    path = _anchor_path(registry, anchor)
++    observation, baseline = _observe(registry, local, lineage, epoch)
++    if observation.history_checkpoint_sha256 != pending.history_checkpoint_sha256:
++        raise RestoreHistoryError("memory_restore_checkpoint_history_conflict")
++    fence = _match_fence(registry, local, pending, baseline)
++    expected = (
++        1, _identifier(anchor.anchor_id), lineage, str(registry.root),
++        str(registry.memory_root), str(registry.workspace), epoch - 1,
++        _reservation_digest(registry, local, lineage, epoch - 1),
++        pending.history_checkpoint_sha256, op, pending.source_snapshot_id,
++        pending.snapshot_manifest_sha256, "claimed", epoch, observation.reservations_sha256, fence,
++    )
++    registry._validate_location()
++    if _anchor_path(registry, anchor) != path:
++        raise RestoreHistoryError("memory_restore_checkpoint_anchor_changed")
++    return pending, expected, path
++
++
+ def _checkpoint(
+     root: Path, *, expected_lineage_id: str, expected_epoch: int, operation_id: str,
+     anchor: RestoreHistoryAnchor, mode: Literal["observe", "seal", "verify"],
+@@ -54,26 +83,10 @@
+     pin = _digest(expected_checkpoint_sha256) if expected_checkpoint_sha256 is not None else None
+     registry = MemoryGenerationRegistry(root)
+     with registry._restore_transaction() as local:
+-        state = registry._state(local, lineage_id=lineage, minimum_epoch=epoch, legacy_approval=legacy_approval)
+-        pending = state.restore_intent
+-        if (pending is None or pending.stage != "FENCED" or pending.epoch != epoch
+-                or state.reserved_epoch != epoch or pending.operation_id != op):
+-            raise RestoreHistoryError("memory_restore_checkpoint_intent_conflict")
+-        path = _anchor_path(registry, anchor)
+-        observation, baseline = _observe(registry, local, lineage, epoch)
+-        if observation.history_checkpoint_sha256 != pending.history_checkpoint_sha256:
+-            raise RestoreHistoryError("memory_restore_checkpoint_history_conflict")
+-        fence = _match_fence(registry, local, pending, baseline)
+-        expected = (
+-            1, _identifier(anchor.anchor_id), lineage, str(registry.root),
+-            str(registry.memory_root), str(registry.workspace), epoch - 1,
+-            _reservation_digest(registry, local, lineage, epoch - 1),
+-            pending.history_checkpoint_sha256, op, pending.source_snapshot_id,
+-            pending.snapshot_manifest_sha256, "claimed", epoch, observation.reservations_sha256, fence,
+-        )
+-        registry._validate_location()
+-        if _anchor_path(registry, anchor) != path:
+-            raise RestoreHistoryError("memory_restore_checkpoint_anchor_changed")
++        _, expected, path = _locked_checkpoint_claim(
++            registry, local, lineage=lineage, epoch=epoch, op=op, anchor=anchor,
++            legacy_approval=legacy_approval,
++        )
+         # Canonical lock order: local restore transaction before external
+         # anchor. No semantic writer, lifecycle restart or network in this scope.
+         try:
+@@ -90,12 +103,12 @@
+                     external.execute("BEGIN")
+                 claim = _read_anchor(external)
+                 version = external.execute("PRAGMA user_version").fetchone()[0]
+-                if claim != expected or version not in (3, 4):
+-                    raise RestoreHistoryError("memory_restore_checkpoint_claim_conflict")
+-                source, review, remote, digest = _checkpoint_commitment(external, claim)
+-                if pin is not None and digest != pin:
+-                    raise RestoreHistoryError("memory_restore_checkpoint_review_conflict")
+-                if mode == "verify" and version != 4:
++                if claim != expected or version not in (3, 4, 5):
++                    raise RestoreHistoryError("memory_restore_checkpoint_claim_conflict")
++                source, review, remote, digest = _checkpoint_commitment(external, claim)
++                if pin is not None and digest != pin:
++                    raise RestoreHistoryError("memory_restore_checkpoint_review_conflict")
++                if mode == "verify" and version not in (4, 5):
+                     raise RestoreHistoryError("memory_restore_checkpoint_not_sealed")
+                 if mode == "seal" and version == 3:
+                     external.execute(
+@@ -116,7 +129,7 @@
+                     version = 4
+                 return RestoreHistoryCheckpoint(
+                     anchor.anchor_id, lineage, op, epoch, source, review, remote,
+-                    digest, version == 4, pin is not None,
++                    digest, version in (4, 5), pin is not None,
+                 )
+         except sqlite3.Error as exc:
+             raise RestoreHistoryError("memory_restore_checkpoint_unverified") from exc
+--- a/latka_jazn/tools/memory_restore_remote_evidence.py
++++ b/latka_jazn/tools/memory_restore_remote_evidence.py
+@@ -135,7 +135,7 @@
+         if (claim[1:6] != (anchor.anchor_id, lineage, str(registry.root),
+                            str(registry.memory_root), str(registry.workspace))
+                 or claim[9:14] != (op, manifest.snapshot_id, manifest.manifest_sha256(), "claimed", epoch)
+-                or external.execute("PRAGMA user_version").fetchone()[0] not in (2, 3, 4)):
++                or external.execute("PRAGMA user_version").fetchone()[0] not in (2, 3, 4, 5)):
+             raise RemoteHistoryContractError("remote_history_claim_conflict")
+         review, review_digest, _, _ = read_review(external, claim)
+     if review["stream_id"] != manifest.stream_id or review["base_seq"] != manifest.base_remote_seq:
+@@ -214,7 +214,7 @@
+         if existing_review != review or existing_digest != review_digest:
+             raise RemoteHistoryContractError("remote_history_review_changed")
+         version = con.execute("PRAGMA user_version").fetchone()[0]
+-        if version in (3, 4):
++        if version in (3, 4, 5):
+             if (old_raw, old_digest) != (raw, digest):
+                 raise RemoteHistoryContractError("remote_history_proof_conflict")
+             return
+--- /dev/null
++++ b/latka_jazn/tools/memory_restore_bound_evidence.py
+@@ -0,0 +1,260 @@
++"""CP5-B0: scope-bound primary and semantic observations, never a restore grant.
++
++Reuse the canonical local restore transaction and independent history anchor.
++The v5 evidence seal is explicit and requires an independently reviewed pin.
++Only the reviewed staged tier at the snapshot base is compared; matching bytes
++are not causal settlement. No network, domain writes, replay or activation.
++"""
++from __future__ import annotations
++
++from contextlib import closing
++from dataclasses import dataclass, field
++import hashlib
++import json
++from pathlib import Path
++import sqlite3
++from typing import Any, Iterable, Literal
++
++from latka_jazn.config import JaznConfig
++from latka_jazn.core.dedicated_private_context import private_child
++from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri, require_safe_sqlite_write, writable_sqlite_uri
++from latka_jazn.memory.memory_generation_registry import (
++    LegacyEnrollmentApproval, MemoryGenerationRegistry, _digest, _epoch, _identifier,
++)
++from latka_jazn.memory.memory_sync_contracts import MemorySnapshotManifest, MemorySyncEvent, canonical_json_bytes
++from latka_jazn.memory.memory_sync_crypto import MemoryKeyProvider, StaticMemoryKeyProvider
++from latka_jazn.tools.memory_generation_baseline import _read_file
++from latka_jazn.tools.memory_restore_checkpoint import _locked_checkpoint_claim
++from latka_jazn.tools.memory_restore_history import (
++    RestoreHistoryAnchor, RestoreHistoryError, _begin_anchor_write, _checkpoint_commitment,
++    _read_anchor, _require_bound_evidence, _validate_bound_reports,
++)
++from latka_jazn.tools.memory_restore_primary_evidence import ReviewedChatSource, _closed_path, audit_reviewed_chat_source
++from latka_jazn.tools.memory_restore_remote_contract import MAX_EVENTS, MAX_WIRE_BYTES, read_review
++from latka_jazn.tools.memory_restore_semantic_evidence import ReviewedRemoteRecords, audit_reviewed_event_records
++from latka_jazn.tools.memory_restore_snapshot_evidence import (
++    _authority_inventory, _logical_path, _staging_path, _verify_source_observation,
++)
++
++_TABLE = "memory_restore_bound_evidence"
++_MAX_PROOF_BYTES = 32 * 1024 * 1024
++
++
++@dataclass(frozen=True, slots=True)
++class BoundRestoreEvidence:
++    checkpoint_sha256: str
++    proof_sha256: str
++    proof_json: str = field(repr=False)
++    sealed: bool
++    reviewed_commitment_matches: bool
++    history_continuity_verified: bool = field(default=False, init=False)
++    reconciliation_complete: bool = field(default=False, init=False)
++    publication_allowed: bool = field(default=False, init=False)
++
++
++def _sha(raw: bytes) -> str:
++    return hashlib.sha256(raw).hexdigest()
++
++
++def _prepare_export(events: Iterable[tuple[int, MemorySyncEvent]], key_provider: MemoryKeyProvider
++                    ) -> tuple[tuple[tuple[int, MemorySyncEvent], ...], StaticMemoryKeyProvider]:
++    """Freeze caller iteration and key retrieval before acquiring local locks."""
++    if key_provider is None:
++        raise RestoreHistoryError("memory_restore_bound_key_required")
++    result: list[tuple[int, MemorySyncEvent]] = []
++    size = 0
++    versions: set[int] = set()
++    for seq, supplied in events:
++        if type(seq) is not int or seq != len(result) + 1 or seq > MAX_EVENTS:
++            raise RestoreHistoryError("memory_restore_bound_export_sequence")
++        wire = canonical_json_bytes(supplied.to_dict())
++        size += len(wire)
++        if size > MAX_WIRE_BYTES:
++            raise RestoreHistoryError("memory_restore_bound_export_limit")
++        event = MemorySyncEvent.from_dict(json.loads(wire))
++        if canonical_json_bytes(event.to_dict()) != wire:
++            raise RestoreHistoryError("memory_restore_bound_export_conflict")
++        result.append((seq, event))
++        versions.add(event.key_version)
++    active = key_provider.active_key_version()
++    versions.add(active)
++    keys = {version: bytes(key_provider.key_for_version(version)) for version in versions}
++    return tuple(result), StaticMemoryKeyProvider(keys, active_version=active)
++
++
++def _read_sealed(con: sqlite3.Connection, claim: tuple[object, ...], pin: str
++                 ) -> tuple[int, str, dict[str, Any], dict[str, Any], str | None]:
++    if _read_anchor(con) != claim:
++        raise RestoreHistoryError("memory_restore_bound_claim_conflict")
++    version = con.execute("PRAGMA user_version").fetchone()[0]
++    source, _, _, checkpoint = _checkpoint_commitment(con, claim) if version in (4, 5) else ("", "", "", "")
++    if version not in (4, 5) or checkpoint != pin:
++        raise RestoreHistoryError("memory_restore_bound_checkpoint_conflict")
++    review, _, remote_raw, _ = read_review(con, claim)
++    if remote_raw is None:
++        raise RestoreHistoryError("memory_restore_bound_checkpoint_conflict")
++    remote_proof = json.loads(remote_raw)
++    existing = _require_bound_evidence(con, claim, pin) if version == 5 else None
++    return version, source, review, remote_proof, existing
++
++
++def _read_external(path: Path, claim: tuple[object, ...], pin: str
++                   ) -> tuple[int, str, dict[str, Any], dict[str, Any], str | None]:
++    with closing(sqlite3.connect(readonly_sqlite_uri(path), uri=True, timeout=5.0)) as con:
++        con.execute("PRAGMA query_only=ON")
++        con.execute("BEGIN")
++        return _read_sealed(con, claim, pin)
++
++
++def _domains(authority: dict[str, Any]) -> dict[str, Any]:
++    """Retain the actual observational classifications, not new settlement claims."""
++    return {
++        "phase2": {"settlement_verified": False, "bindings": authority["phase2_bidirectional"],
++                   "binding_counts": authority["phase2_binding_counts"],
++                   "inventory": authority["phase2_record_inventory"]},
++        "admission": {"settlement_verified": False, "status_counts": authority["admission_status_counts"]},
++        "rest": {"settlement_verified": False, "observation": authority["local_rest_evidence"]},
++        "sync": {"settlement_verified": False, "observation": authority["local_sync_evidence"]},
++        "background": {"settlement_verified": False, "records": authority["background_records"]},
++    }
++
++
++def _persist_bound(path: Path, claim: tuple[object, ...], checkpoint: str,
++                   expected_external: tuple[int, str, dict[str, Any], dict[str, Any], str | None],
++                   raw: str, digest: str) -> None:
++    require_safe_sqlite_write(path)
++    uri = writable_sqlite_uri(path).removesuffix("?mode=rwc") + "?mode=rw"
++    with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as con:
++        _begin_anchor_write(con)
++        if _read_sealed(con, claim, checkpoint) != expected_external:
++            raise RestoreHistoryError("memory_restore_bound_anchor_changed")
++        version, _, _, _, existing = expected_external
++        if version == 5:
++            if existing != digest or con.execute(
++                "SELECT proof_json FROM " + _TABLE + " WHERE singleton=1"
++            ).fetchone() != (raw,):
++                raise RestoreHistoryError("memory_restore_bound_proof_conflict")
++            return
++        con.execute("CREATE TABLE " + _TABLE + " (singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
++                    "proof_json TEXT NOT NULL, proof_sha256 TEXT NOT NULL)")
++        con.execute("INSERT INTO " + _TABLE + " VALUES(1,?,?)", (raw, digest))
++        con.execute("ALTER TABLE memory_restore_history_anchor ADD COLUMN bound_evidence_sha256 TEXT")
++        updated = con.execute("UPDATE memory_restore_history_anchor SET bound_evidence_sha256=? WHERE singleton=1",
++                              (digest,))
++        if updated.rowcount != 1:
++            raise RestoreHistoryError("memory_restore_bound_proof_conflict")
++        con.execute("PRAGMA user_version=5")
++        if _read_anchor(con) != claim or _require_bound_evidence(con, claim, checkpoint) != digest:
++            raise RestoreHistoryError("memory_restore_bound_proof_conflict")
++        con.commit()
++
++
++def observe_bound_restore_evidence(
++    root: Path, *, expected_lineage_id: str, expected_epoch: int, operation_id: str,
++    anchor: RestoreHistoryAnchor, expected_checkpoint_sha256: str,
++    manifest: MemorySnapshotManifest, staging_root: Path, original: Path, archive_logical: str,
++    source_review: ReviewedChatSource, events: Iterable[tuple[int, MemorySyncEvent]],
++    key_provider: MemoryKeyProvider, mode: Literal["observe", "seal", "verify"] = "observe",
++    expected_evidence_sha256: str | None = None,
++    legacy_approval: LegacyEnrollmentApproval | None = None,
++) -> BoundRestoreEvidence:
++    """Observe fresh bytes; explicitly seal or verify against a separate reviewed pin.
++
++    The external original is independently reviewed; the archive must be an
++    explicitly selected member of the exact claimed manifest. The tier is
++    selected from the canonical config, not an arbitrary supplied database.
++    Only one bounded original import and the snapshot-base remote position
++    are covered. Missing scope and all unsettled domain operations remain open.
++    A verified v5 seal is still evidence only, not operator authentication.
++    """
++    if mode not in ("observe", "seal", "verify") or (mode != "observe" and expected_evidence_sha256 is None):
++        raise RestoreHistoryError("memory_restore_bound_review_required")
++    lineage, epoch, op = _identifier(expected_lineage_id), _epoch(expected_epoch), _identifier(operation_id)
++    if epoch == 0:
++        raise RestoreHistoryError("memory_restore_bound_claim_conflict")
++    pin = _digest(expected_checkpoint_sha256)
++    evidence_pin = _digest(expected_evidence_sha256) if expected_evidence_sha256 is not None else None
++    manifest = MemorySnapshotManifest.from_dict(json.loads(canonical_json_bytes(manifest.to_dict())))
++    reviewed = ReviewedChatSource(_digest(source_review.source_sha256), _digest(source_review.archive_sha256),
++                                  _digest(source_review.tier_sha256))
++    archive_logical = _logical_path(archive_logical)
++    if not archive_logical.startswith("memory/sqlite/"):
++        raise RestoreHistoryError("memory_restore_bound_archive_scope")
++    frozen_events, keys = _prepare_export(events, key_provider)
++    registry = MemoryGenerationRegistry(root)
++    with registry._restore_transaction() as local:
++        pending, claim, path = _locked_checkpoint_claim(
++            registry, local, lineage=lineage, epoch=epoch, op=op, anchor=anchor, legacy_approval=legacy_approval,
++        )
++        external = _read_external(path, claim, pin)
++        version, source_digest, remote, remote_proof, existing = external
++        if mode == "verify" and version != 5:
++            raise RestoreHistoryError("memory_restore_bound_not_sealed")
++        if (manifest.snapshot_id != pending.source_snapshot_id
++                or manifest.manifest_sha256() != pending.snapshot_manifest_sha256
++                or remote["stream_id"] != manifest.stream_id or remote["base_seq"] != manifest.base_remote_seq):
++            raise RestoreHistoryError("memory_restore_bound_manifest_conflict")
++        staging = _staging_path(registry, staging_root, path)
++        origin = _closed_path(original)
++        if any(origin.is_relative_to(scope) for scope in (registry.root, registry.workspace, *registry._memory_roots(), staging)) or origin == path:
++            raise RestoreHistoryError("memory_restore_bound_original_not_independent")
++        tier_path = private_child(registry.memory_root, JaznConfig(root=registry.root).memory_tier_db_path)
++        tier_logical = (Path("memory") / tier_path.relative_to(registry.memory_root)).as_posix()
++        if (archive_logical == tier_logical or archive_logical not in manifest.database_identity
++                or tier_logical not in manifest.database_identity):
++            raise RestoreHistoryError("memory_restore_bound_database_scope")
++        if (manifest.database_identity[archive_logical].get("sha256") != reviewed.archive_sha256
++                or manifest.database_identity[tier_logical].get("sha256") != reviewed.tier_sha256):
++            raise RestoreHistoryError("memory_restore_bound_database_commitment")
++        archive, tier = staging / archive_logical, staging / tier_logical
++        authority = _authority_inventory(registry)
++        source = _verify_source_observation(staging, manifest)
++        _, digest = registry._proof(pending, "source_snapshot", {
++            "scope": "reviewed_manifest_plaintext_sqlite_staging",
++            "anchor_id": anchor.anchor_id, "reservations_sha256": claim[14],
++            "fence_sha256": claim[15], "source": source, "authority_inventory": authority,
++            "history_continuity_verified": False, "reconciliation_complete": False, "publication_allowed": False,
++        })
++        if digest != source_digest:
++            raise RestoreHistoryError("memory_restore_bound_source_proof_changed")
++        origin_before = _read_file(origin.parent, origin)[0]
++        if origin_before.sha256 != reviewed.source_sha256:
++            raise RestoreHistoryError("memory_restore_bound_original_commitment")
++        primary = audit_reviewed_chat_source(origin, archive, tier, review=reviewed)
++        semantic = audit_reviewed_event_records(tier, review=ReviewedRemoteRecords(
++            remote["stream_id"], remote["base_seq"], remote["tip_seq"], remote["base_sha256"],
++            remote["tip_sha256"], manifest.base_remote_seq, reviewed.tier_sha256,
++        ), events=frozen_events, key_provider=keys)
++        if (_read_file(origin.parent, _closed_path(origin))[0] != origin_before
++                or _authority_inventory(registry) != authority
++                or _verify_source_observation(staging, manifest) != source
++                or _staging_path(registry, staging, path) != staging):
++            raise RestoreHistoryError("memory_restore_bound_observation_changed")
++        _, fresh_claim, fresh_path = _locked_checkpoint_claim(
++            registry, local, lineage=lineage, epoch=epoch, op=op, anchor=anchor, legacy_approval=legacy_approval,
++        )
++        if fresh_claim != claim or fresh_path != path or _read_external(path, claim, pin) != external:
++            raise RestoreHistoryError("memory_restore_bound_anchor_changed")
++        _validate_bound_reports(primary, semantic, source, remote, remote_proof, archive_logical, tier_logical)
++        proof = {
++            "schema": "jazn_restore_bound_evidence/v1",
++            "binding": {"anchor_id": anchor.anchor_id, "lineage_id": lineage, "operation_id": op,
++                        "epoch": epoch, "snapshot_id": manifest.snapshot_id,
++                        "manifest_sha256": manifest.manifest_sha256(), "checkpoint_sha256": pin},
++            "archive_logical": archive_logical, "tier_logical": tier_logical,
++            "primary": primary, "semantic": semantic,
++            "authority_inventory_sha256": _sha(registry._canonical_json(authority).encode("utf-8")), "domains": _domains(authority),
++            "history_continuity_verified": False, "reconciliation_complete": False, "publication_allowed": False,
++        }
++        raw = json.dumps(proof, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
++        encoded = raw.encode("utf-8")
++        if len(encoded) > _MAX_PROOF_BYTES:
++            raise RestoreHistoryError("memory_restore_bound_evidence_limit")
++        evidence_digest = _sha(encoded)
++        if ((evidence_pin is not None and evidence_pin != evidence_digest)
++                or (existing is not None and existing != evidence_digest)):
++            raise RestoreHistoryError("memory_restore_bound_proof_conflict")
++        if mode == "seal":
++            _persist_bound(path, claim, pin, external, raw, evidence_digest)
++            version = 5
++        return BoundRestoreEvidence(pin, evidence_digest, raw, version == 5, evidence_pin is not None)
+--- /dev/null
++++ b/tests/test_cp5b0_bound_restore_evidence.py
+@@ -0,0 +1,426 @@
++"""CP5-B0: scope-bound evidence using synthetic domain inputs and real SQLite.
++
++The test adapters deliberately replace graph/record/crypto and authority
++producers, not the new observation orchestration, SQLite reads or seal.
++Full source parser, AEAD and actual domain reconciliation need integration.
++"""
++from __future__ import annotations
++
++from collections import Counter
++from contextlib import contextmanager
++from copy import deepcopy
++from dataclasses import dataclass, replace
++import hashlib
++import json
++import os
++from pathlib import Path
++import shutil
++import sqlite3
++import subprocess
++import sys
++from types import SimpleNamespace
++
++import pytest
++
++from latka_jazn.tools import memory_restore_bound_evidence as bound
++from latka_jazn.tools import memory_restore_primary_evidence as primary
++from latka_jazn.tools import memory_restore_semantic_evidence as semantic
++from latka_jazn.tools import memory_restore_snapshot_evidence as snapshot
++from latka_jazn.tools import memory_restore_history as history
++from latka_jazn.tools import memory_restore_remote_evidence as remote
++from latka_jazn.tools.memory_restore_remote_contract import canonical_json_bytes
++from test_cp5b0_restore_history_checkpoint import (
++    _initialize, _synthetic_local, _args, _claim, _version, _review_body, _remote_body, db,
++    PRIOR, HISTORY, RESERVED, FENCE,
++)
++
++ARCHIVE = "memory/sqlite/l0.sqlite3"
++TIER = "memory/sqlite/tier.sqlite3"
++TABLE = "memory_restore_bound_evidence"
++ERROR = history.RestoreHistoryError
++
++
++def sha(raw):
++    return hashlib.sha256(raw).hexdigest()
++
++
++@dataclass(frozen=True)
++class Event:
++    key_version: int
++    payload: str
++
++    def to_dict(self):
++        return {"key_version": self.key_version, "payload": self.payload}
++
++    @classmethod
++    def from_dict(cls, value):
++        return cls(**value)
++
++
++@dataclass(frozen=True)
++class Manifest:
++    snapshot_id: str
++    stream_id: str
++    base_remote_seq: int
++    database_identity: dict
++    source_memory_generation: str = "generation-1"
++    event_chain_head_sha256: str = "9" * 64
++
++    @property
++    def chunks(self):
++        return tuple(SimpleNamespace(logical_path=name, chunk_index=0, plaintext_size=entry["size_bytes"],
++                                     plaintext_sha256=entry["sha256"])
++                     for name, entry in sorted(self.database_identity.items()))
++
++    def to_dict(self):
++        return dict(snapshot_id=self.snapshot_id, stream_id=self.stream_id, base_remote_seq=self.base_remote_seq,
++                    database_identity=self.database_identity, source_memory_generation=self.source_memory_generation,
++                    event_chain_head_sha256=self.event_chain_head_sha256)
++
++    @classmethod
++    def from_dict(cls, value):
++        return cls(**value)
++
++    def manifest_sha256(self):
++        return sha(canonical_json_bytes(self.to_dict()))
++
++
++def _record(value):
++    return SimpleNamespace(memory_id=value["memory_id"], content_sha256=value["content_sha256"],
++                           evidence=tuple(SimpleNamespace(**entry) for entry in value["evidence"]),
++                           to_dict=lambda: value)
++
++
++def _read_only_fixture(_):
++    return {"state": "observed", "counts": {}}
++
++
++@pytest.fixture
++def prepared(tmp_path, monkeypatch):
++    root, anchor_path = tmp_path / "system", tmp_path / "anchor.sqlite3"
++    expected = _initialize(root, anchor_path, monkeypatch)
++    cp, reg_path, pending, observation = _synthetic_local(root, monkeypatch)
++    pending.lineage_id = "lineage-1"
++    stage = tmp_path / "staging"
++    archive, tier = stage / ARCHIVE, stage / TIER
++    archive.parent.mkdir(parents=True)
++    origin = tmp_path / "original.json"
++    origin.write_bytes(b'["synthetic original fixture"]')
++    source_sha = sha(origin.read_bytes())
++    graph = SimpleNamespace(conversation_id="conversation", nodes=(SimpleNamespace(assets=("fixture",)),),
++                            raw_tree_sha256="7"*64, semantic_tree_sha256="8"*64)
++    link = dict(evidence_key="private-evidence-1", source_type="chat_export_archive", source_id="import-1",
++                source_sha256=source_sha, conversation_id="conversation", segment_id="segment")
++    record = dict(memory_id="private-record-1", content_sha256="6"*64, evidence=[link])
++    record2 = dict(memory_id="private-record-2", content_sha256="5"*64, evidence=[])
++    record3 = dict(memory_id="private-record-3", content_sha256="4"*64,
++                   evidence=[{**link, "evidence_key":"private-other-source", "source_type":"document"}])
++    record4 = dict(memory_id="private-record-4", content_sha256="3"*64,
++                   evidence=[{**link, "evidence_key":"private-other-import", "source_id":"other",
++                              "source_sha256":"0"*64}])
++    with db(archive) as con:
++        con.execute("CREATE TABLE import_sources(import_id,status,size_bytes,source_name,sha256)")
++        con.execute("INSERT INTO import_sources VALUES(?,?,?,?,?)",
++                    ("import-1","completed",origin.stat().st_size,"original.json",source_sha))
++    with db(tier) as con:
++        con.execute("CREATE TABLE memory_records(memory_id TEXT PRIMARY KEY,record_json TEXT,active INTEGER)")
++        for item, active in ((record,1),(record2,0),(record3,1),(record4,1)):
++            con.execute("INSERT INTO memory_records VALUES(?,?,?)",
++                        (item["memory_id"],canonical_json_bytes(item).decode(),active))
++    for module in (primary, semantic, snapshot):
++        monkeypatch.setattr(module, "audit_closed_record_provenance", _read_only_fixture)
++    monkeypatch.setattr(snapshot, "audit_closed_sync_database", _read_only_fixture)
++    monkeypatch.setattr(primary, "_graphs", lambda raw: {"conversation":graph})
++    monkeypatch.setattr(primary, "_verify_archive_conversation", lambda *args: None)
++    monkeypatch.setattr(primary, "_verify_link", lambda *args: None)
++    for module in (primary,semantic):
++        monkeypatch.setattr(module, "record_from_dict", _record)
++    # Exact active, inactive, missing, changed, promotion decision, after-base.
++    bindings = [
++        SimpleNamespace(remote_seq=1,memory_id=record["memory_id"],event_type="memory.runtime_turn_staged",
++                        record_sha256=sha(canonical_json_bytes(record))),
++        SimpleNamespace(remote_seq=1,memory_id=record2["memory_id"],event_type="memory.runtime_turn_staged",
++                        record_sha256=sha(canonical_json_bytes(record2))),
++        SimpleNamespace(remote_seq=1,memory_id="private-missing",event_type="memory.runtime_turn_staged",
++                        record_sha256="a"*64),
++        SimpleNamespace(remote_seq=1,memory_id=record3["memory_id"],event_type="memory.runtime_turn_staged",
++                        record_sha256="a"*64),
++        SimpleNamespace(remote_seq=1,memory_id=record4["memory_id"],event_type="memory.promotion",
++                        record_sha256=sha(canonical_json_bytes(record4))),
++        SimpleNamespace(remote_seq=2,memory_id="private-after-base",event_type="memory.runtime_turn_staged",
++                        record_sha256="a"*64),
++    ]
++    lock_state = {"held": False}
++    fixture_registry = cp.MemoryGenerationRegistry
++    original_transaction = fixture_registry._restore_transaction
++    @contextmanager
++    def transaction(self):
++        with original_transaction(self) as con:
++            assert not lock_state["held"]
++            lock_state["held"] = True
++            try:
++                yield con
++            finally:
++                lock_state["held"] = False
++    monkeypatch.setattr(fixture_registry,"_restore_transaction",transaction)
++    monkeypatch.setattr(bound,"MemoryGenerationRegistry",fixture_registry)
++    monkeypatch.setattr(bound,"JaznConfig",lambda **kwargs: SimpleNamespace(memory_tier_db_path=root/"memory"/"sqlite"/"tier.sqlite3"))
++    monkeypatch.setattr(bound,"MemorySnapshotManifest",Manifest)
++    monkeypatch.setattr(bound,"MemorySyncEvent",Event)
++    def prefix(events, **kwargs):
++        assert lock_state["held"]
++        assert [x.payload for _,x in events] == ["synthetic 1","synthetic 2"]
++        assert kwargs["key_provider"].key_for_version(1)==b"k"*32
++        assert (kwargs["stream_id"],kwargs["base_seq"],kwargs["tip_seq"])==("stream-1",1,2)
++        return SimpleNamespace(stream_id="stream-1", base_sha256="1"*64,tip_sha256="2"*64,
++                               record_bindings=tuple(bindings))
++    monkeypatch.setattr(semantic,"observe_remote_prefix",prefix)
++    class Keys:
++        def active_key_version(self):
++            assert not lock_state["held"]
++            return 1
++        def key_for_version(self, version):
++            assert not lock_state["held"]
++            return b"k"*32
++    authority = {
++        "phase2_bidirectional":{"counts":{"missing_host_record":1},"records":[{"admission_id_sha256":"a"*64,"outcome":"missing_host_record"}]},
++        "phase2_binding_counts":{"host_finalization_indeterminate":1},"phase2_record_inventory":{},
++        "admission_status_counts":{"running":1},"local_rest_evidence":{"state":"missing_store"},
++        "local_sync_evidence":{"counts":{"delivery_indeterminate":1}},"background_records":{"rest":{"observed_state":"settled","sha256":"b"*64}},
++    }
++    monkeypatch.setattr(bound,"_authority_inventory",lambda *_:deepcopy(authority))
++    identities={}
++    for name,p in ((ARCHIVE,archive),(TIER,tier)):
++        identities[name]={**snapshot._sqlite_identity(p),"sha256":sha(p.read_bytes()),"size_bytes":p.stat().st_size}
++    manifest=Manifest("snapshot-1","stream-1",1,identities)
++    pending.snapshot_manifest_sha256=manifest.manifest_sha256()
++    expected=(*expected[:11],pending.snapshot_manifest_sha256)
++    with db(anchor_path) as con:
++        con.execute("UPDATE memory_restore_history_anchor SET snapshot_manifest_sha256=?",(pending.snapshot_manifest_sha256,))
++    history._claim_locked(anchor_path,expected,epoch=2,reservation_digest=RESERVED,fence_digest=FENCE)
++    claim=_claim(anchor_path)
++    source=snapshot._verify_source_observation(stage,manifest)
++    registry=fixture_registry(root)
++    raw,digest=registry._proof(pending,"source_snapshot",{
++        "scope":"reviewed_manifest_plaintext_sqlite_staging","anchor_id":"anchor-1",
++        "reservations_sha256":RESERVED,"fence_sha256":FENCE,"source":source,"authority_inventory":authority,
++        "history_continuity_verified":False,"reconciliation_complete":False,"publication_allowed":False,
++    })
++    snapshot._persist_proof(anchor_path,claim,raw,digest)
++    review,raw,review_digest=_review_body(claim,digest)
++    with db(anchor_path) as con:
++        con.execute("CREATE TABLE memory_restore_remote_review(singleton INTEGER PRIMARY KEY,review_json TEXT NOT NULL,"
++                    "review_sha256 TEXT NOT NULL,proof_json TEXT,proof_sha256 TEXT)")
++        con.execute("INSERT INTO memory_restore_remote_review VALUES(1,?,?,NULL,NULL)",(raw,review_digest))
++    raw,_=_remote_body(review,review_digest)
++    proof=json.loads(raw)
++    proof["payload_records_checked"]=len(bindings)
++    raw=canonical_json_bytes(proof).decode()
++    remote_digest=sha(raw.encode())
++    remote._persist_remote_proof(anchor_path,claim,review,review_digest,raw,remote_digest)
++    args=_args(root,anchor_path)
++    checkpoint=cp.observe_restore_history_checkpoint(**args)
++    cp.seal_reviewed_restore_history_checkpoint(**args,expected_checkpoint_sha256=checkpoint.checkpoint_sha256)
++    args.update(expected_checkpoint_sha256=checkpoint.checkpoint_sha256,manifest=manifest,staging_root=stage,
++                original=origin,archive_logical=ARCHIVE,source_review=primary.ReviewedChatSource(
++                    source_sha,identities[ARCHIVE]["sha256"],identities[TIER]["sha256"]),
++                events=((1,Event(1,"synthetic 1")),(2,Event(1,"synthetic 2"))),key_provider=Keys())
++    return SimpleNamespace(args=args,anchor=anchor_path,registry=reg_path,authority=authority,claim=claim,
++                           cp=cp,pending=pending,observation=observation,origin=origin,archive=archive,tier=tier,stage=stage)
++
++
++def observe(prepared, **changes):
++    return bound.observe_bound_restore_evidence(**{**prepared.args,**changes})
++
++
++def test_bound_actual_sql_observations_and_unsettled_ids(prepared):
++    before=[p.read_bytes() for p in (prepared.anchor,prepared.registry,prepared.origin,prepared.archive,prepared.tier)]
++    result=observe(prepared)
++    assert not result.sealed and not result.publication_allowed and not result.reconciliation_complete
++    proof=json.loads(result.proof_json)
++    assert sha(result.proof_json.encode())==result.proof_sha256
++    assert proof["binding"]["checkpoint_sha256"]==prepared.args["expected_checkpoint_sha256"]
++    assert proof["binding"]["manifest_sha256"]==prepared.args["manifest"].manifest_sha256()
++    primary_report=proof["primary"]
++    assert primary_report["counts"]=={"verified_chat_links":1,"records_without_source":1,"other_source_type_unresolved":1,
++                                       "other_import_unresolved":1,"segment_locator_unresolved":1,"conversation_assets_unresolved":1}
++    assert Counter(row["outcome"] for row in primary_report["unresolved"])==Counter(
++        {k:v for k,v in primary_report["counts"].items() if k!="verified_chat_links"})
++    sem=proof["semantic"]
++    assert sem["counts"]==dict.fromkeys(("exact_active_record_match","exact_record_inactive","historical_record_missing",
++                                       "historical_record_differs","exact_promotion_record_decision_unresolved",
++                                       "after_reviewed_position"),1)
++    assert Counter(row["outcome"] for row in sem["record_observations"])==Counter(sem["counts"])
++    assert "private-record" not in result.proof_json and "private-evidence" not in result.proof_json
++    assert all(not item["settlement_verified"] for item in proof["domains"].values())
++    assert proof["domains"]["phase2"]["bindings"]["counts"]=={"missing_host_record":1}
++    assert proof["domains"]["sync"]["observation"]["counts"]=={"delivery_indeterminate":1}
++    assert [p.read_bytes() for p in (prepared.anchor,prepared.registry,prepared.origin,prepared.archive,prepared.tier)]==before
++
++
++def test_seal_verify_and_old_checkpoint_remain_distinct(prepared):
++    before=prepared.registry.read_bytes()
++    candidate=observe(prepared)
++    with pytest.raises(ERROR,match="not_sealed"):
++        observe(prepared,mode="verify",expected_evidence_sha256=candidate.proof_sha256)
++    sealed=observe(prepared,mode="seal",expected_evidence_sha256=candidate.proof_sha256)
++    assert sealed.sealed and sealed.reviewed_commitment_matches and _version(prepared.anchor)==5
++    assert sealed.proof_sha256==candidate.proof_sha256 and not sealed.publication_allowed
++    anchor_bytes=prepared.anchor.read_bytes()
++    assert observe(prepared,mode="verify",expected_evidence_sha256=candidate.proof_sha256)==sealed
++    assert observe(prepared,mode="seal",expected_evidence_sha256=candidate.proof_sha256)==sealed
++    old_args={key:prepared.args[key] for key in ("root","expected_lineage_id","expected_epoch","operation_id","anchor","expected_checkpoint_sha256")}
++    assert prepared.cp.verify_sealed_restore_history_checkpoint(**old_args).sealed
++    with db(prepared.anchor) as con:
++        source_raw,source_digest=con.execute("SELECT proof_json,proof_sha256 FROM memory_restore_snapshot_evidence").fetchone()
++        review_raw,review_digest,remote_raw,remote_digest=con.execute(
++            "SELECT review_json,review_sha256,proof_json,proof_sha256 FROM memory_restore_remote_review").fetchone()
++    history._claim_locked(prepared.anchor,prepared.claim[:12],epoch=2,reservation_digest=RESERVED,fence_digest=FENCE)
++    snapshot._persist_proof(prepared.anchor,prepared.claim,source_raw,source_digest)
++    remote._persist_remote_proof(prepared.anchor,prepared.claim,json.loads(review_raw),review_digest,remote_raw,remote_digest)
++    assert prepared.registry.read_bytes()==before and prepared.anchor.read_bytes()==anchor_bytes
++    assert prepared.pending.stage=="FENCED"
++
++
++@pytest.mark.parametrize("damage",["checkpoint","pin","no_pin","operation","manifest","archive","tier","archive_digest",
++                                   "original","extra","staging_bytes","sidecar","authority","path_alias","sequence"])
++def test_conflicts_refused_without_anchor_or_registry_write(prepared,damage):
++    before=prepared.anchor.read_bytes(),prepared.registry.read_bytes()
++    changes={}
++    if damage=="checkpoint": changes["expected_checkpoint_sha256"]="f"*64
++    elif damage=="pin": changes.update(mode="seal",expected_evidence_sha256="f"*64)
++    elif damage=="no_pin": changes.update(mode="seal")
++    elif damage=="operation": changes["operation_id"]="different"
++    elif damage=="manifest": changes["manifest"]=replace(prepared.args["manifest"],snapshot_id="different")
++    elif damage=="archive": changes["archive_logical"]="../l0.sqlite3"
++    elif damage=="tier": changes["archive_logical"]=TIER
++    elif damage=="archive_digest": changes["source_review"]=replace(prepared.args["source_review"],archive_sha256="f"*64)
++    elif damage=="original": prepared.origin.write_bytes(b"changed")
++    elif damage=="extra": (prepared.stage/"extra.sqlite3").write_bytes(b"extra")
++    elif damage=="staging_bytes":
++        with db(prepared.tier) as con: con.execute("UPDATE memory_records SET active=0")
++    elif damage=="sidecar": prepared.tier.with_name(prepared.tier.name+"-wal").write_bytes(b"stale")
++    elif damage=="authority": prepared.authority["admission_status_counts"]["running"]=2
++    elif damage=="path_alias":
++        link=prepared.origin.with_name("alias.json")
++        try: link.symlink_to(prepared.origin)
++        except OSError: pytest.skip("symlink not available")
++        changes["original"]=link
++    else: changes["events"]=((2,Event(1,"synthetic 2")),)
++    with pytest.raises((ERROR,ValueError,RuntimeError)):
++        observe(prepared,**changes)
++    assert (prepared.anchor.read_bytes(),prepared.registry.read_bytes())==before
++
++
++def test_fresh_observation_rejects_mutation_during_domain_audit(prepared,monkeypatch):
++    original=bound.audit_reviewed_event_records
++    def change(*args,**kwargs):
++        result=original(*args,**kwargs)
++        prepared.authority["admission_status_counts"]["running"]=2
++        return result
++    monkeypatch.setattr(bound,"audit_reviewed_event_records",change)
++    before=prepared.anchor.read_bytes()
++    with pytest.raises(ERROR,match="observation_changed"):
++        observe(prepared)
++    assert prepared.anchor.read_bytes()==before
++
++
++@pytest.mark.parametrize("damage",["drop_table","delete_row","clear_latch","downgrade","rehash","rollback"])
++def test_previously_sealed_bound_evidence_cannot_be_repaired(prepared,damage):
++    v4=prepared.anchor.read_bytes()
++    candidate=observe(prepared)
++    observe(prepared,mode="seal",expected_evidence_sha256=candidate.proof_sha256)
++    if damage=="rollback":
++        prepared.anchor.write_bytes(v4)
++    else:
++        with db(prepared.anchor) as con:
++            if damage=="drop_table": con.execute("DROP TABLE "+TABLE)
++            elif damage=="delete_row": con.execute("DELETE FROM "+TABLE)
++            elif damage=="clear_latch": con.execute("UPDATE memory_restore_history_anchor SET bound_evidence_sha256=NULL")
++            elif damage=="downgrade":
++                con.execute("ALTER TABLE memory_restore_history_anchor DROP COLUMN bound_evidence_sha256")
++                con.execute("PRAGMA user_version=4")
++            else:
++                value=json.loads(candidate.proof_json)
++                value["primary"]["counts"]["records_without_source"]=2
++                raw=canonical_json_bytes(value).decode()
++                digest=sha(raw.encode())
++                con.execute("UPDATE "+TABLE+" SET proof_json=?,proof_sha256=?",(raw,digest))
++                con.execute("UPDATE memory_restore_history_anchor SET bound_evidence_sha256=?",(digest,))
++    before=prepared.anchor.read_bytes()
++    with pytest.raises(ERROR):
++        observe(prepared,mode="verify",expected_evidence_sha256=candidate.proof_sha256)
++    assert prepared.anchor.read_bytes()==before
++
++
++@pytest.mark.parametrize("after_commit",[False,True])
++def test_actual_process_exit_at_bound_seal_commit(prepared,after_commit):
++    candidate=observe(prepared)
++    request=prepared.anchor.with_name("request.json")
++    request.write_text(json.dumps({"claim":prepared.claim,"checkpoint":candidate.checkpoint_sha256,
++                                   "raw":candidate.proof_json,"digest":candidate.proof_sha256}))
++    script="""
++import json,os,sqlite3,sys
++from pathlib import Path
++from latka_jazn.tools import memory_restore_bound_evidence as m
++path=Path(sys.argv[1])
++r=json.loads(Path(sys.argv[2]).read_text())
++claim=tuple(r['claim'])
++observed=m._read_external(path,claim,r['checkpoint'])
++real=sqlite3.connect
++class Crash(sqlite3.Connection):
++    def commit(self):
++        if sys.argv[3]=='after': super().commit()
++        os._exit(73)
++def connect(database,*args,**kwargs):
++    if str(database).endswith('/anchor.sqlite3?mode=rw'): kwargs['factory']=Crash
++    return real(database,*args,**kwargs)
++sqlite3.connect=connect
++m._persist_bound(path,claim,r['checkpoint'],observed,r['raw'],r['digest'])
++raise AssertionError('no commit boundary')
++"""
++    registry_before=prepared.registry.read_bytes()
++    child=subprocess.run([sys.executable,"-X","utf8","-c",script,str(prepared.anchor),str(request),
++                          "after" if after_commit else "before"],capture_output=True,timeout=30)
++    assert child.returncode==73,child.stderr
++    assert _version(prepared.anchor)==(5 if after_commit else 4)
++    if after_commit:
++        assert observe(prepared,mode="verify",expected_evidence_sha256=candidate.proof_sha256).sealed
++    else:
++        with pytest.raises(ERROR,match="not_sealed"):
++            observe(prepared,mode="verify",expected_evidence_sha256=candidate.proof_sha256)
++        assert observe(prepared,mode="seal",expected_evidence_sha256=candidate.proof_sha256).sealed
++    assert prepared.registry.read_bytes()==registry_before
++
++
++@pytest.mark.parametrize("kind",["primary","semantic"])
++def test_direct_observations_keep_unsettled_identity_details(prepared,kind):
++    if kind=="primary":
++        report=primary.audit_reviewed_chat_source(prepared.origin,prepared.archive,prepared.tier,
++                                                   review=prepared.args["source_review"])
++        assert len(report["unresolved"])==5
++        assert any(item["outcome"]=="records_without_source" for item in report["unresolved"])
++    else:
++        # Reuse the production wrapper so the fixture proves lock/key ordering too.
++        report=json.loads(observe(prepared).proof_json)["semantic"]
++        assert len(report["record_observations"])==6
++        assert any(item["outcome"]=="historical_record_missing" for item in report["record_observations"])
++
++
++@pytest.mark.parametrize("damage",["missing_primary","missing_semantic","wrong_tier","wrong_remote","positive_grant"])
++def test_inconsistent_observation_report_is_not_accepted(prepared,monkeypatch,damage):
++    name="audit_reviewed_chat_source" if damage in ("missing_primary","wrong_tier","positive_grant") else "audit_reviewed_event_records"
++    original=getattr(bound,name)
++    def altered(*args,**kwargs):
++        result=original(*args,**kwargs)
++        if damage=="missing_primary": result["unresolved"].pop()
++        elif damage=="missing_semantic": result["record_observations"].pop()
++        elif damage=="wrong_tier": result["tier_sha256"]="f"*64
++        elif damage=="wrong_remote": result["tip_sha256"]="f"*64
++        else: result["publication_allowed"]=True
++        return result
++    monkeypatch.setattr(bound,name,altered)
++    before=prepared.anchor.read_bytes()
++    with pytest.raises(ERROR):
++        observe(prepared)
++    assert prepared.anchor.read_bytes()==before
+--- /dev/null
++++ b/tests/test_cp5b0_bound_restore_real_acceptance.py
+@@ -0,0 +1,133 @@
++"""Full-checkout acceptance: canonical registry, actual L0/tier records and real AEAD.
++
++No production data, no live daemon, no network. The stopped-host status and
++operator review are explicit test fixtures. This does not authorize restore.
++"""
++from contextlib import closing
++import hashlib
++from pathlib import Path
++import sqlite3
++
++import pytest
++
++from latka_jazn.config import JaznConfig
++from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked, require_restore_write_allowed
++from latka_jazn.memory.memory_generation_registry import MemoryGenerationRegistry
++from latka_jazn.memory.memory_snapshot_runtime import SQLiteSnapshotSource
++from latka_jazn.memory.memory_sync_backend import InMemoryMemorySyncBackend
++from latka_jazn.memory.memory_sync_contracts import canonical_json_bytes
++from latka_jazn.memory.memory_sync_crypto import PyNaClXChaCha20Poly1305Provider
++from latka_jazn.memory.memory_tier_store import MemoryTierStore
++from latka_jazn.tools.memory_restore_authority import advance_restore_authority
++from latka_jazn.tools.memory_restore_bound_evidence import observe_bound_restore_evidence
++from latka_jazn.tools.memory_restore_checkpoint import (
++    observe_restore_history_checkpoint, seal_reviewed_restore_history_checkpoint,
++)
++from latka_jazn.tools.memory_restore_history import claim_restore_history, observe_restore_history_candidate
++from latka_jazn.tools.memory_restore_primary_evidence import ReviewedChatSource
++from latka_jazn.tools.memory_restore_remote_contract import observe_remote_prefix
++from latka_jazn.tools.memory_restore_remote_evidence import verify_reviewed_remote_history
++from latka_jazn.tools.memory_restore_snapshot_evidence import verify_staged_restore_snapshot
++from test_memory_cloud_sync import _record_pair
++from test_memory_snapshot_runtime import _manager
++from test_stage05_f01_memory_restore_history import _provision
++from test_stage05_f01_memory_restore_intent import _authority_ledger, _mock_live_status
++from test_stage05_f01_memory_restore_primary_evidence import source_bundle
++from test_stage05_f01_memory_restore_remote_evidence import KEYS, _events
++
++
++def _sha(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def test_bound_evidence_real_import_aead_and_canonical_history(tmp_path, monkeypatch, source_bundle):
++    pytest.importorskip("nacl.bindings")
++    monkeypatch.delenv("JAZN_MEMORY_ROOT", raising=False)
++    monkeypatch.delenv("JAZN_RUNTIME_WORKSPACE_DIR", raising=False)
++    root = tmp_path / "system"
++    (root / "local_resources").mkdir(parents=True)
++    registry = MemoryGenerationRegistry(root)
++    registry.initialize_empty_lineage(lineage_id="lineage-1")
++    registry.reserve(expected_lineage_id="lineage-1", expected_epoch=0,
++                     operation_id="prior", snapshot_manifest_sha256="b" * 64)
++    registry.memory_root.mkdir(parents=True)
++    (registry.memory_root / "history.txt").write_bytes(b"synthetic current history")
++    _authority_ledger(registry)
++    _mock_live_status(monkeypatch, root)
++    original, archive, tier = source_bundle
++    events = _events(2, PyNaClXChaCha20Poly1305Provider())
++    prefix = observe_remote_prefix(events, stream_id="stream-1", base_seq=1, tip_seq=2)
++    with MemoryTierStore(tier) as store:
++        for record in _record_pair("synthetic record 1"):
++            store.save_record(record)
++    cfg = JaznConfig(root=root)
++    tier_logical = (Path("memory") / cfg.memory_tier_db_path.relative_to(registry.memory_root)).as_posix()
++    archive_logical = "memory/sqlite/l0.sqlite3"
++    manager = _manager(InMemoryMemorySyncBackend())
++    created = manager.create_snapshot(
++        stream_id="stream-1",
++        sources=(SQLiteSnapshotSource(archive_logical, archive), SQLiteSnapshotSource(tier_logical, tier)),
++        source_memory_generation="generation-1", base_remote_seq=1,
++        event_chain_head_sha256=prefix.base_sha256,
++    )
++    manifest = created.manifest
++    restored = manager.restore_snapshot(manifest, destination_parent=tmp_path / "staging")
++    staging = restored.staging_root
++    observed = observe_restore_history_candidate(root, expected_lineage_id="lineage-1", expected_epoch=1)
++    anchor = _provision(tmp_path / "anchor.sqlite3", registry, observed)
++    with closing(sqlite3.connect(anchor.path)) as con:
++        con.execute("UPDATE memory_restore_history_anchor SET source_snapshot_id=?,snapshot_manifest_sha256=?",
++                    (manifest.snapshot_id, manifest.manifest_sha256()))
++        con.commit()
++    registry.prepare_restore(
++        expected_lineage_id="lineage-1", expected_epoch=1, operation_id="restore-1",
++        source_snapshot_id=manifest.snapshot_id, snapshot_manifest_sha256=manifest.manifest_sha256(),
++        history_checkpoint_sha256=observed.history_checkpoint_sha256,
++    )
++    for stage in ("QUIESCED", "FENCED"):
++        advance_restore_authority(root, expected_lineage_id="lineage-1", expected_epoch=2,
++                                  operation_id="restore-1", stage=stage)
++    binding = dict(expected_lineage_id="lineage-1", expected_epoch=2,
++                   operation_id="restore-1", anchor=anchor)
++    claim_restore_history(root, **binding)
++    source = verify_staged_restore_snapshot(root, **binding, manifest=manifest, staging_root=staging)
++    review = {"schema": "jazn_restore_remote_review/v1", "anchor_id": anchor.anchor_id,
++              "lineage_id": "lineage-1", "operation_id": "restore-1", "epoch": 2,
++              "snapshot_id": manifest.snapshot_id, "manifest_sha256": manifest.manifest_sha256(),
++              "source_proof_sha256": source.proof_sha256, "stream_id": manifest.stream_id,
++              "base_seq": 1, "tip_seq": 2, "base_sha256": prefix.base_sha256, "tip_sha256": prefix.tip_sha256}
++    raw = canonical_json_bytes(review)
++    with closing(sqlite3.connect(anchor.path)) as con:
++        con.execute("CREATE TABLE memory_restore_remote_review ("
++                    "singleton INTEGER PRIMARY KEY CHECK(singleton=1), review_json TEXT NOT NULL,"
++                    "review_sha256 TEXT NOT NULL, proof_json TEXT, proof_sha256 TEXT)")
++        con.execute("INSERT INTO memory_restore_remote_review VALUES(1,?,?,NULL,NULL)",
++                    (raw.decode(), hashlib.sha256(raw).hexdigest()))
++        con.commit()
++    verify_reviewed_remote_history(root, **binding, manifest=manifest, staging_root=staging,
++                                   events=events, key_provider=KEYS)
++    checkpoint = observe_restore_history_checkpoint(root, **binding)
++    # Test-only explicit operator pin. Production must keep it independently.
++    seal_reviewed_restore_history_checkpoint(root, **binding,
++                                             expected_checkpoint_sha256=checkpoint.checkpoint_sha256)
++    args = dict(binding, expected_checkpoint_sha256=checkpoint.checkpoint_sha256,
++                manifest=manifest, staging_root=staging, original=original,
++                archive_logical=archive_logical,
++                source_review=ReviewedChatSource(_sha(original), _sha(staging / archive_logical),
++                                                 _sha(staging / tier_logical)),
++                events=events, key_provider=KEYS)
++    before = (_sha(original), _sha(staging / archive_logical), _sha(staging / tier_logical),
++              registry.path.read_bytes())
++    candidate = observe_bound_restore_evidence(root, **args)
++    result = observe_bound_restore_evidence(root, **args, mode="seal",
++                                            expected_evidence_sha256=candidate.proof_sha256)
++    assert result.sealed and result.reviewed_commitment_matches
++    assert not result.reconciliation_complete and not result.publication_allowed
++    assert observe_bound_restore_evidence(root, **args, mode="verify",
++                                          expected_evidence_sha256=candidate.proof_sha256) == result
++    assert before == (_sha(original), _sha(staging / archive_logical), _sha(staging / tier_logical),
++                      registry.path.read_bytes())
++    pending = registry.read(expected_lineage_id="lineage-1", minimum_epoch=2).restore_intent
++    assert pending is not None and pending.stage == "FENCED"
++    with pytest.raises(MemoryRestoreWriteBlocked):
++        require_restore_write_allowed(registry.workspace)

@@ -255,3 +255,12 @@ No new gate, requirement class or closure. [patch](patch_candidates/CP5-B0-resto
 | AUD-001/003/014 | Previous candidate evidence preserved | 117-case stack historical NOT_RUN in this increment |
 
 No new gate, class or closure. [patch](patch_candidates/CP5-B0-history-checkpoint-seal.patch), [evidence](patch_candidates/evidence/CP5-B0-history-checkpoint-seal/), [manifest](EVIDENCE_MANIFEST.json), [checkpoint](CP5_B0_HISTORY_CHECKPOINT_20261214.md).
+
+## 2026-12-14 — batch 09 evidence increment
+
+| Requirement | Evidence | Remaining |
+|---|---|---|
+| CP5-B0 / AUD-002 / SYS-04/06 | Bound primary/semantic and five-domain observations, explicit reviewed v5 evidence seal, hashed unresolved identities; 66/66 isolated including prior33, fresh applied 66/66 | Full real parser/AEAD/authority acceptance, actual domain settlement and remote writer fence, independent pin lifecycle, publication rights, v5 migration/rollback, Windows and full regression/CI |
+| AUD-001/003/014 | Previous candidate evidence preserved | Earlier 117 and 34 historical NOT_RUN in this increment |
+
+No new gate, class or closure. [patch](patch_candidates/CP5-B0-bound-source-semantic-evidence.patch), [evidence](patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/), [manifest](EVIDENCE_MANIFEST.json), [checkpoint](CP5_B0_BOUND_EVIDENCE_20261214.md).

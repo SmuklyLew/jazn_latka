@@ -1,0 +1,45 @@
+{
+  "scope": "isolated exact function/hunk slices, synthetic authority and graph/record/crypto inputs, actual SQLite, OS locks from prior batch; no full checkout",
+  "file_blob_sha": {
+    "latka_jazn/config.py": "e66c43a380259e7449bbdf8c724ee90c90db184e",
+    "latka_jazn/core/admission_owner_context.py": "0f6c427370e40a8994c0e395210e0e5ac99aa543",
+    "latka_jazn/core/dedicated_private_context.py": "52e921d5c6bcceca91a3e706a76c7746346536d0",
+    "latka_jazn/core/memory_restore_fence.py": "2d7c643bad2ac6a099d86527af929d22a335dd1d",
+    "latka_jazn/core/runtime_root.py": "11775dc0cf09b0abef5b605b0b7cac0871ffcbe0",
+    "latka_jazn/db/runtime_sqlite.py": "a12b4f7e0994176c2f3986e6d797e0592683fb30",
+    "latka_jazn/memory/memory_generation_registry.py": "99d2922e4ccab79dc0044a0c40f1b145990ec30a",
+    "latka_jazn/memory/memory_sync_contracts.py": "51d14d6c79c68828fdb0ff944194365c56a8b1c5",
+    "latka_jazn/memory/memory_sync_crypto.py": "382090c05677bd440635e4711aa980146e5b4c35",
+    "latka_jazn/memory/storage_limits.py": "5ea03fe5f6397490f4781c6b9ef06bad6bcfb4cf",
+    "latka_jazn/tools/hybrid_generation_snapshot.py": "5f1825866439755736d333e104e20aa291a0960e",
+    "latka_jazn/tools/memory_generation_baseline.py": "79ae0f2806783feebd40a49b34595fac277a736e",
+    "latka_jazn/tools/memory_restore_bound_evidence.py": "f960e6c5b9e2ed1424ee6a86957601525db91fe2",
+    "latka_jazn/tools/memory_restore_checkpoint.py": "6b6722d03e423fa8441c0ef2413f9e2c91cf881a",
+    "latka_jazn/tools/memory_restore_history.py": "14c46bbf700cb6817396e37430a08fca9f845370",
+    "latka_jazn/tools/memory_restore_primary_evidence.py": "4ad1447eb3b47258b6f6fd04b2e290dc6461b8f7",
+    "latka_jazn/tools/memory_restore_remote_contract.py": "c41cc7ec03b00bde8c36ca3207aa7121eaf05ac3",
+    "latka_jazn/tools/memory_restore_remote_evidence.py": "28995cb1d82016c1b238a7980542b62c747012cb",
+    "latka_jazn/tools/memory_restore_semantic_evidence.py": "3e4e77b752da954b2651264920a507f56e82cd6d",
+    "latka_jazn/tools/memory_restore_snapshot_evidence.py": "427009e11167caf0e43d59aef6b7b813e6a0caa6",
+    "latka_jazn/tools/sqlite_archive_snapshot.py": "25b41830fdaddee9deca11dcb5cf429e077a60b4",
+    "latka_jazn/tools/verified_memory_restore.py": "f1ca1254ef7d5767e7ea6e53080511de569c59fa",
+    "latka_jazn/version.py": "cae576f5abc1a3e5f4b3334dfbef7a6aed3341ab",
+    "tests/test_cp5b0_bound_restore_evidence.py": "263dcc4289e658b880fbfd60554b39cd59d77fbc",
+    "tests/test_cp5b0_restore_history_checkpoint.py": "ab44d753a82eafa94104428b8bb5ebceec775bba"
+  },
+  "test_execution": {
+    "combined": "..................................................................       [100%]\n66 passed in 6.30s\n",
+    "git_apply_check": "0",
+    "git_apply": "0",
+    "git_reverse_check": "0"
+  },
+  "unexecuted": "tests/test_cp5b0_bound_restore_real_acceptance.py",
+  "adapters": {
+    "latka_jazn/config.py": "from pathlib import Path\nclass JaznConfig:\n    def __init__(self, *, root): self.root=Path(root)\n    @property\n    def memory_tier_db_path(self): return self.root / \"memory\" / \"sqlite\" / \"tier.sqlite3\"\n",
+    "latka_jazn/version.py": "def schema_version(component):\n    return component + \"/v1\"\n",
+    "latka_jazn/memory/memory_sync_crypto.py": "from dataclasses import dataclass\nclass MemoryKeyProvider: pass\n@dataclass(frozen=True)\nclass StaticMemoryKeyProvider:\n    keys: dict\n    active_version: int\n    def __post_init__(self):\n        if self.active_version not in self.keys or any(len(v)!=32 for v in self.keys.values()): raise ValueError(\"fixture key\")\n    def key_for_version(self, version): return self.keys[version]\n    def active_key_version(self): return self.active_version\n",
+    "latka_jazn/memory/memory_sync_contracts.py": "import json\ndef canonical_json_bytes(value):\n    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"), default=str).encode(\"utf-8\")\nclass MemorySyncEvent: pass\nclass MemorySnapshotManifest: pass\nclass MemorySnapshotChunk: pass\n",
+    "latka_jazn/memory/storage_limits.py": "DEFAULT_MAX_SQLITE_FILE_BYTES = 2**40\n",
+    "latka_jazn/core/admission_owner_context.py": "# Synthetic: the tested functions do not call the owner resolver.\nPRIVATE_CONTEXT_OWNER_FILE = \"private-context-owner.json\"\ndef public_private_context_authorized(*args, **kwargs):\n    raise AssertionError(\"Owner resolution not in this slice\")\n"
+  }
+}

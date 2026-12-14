@@ -4225,4 +4225,147 @@
     "aud_002": "OPEN_PARTIAL_CANDIDATE_RED_GREEN",
     "next_step": "Use existing primary/semantic and Phase2/rest/sync evidence producers to develop actual per-domain reconciliation with fresh source and remote fence observations and independently reviewed decisions bound to the same canonical anchor, preserving no-replay and local pending witness. Complete real authorization and publication transaction, lock graph, Windows and .90 acceptance before raw text_hash compatibility and automatic retention. Re-run cumulative stack."
   }
+,
+  "hardfixes_candidate_batch_09_20261214": {
+    "date": "2026-12-14",
+    "scope": "CP5-B0 candidate: bound primary/semantic and unresolved domain observations",
+    "parent_sha": "4192996bbf26ab553e6ef4c09d8fa2cb1b0f03a4",
+    "patch": {
+      "blob_sha": "bd58f4b867a0c0e1bd3e0fc435125ce058dab163",
+      "sha256": "182b7f3d98dc7259113389297ffea450b6851b24fa17f62063e2729d3be998e6",
+      "bytes": 77048,
+      "path": "patch_candidates/CP5-B0-bound-source-semantic-evidence.patch",
+      "apply_order": 11,
+      "input_blobs": {
+        "latka_jazn/tools/memory_restore_primary_evidence.py": "3353ed021597334ad84dbe8ca4b31b16853b2670",
+        "latka_jazn/tools/memory_restore_semantic_evidence.py": "be900f2122bbfbc8910661221a10db0ef4a7a2d2",
+        "latka_jazn/tools/memory_restore_history.py": "1b58ba35c74bab1085109299b74fe367d9f6453c",
+        "latka_jazn/tools/memory_restore_checkpoint.py": "d64807ce4ef52c62c09960876f70644b08a27ee5",
+        "latka_jazn/tools/memory_restore_remote_evidence.py": "72dbf675b91e338e460f0efc59a0dc449ab9e0f3"
+      },
+      "output_blobs": {
+        "latka_jazn/tools/memory_restore_primary_evidence.py": "56262e2e12292670b96b54258380741831146f94",
+        "latka_jazn/tools/memory_restore_semantic_evidence.py": "874ba2a7853934cee47220b29a92c7f41f2808dc",
+        "latka_jazn/tools/memory_restore_history.py": "a283b35d9e56fc449e61da62e1895c2674496f5e",
+        "latka_jazn/tools/memory_restore_checkpoint.py": "6b6722d03e423fa8441c0ef2413f9e2c91cf881a",
+        "latka_jazn/tools/memory_restore_remote_evidence.py": "e48cb02c4899e3d217a4d2b14063b16eeed45fe0",
+        "latka_jazn/tools/memory_restore_bound_evidence.py": "f960e6c5b9e2ed1424ee6a86957601525db91fe2",
+        "tests/test_cp5b0_bound_restore_evidence.py": "263dcc4289e658b880fbfd60554b39cd59d77fbc",
+        "tests/test_cp5b0_bound_restore_real_acceptance.py": "b6fa87925011077448f159e225b2de12dd761b4e"
+      }
+    },
+    "reports": [
+      {
+        "name": "bound-one.xml",
+        "bytes": 381,
+        "sha256": "fb2b631a71d88bd3111c8af3721a2d3969741236ec39be474289986c54204a21",
+        "raw_sha256": "068db7643041d47a10655d740270948c133f8f1422bc66fb8b3c455a6c89d44e",
+        "blob_sha": "e71399eb1991eb6314bb1c678e69061d9ecdb84d",
+        "tests": 1,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 0.145,
+        "path": "patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/bound-one.xml"
+      },
+      {
+        "name": "bound-candidate.xml",
+        "bytes": 4098,
+        "sha256": "2270a739c5d12fc29ec8276efcf26260e5c590ae23144d7b7ba698c882c68c3e",
+        "raw_sha256": "d33474c9ee5eb21ce2bd7d308cf269d23589b238d7a5ecd4ad34c04a73c039f6",
+        "blob_sha": "794fa0ae7393c112df17de1b819c4eafd84c06cd",
+        "tests": 26,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 3.571,
+        "path": "patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/bound-candidate.xml"
+      },
+      {
+        "name": "bound-combined.xml",
+        "bytes": 9017,
+        "sha256": "06869eaf93533f4f33afd9e3f7c7992e80de6c93fcabe0ab66a285deb9f9770e",
+        "raw_sha256": "a52d25470e5ed8d7c08e2046ecc7883f3fa6934e4cc2f620b096004ab67f2ce6",
+        "blob_sha": "8e007e0d31025de782937bcf2c33be62f57d628d",
+        "tests": 59,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 6.408,
+        "path": "patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/bound-combined.xml"
+      },
+      {
+        "name": "bound-final.xml",
+        "bytes": 10080,
+        "sha256": "e3bd552c20b991f816d67cd39008e785c12867ac5b39004ee4cc7a2350b3b9e4",
+        "raw_sha256": "ab33771bed86ee87b10b20ad0403051caa21a22270df1bc952e019e4e6b7d9f9",
+        "blob_sha": "a6510ab853f7ed28f0480f8e4a23418c84c5cdd3",
+        "tests": 66,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 7.031,
+        "path": "patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/bound-final.xml"
+      },
+      {
+        "name": "applied-66.xml",
+        "bytes": 14238,
+        "sha256": "f5aeb9f4adba67c712a7fa435e301accb0935d471268d83a5d37aa89f8f1bbd1",
+        "raw_sha256": "d0b335fa855071402f872f47a4390665f913096c85ad338d32e2f70ce6f0afc5",
+        "blob_sha": "cc9da63e74e5db499c7967486c299b15555c9924",
+        "tests": 66,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "seconds": 6.298,
+        "path": "patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/applied-66.xml"
+      }
+    ],
+    "adapters": {
+      "blob_sha": "73e1b3a05ab7faae4ce61e49623a270d33e891cd",
+      "sha256": "daf3e2be9db3922298630eefe379afc2adaf1766fde2eee169cc63344b550dcf",
+      "bytes": 4415,
+      "path": "patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/isolation-adapters.json"
+    },
+    "validation": "exact isolated hunk edits tested in fresh fixture (git apply check/apply/reverse check 0); full pinned file exact-context reconstruction independently verified here; new files byte-identical; full checkout not tested",
+    "test_result": {
+      "new": 33,
+      "prior_checkpoint": 33,
+      "combined": 66,
+      "pass": 66,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "fresh_applied": 66,
+      "real_acceptance": "NOT_RUN"
+    },
+    "environment": "Linux POSIX; isolated source/hunk slices, actual SQLite, synthetic graph/record/crypto and authority adapters; full runtime unavailable",
+    "status": "PARTIAL_CANDIDATE_ONLY",
+    "publication_allowed": false,
+    "dev_sha": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "master_sha": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "report_redaction": "ephemeral hostname and fixture paths replaced; original hashes retained",
+    "observations": [
+      "Fresh bounded source/semantic observations linked to exact pending operation, manifest, sealed history checkpoint and reviewed remote prefix; explicit independent digest review; candidate schema v5 records evidence only.",
+      "Primary/semantic unresolved record identities preserved as hashes; no semantic materialization inference, no replay. Authority inventory covers Phase2, Admission, Rest, Sync and Background; observation and inventory are not complete settlement.",
+      "26 initial isolated tests, 59 combined, expanded 66 combined including 33 prior checkpoint tests, fresh applied 66/66. Earlier 117 and 34 historical NOT_RUN in this increment. Full acceptance test authored but NOT_RUN.",
+      "Local tested source hunk group order differed from full remote source; reordered exact matching edits, verified independent full-file patch reconstruction, no source changes beyond candidate. Final published patch not executed on full checkout."
+    ],
+    "limitations": [
+      "Actual primary parser, AEAD authentication and live authority producers replaced by controlled adapters in executed suite. No claim real end-to-end source/semantic or domain settlement verified; full acceptance test not run.",
+      "No actual operation settlement, publication grant, witness clearing, remote writer authorization or independent pin provisioning. Existing pending FENCED remains fail-closed.",
+      "Full checkout, real sink graph, Windows, physical power loss, complete cumulative test stack, CI/Pyright NOT_RUN. Migration/rollback of external schema v5 not accepted. DEV/MASTER unchanged. .90 reconciliation required.",
+      "Hash compatibility and automatic retention remain deferred; no production SYSTEM/MEMORY/deployment/version changes; no gate advancement."
+    ],
+    "next_step": "Run real acceptance with full actual source/archive/tier import and AEAD, then add canonical per-domain settlement decisions retaining exact unresolved operation IDs, remote fence and fresh reviewed independent evidence. Complete actual authority and lock graph/Windows/.90 before publication, hash compatibility and automatic retention.",
+    "release_status": "RELEASE_BLOCKED",
+    "cp10": "PENDING",
+    "cp5_b0": "PARTIAL_CANDIDATE_ONLY",
+    "aud_002": "OPEN_PARTIAL_CANDIDATE",
+    "references": [
+      "https://www.sqlite.org/atomiccommit.html",
+      "https://www.sqlite.org/lang_transaction.html"
+    ]
+  }
 }
