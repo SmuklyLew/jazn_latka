@@ -119,3 +119,8 @@ Combined four-candidate regression 37 PASS / 0 FAIL in source slice with version
 - AUD-014 OPEN / CANDIDATE_RED_GREEN: direct KnowledgeFabric and retrieval regression preserved; no full ordinary turn claim.
 
 [patch](patch_candidates/AUD-002-atomic-publication.patch), [JUnit](patch_candidates/evidence/AUD-002-atomic-publication/), [manifest](EVIDENCE_MANIFEST.json). Source parent `7cfcfcbaee59b8117e5ddfe49c74748903551fe4`; test evidence key hardfixes_candidate_batch_04_20261214. No gate advanced.
+
+### 2026-12-14 batch 05 — AUD-002 retention (PARTIAL)
+
+- AUD-002 OPEN / PARTIAL_CANDIDATE_GREEN: explicit retention and independently verified historical copy survives source loss and injected process/fsync failures in isolated Linux. Exact real registry/fence code with explicit infrastructure adapters, 32/32 and fresh applied 32/32. Corrupt/wrong-generation copy denied. No activation or auto-retention on rebuild; actual authority, Windows, durable receipt management, complete snapshot restore and migration open.
+- AUD-001/003/014 prior results historical; current combined 71-case regression NOT_RUN. No closure or gate advancement. [patch](patch_candidates/AUD-002-retained-generation.patch), [evidence](patch_candidates/evidence/AUD-002-retained-generation/), [manifest](EVIDENCE_MANIFEST.json). Evidence key hardfixes_candidate_batch_05_20261214.

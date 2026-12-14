@@ -3498,4 +3498,142 @@
     "aud_014": "OPEN_CANDIDATE_RED_GREEN",
     "next_step": "Continue CP5-B0 independent registry/witness and durable authorized snapshot recovery, actual sink/lock audit and crash/migration acceptance; no formal gate advancement; reconcile .90 before actual integration."
   }
+,
+  "hardfixes_candidate_batch_05_20261214": {
+    "date": "2026-12-14",
+    "scope": "AUD-002 retained derived generation and read-only recovery evidence; CP5-B0 dependency, no activation",
+    "status": "PARTIAL_CANDIDATE_GREEN",
+    "branch": "wip/127.30.20-hardfixes-memory-generation-retrieval-20261212",
+    "parent_wip": "410cbc305642a6fe3917ea70f052e44eb0f3104d",
+    "dev": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "master": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "tested_system_sha": null,
+    "local_worktree": "UNKNOWN",
+    "patch_order": [
+      "AUD-001.patch",
+      "AUD-003.patch",
+      "AUD-014.patch",
+      "AUD-002.patch",
+      "AUD-002-014-interop.patch",
+      "AUD-002-atomic-publication.patch",
+      "AUD-002-retained-generation.patch"
+    ],
+    "patch": {
+      "path": "patch_candidates/AUD-002-retained-generation.patch",
+      "blob_sha": "7f0e3a6337a6f87caf757f55df6694e66f95267f",
+      "sha256": "1cb5ad999cf7edc47432c74c3773a87cc31bafbaef9e3b75d642d4cbb4f43daf",
+      "bytes": 35547,
+      "git_apply_check_exit": 0,
+      "git_apply_exit": 0,
+      "git_reverse_check_exit": 0,
+      "applied_blobs_match": true
+    },
+    "output_blobs": {
+      "latka_jazn/tools/hybrid_generation_snapshot.py": {
+        "blob_sha": "e303648fdc7e8941be6187a1fe8ea15b59558163",
+        "sha256": "7a2842792d1dd750eec17cccc083a4fde01d81bc666dc318bb1ecaedcd7fd934"
+      },
+      "tests/test_hybrid_generation_snapshot.py": {
+        "blob_sha": "5553637d07febbe74f49e5dbf20f4649cb0f7936",
+        "sha256": "423595ce30a1fa414fcd5b9a114151ff0315ab4821ab9c289ac045c8335bd716"
+      }
+    },
+    "exact_tested_repo_blobs": {
+      "latka_jazn/memory/memory_generation_registry.py": "4ea7fdccfc075477c6fd014b9aded47093428ea0",
+      "latka_jazn/core/memory_restore_fence.py": "b8fa8edd2e1cffed3bf3469631c8d523ee7c047d",
+      "latka_jazn/core/dedicated_private_context.py": "52e921d5c6bcceca91a3e706a76c7746346536d0",
+      "latka_jazn/tools/sqlite_archive_snapshot.py": "25b41830fdaddee9deca11dcb5cf429e077a60b4"
+    },
+    "reviewed_not_executed": {
+      "latka_jazn/tools/memory_restore_authority.py": "dd1cf29702c3e468143324450ae6c6cfc250c238",
+      "latka_jazn/tools/memory_restore_snapshot_evidence.py": "a9b77299a5eb8d7f710a3700b682d606384d39dd",
+      "latka_jazn/memory/memory_snapshot_runtime.py": "629d102e64bf85aee550fc5457aa206f85b63c65",
+      "latka_jazn/tools/memory_restore_storage.py": "a33120c2357aab7847954374c77260571ae959bf",
+      "latka_jazn/tools/memory_restore_semantic_evidence.py": "be900f2122bbfbc8910661221a10db0ef4a7a2d2",
+      "latka_jazn/core/runtime_root.py": "3322d0597c5e6ebc58e445b0f9de6a98d2cba6f6",
+      "latka_jazn/db/runtime_sqlite.py": "4d491a5c985876bb7d61eea3d8588379f64e4bc0",
+      "latka_jazn/memory/memory_root.py": "e2960bddc72080dc7110f8d6c4e9c70caebea6b2"
+    },
+    "environment": {
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "pytest": "9.0.2",
+      "platform": "Linux POSIX",
+      "journal": "DELETE/FULL",
+      "isolated_source_slice": true,
+      "synthetic_hybrid_schema": true,
+      "adapters": {
+        "latka_jazn/version.py": "cae576f5abc1a3e5f4b3334dfbef7a6aed3341ab",
+        "latka_jazn/core/admission_owner_context.py": "34460def5081551736677c4f6bab2d3db12b3322",
+        "latka_jazn/db/runtime_sqlite.py": "f14f2c6a18109d91c767798d1f2afc9c598388b5",
+        "latka_jazn/core/runtime_root.py": "30e74726968099b7f1d25dad592dd449740a240e",
+        "latka_jazn/memory/memory_root.py": "157dfe4fbdecd5184b838b4b87841146a6bdf18d"
+      },
+      "command": "PYTHONPATH=<isolated-source-slice> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_ADDOPTS='' CUA_DD_PYTHON_TOOL_WARM_SPREADSHEET_RUNTIME=false python -m pytest -q --color=no --tb=short -p no:cacheprovider -o junit_family=xunit1 --junitxml=<report> tests/test_hybrid_generation_snapshot.py"
+    },
+    "reports": [
+      {
+        "path": "patch_candidates/evidence/AUD-002-retained-generation/final-real-registry.junit.xml",
+        "bytes": 6807,
+        "blob_sha": "83862e205dbec949d8316146494cd63df4cbd6ee",
+        "sha256": "0a75a087b34dbc1b3057605327a585be4be985412e13911808242a4f9153c7c8",
+        "raw_sha256": "4615f01b67ab48ce4bd4619d13a7a841a3df8b9d7bf9d6018c0e333d275dbde8",
+        "tests": 32,
+        "pass": 32,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 4.478,
+        "exit_code": 0
+      },
+      {
+        "path": "patch_candidates/evidence/AUD-002-retained-generation/applied.junit.xml",
+        "bytes": 6807,
+        "blob_sha": "f4cf86081f00efa79f6138be5d48e7493ea7827f",
+        "sha256": "de9191cbff5d6b3bdff2fc141c6e31cce1c9cf316418e163ceef140979e2b138",
+        "raw_sha256": "c5eda117fd1c7ed58212a4f7d952c2d04c5ff446d01f2486c37007fb05474b8f",
+        "tests": 32,
+        "pass": 32,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 3.864,
+        "exit_code": 0
+      }
+    ],
+    "adapter_and_baseline_evidence": {
+      "path": "patch_candidates/evidence/AUD-002-retained-generation/isolation_adapters_and_baseline.json",
+      "bytes": 3914,
+      "blob_sha": "6766a507d5db5f17d9820e74e3f6a0e5b72cbd86",
+      "sha256": "34147431a20e738e2c5f6a3acf821e1f223ac08b02649be1d7889626bfcb91d9"
+    },
+    "redaction": "JUnit copies redact ephemeral hostname; raw hashes preserved; no private data.",
+    "baseline_observation": "Three generic SQLite backups reported ok despite foreign generation, invalid vector dimension or stale FTS/raw hash; new domain verification refuses these. Generic backup is not a semantic verifier; this is a demonstrated coverage gap, not an asserted defect in generic backup.",
+    "observations": [
+      "Initial adapter trial 27/27; repeat with exact real registry and fence 27/27; refined 32/32 and fresh patch application 32/32 (same cases repeated, not 64 unique).",
+      "Actual process exits 81 after backup, 82 after receipt rename before parent fsync, 83 after successful receipt and lock release. Sticky maintenance lock in synthetic adapter denies retry after interrupted operation. Previous complete bytes survive. No forced lock reset.",
+      "Repeated injected fsync failure preserves old copy; normal lock release. Successful copy remains verifiable after source file deletion/corruption.",
+      "Refuses invalid lineage/epoch, unresolved intent or witness, missing/corrupt registry, aliases, corrupt receipt/database, FTS/hash/provider/vector mismatches. Registry not mutated."
+    ],
+    "decision": "Independent private destination; use existing SQLite Backup API plus strict domain checks on disposable copy, fsync, receipt; require independently retained expected receipt digest and exact current registry epoch/lineage. No automatic selection, activation, overwrite, cleanup, registry change or new authority. publication_allowed=False. Historical copy same epoch only; proof not authorization.",
+    "limitations": [
+      "Not wired into HybridRetriever.rebuild; explicit retention only, no automatic guarantee of previous generation on every publication.",
+      "Actual canonical restore activation and history reconciliation remain blocked; canonical registry/fence code exercised with synthetic path/lock/SQL adapters, not full authority/sink graph.",
+      "POSIX directory fsync required; Windows retention explicitly refused. WAL, physical power loss, Windows, CI, Pyright, full checkout NOT_RUN.",
+      "Prior 71-case AUD-001/002/003/014 regression NOT_RUN this turn; 71/71 is historical batch04 only. Primary container ClientError; isolated Python available; full checkout unavailable. No claim of new combined 103-case pass.",
+      "Copy is private plaintext, may reside on same disk; not an encrypted/offsite backup. Retention/GC, storage limits and durable independent receipt management need acceptance. Strict content-hash compatibility needs migration review.",
+      "MASTER v127.30.20 plan/gate/ADR absent (404), DEV older docs with unchanged plan; WIP 9 ahead and zero behind DEV, release artifacts only."
+    ],
+    "references": [
+      "https://www.sqlite.org/backup.html",
+      "https://www.sqlite.org/fts5.html",
+      "https://www.sqlite.org/atomiccommit.html"
+    ],
+    "release_status": "RELEASE_BLOCKED",
+    "cp10": "PENDING",
+    "aud_002": "OPEN_PARTIAL_CANDIDATE_GREEN",
+    "aud_014": "HISTORICAL_CANDIDATE_GREEN_CURRENT_REGRESSION_NOT_RUN",
+    "next_step": "Reconstruct complete patch stack and rerun 71 prior + 32 new cases with real central adapters. Reconcile .90; complete CP5-B0 owner/lock and authority contract for staged recovery, durable receipt anchor and actual canonical publication, and Windows durability before integration. Wire retention into publication only after authority, migration and compatibility review."
+  }
 }

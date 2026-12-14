@@ -1,0 +1,720 @@
+--- /dev/null
++++ b/latka_jazn/tools/hybrid_generation_snapshot.py
+@@ -0,0 +1,368 @@
++"""Offline derived-index retention and evidence; never MEMORY activation.
++
++A retained copy is not a restore grant. The existing independent registry
++is consulted, not reserved, reset or replaced. A trusted operator retains
++the receipt digest independently; no directory scan selects a "latest" copy.
++This increment does not wire retention into ordinary runtime publication.
++"""
++from __future__ import annotations
++
++from contextlib import closing
++from dataclasses import dataclass, field
++import hashlib
++import json
++import math
++import os
++from pathlib import Path
++import re
++import shutil
++import sqlite3
++import tempfile
++from typing import Any
++
++from latka_jazn.core.dedicated_private_context import private_child, private_database_path
++from latka_jazn.core.runtime_root import runtime_memory_transition_lock
++from latka_jazn.db.runtime_sqlite import runtime_sqlite_write_guard
++from latka_jazn.memory.memory_generation_registry import (
++    LegacyEnrollmentApproval, MemoryGenerationRegistry, _digest, _epoch, _identifier,
++)
++from latka_jazn.tools.sqlite_archive_snapshot import create_sqlite_snapshot
++
++
++class HybridSnapshotError(RuntimeError):
++    """Retained derived-index evidence is missing or inconsistent."""
++
++
++@dataclass(frozen=True, slots=True)
++class RetainedHybridGeneration:
++    directory: Path
++    receipt_sha256: str
++    index_generation: str
++    database_sha256: str
++    document_count: int
++    vector_count: int
++    publication_allowed: bool = field(default=False, init=False)
++
++
++_SCHEMA = "jazn_retained_hybrid_generation/v1"
++_DB = "index.sqlite3"
++_RECEIPT = "receipt.json"
++_MAX_RECEIPT = 64 * 1024
++_FTS_SQL = (
++    "CREATE VIRTUAL TABLE hybrid_documents_fts USING "
++    "fts5(document_id UNINDEXED, text, content='hybrid_documents', content_rowid='rowid')"
++)
++_TABLE_SQL = "CREATE TABLE hybrid_documents_fts(document_id TEXT PRIMARY KEY,text TEXT NOT NULL)"
++
++
++def _json_bytes(value: object) -> bytes:
++    return json.dumps(value, ensure_ascii=False, sort_keys=True,
++                      separators=(",", ":"), allow_nan=False).encode("utf-8")
++
++
++def _hash_file(path: Path) -> str:
++    digest = hashlib.sha256()
++    with path.open("rb") as stream:
++        while block := stream.read(1024 * 1024):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def _sync_directory(path: Path) -> None:
++    # Do not silently downgrade directory-entry durability. Windows needs a
++    # separately reviewed implementation/acceptance of directory flushing.
++    fd = os.open(path, os.O_RDONLY)
++    try:
++        os.fsync(fd)
++    finally:
++        os.close(fd)
++
++
++def _paths(registry: MemoryGenerationRegistry, source: Path, parent: Path) -> tuple[Path, Path]:
++    source = Path(source).expanduser().absolute()
++    parent = Path(parent).expanduser().absolute()
++    private_database_path(registry.memory_root, source)
++    private_child(Path(parent.anchor), parent, directory=True)
++    if source != source.resolve() or parent != parent.resolve(strict=True) or not parent.is_dir():
++        raise HybridSnapshotError("hybrid_snapshot_path_unverified")
++    if any(parent.is_relative_to(path) or path.is_relative_to(parent) for path in (
++        registry.root, registry.workspace, *registry._memory_roots(),
++    )):
++        raise HybridSnapshotError("hybrid_snapshot_not_independent")
++    return source, parent
++
++
++def _binding(registry: MemoryGenerationRegistry, source: Path, *,
++             lineage: str, epoch: int, generation: str,
++             legacy_approval: LegacyEnrollmentApproval | None) -> dict[str, Any]:
++    state = registry.read(expected_lineage_id=lineage, minimum_epoch=epoch,
++                          legacy_approval=legacy_approval)
++    if (state.lineage_id != lineage or state.reserved_epoch != epoch
++            or state.restore_intent is not None):
++        raise HybridSnapshotError("hybrid_snapshot_registry_conflict_or_pending")
++    return {
++        "root": str(registry.root), "memory_root": str(registry.memory_root),
++        "workspace": str(registry.workspace), "lineage_id": lineage,
++        "reserved_epoch": epoch, "index_generation": generation,
++        "legacy_baseline_sha256": state.legacy_baseline_sha256,
++        "source_relative_path": source.relative_to(registry.memory_root).as_posix(),
++    }
++
++
++def _closed_database(path: Path) -> None:
++    private_database_path(path.parent, path)
++    if not path.is_file() or any(
++        path.with_name(path.name + suffix).exists() or path.with_name(path.name + suffix).is_symlink()
++        for suffix in ("-wal", "-shm", "-journal")
++    ):
++        raise HybridSnapshotError("hybrid_snapshot_not_closed")
++    with path.open("rb") as stream:
++        header = stream.read(20)
++    if not header.startswith(b"SQLite format 3\x00") or header[18:20] != b"\x01\x01":
++        raise HybridSnapshotError("hybrid_snapshot_not_portable")
++
++
++def _observe_copy(path: Path, generation: str, *,
++                  expected_sha256: str | None = None,
++                  expected_size: int | None = None) -> dict[str, Any]:
++    """Inspect a closed copy, including FTS external-content consistency.
++
++    The FTS5 integrity command needs a writable connection. Run it only on a
++    disposable private copy, never the retained database or current MEMORY.
++    """
++    _closed_database(path)
++    digest = _hash_file(path)
++    size = path.stat().st_size
++    # Compare independently committed bytes before opening SQLite, including
++    # before creating the scratch copy. The receipt is not a bearer grant.
++    if expected_sha256 is not None and (digest != expected_sha256 or size != expected_size):
++        raise HybridSnapshotError("hybrid_snapshot_database_commitment")
++    with tempfile.TemporaryDirectory(prefix="jazn-hybrid-check-") as temp:
++        scratch = Path(temp) / _DB
++        shutil.copyfile(path, scratch)
++        if _hash_file(scratch) != digest:
++            raise HybridSnapshotError("hybrid_snapshot_changed")
++        with closing(sqlite3.connect(scratch.as_uri() + "?mode=rw", uri=True)) as con:
++            con.execute("PRAGMA trusted_schema=OFF")
++            if ([row[0] for row in con.execute("PRAGMA integrity_check")] != ["ok"]
++                    or con.execute("PRAGMA foreign_key_check").fetchone() is not None):
++                raise HybridSnapshotError("hybrid_snapshot_sqlite_integrity")
++            schema = dict(con.execute(
++                "SELECT name,sql FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'"
++            ))
++            fts = schema.get("hybrid_documents_fts")
++            required = {"hybrid_documents", "hybrid_generation", "hybrid_documents_fts",
++                        "vector_documents", "vector_generation"}
++            if fts == _FTS_SQL:
++                required.update("hybrid_documents_fts_" + x for x in ("data", "idx", "docsize", "config"))
++                mode = "fts5"
++            elif fts == _TABLE_SQL:
++                mode = "substring"
++            else:
++                raise HybridSnapshotError("hybrid_snapshot_fts_schema")
++            if set(schema) != required or con.execute(
++                "SELECT 1 FROM sqlite_schema WHERE type IN ('trigger','view')"
++            ).fetchone() is not None:
++                raise HybridSnapshotError("hybrid_snapshot_schema_scope")
++            expected_columns = {
++                "hybrid_documents": ("document_id", "text", "source_locator", "text_hash", "metadata_json"),
++                "hybrid_generation": ("singleton", "generation"),
++                "vector_documents": ("document_id", "source_locator", "text_hash", "vector_json", "metadata_json"),
++                "vector_generation": ("singleton", "generation", "provider_key"),
++            }
++            if mode == "substring":
++                expected_columns["hybrid_documents_fts"] = ("document_id", "text")
++            for table, columns in expected_columns.items():
++                info = con.execute(f"PRAGMA table_info({table})").fetchall()
++                if (tuple(row[1] for row in info) != columns
++                        or tuple(row[5] for row in info) != (1,) + (0,) * (len(columns) - 1)
++                        or tuple(row[2].upper() for row in info) != (
++                            ("INTEGER",) if columns[0] == "singleton" else ("TEXT",)
++                        ) + ("TEXT",) * (len(columns) - 1)):
++                    raise HybridSnapshotError("hybrid_snapshot_schema_columns")
++            if con.execute("SELECT singleton,generation FROM hybrid_generation").fetchall() != [(1, generation)]:
++                raise HybridSnapshotError("hybrid_snapshot_generation_conflict")
++            doc_count = 0
++            for identifier, text, locator, text_hash, metadata in con.execute(
++                "SELECT document_id,text,source_locator,text_hash,metadata_json FROM hybrid_documents"
++            ):
++                if (not all(isinstance(x, str) and x and "\0" not in x for x in (identifier, locator))
++                        or not isinstance(text, str)
++                        or hashlib.sha256(text.encode("utf-8")).hexdigest() != text_hash
++                        or not isinstance(json.loads(metadata), dict)):
++                    raise HybridSnapshotError("hybrid_snapshot_document_identity")
++                doc_count += 1
++            if mode == "fts5":
++                con.execute("BEGIN")
++                con.execute(
++                    "INSERT INTO hybrid_documents_fts(hybrid_documents_fts,rank) VALUES('integrity-check',1)"
++                )
++                con.rollback()
++            else:
++                for left, right in (("hybrid_documents", "hybrid_documents_fts"),
++                                    ("hybrid_documents_fts", "hybrid_documents")):
++                    if con.execute(
++                        f"SELECT document_id,text FROM {left} EXCEPT SELECT document_id,text FROM {right}"
++                    ).fetchone() is not None:
++                        raise HybridSnapshotError("hybrid_snapshot_fts_content")
++            manifests = con.execute(
++                "SELECT singleton,generation,provider_key FROM vector_generation"
++            ).fetchall()
++            count = con.execute("SELECT COUNT(*) FROM vector_documents").fetchone()[0]
++            key = None
++            if manifests:
++                if len(manifests) != 1 or manifests[0][:2] != (1, generation):
++                    raise HybridSnapshotError("hybrid_snapshot_vector_generation")
++                key = manifests[0][2]
++                parts = json.loads(key)
++                if (not isinstance(parts, list) or len(parts) != 6 or parts[0] != "embedding_space/v1"
++                        or not all(isinstance(parts[i], str) and parts[i].strip() and "\0" not in parts[i]
++                                   for i in (1, 2, 3, 5))
++                        or (parts[4] is not None and (type(parts[4]) is not int or parts[4] <= 0))):
++                    raise HybridSnapshotError("hybrid_snapshot_provider_key")
++                matches = con.execute(
++                    "SELECT COUNT(*) FROM vector_documents v JOIN hybrid_documents d "
++                    "ON v.document_id=d.document_id AND v.text_hash=d.text_hash "
++                    "AND v.source_locator=d.source_locator AND v.metadata_json=d.metadata_json"
++                ).fetchone()[0]
++                if count != doc_count or matches != doc_count:
++                    raise HybridSnapshotError("hybrid_snapshot_vector_identity")
++                dimensions = parts[4]
++                for vector_json, metadata in con.execute("SELECT vector_json,metadata_json FROM vector_documents"):
++                    vector = json.loads(vector_json)
++                    if not isinstance(vector, list) or not vector:
++                        raise HybridSnapshotError("hybrid_snapshot_vector_value")
++                    dimensions = len(vector) if dimensions is None else dimensions
++                    if (len(vector) != dimensions
++                            or not all(type(v) in (int, float) and math.isfinite(v) for v in vector)
++                            or not isinstance(json.loads(metadata), dict)):
++                        raise HybridSnapshotError("hybrid_snapshot_vector_value")
++            elif count:
++                raise HybridSnapshotError("hybrid_snapshot_vector_manifest_missing")
++    _closed_database(path)
++    if _hash_file(path) != digest or path.stat().st_size != size:
++        raise HybridSnapshotError("hybrid_snapshot_changed")
++    return {"sha256": digest, "size_bytes": size, "document_count": doc_count,
++            "vector_count": count, "provider_key": key, "lexical_mode": mode}
++
++
++def _observe(path: Path, generation: str, *, expected_sha256: str | None = None,
++             expected_size: int | None = None) -> dict[str, Any]:
++    try:
++        return _observe_copy(path, generation, expected_sha256=expected_sha256,
++                             expected_size=expected_size)
++    except (OSError, sqlite3.Error, ValueError, TypeError, OverflowError) as exc:
++        raise HybridSnapshotError("hybrid_snapshot_observation_unverified") from exc
++
++
++def _result(directory: Path, digest: str, binding: dict[str, Any],
++            observation: dict[str, Any]) -> RetainedHybridGeneration:
++    return RetainedHybridGeneration(directory, digest, binding["index_generation"],
++                                    observation["sha256"], observation["document_count"],
++                                    observation["vector_count"])
++
++
++def retain_hybrid_generation(
++    root: Path, *, source: Path, destination_parent: Path, expected_lineage_id: str,
++    expected_epoch: int, expected_index_generation: str,
++    legacy_approval: LegacyEnrollmentApproval | None = None,
++) -> RetainedHybridGeneration:
++    """Retain an explicitly selected committed generation in private staging.
++
++    Cooperating offline callers only. Parent is independently provisioned.
++    A crash may leave an incomplete directory and the canonical maintenance
++    lock. Never reclaim, delete, or adopt either here. No live DB replacement.
++    """
++    if os.name != "posix":
++        raise HybridSnapshotError("hybrid_snapshot_directory_durability_unsupported")
++    lineage, epoch = _identifier(expected_lineage_id), _epoch(expected_epoch)
++    generation = _identifier(expected_index_generation)
++    registry = MemoryGenerationRegistry(root)
++    source, parent = _paths(registry, source, destination_parent)
++    with runtime_memory_transition_lock(registry.root):
++        binding = _binding(registry, source, lineage=lineage, epoch=epoch, generation=generation,
++                           legacy_approval=legacy_approval)
++        if not source.is_file():
++            raise HybridSnapshotError("hybrid_snapshot_source_missing")
++        with runtime_sqlite_write_guard(source):
++            if not source.is_file():
++                raise HybridSnapshotError("hybrid_snapshot_source_missing")
++            directory = Path(tempfile.mkdtemp(prefix="retained-", dir=parent))
++            report = create_sqlite_snapshot(source, directory / _DB, full_integrity_check=True)
++        observation = _observe(directory / _DB, generation)
++        if not report.ok or report.snapshot_sha256 != observation["sha256"]:
++            raise HybridSnapshotError("hybrid_snapshot_backup_conflict")
++        if _binding(registry, source, lineage=lineage, epoch=epoch, generation=generation,
++                    legacy_approval=legacy_approval) != binding:
++            raise HybridSnapshotError("hybrid_snapshot_registry_changed")
++        raw = _json_bytes({"schema": _SCHEMA, "directory": directory.name,
++                           "binding": binding, "database": observation})
++        if len(raw) > _MAX_RECEIPT:
++            raise HybridSnapshotError("hybrid_snapshot_receipt_size")
++        # Receipt is last; no return until file and both directory entries are
++        # flushed. An incomplete receipt is not a recoverable generation.
++        _sync_directory(directory)
++        pending = directory / "receipt.pending"
++        with pending.open("xb") as stream:
++            stream.write(raw)
++            stream.flush()
++            os.fsync(stream.fileno())
++        os.replace(pending, directory / _RECEIPT)
++        _sync_directory(directory)
++        _sync_directory(parent)
++        return _result(directory, hashlib.sha256(raw).hexdigest(), binding, observation)
++
++
++def verify_retained_hybrid_generation(
++    root: Path, *, source: Path, directory: Path, expected_receipt_sha256: str,
++    expected_lineage_id: str, expected_epoch: int, expected_index_generation: str,
++    legacy_approval: LegacyEnrollmentApproval | None = None,
++) -> RetainedHybridGeneration:
++    """Revalidate exact independent receipt and current registry binding.
++
++    The current source file may be missing/corrupt; it is never opened here.
++    A different epoch or pending restore is denied, not silently rolled back.
++    Canonical history reconciliation and activation remain separate duties.
++    """
++    digest = _digest(expected_receipt_sha256)
++    lineage, epoch = _identifier(expected_lineage_id), _epoch(expected_epoch)
++    generation = _identifier(expected_index_generation)
++    registry = MemoryGenerationRegistry(root)
++    directory = Path(directory).expanduser().absolute()
++    source, parent = _paths(registry, source, directory.parent)
++    private_child(parent, directory, directory=True)
++    if (directory != directory.resolve(strict=True) or not directory.is_dir()
++            or not re.fullmatch(r"retained-[a-zA-Z0-9_-]+", directory.name)):
++        raise HybridSnapshotError("hybrid_snapshot_directory_unverified")
++    with runtime_memory_transition_lock(registry.root):
++        binding = _binding(registry, source, lineage=lineage, epoch=epoch, generation=generation,
++                           legacy_approval=legacy_approval)
++        receipt = private_child(directory, directory / _RECEIPT)
++        if {path.name for path in directory.iterdir()} != {_DB, _RECEIPT}:
++            raise HybridSnapshotError("hybrid_snapshot_inventory_conflict")
++        with receipt.open("rb") as stream:
++            raw = stream.read(_MAX_RECEIPT + 1)
++        if len(raw) > _MAX_RECEIPT or hashlib.sha256(raw).hexdigest() != digest:
++            raise HybridSnapshotError("hybrid_snapshot_receipt_conflict")
++        try:
++            reviewed = json.loads(raw)
++            if (not isinstance(reviewed, dict) or set(reviewed) != {"schema", "directory", "binding", "database"}
++                    or reviewed["schema"] != _SCHEMA or reviewed["directory"] != directory.name
++                    or reviewed["binding"] != binding or _json_bytes(reviewed) != raw):
++                raise HybridSnapshotError("hybrid_snapshot_receipt_binding_conflict")
++            database = reviewed["database"]
++            if (not isinstance(database, dict) or type(database.get("size_bytes")) is not int
++                    or database["size_bytes"] <= 0):
++                raise HybridSnapshotError("hybrid_snapshot_receipt_binding_conflict")
++            database_digest = _digest(database.get("sha256"))
++        except (ValueError, TypeError, RecursionError) as exc:
++            raise HybridSnapshotError("hybrid_snapshot_receipt_invalid") from exc
++        observation = _observe(directory / _DB, generation, expected_sha256=database_digest,
++                               expected_size=database["size_bytes"])
++        if raw != _json_bytes({"schema": _SCHEMA, "directory": directory.name,
++                               "binding": binding, "database": observation}):
++            raise HybridSnapshotError("hybrid_snapshot_receipt_binding_conflict")
++        if _binding(registry, source, lineage=lineage, epoch=epoch, generation=generation,
++                    legacy_approval=legacy_approval) != binding:
++            raise HybridSnapshotError("hybrid_snapshot_registry_changed")
++        return _result(directory, digest, binding, observation)
+--- /dev/null
++++ b/tests/test_hybrid_generation_snapshot.py
+@@ -0,0 +1,346 @@
++from __future__ import annotations
++
++from contextlib import closing
++import hashlib
++import json
++import os
++from pathlib import Path
++import sqlite3
++import subprocess
++import sys
++
++import pytest
++
++from latka_jazn.core.runtime_root import RuntimeWorkspaceBusyError
++from latka_jazn.memory.memory_generation_registry import (
++    MemoryGenerationRegistry, MemoryGenerationRegistryError,
++)
++from latka_jazn.tools import hybrid_generation_snapshot as snapshots
++
++pytestmark = pytest.mark.skipif(os.name != "posix", reason="directory durability acceptance is POSIX only")
++
++GEN_A = "generation-a"
++GEN_B = "generation-b"
++LINEAGE = "lineage-1"
++KEY = json.dumps(["embedding_space/v1", "synthetic", "Provider", "test", 2, "rev1"],
++                 separators=(",", ":"))
++
++
++@pytest.fixture
++def context(tmp_path, monkeypatch):
++    root = tmp_path / "system"
++    root.mkdir()
++    (root / "local_resources").mkdir()
++    monkeypatch.setenv("JAZN_MEMORY_ROOT", str(root / "memory"))
++    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", str(root / "workspace_runtime"))
++    monkeypatch.setenv("JAZN_PRIVATE_CONTEXT_ISOLATION", "off")
++    registry = MemoryGenerationRegistry(root)
++    registry.initialize_empty_lineage(lineage_id=LINEAGE)
++    registry.memory_root.mkdir(parents=True, exist_ok=True)
++    source = registry.memory_root / "index.sqlite3"
++    parent = tmp_path / "retained"
++    parent.mkdir()
++    _build(source, GEN_A)
++    return registry, source, parent
++
++
++def _build(path, generation, *, fts=True, vectors=True):
++    with closing(sqlite3.connect(path)) as con, con:
++        con.execute("CREATE TABLE IF NOT EXISTS hybrid_documents(document_id TEXT PRIMARY KEY,"
++                    "text TEXT NOT NULL,source_locator TEXT NOT NULL,text_hash TEXT NOT NULL,metadata_json TEXT NOT NULL)")
++        con.execute("CREATE TABLE IF NOT EXISTS hybrid_generation(singleton INTEGER PRIMARY KEY CHECK(singleton=1),"
++                    "generation TEXT NOT NULL)")
++        if fts:
++            con.execute("CREATE VIRTUAL TABLE IF NOT EXISTS hybrid_documents_fts USING "
++                        "fts5(document_id UNINDEXED, text, content='hybrid_documents', content_rowid='rowid')")
++        else:
++            con.execute("CREATE TABLE IF NOT EXISTS hybrid_documents_fts(document_id TEXT PRIMARY KEY,text TEXT NOT NULL)")
++        con.execute("CREATE TABLE IF NOT EXISTS vector_documents(document_id TEXT PRIMARY KEY,"
++                    "source_locator TEXT NOT NULL,text_hash TEXT NOT NULL,vector_json TEXT NOT NULL,metadata_json TEXT NOT NULL)")
++        con.execute("CREATE TABLE IF NOT EXISTS vector_generation(singleton INTEGER PRIMARY KEY CHECK(singleton=1),"
++                    "generation TEXT NOT NULL,provider_key TEXT NOT NULL)")
++        for table in ("hybrid_documents", "hybrid_generation", "vector_documents", "vector_generation"):
++            con.execute(f"DELETE FROM {table}")
++        if not fts:
++            con.execute("DELETE FROM hybrid_documents_fts")
++        text = f"synthetic {generation}"
++        digest = hashlib.sha256(text.encode()).hexdigest()
++        con.execute("INSERT INTO hybrid_documents VALUES(?,?,?,?,?)", ("doc", text, "source", digest, "{}"))
++        con.execute("INSERT INTO hybrid_generation VALUES(1,?)", (generation,))
++        if fts:
++            con.execute("INSERT INTO hybrid_documents_fts(hybrid_documents_fts) VALUES('rebuild')")
++        else:
++            con.execute("INSERT INTO hybrid_documents_fts VALUES(?,?)", ("doc", text))
++        if vectors:
++            con.execute("INSERT INTO vector_documents VALUES(?,?,?,?,?)", ("doc", "source", digest, "[1,0]", "{}"))
++            con.execute("INSERT INTO vector_generation VALUES(1,?,?)", (generation, KEY))
++
++
++def _retain(context, generation=GEN_A, **overrides):
++    registry, source, parent = context
++    kwargs = dict(source=source, destination_parent=parent, expected_lineage_id=LINEAGE,
++                  expected_epoch=0, expected_index_generation=generation)
++    kwargs.update(overrides)
++    return snapshots.retain_hybrid_generation(registry.root, **kwargs)
++
++
++def _verify(context, retained, **overrides):
++    registry, source, _ = context
++    kwargs = dict(source=source, directory=retained.directory,
++                  expected_receipt_sha256=retained.receipt_sha256, expected_lineage_id=LINEAGE,
++                  expected_epoch=0, expected_index_generation=GEN_A)
++    kwargs.update(overrides)
++    return snapshots.verify_retained_hybrid_generation(registry.root, **kwargs)
++
++
++def _bytes(directory):
++    return {p.name: p.read_bytes() for p in directory.iterdir()}
++
++
++def test_previous_generation_survives_successor_and_loss(context):
++    registry, source, _ = context
++    registry_before = registry.path.read_bytes()
++    first = _retain(context)
++    old = _bytes(first.directory)
++    _build(source, GEN_B)
++    second = _retain(context, GEN_B)
++    assert first.directory != second.directory
++    assert _verify(context, second, expected_index_generation=GEN_B) == second
++    source.write_bytes(b"corrupt")
++    assert _verify(context, first) == first
++    source.unlink()
++    assert _verify(context, first) == first
++    assert not source.exists()
++    assert not first.publication_allowed and not second.publication_allowed
++    assert _bytes(first.directory) == old
++    assert registry.path.read_bytes() == registry_before
++
++
++def test_text_only_ordinary_index_is_valid(context):
++    _, source, _ = context
++    source.unlink()
++    _build(source, GEN_A, fts=False, vectors=False)
++    copy = _retain(context)
++    assert copy.document_count == 1 and copy.vector_count == 0
++    assert _verify(context, copy) == copy
++
++
++@pytest.mark.parametrize("sql", [
++    "UPDATE vector_generation SET generation='other'",
++    "DELETE FROM vector_generation",
++    "UPDATE vector_documents SET vector_json='[1,2,3]'",
++    "UPDATE vector_documents SET vector_json='[NaN,0]'",
++    "UPDATE vector_documents SET vector_json='[true,0]'",
++    "UPDATE vector_documents SET source_locator='wrong'",
++    "UPDATE vector_documents SET metadata_json='{\"wrong\":1}'",
++    "UPDATE hybrid_documents SET text_hash='not-a-hash'",
++    "UPDATE hybrid_documents SET text='different'",
++    "CREATE TABLE unrelated(secret TEXT)",
++    "UPDATE vector_generation SET provider_key='legacy'",
++])
++def test_invalid_source_never_returns_receipt(context, sql):
++    _, source, parent = context
++    with closing(sqlite3.connect(source)) as con, con:
++        con.execute(sql)
++    with pytest.raises(snapshots.HybridSnapshotError):
++        _retain(context)
++    assert not list(parent.glob("*/receipt.json"))
++
++
++def test_stale_fts_with_valid_raw_hash_is_rejected(context):
++    _, source, parent = context
++    text = "changed text"
++    with closing(sqlite3.connect(source)) as con, con:
++        con.execute("UPDATE hybrid_documents SET text=?,text_hash=?", (text, hashlib.sha256(text.encode()).hexdigest()))
++        con.execute("UPDATE vector_documents SET text_hash=?", (hashlib.sha256(text.encode()).hexdigest(),))
++        # Deliberately do not rebuild external-content FTS.
++    with pytest.raises(snapshots.HybridSnapshotError):
++        _retain(context)
++    assert not list(parent.glob("*/receipt.json"))
++
++
++@pytest.mark.parametrize("fault", ["bytes", "receipt", "sidecar", "extra", "rename", "alias"])
++def test_tampered_copy_refused(context, fault):
++    retained = _retain(context)
++    path = retained.directory / "index.sqlite3"
++    if fault == "bytes":
++        path.write_bytes(b"corrupt")
++    elif fault == "receipt":
++        (retained.directory / "receipt.json").write_bytes(b"{}")
++    elif fault == "sidecar":
++        path.with_name(path.name + "-wal").write_bytes(b"stale")
++    elif fault == "extra":
++        (retained.directory / "unreviewed").write_bytes(b"extra")
++    elif fault == "rename":
++        renamed = retained.directory.with_name("retained-renamed")
++        retained.directory.rename(renamed)
++        with pytest.raises(snapshots.HybridSnapshotError):
++            _verify(context, retained, directory=renamed)
++        return
++    else:
++        original = path.with_name("other.sqlite3")
++        path.rename(original)
++        path.symlink_to(original)
++    with pytest.raises((snapshots.HybridSnapshotError, ValueError)):
++        _verify(context, retained)
++
++
++def test_wrong_binding_and_epoch_denied(context):
++    registry, source, _ = context
++    retained = _retain(context)
++    for overrides in (
++        {"expected_receipt_sha256": "a" * 64},
++        {"expected_index_generation": GEN_B},
++        {"expected_lineage_id": "different-lineage"},
++        {"source": source.with_name("another.sqlite3")},
++    ):
++        with pytest.raises((snapshots.HybridSnapshotError, MemoryGenerationRegistryError)):
++            _verify(context, retained, **overrides)
++    registry.reserve(expected_lineage_id=LINEAGE, expected_epoch=0, operation_id="reserve-1",
++                     snapshot_manifest_sha256="b" * 64)
++    with pytest.raises(snapshots.HybridSnapshotError, match="registry_conflict"):
++        _verify(context, retained)
++    with pytest.raises(snapshots.HybridSnapshotError):
++        _verify(context, retained, expected_epoch=1)
++
++
++def test_pending_restore_is_not_activation_authority(context):
++    registry, _, _ = context
++    retained = _retain(context)
++    registry.prepare_restore(expected_lineage_id=LINEAGE, expected_epoch=0, operation_id="restore-1",
++                             source_snapshot_id="snapshot-1", snapshot_manifest_sha256="b" * 64,
++                             history_checkpoint_sha256="c" * 64)
++    with pytest.raises(snapshots.HybridSnapshotError, match="registry_conflict_or_pending"):
++        _verify(context, retained, expected_epoch=1)
++
++
++def test_untrusted_or_overlapping_paths_denied(context):
++    registry, source, parent = context
++    with pytest.raises(snapshots.HybridSnapshotError, match="not_independent"):
++        _retain(context, destination_parent=registry.memory_root)
++    alias = parent / "alias"
++    alias.symlink_to(source)
++    with pytest.raises(ValueError):
++        _retain(context, source=alias)
++    link = source.with_name("link.sqlite3")
++    os.link(source, link)
++    with pytest.raises(ValueError):
++        _retain(context, source=link)
++
++
++def test_repeated_failed_retention_does_not_replace_old_copy(context, monkeypatch):
++    _, source, parent = context
++    first = _retain(context)
++    original = _bytes(first.directory)
++    _build(source, GEN_B)
++    sync = snapshots._sync_directory
++
++    def fail(_):
++        raise OSError("synthetic fsync failure")
++
++    with monkeypatch.context() as m:
++        m.setattr(snapshots, "_sync_directory", fail)
++        for _ in range(2):
++            with pytest.raises(OSError, match="synthetic fsync"):
++                _retain(context, GEN_B)
++    assert len(list(parent.glob("*/receipt.json"))) == 1
++    assert _bytes(first.directory) == original
++    assert _verify(context, first) == first
++    assert snapshots._sync_directory is sync
++
++
++_CHILD = """
++import os,sys,json
++from pathlib import Path
++from latka_jazn.tools import hybrid_generation_snapshot as s
++root,source,parent=map(Path,sys.argv[1:4])
++mode=sys.argv[4]
++if mode=='after_backup':
++    orig=s.create_sqlite_snapshot
++    def crash(*a,**k):
++        orig(*a,**k)
++        os._exit(81)
++    s.create_sqlite_snapshot=crash
++elif mode=='after_receipt_rename':
++    orig=s._sync_directory
++    def crash(path):
++        if path==parent: os._exit(82)
++        orig(path)
++    s._sync_directory=crash
++result=s.retain_hybrid_generation(root,source=source,destination_parent=parent,
++    expected_lineage_id='lineage-1',expected_epoch=0,expected_index_generation='generation-b')
++print(json.dumps({'directory':str(result.directory),'digest':result.receipt_sha256}),flush=True)
++os._exit(83)
++"""
++
++
++@pytest.mark.parametrize(("mode","exit_code"), [("after_backup",81), ("after_receipt_rename",82)])
++def test_child_crash_preserves_previous_and_never_reclaims_maintenance_lock(context, mode, exit_code):
++    registry, source, parent = context
++    first = _retain(context)
++    before = _bytes(first.directory)
++    _build(source, GEN_B)
++    child = subprocess.run([sys.executable, "-c", _CHILD, str(registry.root), str(source), str(parent), mode],
++                           capture_output=True, timeout=30, env=os.environ.copy())
++    assert child.returncode == exit_code, child.stderr
++    assert not child.stdout
++    assert _bytes(first.directory) == before
++    assert len(list(parent.iterdir())) == 2
++    # The canonical maintenance owner died. Never erase/reclaim its marker or
++    # infer a fresh authorization from the existence of either receipt.
++    with pytest.raises(RuntimeWorkspaceBusyError):
++        _verify(context, first)
++    with pytest.raises(RuntimeWorkspaceBusyError):
++        _retain(context, GEN_B)
++
++
++def test_committed_retention_survives_child_exit(context):
++    registry, source, parent = context
++    _build(source, GEN_B)
++    child = subprocess.run([sys.executable, "-c", _CHILD, str(registry.root), str(source), str(parent), "success"],
++                           capture_output=True, timeout=30, env=os.environ.copy())
++    assert child.returncode == 83, child.stderr
++    proof = json.loads(child.stdout)
++    source.unlink()
++    recovered = snapshots.verify_retained_hybrid_generation(
++        registry.root, source=source, directory=Path(proof["directory"]),
++        expected_receipt_sha256=proof["digest"], expected_lineage_id=LINEAGE,
++        expected_epoch=0, expected_index_generation=GEN_B,
++    )
++    assert recovered.vector_count == 1 and not recovered.publication_allowed
++
++def test_valid_sqlite_tamper_is_refused_before_scratch_open(context, monkeypatch):
++    retained = _retain(context)
++    with closing(sqlite3.connect(retained.directory / "index.sqlite3")) as con, con:
++        con.execute("UPDATE vector_documents SET vector_json='[0,1]'")
++
++    def unexpected(*args, **kwargs):
++        pytest.fail("unreviewed bytes must not enter scratch SQLite")
++
++    monkeypatch.setattr(snapshots.shutil, "copyfile", unexpected)
++    with pytest.raises(snapshots.HybridSnapshotError, match="database_commitment"):
++        _verify(context, retained)
++
++
++@pytest.mark.parametrize("failure", ["missing", "corrupt", "witness"])
++def test_missing_or_unverified_registry_never_adopts_receipt(context, failure):
++    registry, _, _ = context
++    retained = _retain(context)
++    if failure == "missing":
++        registry.path.unlink()
++    elif failure == "corrupt":
++        registry.path.write_bytes(b"corrupt")
++    else:
++        (registry.workspace / "memory-restore-pending.json").write_text("{}", encoding="utf-8")
++    before = _bytes(retained.directory)
++    with pytest.raises(MemoryGenerationRegistryError):
++        _verify(context, retained)
++    assert _bytes(retained.directory) == before
++
++
++def test_missing_source_retention_does_not_create_copy(context):
++    _, source, parent = context
++    source.unlink()
++    with pytest.raises(snapshots.HybridSnapshotError, match="source_missing"):
++        _retain(context)
++    assert not list(parent.iterdir()) and not source.exists()

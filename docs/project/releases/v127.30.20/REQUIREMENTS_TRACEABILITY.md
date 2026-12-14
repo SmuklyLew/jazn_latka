@@ -219,3 +219,12 @@ Final baseline 6 PASS/15 FAIL, target 21 PASS, applied cumulative regression 58 
 | AUD-014 / SYS-04/06 | same patch; unchanged test_knowledge_fabric.py and retrieval tests | direct regression GREEN, raw source/threshold semantics preserved | full turn path and quality/performance matrix |
 
 Original RED 12 FAIL/1 PASS; unchanged full regression 65 PASS/6 FAIL retained; final 52 unchanged + 6 strengthened + 13 new. Exact identities and blobs in manifest. No new gate or formal closure.
+
+## 2026-12-14 — batch 05 candidate evidence increment
+
+| Requirement | Candidate / test | Evidence | Remaining |
+|---|---|---|---|
+| AUD-002 / SYS-04/06 / CP5-B0 dependency | [patch](patch_candidates/AUD-002-retained-generation.patch), [evidence](patch_candidates/evidence/AUD-002-retained-generation/), [manifest](EVIDENCE_MANIFEST.json); test_hybrid_generation_snapshot.py | 32 isolated cases twice, exact real registry/fence; integrity and lineage denial, previous retained copy survives loss/crash | actual restore publication/authority, auto retention, independent receipt anchor, Windows/WAL/power-loss and full lock graph |
+| AUD-001/003/014 | earlier stack preserved | batch04 71/71 historical | fresh cumulative regression NOT_RUN, actual integration/quality matrix |
+
+No formal closure; independent registry reservation is not publication authorization.

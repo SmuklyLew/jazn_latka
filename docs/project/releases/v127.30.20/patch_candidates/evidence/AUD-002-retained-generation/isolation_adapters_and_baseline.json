@@ -1,0 +1,43 @@
+{
+  "source_ref": "410cbc305642a6fe3917ea70f052e44eb0f3104d",
+  "purpose": "Reproducible isolated source-slice adapters; never production runtime or authority.",
+  "adapters": {
+    "latka_jazn/version.py": {
+      "blob_sha": "cae576f5abc1a3e5f4b3334dfbef7a6aed3341ab",
+      "source": "def schema_version(component):\n    return component + \"/v1\"\n"
+    },
+    "latka_jazn/core/admission_owner_context.py": {
+      "blob_sha": "34460def5081551736677c4f6bab2d3db12b3322",
+      "source": "PRIVATE_CONTEXT_OWNER_FILE = \"private-owner.json\"\ndef public_private_context_authorized(*args, **kwargs):\n    raise AssertionError(\"not a real authority implementation\")\n"
+    },
+    "latka_jazn/db/runtime_sqlite.py": {
+      "blob_sha": "f14f2c6a18109d91c767798d1f2afc9c598388b5",
+      "source": "from contextlib import contextmanager\nimport fcntl\nimport sqlite3\nfrom pathlib import Path\n@contextmanager\ndef runtime_sqlite_write_guard(path, *, timeout_ms=30000):\n    Path(path).parent.mkdir(parents=True,exist_ok=True)\n    with open(str(path)+\".runtime-write.lock\",\"a+b\") as lock:\n        fcntl.flock(lock, fcntl.LOCK_EX)\n        try:\n            yield\n        finally:\n            fcntl.flock(lock, fcntl.LOCK_UN)\ndef connect_runtime_readonly(path, *, timeout_ms=10000):\n    p=Path(path).resolve()\n    if not p.is_file(): raise FileNotFoundError(p)\n    c=sqlite3.connect(p.as_uri()+\"?mode=ro\",uri=True,timeout=timeout_ms/1000)\n    c.row_factory=sqlite3.Row\n    c.execute(\"PRAGMA query_only=ON\")\n    return c\n\ndef require_safe_sqlite_write(path):\n    if Path(path).exists():\n        with Path(path).open(\"rb\") as f: header=f.read(20)\n        if header.startswith(b\"SQLite format 3\\\\x00\") and 2 in header[18:20]:\n            raise sqlite3.OperationalError(\"unsafe_existing_wal\")\ndef writable_sqlite_uri(path): return Path(path).resolve().as_uri()+\"?mode=rwc\"\ndef connect_new_portable_sqlite(path):\n    with Path(path).open(\"xb\"): pass\n    c=sqlite3.connect(writable_sqlite_uri(path).removesuffix(\"?mode=rwc\")+\"?mode=rw\",uri=True)\n    c.execute(\"PRAGMA synchronous=FULL\")\n    c.execute(\"PRAGMA foreign_keys=ON\")\n    return c\n"
+    },
+    "latka_jazn/core/runtime_root.py": {
+      "blob_sha": "30e74726968099b7f1d25dad592dd449740a240e",
+      "source": "from contextlib import contextmanager\nfrom pathlib import Path\nimport os\nclass RuntimeWorkspaceBusyError(RuntimeError): pass\n@contextmanager\ndef runtime_memory_transition_lock(root):\n    p=Path(root)/\"workspace_runtime\"/\".locks\"/\"memory-maintenance.lock\"\n    p.parent.mkdir(parents=True,exist_ok=True)\n    try:\n        fd=os.open(p,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)\n    except FileExistsError as exc:\n        raise RuntimeWorkspaceBusyError(\"memory-maintenance busy\") from exc\n    with os.fdopen(fd,\"w\") as f:\n        f.write(str(os.getpid()))\n    try:\n        yield p\n    finally:\n        p.unlink()\n\ndef workspace_runtime_path(root):\n    return Path(root).resolve()/\"workspace_runtime\"\n"
+    },
+    "latka_jazn/memory/memory_root.py": {
+      "blob_sha": "157dfe4fbdecd5184b838b4b87841146a6bdf18d",
+      "source": "from pathlib import Path\ndef default_memory_root(root): return Path(root).resolve()/\"memory\"\ndef previous_host_memory_root(root): return Path(root).resolve()/\"workspace_runtime\"/\"memory\"\ndef resolve_memory_root(root): return default_memory_root(root)\n"
+    }
+  },
+  "baseline_probe": [
+    {
+      "scenario": "foreign_vector_generation",
+      "generic_backup_ok": true,
+      "domain_verifier": "hybrid_snapshot_vector_generation"
+    },
+    {
+      "scenario": "invalid_embedding",
+      "generic_backup_ok": true,
+      "domain_verifier": "hybrid_snapshot_vector_value"
+    },
+    {
+      "scenario": "stale_fts_and_hash",
+      "generic_backup_ok": true,
+      "domain_verifier": "hybrid_snapshot_document_identity"
+    }
+  ]
+}
