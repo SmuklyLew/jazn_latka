@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-08T23:03:55+00:00",
-  "updated_at_utc": "2026-12-08T23:03:55+00:00",
+  "generated_at_utc": "2026-12-14T15:21:19+00:00",
+  "updated_at_utc": "2026-12-14T15:21:19+00:00",
   "start_file": "run.py",
-  "file_count": 4397,
-  "static_file_count": 4397,
+  "file_count": 4453,
+  "static_file_count": 4453,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -671,7 +671,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3013,
-      "sha256": "0588ad06960b2a5ab4190ede6f26be3f59612cdc12be27d5accfcbb541f7d7f6",
+      "sha256": "1ecd120c8897b5757ac791df16f5aaf855a151048557a65f630699b407c70742",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3019,8 +3019,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
-      "size_bytes": 7083,
-      "sha256": "81207d54bc8adef2eb43d238fb5c97d4f7fefca7dcda15b503f1f2bd8e137342",
+      "size_bytes": 15330,
+      "sha256": "a5aa190814a63669a02a4bbb4ca6e1fcba919d25cda3bbe7ed313f16bc7c5bfb",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3072,9 +3072,36 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/project/releases/v127.30.20/CP5_B0_BOUND_EVIDENCE_20261214.md",
+      "size_bytes": 2500,
+      "sha256": "fcf42607df3b2832c2ea1c981b64de3aac66657be508a9a8a2fc125e312bec4e",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/CP5_B0_HISTORY_CHECKPOINT_20261214.md",
+      "size_bytes": 4712,
+      "sha256": "62d0051835b0a9d9f3f1ed3de6bef22169ccdc7a27bfc8888bc30604a7d1d705",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/CP5_B0_RESTORE_AUTHORITY_LOCK_AUDIT_20261214.md",
+      "size_bytes": 3660,
+      "sha256": "29ef3211ed813247f6d93d7a8667c124b15a1d62f7a19649ea210a240edbd6b4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
-      "size_bytes": 9725,
-      "sha256": "a8c91f9df7a63c4811fed8855bbd1492cc22aae0893c8ac516c879188ffdbe55",
+      "size_bytes": 20273,
+      "sha256": "187c4837e2232bab468304479d3ed72af479037222e56e2fccb4dfdbdbcca9b7",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3082,8 +3109,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
-      "size_bytes": 20622,
-      "sha256": "795fc9500cbc6d01676e04a71f293fe3c1ca777b31e19b8a9d31d1b72d4df637",
+      "size_bytes": 196622,
+      "sha256": "5a106cb2858a0b00c1e69bd4b55fc7967277bafecfe56c7d585eacd156eaf733",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3100,8 +3127,17 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/GATE_DEPENDENCIES.md",
-      "size_bytes": 4508,
-      "sha256": "eb7c0e7e85c0eaa28c10d1c357f919a89c423653917df30e02d5f42c3f29e0c0",
+      "size_bytes": 6045,
+      "sha256": "0d5b6ffd9216d2b2273cf3fafc48a7eed681771af49fec4b88cf609e9ae336d9",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/HARDFIXES_AUDIT_20261212.md",
+      "size_bytes": 39748,
+      "sha256": "4ab63c7402d854a215f5f02ecb55e9731d4d856c49b846486bd848209bbae5da",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3127,8 +3163,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 31854,
-      "sha256": "63339a3fd3fb255562a477f90625dfc6040148450668569b69a59d3742f83f74",
+      "size_bytes": 61665,
+      "sha256": "68212391c20c14e5ce3c5ceba017ec80de44ec878aded2ac8c49c8543f5c867f",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3181,8 +3217,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
-      "size_bytes": 18610,
-      "sha256": "12e32173b846ec1cdf0b5365a1dcdfd320b195a11c34d20c79ca0ddc648ea8b9",
+      "size_bytes": 31699,
+      "sha256": "aa241537312adc2f4ede1eef122f77e47d15c82ab1df2984b991c3653346af4a",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3343,8 +3379,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/T00_E_EXECUTION_PLAN_FOR_APPROVAL.md",
-      "size_bytes": 26266,
-      "sha256": "9320575d3b48b969eff4fbb074f0c7a6496df0b7f99add0fd47fc04c5aaa7360",
+      "size_bytes": 27900,
+      "sha256": "992ec0fa191c0b67d996f0e4ab11f8e1d42dd2fd60a5a29c3139290af8a9e083",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3930,6 +3966,474 @@
       "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
       "size_bytes": 34941,
       "sha256": "bfe83ea84056a3b629ba316cf1182c6405595534c634c43c31e619f30f796243",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/AUD-001.patch",
+      "size_bytes": 7987,
+      "sha256": "b44d2cb47870d7b9bec4fd7f1895c4a7ba08f4bcf00a5d3cff0a8e8f497b9082",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/AUD-002-014-interop.patch",
+      "size_bytes": 25168,
+      "sha256": "2673860c4ec4f9ca00f62182fc9cf93e9aad940f1906e845fc713e5ea9ef7ee2",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/AUD-002-atomic-publication.patch",
+      "size_bytes": 33713,
+      "sha256": "0c8c4169634629434581fc779fc39c3c4de3a645133db2aa8492e75d3d64fca4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/AUD-002-retained-generation.patch",
+      "size_bytes": 35547,
+      "sha256": "1cb5ad999cf7edc47432c74c3773a87cc31bafbaef9e3b75d642d4cbb4f43daf",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/AUD-002-retention-base-cas.patch",
+      "size_bytes": 11841,
+      "sha256": "8211588e7d6bc00c7c28c3829989643f242893c413120974ab994fc2507d97cc",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/AUD-002.patch",
+      "size_bytes": 18202,
+      "sha256": "402ac719e15ab5c041d88c37b1c8d2dc3e32c9bb7536717d622a836d35a88975",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/AUD-003.patch",
+      "size_bytes": 6435,
+      "sha256": "eb612d621015e0009ffdceee833e48bb884130ff6382991e3f261067b4a0fd81",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/AUD-014.patch",
+      "size_bytes": 8901,
+      "sha256": "7cafa5d91f4a0dc2f1f1a777d0453909b18c665274cc098e43dbfd626f22a8f5",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-bound-source-semantic-evidence.patch",
+      "size_bytes": 77048,
+      "sha256": "182b7f3d98dc7259113389297ffea450b6851b24fa17f62063e2729d3be998e6",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-history-checkpoint-seal.patch",
+      "size_bytes": 40276,
+      "sha256": "322e8f245ed58d71a26135dcc319b44615a19b519cfc1a40b059f161d104c400",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-restore-fence-and-reviewed-receipt.patch",
+      "size_bytes": 29981,
+      "sha256": "302b1c0e2263880c5eea2f1ee5eb5df1be6600bda29fc03e397305f4310426c1",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-014-interop/baseline.junit.xml",
+      "size_bytes": 13798,
+      "sha256": "e416d152a3c749d5e5230dcfc081cc6608771d81dc7d5e3e2c4e684e790301e4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-014-interop/candidate.junit.xml",
+      "size_bytes": 4929,
+      "sha256": "d821a3913c1c941965d1d8c7118d949330fe58a52590418bf472434175eaedf6",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-014-interop/regression_applied.junit.xml",
+      "size_bytes": 12206,
+      "sha256": "2fef271b7d88c3b79a5d924320bd60666de38b28073c67c3723d5fcb9bac272a",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-atomic-publication/baseline.junit.xml",
+      "size_bytes": 13390,
+      "sha256": "9cbbb90825f87852e09e092d7a0efc8eec00bc79530a71c0792408bbb6a7ed63",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-atomic-publication/candidate.junit.xml",
+      "size_bytes": 2734,
+      "sha256": "a5d99dcbb0bd30e4a47b3e5566c4344d1a9a0fbe86c3bdbaf8adffc96f1d865b",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-atomic-publication/regression_all_unchanged.junit.xml",
+      "size_bytes": 18982,
+      "sha256": "fa93a6bfa7d0ade75fcb02e8129aeba62c59ade7886a2a1e11fde44edf58550e",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-atomic-publication/regression_applied_reconciled.junit.xml",
+      "size_bytes": 14743,
+      "sha256": "a45e8ab22cddceaaa30827f509ef7fbbe82389e2d9da67d4a1da9ff9cb479559",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-atomic-publication/regression_unchanged_37_plus_13.junit.xml",
+      "size_bytes": 12105,
+      "sha256": "76d7285d9c6f59600f3e32725c8641133e1ebbcfb440d50e0b4ffbb825eb3d1c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retained-generation/applied.junit.xml",
+      "size_bytes": 6807,
+      "sha256": "de9191cbff5d6b3bdff2fc141c6e31cce1c9cf316418e163ceef140979e2b138",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retained-generation/final-real-registry.junit.xml",
+      "size_bytes": 6807,
+      "sha256": "0a75a087b34dbc1b3057605327a585be4be985412e13911808242a4f9153c7c8",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retained-generation/isolation_adapters_and_baseline.json",
+      "size_bytes": 3914,
+      "sha256": "34147431a20e738e2c5f6a3acf821e1f223ac08b02649be1d7889626bfcb91d9",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas/cas-baseline.junit.xml",
+      "size_bytes": 8778,
+      "sha256": "d0735bfaaece0ebdad7664ea340e6b975332754e9baba7ea58d776eb7b660ff5",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas/cas-candidate.junit.xml",
+      "size_bytes": 3517,
+      "sha256": "27863be89bb24ea83bc3e19a467d108d072f5273c7a1ff8a4a5a7e2f525a616e",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas/cas-first-attempt.junit.xml",
+      "size_bytes": 5312,
+      "sha256": "d0bec4d84480ee99252e55f86c4ebfa8f7829f56fa99fab5923f54850de5f3b0",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas/central-sqlite.junit.xml",
+      "size_bytes": 6827,
+      "sha256": "0058bfbfbcc2c72e62559c18895fa9bfbf332f8cc84be30aaf6186b26be6f226",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas/cumulative-103.junit.xml",
+      "size_bytes": 21346,
+      "sha256": "c9801d4641e6c33a74146ccd2de9532572b3581b45a2151fb3d979e66a55c1ab",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas/cumulative-110.junit.xml",
+      "size_bytes": 23050,
+      "sha256": "94b0c6cd4c4a41879a020a5a0adfe8bba913a2d4c184280208de7c8a02f90cd4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas/cumulative-117-applied.junit.xml",
+      "size_bytes": 24618,
+      "sha256": "7cc1e20fb27c63d9df38a92bcf3c96375007d3d7f87e57ad1cb0a080939909ee",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas/isolation-adapters.json",
+      "size_bytes": 2219,
+      "sha256": "7b703cd2a1947edf10c85431ce9064f7c97dbb5f76fb09d8ca2c4ebc71b44bf0",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas/retention.junit.xml",
+      "size_bytes": 6827,
+      "sha256": "c021d91141ba189017c9538df5ec89ce48684a0b16d51b07205d066f2e432fad",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/applied-66.xml",
+      "size_bytes": 14238,
+      "sha256": "f5aeb9f4adba67c712a7fa435e301accb0935d471268d83a5d37aa89f8f1bbd1",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/bound-candidate.xml",
+      "size_bytes": 4098,
+      "sha256": "2270a739c5d12fc29ec8276efcf26260e5c590ae23144d7b7ba698c882c68c3e",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/bound-combined.xml",
+      "size_bytes": 9017,
+      "sha256": "06869eaf93533f4f33afd9e3f7c7992e80de6c93fcabe0ab66a285deb9f9770e",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/bound-final.xml",
+      "size_bytes": 10080,
+      "sha256": "e3bd552c20b991f816d67cd39008e785c12867ac5b39004ee4cc7a2350b3b9e4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/bound-one.xml",
+      "size_bytes": 381,
+      "sha256": "fb2b631a71d88bd3111c8af3721a2d3969741236ec39be474289986c54204a21",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence/isolation-adapters.json",
+      "size_bytes": 4415,
+      "sha256": "daf3e2be9db3922298630eefe379afc2adaf1766fde2eee169cc63344b550dcf",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-history-checkpoint-seal/applied-33.junit.xml",
+      "size_bytes": 7316,
+      "sha256": "218dbab511497210b35a62fd2b6558fcea0cd38476c948cc594cb25a86057cfa",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-history-checkpoint-seal/baseline-expanded.junit.xml",
+      "size_bytes": 8530,
+      "sha256": "6ce5cf65ff546db812e7e47231e989bc98475dbdce72fac8c8e5784fa6281df5",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-history-checkpoint-seal/baseline-first.junit.xml",
+      "size_bytes": 6194,
+      "sha256": "49f6ce098ee77b067a6ab1534b383f984fa32bcb80526912ca5f7ee4f659ec4c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-history-checkpoint-seal/candidate-expanded.junit.xml",
+      "size_bytes": 7316,
+      "sha256": "6cd0c2a9a94f5b55dcd7a34ef09e8a63f4e040583ba2f86d11ed58273d9abe98",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-history-checkpoint-seal/candidate-first.junit.xml",
+      "size_bytes": 6255,
+      "sha256": "2713cc3b5ed88137b6224f29fadee6ce4658c93b85724fcd3ff2eb2493b8e306",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-history-checkpoint-seal/isolation-adapters.json",
+      "size_bytes": 4823,
+      "sha256": "444cf610557c56a89fd276defe80cca870efd8b562c08408c8316ab2176d381d",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-history-checkpoint-seal/prior34.junit.xml",
+      "size_bytes": 8190,
+      "sha256": "43d8144d3b81d8e47f1c9b9759e9d43fb306edb06802efd9332a57860ce55854",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/applied-34.junit.xml",
+      "size_bytes": 8185,
+      "sha256": "b3727c6ef9a262b0bbd7d9f5ba86b823ce2369570953e01baa62a20010d55665",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/baseline.junit.xml",
+      "size_bytes": 11085,
+      "sha256": "fd149e2de63cdcc329080968b19de386e9102954c27d90bfd40e36eca6be86e9",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/candidate.junit.xml",
+      "size_bytes": 4299,
+      "sha256": "7f4b062745199410ddd9860d4055312d3a1dd83462148c2a7b93213672c27fd4",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/combined-34.junit.xml",
+      "size_bytes": 8185,
+      "sha256": "62b7292541aa594e511c702e92e3ec3338b5cd552269580bb76d706fe3cfd589",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/isolation-adapters.json",
+      "size_bytes": 4083,
+      "sha256": "4de3b91b559456a98c91e267c031a1e94ba78e16eeef8e62176085be089c9557",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/lock-order.junit.xml",
+      "size_bytes": 1048,
+      "sha256": "311c53762720468701d103a13d7c17c51533b0b3a3a4f470eadf35a14b88b102",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/receipt-baseline.junit.xml",
+      "size_bytes": 13192,
+      "sha256": "ef0c2979b3b29dd054b24058761dbfaf3be860df41a45be29a7cb647b1c36530",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt/receipt-candidate.junit.xml",
+      "size_bytes": 3331,
+      "sha256": "37c2db562a5ca77e2eb6d5447f4180bf0f841e9482be30d8dc4cbf29af659b78",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
