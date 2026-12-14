@@ -1,0 +1,232 @@
+diff --git a/latka_jazn/tools/memory_restore_phase2_audit.py b/latka_jazn/tools/memory_restore_phase2_audit.py
+index 3d0a522a9455d5009dc3e21dad7b3390b564ed26..d0d67123964ef286855acbc3691069cbb0be7692 100644
+--- a/latka_jazn/tools/memory_restore_phase2_audit.py
++++ b/latka_jazn/tools/memory_restore_phase2_audit.py
+@@ -10,6 +10,7 @@ from __future__ import annotations
+ from collections import Counter
+ import hashlib
+ import json
++import re
+ from pathlib import Path
+ from typing import Any
+
+@@ -24,6 +25,22 @@ def _hash(value: str) -> str:
+     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
++def phase2_record_paths(workspace: Path, directory: Path) -> list[Path]:
++    """Recognize only the canonical consumed notification guard under offline fences."""
++    paths = sorted(directory.iterdir())
++    names = {path.name for path in paths}
++    records = []
++    for path in paths:
++        if path.suffix == ".json":
++            records.append(path)
++            continue
++        match = re.fullmatch(r"([0-9a-f]{64}\.json)\.runtime-write\.lock", path.name)
++        if (directory.name != "consumed" or not match or match[1] not in names
++                or _read_file(workspace, path)[0].sha256 != hashlib.sha256(b"\0").hexdigest()):
++            raise ValueError("memory_restore_phase2_inventory_unverified")
++    return records
++
++
+ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]]) -> dict[str, Any]:
+     """Observe exact record identities; unresolved evidence is never replayable.
+
+@@ -39,6 +56,10 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+     by_id = {row["request_id"]: row for row in rows}
+     if len(by_id) != len(rows):
+         raise ValueError("memory_restore_duplicate_admission")
++    commitments = {
++        _hash(key): _hash(json.dumps(row, sort_keys=True, separators=(",", ":"), allow_nan=False))
++        for key, row in by_id.items()
++    }
+     seen: Counter[str] = Counter()
+     turns: Counter[str] = Counter()
+     records: list[tuple[str, str, dict[str, Any] | None]] = []
+@@ -48,9 +69,7 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+         directory = private_child(workspace, workspace / "chatgpt_host_bridge" / state, directory=True)
+         if not directory.exists():
+             continue
+-        for path in sorted(directory.iterdir()):
+-            if path.suffix != ".json":
+-                raise ValueError("memory_restore_phase2_inventory_unverified")
++        for path in phase2_record_paths(workspace, directory):
+             entry, raw = _read_file(workspace, path, include_bytes=True)
+             record: dict[str, Any] | None = None
+             try:
+@@ -71,11 +90,16 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+                 if not isinstance(turn_id, str) or path.name != _hash(turn_id) + ".json":
+                     records[-1] = (state, entry.sha256, None)
+     for state, digest, record in records:
++        identity: dict[str, str] = {}
+         outcome = "malformed_host_record"
+         if record is not None:
+             binding = record.get("binding")
+             if isinstance(binding, dict):
+                 request_id, turn_id = binding.get("daemon_request_id"), binding.get("turn_id")
++                if isinstance(request_id, str) and request_id:
++                    identity["admission_id_sha256"] = _hash(request_id)
++                if isinstance(turn_id, str) and turn_id:
++                    identity["turn_id_sha256"] = _hash(turn_id)
+                 contract = record.get("request_contract_hash")
+                 if not isinstance(request_id, str) or not request_id:
+                     outcome = "unbound_host_record"
+@@ -99,11 +123,15 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+                     elif record.get("state") not in ((state, "indeterminate") if state == "claimed" else (state,)):
+                         outcome = "conflicting_host_state"
+                     else:
++                        identity["contract_sha256"] = contract
+                         settlement = resolve_durable_turn_settlement(
+                             root, daemon_request_id=request_id,
+                             expected_user_text_sha256=row.get("user_text_sha256"),
+                         )
+-                        if settlement.get("valid") is not True:
++                        if (settlement.get("valid") is not True
++                                or settlement.get("binding") != binding
++                                or settlement.get("request_contract_hash") != contract
++                                or settlement.get("state") != record.get("state")):
+                             outcome = "unverified_host_settlement"
+                         elif settlement.get("settlement_state") == "accepted_final_committed":
+                             # The canonical resolver checks immutable final
+@@ -111,11 +139,13 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+                             outcome = ("accepted_capture_acknowledged"
+                                        if settlement.get("daemon_projection_confirmed") is True
+                                        and row.get("status") == "completed"
++                                       and row.get("accepted_finalization_at_utc")
++                                       and record.get("daemon_finalization_notification_state") == "delivered"
+                                        else "accepted_capture_projection_unresolved")
+                         else:
+                             outcome = "unresolved_or_nonaccepted_host_settlement"
+         counts[outcome] += 1
+-        evidence.append({"record_sha256": digest, "directory_state": state, "outcome": outcome,
++        evidence.append({**identity, "record_sha256": digest, "directory_state": state, "outcome": outcome,
+                          "replay_policy": "never_replay_during_restore"})
+     for request_id, row in by_id.items():
+         fields = (row.get("host_turn_id"), row.get("host_trace_id"), row.get("host_request_contract_hash"))
+@@ -127,5 +157,12 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+         elif not expected and seen[request_id] == 0:
+             # Non-host jobs require their own domain settlement evidence.
+             counts["admission_without_host_binding"] += 1
++            evidence.append({"admission_id_sha256": _hash(request_id),
++                             "outcome": "admission_without_host_binding",
++                             "replay_policy": "never_replay_during_restore"})
++    for item in evidence:
++        item_id = item.get("admission_id_sha256")
++        if item_id is not None and item_id in commitments:
++            item["admission_row_sha256"] = commitments[item_id]
+     return {"counts": dict(counts), "records": evidence, "reconciliation_complete": False,
+             "publication_allowed": False}
+diff --git a/latka_jazn/tools/memory_restore_snapshot_evidence.py b/latka_jazn/tools/memory_restore_snapshot_evidence.py
+index 70b8204da101abe4fc012bdc52463041deb3d940..3a98628e6e8899d66dc66954e5e9904261a83046 100644
+--- a/latka_jazn/tools/memory_restore_snapshot_evidence.py
++++ b/latka_jazn/tools/memory_restore_snapshot_evidence.py
+@@ -22,7 +22,7 @@ from typing import Any
+
+ from latka_jazn.core.dedicated_private_context import private_child, windows_path_component_reserved
+ from latka_jazn.core.turn_settlement import resolve_durable_turn_settlement
+-from latka_jazn.tools.memory_restore_phase2_audit import audit_phase2_bindings
++from latka_jazn.tools.memory_restore_phase2_audit import audit_phase2_bindings, phase2_record_paths
+ from latka_jazn.tools.memory_restore_sync_evidence import audit_closed_sync_database
+ from latka_jazn.tools.memory_restore_rest_evidence import audit_closed_rest_effects
+ from latka_jazn.tools.memory_restore_provenance_evidence import audit_closed_record_provenance
+@@ -242,9 +242,7 @@ def _authority_inventory(registry: MemoryGenerationRegistry) -> dict[str, Any]:
+         directory = private_child(workspace, workspace / "chatgpt_host_bridge" / state, directory=True)
+         entries: list[list[str]] = []
+         if directory.exists():
+-            for path in sorted(directory.iterdir()):
+-                if path.suffix != ".json":
+-                    raise RestoreSnapshotEvidenceError("memory_restore_phase2_inventory_unverified")
++            for path in phase2_record_paths(workspace, directory):
+                 entry, _ = _read_file(workspace, path)
+                 entries.append([hashlib.sha256(path.name.encode("utf-8")).hexdigest(), entry.sha256])
+         phase2[state] = entries
+diff --git a/tests/test_cp5_domain_operations.py b/tests/test_cp5_domain_operations.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4345a2c19ae4d4ebedb6725662f137c899e2c17
+--- /dev/null
++++ b/tests/test_cp5_domain_operations.py
+@@ -0,0 +1,83 @@
++"""Exercise owner ACK persistence and offline observation on the same job."""
++import hashlib
++import json
++
++import pytest
++
++from latka_jazn.core.runtime_root import workspace_runtime_path
++from latka_jazn.tools.memory_restore_phase2_audit import audit_phase2_bindings
++from test_stage05_f01_phase2_settlement_fence import _committed_job
++
++
++def _sha(value):
++    return hashlib.sha256(value.encode()).hexdigest()
++
++
++def test_restore_observes_only_durable_ack(tmp_path, monkeypatch):
++    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", "$ROOT/workspace_runtime")
++    workspace = workspace_runtime_path(tmp_path)
++    from latka_jazn.core import chatgpt_host_pending_store as store
++    write = store._atomic_write
++
++    def drop_ack(path, record):
++        if record.get("daemon_finalization_notification_state") == "delivered":
++            raise OSError("isolated ACK write fault")
++        return write(path, record)
++
++    monkeypatch.setattr(store, "_atomic_write", drop_ack)
++    with _committed_job(tmp_path, monkeypatch) as (server, job):
++        monkeypatch.setattr(store, "_atomic_write", write)
++
++        def observe():
++            path = server._chat_state_path
++            capture, = (workspace / "chatgpt_host_bridge" / "consumed").glob("*.json")
++            before = path.read_bytes(), capture.read_bytes()
++            rows = json.loads(before[0])["jobs"]
++            result = audit_phase2_bindings(tmp_path, workspace, rows)
++            assert before == (path.read_bytes(), capture.read_bytes())
++            assert not result["publication_allowed"] and not result["reconciliation_complete"]
++            return result["records"][0], json.loads(before[1])["final_visible_capture"]
++
++        before, capture = observe()
++        assert before["outcome"] == "accepted_capture_projection_unresolved"
++        with server._chat_jobs_lock:
++            with monkeypatch.context() as m:
++                m.setattr(server, "_persist_chat_jobs_locked", lambda **kw: False)
++                assert not server._reconcile_committed_notification_locked(job)
++            assert observe() == (before, capture)
++            assert server._reconcile_committed_notification_locked(job)
++        after, final = observe()
++        assert final == capture
++        assert after["outcome"] == "accepted_capture_acknowledged"
++        assert after["admission_id_sha256"] == before["admission_id_sha256"] == _sha(job.request_id)
++        assert before["record_sha256"] != after["record_sha256"]
++        assert after["turn_id_sha256"] == _sha(job.host_turn_id)
++        assert after["contract_sha256"] == job.host_request_contract_hash
++        assert after["replay_policy"] == "never_replay_during_restore"
++
++
++@pytest.mark.parametrize("status", ["completed", "running", "failed"])
++def test_non_host_admission_preserves_unresolved_identity(tmp_path, status):
++    workspace = workspace_runtime_path(tmp_path)
++    workspace.mkdir(parents=True, exist_ok=True)
++    row = {"request_id": "job-one", "status": status}
++    audit = audit_phase2_bindings(tmp_path, workspace, [row])
++    item, = audit["records"]
++    assert item["admission_id_sha256"] == _sha("job-one")
++    assert item["outcome"] == "admission_without_host_binding"
++    assert item["replay_policy"] == "never_replay_during_restore"
++    assert not audit["publication_allowed"]
++
++
++@pytest.mark.parametrize("damage", ["orphan", "wrong_bytes", "unknown"])
++def test_sidecar_is_not_a_blanket_exclusion(tmp_path, damage):
++    workspace = workspace_runtime_path(tmp_path)
++    directory = workspace / "chatgpt_host_bridge" / "consumed"
++    directory.mkdir(parents=True, exist_ok=True)
++    name = "a" * 64 + ".json"
++    if damage != "orphan":
++        (directory / name).write_bytes(b"{}")
++    suffix = ".unknown" if damage == "unknown" else ".runtime-write.lock"
++    (directory / (name + suffix)).write_bytes(b"x" if damage == "wrong_bytes" else b"\0")
++    with pytest.raises(ValueError, match="inventory_unverified"):
++        audit_phase2_bindings(tmp_path, workspace, [])

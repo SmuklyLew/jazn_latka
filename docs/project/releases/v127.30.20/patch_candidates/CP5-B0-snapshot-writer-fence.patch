@@ -1,0 +1,103 @@
+diff --git a/latka_jazn/memory/memory_cloud_gateway.py b/latka_jazn/memory/memory_cloud_gateway.py
+index b1b1f3d1aeed45fc9421a3e265913848fd8e05cf..e3ab9cc22dc42d40e1223c4ee9eef6665069a744 100644
+--- a/latka_jazn/memory/memory_cloud_gateway.py
++++ b/latka_jazn/memory/memory_cloud_gateway.py
+@@ -339,6 +339,13 @@ class PostgresMemoryCloudRepository:
+                        VALUES(%s,1) ON CONFLICT(stream_id) DO NOTHING""",
+                     (manifest.stream_id,),
+                 )
++                # Serialize against lease generation changes in the same transaction.
++                stream = con.execute(
++                    "SELECT writer_lease_generation_required FROM jazn_memory_streams "
++                    "WHERE stream_id=%s FOR UPDATE", (manifest.stream_id,),
++                ).fetchone()
++                if stream is None or stream[0] is not False:
++                    raise MemoryCloudRepositoryError("snapshot_writer_binding_required")
+                 existing = con.execute(
+                     """SELECT manifest_sha256 FROM jazn_memory_snapshots
+                        WHERE stream_id=%s AND snapshot_id=%s""",
+@@ -600,14 +607,17 @@ class InMemoryMemoryCloudRepository:
+         return tuple((seq, event) for seq, event in self._events.get(stream_id, []) if seq > after_remote_seq)[:bounded]
+
+     def commit_snapshot(self, manifest: MemorySnapshotManifest) -> None:
+-        values = self._snapshots.setdefault(manifest.stream_id, [])
+-        for existing in values:
+-            if existing.snapshot_id == manifest.snapshot_id:
+-                if existing.manifest_sha256() != manifest.manifest_sha256():
+-                    raise MemoryCloudRepositoryError("snapshot id collision with different manifest")
+-                return
+-        values.append(manifest)
+-        values.sort(key=lambda item: (item.created_at_utc, item.snapshot_id))
++        with self._lease_ingest_lock:
++            if manifest.stream_id in self._generation_required:
++                raise MemoryCloudRepositoryError("snapshot_writer_binding_required")
++            values = self._snapshots.setdefault(manifest.stream_id, [])
++            for existing in values:
++                if existing.snapshot_id == manifest.snapshot_id:
++                    if existing.manifest_sha256() != manifest.manifest_sha256():
++                        raise MemoryCloudRepositoryError("snapshot id collision with different manifest")
++                    return
++            values.append(manifest)
++            values.sort(key=lambda item: (item.created_at_utc, item.snapshot_id))
+
+     def latest_snapshot(self, stream_id: str) -> MemorySnapshotManifest | None:
+         values = self._snapshots.get(stream_id, [])
+@@ -889,6 +899,9 @@ class MemoryCloudGatewayService:
+         return self.object_store.get(object_id=object_id)
+
+     def commit_snapshot(self, manifest: MemorySnapshotManifest) -> None:
++        # This wire operation carries no writer identity or generation.
++        if self.require_writer_lease:
++            raise MemoryCloudRepositoryError("snapshot_writer_binding_required")
+         if self.object_store is None:
+             raise MemoryCloudRepositoryError("snapshot object store is not configured")
+         missing = [chunk.object_id for chunk in manifest.chunks if not self.object_store.exists(object_id=chunk.object_id)]
+diff --git a/tests/test_cp5_snapshot_writer_fence.py b/tests/test_cp5_snapshot_writer_fence.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb0a2d32aee4e1109c60fc9c05c90dbfbe5157a9
+--- /dev/null
++++ b/tests/test_cp5_snapshot_writer_fence.py
+@@ -0,0 +1,43 @@
++"""An unbound manifest cannot exercise a fenced writer's authority."""
++import hashlib
++
++import pytest
++
++from latka_jazn.memory.memory_cloud_gateway import (
++    InMemoryMemoryCloudRepository, MemoryCloudGatewayService, MemoryCloudRepositoryError,
++)
++from latka_jazn.memory.memory_sync_contracts import MemorySyncBatch, MemorySyncReceiptStatus
++from test_memory_cloud_gateway import MemoryObjectStore, snapshot_manifest, wire_event
++
++
++@pytest.mark.parametrize("policy", ["service", "active", "released", "successor"])
++def test_snapshot_commit_has_no_writer_binding(policy):
++    data = b"synthetic"
++    oid = "objects/" + hashlib.sha256(data).hexdigest()
++    manifest = snapshot_manifest(object_id=oid, data=data)
++    objects = MemoryObjectStore()
++    objects.put_immutable(object_id=oid, data=data)
++    repo = InMemoryMemoryCloudRepository()
++    service = MemoryCloudGatewayService(repository=repo, object_store=objects,
++                                        require_writer_lease=policy == "service")
++    event = wire_event()
++    stream = manifest.stream_id
++    owner = dict(stream_id=stream, device_id=event.device_id, lease_token_sha256="b" * 64)
++    if policy != "service":
++        first = repo.acquire_writer_lease(**owner, ttl_seconds=60, generation_fencing=True)
++        assert repo.validate_writer_lease(**owner, expected_generation=first.generation)
++        if policy != "active":
++            assert repo.release_writer_lease(**owner, expected_generation=first.generation)
++        if policy == "successor":
++            current = repo.acquire_writer_lease(**owner, ttl_seconds=60, generation_fencing=True)
++            assert not repo.validate_writer_lease(**owner, expected_generation=first.generation)
++            batch = MemorySyncBatch((event,))
++            with pytest.raises(MemoryCloudRepositoryError):
++                repo.ingest(batch, writer_lease_token_sha256="b" * 64, writer_lease_generation=first.generation)
++            assert repo.status(stream).remote_seq == 0
++            receipt, = repo.ingest(batch, writer_lease_token_sha256="b" * 64,
++                                   writer_lease_generation=current.generation)
++            assert receipt.status is MemorySyncReceiptStatus.ACCEPTED
++    with pytest.raises(MemoryCloudRepositoryError, match="snapshot_writer_binding_required"):
++        service.commit_snapshot(manifest)
++    assert repo.latest_snapshot(stream) is None

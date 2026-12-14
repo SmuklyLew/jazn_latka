@@ -1,0 +1,219 @@
+diff --git a/latka_jazn/memory/memory_recovery_pipeline.py b/latka_jazn/memory/memory_recovery_pipeline.py
+index b342449a1d6b62527a1707dc3c1ef28ef4138287..328a7a6548802b752f7dffd88327eaadb22200c8 100644
+--- a/latka_jazn/memory/memory_recovery_pipeline.py
++++ b/latka_jazn/memory/memory_recovery_pipeline.py
+@@ -7,8 +7,14 @@ from typing import Any
+ import hashlib
+ import json
+ import sqlite3
++import os
+
+ from latka_jazn.config import JaznConfig
++from latka_jazn.core.memory_restore_fence import MemoryRestoreWriteBlocked, require_legacy_restore_write_allowed
++from latka_jazn.core.runtime_root import (
++    WORKSPACE_LOCK_DIR_NAME, _runtime_workspace_lock_owner_observation,
++    runtime_memory_transition_lock, workspace_runtime_path,
++)
+ from latka_jazn.memory.legacy_memory_recovery import LegacyMemoryRecovery
+ from latka_jazn.memory.conversation_archive import ConversationArchiveStore
+ from latka_jazn.memory.memory_promotion import LongTermPromotionPolicy, new_promotion_request
+@@ -103,6 +109,19 @@ class MemoryRecoveryPipeline:
+         )
+         self.manifest_path = self.config.runtime_workspace_dir / "memory_recovery" / "l3_approval_manifest.json"
+
++    def _require_locked_legacy_scope(self) -> None:
++        # Verified restore already holds the non-reentrant maintenance lock.
++        # Direct public calls acquire it above the entire operation.
++        workspace = workspace_runtime_path(self.root)
++        if workspace != self.config.runtime_workspace_dir or self.manifest_path.parent.parent != workspace:
++            raise MemoryRestoreWriteBlocked("runtime_memory_transition_scope_changed")
++        owner = _runtime_workspace_lock_owner_observation(
++            workspace / WORKSPACE_LOCK_DIR_NAME / "memory-maintenance.lock"
++        )
++        if owner.get("pid") != os.getpid() or owner.get("process_fingerprint_match") is not True:
++            raise MemoryRestoreWriteBlocked("runtime_memory_transition_owner_unverified")
++        require_legacy_restore_write_allowed(workspace)
++
+     def run(
+         self,
+         *,
+@@ -116,6 +135,27 @@ class MemoryRecoveryPipeline:
+         approved_by: str | None = None,
+         progress=None,
+     ) -> MemoryRecoveryPipelineReport:
++        with runtime_memory_transition_lock(self.root):
++            return self._run_locked(
++                force_recovery=force_recovery, normalize_limit=normalize_limit, prepare_l2=prepare_l2,
++                l2_limit=l2_limit, build_l3_manifest=build_l3_manifest, l3_limit=l3_limit,
++                approve_l3_manifest_sha=approve_l3_manifest_sha, approved_by=approved_by, progress=progress,
++            )
++
++    def _run_locked(
++        self,
++        *,
++        force_recovery: bool = False,
++        normalize_limit: int | None = None,
++        prepare_l2: bool = False,
++        l2_limit: int = 120,
++        build_l3_manifest: bool = False,
++        l3_limit: int = 25,
++        approve_l3_manifest_sha: str | None = None,
++        approved_by: str | None = None,
++        progress=None,
++    ) -> MemoryRecoveryPipelineReport:
++        self._require_locked_legacy_scope()
+         errors: list[str] = []
+         recovery_report = self.recovery.rebuild(force=force_recovery, progress=progress)
+         if not recovery_report.ok:
+@@ -160,14 +200,14 @@ class MemoryRecoveryPipeline:
+                 "wake_state_failed", recovery=recovery_report.to_dict(),
+                 normalization=normalization.to_dict(), wake_state=wake.to_dict(), errors=wake.errors,
+             )
+-        l2_report = self.prepare_l2(limit=l2_limit) if prepare_l2 else None
++        l2_report = self._prepare_l2_locked(limit=l2_limit) if prepare_l2 else None
+         if build_l3_manifest:
+-            l3_manifest = self.build_l3_manifest(limit=l3_limit)
++            l3_manifest = self._build_l3_manifest_locked(limit=l3_limit)
+         elif approve_l3_manifest_sha and self.manifest_path.is_file():
+             l3_manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+             l3_manifest["path"] = str(self.manifest_path)
+         elif approve_l3_manifest_sha:
+-            l3_manifest = self.build_l3_manifest(limit=l3_limit)
++            l3_manifest = self._build_l3_manifest_locked(limit=l3_limit)
+         else:
+             l3_manifest = None
+         l3_apply = None
+@@ -177,7 +217,7 @@ class MemoryRecoveryPipeline:
+             elif not l3_manifest:
+                 errors.append("L3 manifest unavailable")
+             else:
+-                l3_apply = self.apply_l3_manifest(
++                l3_apply = self._apply_l3_manifest_locked(
+                     expected_sha256=approve_l3_manifest_sha,
+                     approved_by=approved_by,
+                 )
+@@ -201,6 +241,11 @@ class MemoryRecoveryPipeline:
+         )
+
+     def prepare_l2(self, *, limit: int = 120) -> dict[str, Any]:
++        with runtime_memory_transition_lock(self.root):
++            return self._prepare_l2_locked(limit=limit)
++
++    def _prepare_l2_locked(self, *, limit: int = 120) -> dict[str, Any]:
++        self._require_locked_legacy_scope()
+         rows = self._candidate_rows(limit=max(1, limit))
+         policy = ShortTermMemoryPolicy()
+         written = skipped = 0
+@@ -251,6 +296,11 @@ class MemoryRecoveryPipeline:
+         }
+
+     def build_l3_manifest(self, *, limit: int = 25) -> dict[str, Any]:
++        with runtime_memory_transition_lock(self.root):
++            return self._build_l3_manifest_locked(limit=limit)
++
++    def _build_l3_manifest_locked(self, *, limit: int = 25) -> dict[str, Any]:
++        self._require_locked_legacy_scope()
+         with MemoryTierStore(self.config.memory_tier_db_path) as store:
+             records = [r for r in store.list_records(tier=MemoryTier.SHORT_TERM) if isinstance(r, ShortTermMemoryRecord)]
+         candidates = [record for record in records if self._safe_l3_candidate(record)]
+@@ -304,6 +354,11 @@ class MemoryRecoveryPipeline:
+         return {**payload, "path": str(self.manifest_path)}
+
+     def apply_l3_manifest(self, *, expected_sha256: str, approved_by: str) -> dict[str, Any]:
++        with runtime_memory_transition_lock(self.root):
++            return self._apply_l3_manifest_locked(expected_sha256=expected_sha256, approved_by=approved_by)
++
++    def _apply_l3_manifest_locked(self, *, expected_sha256: str, approved_by: str) -> dict[str, Any]:
++        self._require_locked_legacy_scope()
+         errors: list[str] = []
+         if not self.manifest_path.is_file():
+             return {"status": "manifest_missing", "materialized": 0, "errors": [str(self.manifest_path)]}
+diff --git a/latka_jazn/tools/verified_memory_restore.py b/latka_jazn/tools/verified_memory_restore.py
+index 77d740b7d8736ebaae2ae6ae2f7a7e30e44ad707..479e6e95e099837f8ee39d5e71831b90c3869ed0 100644
+--- a/latka_jazn/tools/verified_memory_restore.py
++++ b/latka_jazn/tools/verified_memory_restore.py
+@@ -1588,7 +1588,7 @@ def apply_l2_review(
+         finally:
+             sidecar.close()
+
+-        l3_manifest = pipeline.build_l3_manifest(limit=max(0, int(l3_limit)))
++        l3_manifest = pipeline._build_l3_manifest_locked(limit=max(0, int(l3_limit)))
+         return {
+             "status": "l2_applied_l3_manifest_ready",
+             "manifest_sha256": expected_sha256,
+@@ -1671,7 +1671,7 @@ def prepare(
+                 from latka_jazn.tools.memory_validation import validate_large_memory
+
+                 pipeline = MemoryRecoveryPipeline(root)
+-                recovery = pipeline.run(
++                recovery = pipeline._run_locked(
+                     force_recovery=True,
+                     normalize_limit=None,
+                     prepare_l2=False,
+@@ -1764,7 +1764,7 @@ def activate(
+             raise VerifiedMemoryRestoreError(
+                 f"Manifest L3 musi być kanoniczny: {canonical_l3}"
+             )
+-        apply_report = pipeline.apply_l3_manifest(
++        apply_report = pipeline._apply_l3_manifest_locked(
+             expected_sha256=expected_sha256,
+             approved_by=approved_by,
+         )
+diff --git a/tests/test_cp5_direct_recovery_fence.py b/tests/test_cp5_direct_recovery_fence.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d4c68238557ddc6a85c283082e10bb0b6bbfe138
+--- /dev/null
++++ b/tests/test_cp5_direct_recovery_fence.py
+@@ -0,0 +1,52 @@
++"""Direct recovery cannot bypass the legacy restore write fence."""
++import hashlib
++
++import pytest
++
++from latka_jazn.core import memory_restore_fence as fence
++from latka_jazn.core.runtime_root import RuntimeWorkspaceBusyError, runtime_memory_transition_lock
++from latka_jazn.memory.memory_recovery_pipeline import MemoryRecoveryPipeline
++from latka_jazn.tools.verified_memory_restore import _exclusive_memory_maintenance
++from test_cp5b0_legacy_restore_authority_fence import _registry, _workspace
++from test_memory_recovery_pipeline import _root
++
++
++@pytest.mark.parametrize("entry", ["run", "prepare_l2", "build_l3_manifest", "apply_l3_manifest"])
++@pytest.mark.parametrize("state", ["pending", "enrolled"])
++def test_direct_recovery_refused(tmp_path, entry, state):
++    root = _root(tmp_path)
++    pipeline = MemoryRecoveryPipeline(root)
++    workspace = _workspace(root)
++    if state == "pending":
++        fence.establish_pending_witness(workspace, {"schema": "synthetic"})
++    else:
++        _registry(workspace)
++
++    def inventory():
++        return {p: hashlib.sha256(p.read_bytes()).digest()
++                for base in (root / "memory", workspace) for p in base.rglob("*")
++                if p.is_file()}
++
++    before = inventory()
++    kwargs = {"expected_sha256": "a" * 64, "approved_by": "test"} if entry == "apply_l3_manifest" else {}
++    with pytest.raises(fence.MemoryRestoreWriteBlocked):
++        getattr(pipeline, entry)(**kwargs)
++    assert inventory() == before
++
++
++def test_direct_recovery_respects_busy_maintenance(tmp_path):
++    root = _root(tmp_path)
++    pipeline = MemoryRecoveryPipeline(root)
++    with runtime_memory_transition_lock(root):
++        with pytest.raises(RuntimeWorkspaceBusyError):
++            pipeline.run()
++    assert not pipeline.config.recovered_memory_db_path.exists()
++
++
++def test_existing_legacy_owner_keeps_single_lock(tmp_path):
++    root = _root(tmp_path)
++    pipeline = MemoryRecoveryPipeline(root)
++    with _exclusive_memory_maintenance(root) as lock:
++        result = pipeline._run_locked(prepare_l2=True, build_l3_manifest=True)
++        assert lock.is_file() and result.ok and result.l2["written"] > 0
++    assert not lock.exists()
