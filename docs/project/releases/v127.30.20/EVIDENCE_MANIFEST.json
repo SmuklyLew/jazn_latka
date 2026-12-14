@@ -4367,5 +4367,225 @@
       "https://www.sqlite.org/atomiccommit.html",
       "https://www.sqlite.org/lang_transaction.html"
     ]
+  },
+  "hardfixes_candidate_batch_09_real_acceptance_20261214": {
+    "date": "2026-12-14",
+    "source_wip": "cb2e1da75e35d8fded4ca8529ab5a395dc174336",
+    "base_source_commit": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "base_tree": "069869afba9306aaa190c3d28226d7b750383458",
+    "candidate_tree": "070ca80684a8a3e39d0c16c78fe5bc1c4b472288",
+    "input_manifest_sha256": "fc25d241e1c5430b2db0608c98761fa453f79ec29e966011abe4ac1f1820b7e1",
+    "patch_batches": "01..09 in manifest order, 11/11 checked, applied with --index and output verified. Independent reverse copy returned through all previous trees to clean base after refreshing copied index stat cache.",
+    "patches": [
+      {
+        "file": "AUD-001.patch",
+        "sha256": "b44d2cb47870d7b9bec4fd7f1895c4a7ba08f4bcf00a5d3cff0a8e8f497b9082",
+        "bytes": 7987,
+        "tree": "7f744b45fc97267a5d1f7e8387f159ef82ec6f63"
+      },
+      {
+        "file": "AUD-003.patch",
+        "sha256": "eb612d621015e0009ffdceee833e48bb884130ff6382991e3f261067b4a0fd81",
+        "bytes": 6435,
+        "tree": "430ad7474ed1d920d40233db88726236e09003ee"
+      },
+      {
+        "file": "AUD-014.patch",
+        "sha256": "7cafa5d91f4a0dc2f1f1a777d0453909b18c665274cc098e43dbfd626f22a8f5",
+        "bytes": 8901,
+        "tree": "84b0b97b563479dfeb8c2345cfb42e99626f68d6"
+      },
+      {
+        "file": "AUD-002.patch",
+        "sha256": "402ac719e15ab5c041d88c37b1c8d2dc3e32c9bb7536717d622a836d35a88975",
+        "bytes": 18202,
+        "tree": "86a811b9e825e09be4071e1fe59f2efb41d8147c"
+      },
+      {
+        "file": "AUD-002-014-interop.patch",
+        "sha256": "2673860c4ec4f9ca00f62182fc9cf93e9aad940f1906e845fc713e5ea9ef7ee2",
+        "bytes": 25168,
+        "tree": "408cfa5171615453490d1041c64abeb0753df08f"
+      },
+      {
+        "file": "AUD-002-atomic-publication.patch",
+        "sha256": "0c8c4169634629434581fc779fc39c3c4de3a645133db2aa8492e75d3d64fca4",
+        "bytes": 33713,
+        "tree": "a22490cb756671f40352646c23f0f1bd6ac1a92b"
+      },
+      {
+        "file": "AUD-002-retained-generation.patch",
+        "sha256": "1cb5ad999cf7edc47432c74c3773a87cc31bafbaef9e3b75d642d4cbb4f43daf",
+        "bytes": 35547,
+        "tree": "2409870b3cefc6151802ec447c414b9f602fa8d1"
+      },
+      {
+        "file": "AUD-002-retention-base-cas.patch",
+        "sha256": "8211588e7d6bc00c7c28c3829989643f242893c413120974ab994fc2507d97cc",
+        "bytes": 11841,
+        "tree": "c9bcca344c104d2751ecd9f63d18a5d276c80043"
+      },
+      {
+        "file": "CP5-B0-restore-fence-and-reviewed-receipt.patch",
+        "sha256": "302b1c0e2263880c5eea2f1ee5eb5df1be6600bda29fc03e397305f4310426c1",
+        "bytes": 29981,
+        "tree": "fcba11d1c71e2b56a7f3e9928730d5d3e2409e65"
+      },
+      {
+        "file": "CP5-B0-history-checkpoint-seal.patch",
+        "sha256": "322e8f245ed58d71a26135dcc319b44615a19b519cfc1a40b059f161d104c400",
+        "bytes": 40276,
+        "tree": "a6e463cb92a425f7cf387ce065f661311d73cbcb"
+      },
+      {
+        "file": "CP5-B0-bound-source-semantic-evidence.patch",
+        "sha256": "182b7f3d98dc7259113389297ffea450b6851b24fa17f62063e2729d3be998e6",
+        "bytes": 77048,
+        "tree": "070ca80684a8a3e39d0c16c78fe5bc1c4b472288"
+      }
+    ],
+    "environment": {
+      "platform": "Windows",
+      "python": "3.14.4",
+      "sqlite": "3.50.4",
+      "pynacl": "1.6.2",
+      "pytest": "9.1.1",
+      "isolation": "Independent no-local TEST clone. Synthetic input, temporary roots, minimal environment, Python audit hooks block network connects and external DB opens. No OS-wide firewall claim. reg3 outside sandbox for hardlink fixture."
+    },
+    "node": "tests/test_cp5b0_bound_restore_real_acceptance.py::test_bound_evidence_real_import_aead_and_canonical_history",
+    "runs": {
+      "real2": {
+        "exit": 0,
+        "modules": 80,
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "reg": {
+        "exit": 1,
+        "modules": 86,
+        "tests": 216,
+        "failures": 17,
+        "errors": 0,
+        "skipped": 63
+      },
+      "reg2": {
+        "exit": 1,
+        "modules": 86,
+        "tests": 216,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 63
+      },
+      "reg3": {
+        "exit": 0,
+        "modules": 86,
+        "tests": 216,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 63
+      },
+      "real3": {
+        "exit": 0,
+        "modules": 80,
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "history": "real: harness rejected Windows NUL before collection. real2: fixed NUL. reg: 16 Python subprocess audit denials + 1 os.link denial. reg2: corrected Windows executable matching, 1 os.link denial. reg3: same 216 nodes, 153 passed, 60 POSIX-only and 3 symlink skips, one record_property xunit2 warning. real3: separate profiled witness. Do not aggregate.",
+    "witness": [
+      {
+        "mode": "observe",
+        "sealed": false,
+        "digest": "56b68e6591f7de21feaf9c945436931d5f1622f1e0b412a67679a86e40503d01",
+        "stage": "FENCED",
+        "op": "restore-1",
+        "epoch": 2,
+        "reconciled": false,
+        "publication": false,
+        "hashes": {
+          "original": "d76bb5596614b9fb5e1e24a5e75c21c475a360729f5958f266ffeb83cdc7e517",
+          "archive": "6a93bda5c75c0575adc8826d695fac3a4636e699422072c5ce293e951a22e05e",
+          "tier": "c0fa8d39ca9150f3e2d7b15458e9a527ade93fee6ee9f05ef9924cfbc0f309fb",
+          "registry": "a7efc1f8c82bf1f2d9bc3b9723ccebbb1e4c5ef898daccc3a6d1f8fca9a3b02e"
+        }
+      },
+      {
+        "mode": "seal",
+        "sealed": true,
+        "digest": "56b68e6591f7de21feaf9c945436931d5f1622f1e0b412a67679a86e40503d01",
+        "stage": "FENCED",
+        "op": "restore-1",
+        "epoch": 2,
+        "reconciled": false,
+        "publication": false,
+        "hashes": {
+          "original": "d76bb5596614b9fb5e1e24a5e75c21c475a360729f5958f266ffeb83cdc7e517",
+          "archive": "6a93bda5c75c0575adc8826d695fac3a4636e699422072c5ce293e951a22e05e",
+          "tier": "c0fa8d39ca9150f3e2d7b15458e9a527ade93fee6ee9f05ef9924cfbc0f309fb",
+          "registry": "a7efc1f8c82bf1f2d9bc3b9723ccebbb1e4c5ef898daccc3a6d1f8fca9a3b02e"
+        }
+      },
+      {
+        "mode": "verify",
+        "sealed": true,
+        "digest": "56b68e6591f7de21feaf9c945436931d5f1622f1e0b412a67679a86e40503d01",
+        "stage": "FENCED",
+        "op": "restore-1",
+        "epoch": 2,
+        "reconciled": false,
+        "publication": false,
+        "hashes": {
+          "original": "d76bb5596614b9fb5e1e24a5e75c21c475a360729f5958f266ffeb83cdc7e517",
+          "archive": "6a93bda5c75c0575adc8826d695fac3a4636e699422072c5ce293e951a22e05e",
+          "tier": "c0fa8d39ca9150f3e2d7b15458e9a527ade93fee6ee9f05ef9924cfbc0f309fb",
+          "registry": "a7efc1f8c82bf1f2d9bc3b9723ccebbb1e4c5ef898daccc3a6d1f8fca9a3b02e"
+        }
+      }
+    ],
+    "observations": "Real ChatExportImporter, archive/tier, SQLite, PyNaCl, primary and semantic audits and local authority inventory. One prepare, one history claim, one evidence persistence, no replay observed in bound phase. Negative write guard asserted.",
+    "local_checkpoint": "CP5-B0-REAL-cb2e1da7-1214",
+    "local_sha256": {
+      "chain.json": "1570b6c91b91382830a512f4ba677749d9785b58efc41f2be428428a9817d150",
+      "chain.py": "f960afb5d6c958546a2884888a2419da9fee647eab3cb16f0ea4c6cecd4505be",
+      "children.log": "ef9094945c48508a13b716ae5d250c508c70159cd92b4d7dd16d1556bcbb91ae",
+      "guard.py": "2e440950ba43768f6e468ceb07eafc391e3c148405fe165ee42690d4981e631a",
+      "guard2.py": "33df5b3efdb251f44a3b384d600be03b6172fadf857bf522e4f6e22233ffcb51",
+      "guard3.py": "28114afe5134100680bdb10f2b00edc7f97caf47bdb5e8631a33c36dfba94cbe",
+      "pack.py": "dcb2f628d7dd1d19f216731e812981faaa358fb1490a3fd2041e792873303b6e",
+      "real.log": "38c3327132831de380f3d6c43041da8257a6a373dd4e7db99b2e8f964987b50e",
+      "real.run.json": "64cdb6b35ac92175b4df35a41914c521669415882d8e27be063cabb41e09cd10",
+      "real2.cases.json": "459e5145ccf12345e97f2f277cb1c5e8eba351b462994049dd3cd30e8170e8fe",
+      "real2.junit.xml": "02f34e7f6d888ca43562bb2bf485a0e3fe54e6e5f6ae7012886b7590358011e2",
+      "real2.log": "b3c348f20e3a3abd8589a245a0404eddc4782526d267277f16d4aadc12435c79",
+      "real2.run.json": "7c3630019ca3311e3f239cc5da455086ddeb6a6818bb885e1c4d94309fe99a00",
+      "real3.cases.json": "459e5145ccf12345e97f2f277cb1c5e8eba351b462994049dd3cd30e8170e8fe",
+      "real3.junit.xml": "fcea72462b5aae10aeb7ddb54a51b6b5abe231995e0fb9989adf50486ed74a3d",
+      "real3.log": "64520b9e90ab9e8a8b0c604c91ef580b7bcec74dbce35102b809c56e90b6f8f9",
+      "real3.run.json": "4e427620ca1ab78c2564006dc206527b50d58d3a017df690f748a258b08b11d9",
+      "reg.cases.json": "e1ccb0f20a1a4c3c6cf2bfa37f3ff90bd946dadef334a74a1e7b16f5087d6f42",
+      "reg.junit.xml": "bb67299382b63cae0c5ddb76ebd86471f9364ff901e2f919803ab9eb5f049acb",
+      "reg.log": "8b096b95b5c60cc7c83ce0a529338694350fc0b1acd07e3c5b09f522646a64a8",
+      "reg.run.json": "763a6150ff22b661b15eb2e135700666a8416b4500fb7f0f4f8db326b380ef32",
+      "reg2.cases.json": "e1ccb0f20a1a4c3c6cf2bfa37f3ff90bd946dadef334a74a1e7b16f5087d6f42",
+      "reg2.junit.xml": "678f75639bdca65608ff2485391d18724f71a2ef870de03313dc8c59696717a0",
+      "reg2.log": "438037fcf128247e182130e940e59db0f77ccf5c7130124d4e007c9b0cb91945",
+      "reg2.run.json": "763a6150ff22b661b15eb2e135700666a8416b4500fb7f0f4f8db326b380ef32",
+      "reg3.cases.json": "e1ccb0f20a1a4c3c6cf2bfa37f3ff90bd946dadef334a74a1e7b16f5087d6f42",
+      "reg3.junit.xml": "9b602ebef38a644d8669c88497a9b399d83483b773dea9f1b2fcb3fe7ca3c255",
+      "reg3.log": "306d84db08a0ff8e964ea6db13374ec20106b90596e920023a60021cc22342c2",
+      "reg3.run.json": "46f5290ee1b31f0abd5c58d9d5b3ddc389b2939b00940a27779ce0762b492582",
+      "reverse.py": "fe59a4e81d5aebb57ecb9590152909340312f26907c34102b1ff6a636be856d4",
+      "runner.py": "ad1cbc16adbf213e9b08142e26dbfff70332c02c24a6d4d1a5f56c2cfd841122",
+      "witness.py": "f7ee9d803ad8ebe34c00963c465951f68221b93d3a23efb235f00113e2f3d868"
+    },
+    "execution_status": "PASS_SCOPED_REAL_ACCEPTANCE",
+    "full_gate_status": "BLOCKED_BY_PLAN",
+    "publication_allowed": false,
+    "limitations": "Stopped host and operator pin fixtures, in-memory backend. No live authority, remote settlement or publication. Windows directory durability, power loss, complete suite, CI, Pyright, migration/rollback, .90 reconciliation NOT_RUN. CP10 PENDING. RELEASE_BLOCKED.",
+    "next_step": "Per-operation settlement for Phase2, Admission, Rest, Sync and Background without replay, with fresh writer fence and independent review. Not started."
   }
 }
