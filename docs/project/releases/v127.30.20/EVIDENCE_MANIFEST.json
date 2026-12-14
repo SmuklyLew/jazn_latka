@@ -3636,4 +3636,232 @@
     "aud_014": "HISTORICAL_CANDIDATE_GREEN_CURRENT_REGRESSION_NOT_RUN",
     "next_step": "Reconstruct complete patch stack and rerun 71 prior + 32 new cases with real central adapters. Reconcile .90; complete CP5-B0 owner/lock and authority contract for staged recovery, durable receipt anchor and actual canonical publication, and Windows durability before integration. Wire retention into publication only after authority, migration and compatibility review."
   }
+,
+  "hardfixes_candidate_batch_06_20261214": {
+    "date": "2026-12-14",
+    "scope": "AUD-001/002/003/014 cumulative regression and optional expected-base CAS prerequisite for retention",
+    "status": "PARTIAL_CANDIDATE_RED_GREEN",
+    "branch": "wip/127.30.20-hardfixes-memory-generation-retrieval-20261212",
+    "parent_wip": "51c9d2076d8123f98fe59dc6c5c1d0d4c382fa8b",
+    "dev": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "master": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "tested_system_sha": null,
+    "local_worktree": "UNKNOWN",
+    "patch_order": [
+      "AUD-001.patch",
+      "AUD-003.patch",
+      "AUD-014.patch",
+      "AUD-002.patch",
+      "AUD-002-014-interop.patch",
+      "AUD-002-atomic-publication.patch",
+      "AUD-002-retained-generation.patch",
+      "AUD-002-retention-base-cas.patch"
+    ],
+    "patch": {
+      "path": "patch_candidates/AUD-002-retention-base-cas.patch",
+      "blob_sha": "7fdff9c66b597677c8db4d3564a6b33f1a0d73a3",
+      "sha256": "8211588e7d6bc00c7c28c3829989643f242893c413120974ab994fc2507d97cc",
+      "bytes": 11841,
+      "git_apply_check_exit": 0,
+      "git_apply_exit": 0,
+      "git_reverse_check_exit": 0,
+      "applied_blobs_match": true
+    },
+    "input_blobs": {
+      "latka_jazn/memory/vector_index.py": "7a6f5d9a36d90862e4bc9bfa475bcd473dc20ce2",
+      "tests/test_vector_index_rebuild_validation.py": "028dc097658e88f293ed67b7d4c19e8cdb67bf27",
+      "latka_jazn/memory/hybrid_retriever.py": "0210081e8c7dd6e79e3100e5cf2f845533b7754e",
+      "tests/test_hybrid_fts_rebuild_integrity.py": "2f10fbdcd4e880a0e1f8e6b0879282d50b1b8fdf",
+      "tests/test_hybrid_retrieval_mode.py": "67eaf17a889c40a9d8dd25ce8e89b494c0429d40",
+      "tests/test_hybrid_generation_fence.py": "888d4f40a225c4fed16e32e34d5a9e6b96118ddf",
+      "latka_jazn/memory/embedding_provider.py": "87f0a900ed2c20384331ef521a6992caa8cafa68",
+      "latka_jazn/core/knowledge_fabric.py": "fb94ac0e12b39d83c79e2585f59816a0e1be34ff",
+      "tests/test_hardfix_generation_retrieval_interop.py": "9795a7bbd6b73c8e7790c89c4ded7372fae855a1",
+      "tests/test_atomic_hybrid_publication.py": "03317e4bac1b5037deacd139ec67d689036be038",
+      "latka_jazn/tools/hybrid_generation_snapshot.py": "e303648fdc7e8941be6187a1fe8ea15b59558163",
+      "tests/test_hybrid_generation_snapshot.py": "5553637d07febbe74f49e5dbf20f4649cb0f7936",
+      "tests/test_knowledge_fabric.py": "78cb80c4153775119bb40e9ead38a5cdaea2ffac"
+    },
+    "output_blobs": {
+      "latka_jazn/memory/hybrid_retriever.py": "22ec18580e318e2b0df0c289a62b1780eb165519",
+      "tests/test_hybrid_snapshot_publication_integration.py": "b41c66e0b9371c0ed6797c358d6c50853558171a"
+    },
+    "exact_tested_repo_blobs": {
+      "latka_jazn/memory/memory_generation_registry.py": "4ea7fdccfc075477c6fd014b9aded47093428ea0",
+      "latka_jazn/core/memory_restore_fence.py": "b8fa8edd2e1cffed3bf3469631c8d523ee7c047d",
+      "latka_jazn/core/dedicated_private_context.py": "52e921d5c6bcceca91a3e706a76c7746346536d0",
+      "latka_jazn/tools/sqlite_archive_snapshot.py": "25b41830fdaddee9deca11dcb5cf429e077a60b4",
+      "latka_jazn/db/runtime_sqlite.py": "4d491a5c985876bb7d61eea3d8588379f64e4bc0"
+    },
+    "environment": {
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "pytest": "9.0.2",
+      "platform": "Linux POSIX",
+      "journal": "DELETE/FULL",
+      "isolated_source_slice": true,
+      "adapters": {
+        "latka_jazn/version.py": "cae576f5abc1a3e5f4b3334dfbef7a6aed3341ab",
+        "latka_jazn/core/admission_owner_context.py": "34460def5081551736677c4f6bab2d3db12b3322",
+        "latka_jazn/core/runtime_root.py": "30e74726968099b7f1d25dad592dd449740a240e",
+        "latka_jazn/memory/memory_root.py": "157dfe4fbdecd5184b838b4b87841146a6bdf18d",
+        "latka_jazn/core/turn_execution.py": "4535d6a07be45369d26204b28a5d65aa13c971a0",
+        "latka_jazn/core/background_execution_authority.py": "b039b1e07894c17486185a1e3708a0670b559d68"
+      },
+      "command": "PYTHONPATH=<isolated-source-slice> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_ADDOPTS='' CUA_DD_PYTHON_TOOL_WARM_SPREADSHEET_RUNTIME=false python -m pytest -q --color=no --tb=short -p no:cacheprovider -o junit_family=xunit1 --junitxml=<report> <selected test files>",
+      "full_checkout": "NOT_RUN",
+      "actual_authority": "NOT_RUN",
+      "windows": "NOT_RUN",
+      "fixed_sqlite_wal": "NOT_RUN",
+      "power_loss": "NOT_RUN",
+      "pyright": "NOT_RUN",
+      "ci": "NOT_RUN"
+    },
+    "reports": [
+      {
+        "path": "patch_candidates/evidence/AUD-002-retention-base-cas/retention.junit.xml",
+        "bytes": 6827,
+        "blob_sha": "217a163db1058cf7652eea7c96f67d20d8e82d82",
+        "raw_sha256": "7ebdd74f7d6007f1c63d4a37fe2dd6203bf408ca8f0a29bfd9d5cc70663ac26e",
+        "sha256": "c021d91141ba189017c9538df5ec89ce48684a0b16d51b07205d066f2e432fad",
+        "tests": 32,
+        "pass": 32,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 3.603,
+        "exit_code": 0
+      },
+      {
+        "path": "patch_candidates/evidence/AUD-002-retention-base-cas/central-sqlite.junit.xml",
+        "bytes": 6827,
+        "blob_sha": "e9d250a54a976742a5a59c58dd0796953514048c",
+        "raw_sha256": "268354d481c2df5f99b5886f2e39b93b706ef5d48b8a33110c3f689b519bb053",
+        "sha256": "0058bfbfbcc2c72e62559c18895fa9bfbf332f8cc84be30aaf6186b26be6f226",
+        "tests": 32,
+        "pass": 32,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 3.404,
+        "exit_code": 0
+      },
+      {
+        "path": "patch_candidates/evidence/AUD-002-retention-base-cas/cumulative-103.junit.xml",
+        "bytes": 21346,
+        "blob_sha": "7f18e038fc1222f462c3dfeb1abd9ec383dadc6c",
+        "raw_sha256": "be4a5769b887fa52922b5303e2444d08a5cce775bfb7aadee18ee97079b2e270",
+        "sha256": "c9801d4641e6c33a74146ccd2de9532572b3581b45a2151fb3d979e66a55c1ab",
+        "tests": 103,
+        "pass": 103,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 11.481,
+        "exit_code": 0
+      },
+      {
+        "path": "patch_candidates/evidence/AUD-002-retention-base-cas/cumulative-110.junit.xml",
+        "bytes": 23050,
+        "blob_sha": "4f50a939747d7135b09fed9f193e6510324dd9fa",
+        "raw_sha256": "4e2ad8061feceb984d964d1dc60c59603b3a7cf754976b26a615f390b7b7a748",
+        "sha256": "94b0c6cd4c4a41879a020a5a0adfe8bba913a2d4c184280208de7c8a02f90cd4",
+        "tests": 110,
+        "pass": 110,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 9.878,
+        "exit_code": 0
+      },
+      {
+        "path": "patch_candidates/evidence/AUD-002-retention-base-cas/cas-baseline.junit.xml",
+        "bytes": 8778,
+        "blob_sha": "49e53df4903dff5a63adaa74eabad582748a27a5",
+        "raw_sha256": "d8b952be13a0566d4c8ff8f7114e9d8fd84881ff13fdb884e742e78f51e60b77",
+        "sha256": "d0735bfaaece0ebdad7664ea340e6b975332754e9baba7ea58d776eb7b660ff5",
+        "tests": 14,
+        "pass": 7,
+        "fail": 7,
+        "skip": 0,
+        "error": 0,
+        "seconds": 0.656,
+        "exit_code": 1
+      },
+      {
+        "path": "patch_candidates/evidence/AUD-002-retention-base-cas/cas-first-attempt.junit.xml",
+        "bytes": 5312,
+        "blob_sha": "87c2f31ec7be9b66f3d983f3c230127b4dae4e86",
+        "raw_sha256": "6aa19cb942b86b1b5ec8bcecd02269e6ae49a87463f6617715d38717299afc1a",
+        "sha256": "d0bec4d84480ee99252e55f86c4ebfa8f7829f56fa99fab5923f54850de5f3b0",
+        "tests": 14,
+        "pass": 13,
+        "fail": 1,
+        "skip": 0,
+        "error": 0,
+        "seconds": 0.813,
+        "exit_code": 1
+      },
+      {
+        "path": "patch_candidates/evidence/AUD-002-retention-base-cas/cas-candidate.junit.xml",
+        "bytes": 3517,
+        "blob_sha": "84cf93d6fa38e3dc1d3bf22c4454308c23abebc9",
+        "raw_sha256": "2b3bac411ebd5d024022d2d9db5411d1e9be696b89ae99be9e69a4f8cff13a83",
+        "sha256": "27863be89bb24ea83bc3e19a467d108d072f5273c7a1ff8a4a5a7e2f525a616e",
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 0.593,
+        "exit_code": 0
+      },
+      {
+        "path": "patch_candidates/evidence/AUD-002-retention-base-cas/cumulative-117-applied.junit.xml",
+        "bytes": 24618,
+        "blob_sha": "2076826a484dba04db0e0fb85494be4970b2ab3a",
+        "raw_sha256": "c146078ba8079b3b258f71ccf106b177a1ea87002877ed48e2fe5caf28d5b883",
+        "sha256": "7cc1e20fb27c63d9df38a92bcf3c96375007d3d7f87e57ad1cb0a080939909ee",
+        "tests": 117,
+        "pass": 117,
+        "fail": 0,
+        "skip": 0,
+        "error": 0,
+        "seconds": 12.067,
+        "exit_code": 0
+      }
+    ],
+    "adapter_evidence": {
+      "path": "patch_candidates/evidence/AUD-002-retention-base-cas/isolation-adapters.json",
+      "bytes": 2219,
+      "blob_sha": "6c2a5035fcc2a20b81521d94a0939546c8c9515a",
+      "sha256": "7b703cd2a1947edf10c85431ce9064f7c97dbb5f76fb09d8ca2c4ebc71b44bf0"
+    },
+    "redaction": "Ephemeral hostname redacted in published JUnit copies; original hashes retained.",
+    "observations": [
+      "Primary container ClientError before execution. Independent Python slice available. First retention run timed out at 60s with inherited environment flag true; explicit false followed by 32/32. Cause not proven.",
+      "Seven previous patches reconstructed with exact hunk context in JS; all 13 files checked against Git blobs and verified after transfer. Actual central SQLite module replaces previous SQL stub. 103/103 cumulative in one run, not full checkout.",
+      "Seven initial integration/characterization cases -> 110/110. Two deliberately document open defects: naive separate retention/publication skips an intervening generation; caller-provided mismatched raw text_hash accepted on publication but rejected by retention.",
+      "New 14-case set baseline 7 PASS/7 FAIL (missing parameter), first candidate 13 PASS/1 FAIL (NUL validation), corrected 14/14. Fresh applied eighth patch cumulative 117/117, previous 103 unchanged. Real process conflict continues to preserve hybrid winner.",
+      "Optional expected_base_generation rejects invalid/stale base before preparation and relies on existing transactional CAS for a concurrent change during preparation. Default callers unchanged. Parameter is not authorization or proof of retention."
+    ],
+    "decision": "Keep Windows path fail-closed. Microsoft MoveFileExW write-through/FlushFileBuffers alone do not establish parent namespace durability; SQLite DELETE/FULL does not by itself guarantee newest commit survives power loss. Explore independently provisioned transactional retention with reviewed EXTRA or fixed WAL FULL and independent receipt; no implementation or central policy change. No auto activation, registry mutation, or automatic retention in this patch.",
+    "limitations": [
+      "Real central SQLite and registry/fence executed but six infrastructure adapters; background commit/worker guard hooks are not real authorization proof.",
+      "Full authorized recovery, durable receipt anchor, auto retention and enforcement on every publisher, raw hash compatibility, actual sink/lock graph, Windows and power-loss tests remain open. No full checkout/CI/Pyright.",
+      "No SYSTEM/MEMORY/deployment/version changes; CP5-B0/A/B/C and T00 unchanged; .90 reconciliation required before dependent integration."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw",
+      "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers",
+      "https://www.sqlite.org/pragma.html#pragma_synchronous",
+      "https://www.sqlite.org/atomiccommit.html"
+    ],
+    "release_status": "RELEASE_BLOCKED",
+    "cp10": "PENDING",
+    "aud_002": "OPEN_PARTIAL_CANDIDATE_RED_GREEN",
+    "aud_001_003_014": "CANDIDATE_CUMULATIVE_REGRESSION_GREEN_ISOLATED",
+    "next_step": "Complete canonical CP5-B0 authority/history reconciliation, independent receipt anchor, actual lock graph and Windows durable storage acceptance; resolve text_hash compatibility; then enforce pre-publication retention with the base CAS across actual sinks. Reconcile .90 before dependent integration."
+  }
 }

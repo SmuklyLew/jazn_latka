@@ -1,0 +1,241 @@
+--- a/latka_jazn/memory/hybrid_retriever.py
++++ b/latka_jazn/memory/hybrid_retriever.py
+@@ -96,18 +96,35 @@
+             with runtime_sqlite_write_guard(self.path, timeout_ms=30_000):
+                 connection.close()
+ 
+-    def rebuild(self, documents: Iterable[dict[str, Any]], *, rebuild_vectors: bool = True) -> dict[str, Any]:
++    def rebuild(
++        self, documents: Iterable[dict[str, Any]], *, rebuild_vectors: bool = True,
++        expected_base_generation: str | None = None,
++    ) -> dict[str, Any]:
++        """Publish with an optional exact-base precondition.
++
++        The precondition is only a compare-and-swap fence, not retention proof
++        or authorization. Existing callers retain the default behavior.
++        """
+         from latka_jazn.core.turn_execution import turn_worker_startup_guard
+         from latka_jazn.core.background_execution_authority import background_commit_guard
+ 
++        if expected_base_generation is not None and (
++            not isinstance(expected_base_generation, str)
++            or not expected_base_generation.strip() or "\0" in expected_base_generation
++        ):
++            raise ValueError("invalid_hybrid_expected_base_generation")
++
+         # Capture the base before expensive preparation; no lock is held across
+         # embedding. A delayed writer may not supersede a published successor.
++        # A retention-aware caller must not silently adopt a different base.
+         base = self._connect_readonly()
+         try:
+             base.execute("BEGIN")
+             expected_generation = self._generation(base)
+         finally:
+             base.close()
++        if expected_base_generation is not None and expected_generation != expected_base_generation:
++            raise ValueError("hybrid_generation_conflict")
+         provider_key: str | None = None
+         if rebuild_vectors and getattr(self.embedding_provider, "name", "disabled") != "disabled":
+             provider_key = self.vector_index.generation_provider_key()
+--- /dev/null
++++ b/tests/test_hybrid_snapshot_publication_integration.py
+@@ -0,0 +1,199 @@
++"""Cross-candidate integration, not canonical restore activation."""
++from contextlib import closing
++import os
++from pathlib import Path
++import sqlite3
++
++import pytest
++
++from latka_jazn.memory.embedding_provider import LocalHashEmbeddingProvider
++from latka_jazn.memory.hybrid_retriever import HybridRetriever
++from latka_jazn.memory.memory_generation_registry import MemoryGenerationRegistry
++from latka_jazn.tools import hybrid_generation_snapshot as snapshots
++
++pytestmark = pytest.mark.skipif(
++    os.name != "posix", reason="retention directory durability is POSIX only"
++)
++
++
++@pytest.fixture
++def candidate(tmp_path, monkeypatch):
++    root = tmp_path / "system"
++    root.mkdir()
++    (root / "local_resources").mkdir()
++    monkeypatch.setenv("JAZN_MEMORY_ROOT", str(root / "memory"))
++    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", str(root / "workspace_runtime"))
++    monkeypatch.setenv("JAZN_PRIVATE_CONTEXT_ISOLATION", "off")
++    registry = MemoryGenerationRegistry(root)
++    registry.initialize_empty_lineage(lineage_id="lineage-1")
++    registry.memory_root.mkdir(parents=True, exist_ok=True)
++    source = registry.memory_root / "index.sqlite3"
++    parent = tmp_path / "retained"
++    parent.mkdir()
++    return registry, source, parent
++
++
++def _generation(path):
++    with closing(sqlite3.connect(path)) as con:
++        return con.execute("SELECT generation FROM hybrid_generation").fetchone()[0]
++
++
++def _retain(candidate, generation):
++    registry, source, parent = candidate
++    return snapshots.retain_hybrid_generation(
++        registry.root, source=source, destination_parent=parent,
++        expected_lineage_id="lineage-1", expected_epoch=0,
++        expected_index_generation=generation,
++    )
++
++
++def _verify(candidate, receipt):
++    registry, source, _ = candidate
++    return snapshots.verify_retained_hybrid_generation(
++        registry.root, source=source, directory=receipt.directory,
++        expected_receipt_sha256=receipt.receipt_sha256,
++        expected_lineage_id="lineage-1", expected_epoch=0,
++        expected_index_generation=receipt.index_generation,
++    )
++
++
++@pytest.mark.parametrize("mode", ["fts-vector", "fts-only", "ordinary-vector", "empty"])
++def test_real_publication_and_retention_survive_successor_and_source_loss(candidate, mode):
++    registry, source, _ = candidate
++    if mode == "ordinary-vector":
++        with closing(sqlite3.connect(source)) as con, con:
++            con.execute(
++                "CREATE TABLE hybrid_documents_fts(document_id TEXT PRIMARY KEY,text TEXT NOT NULL)"
++            )
++    retriever = HybridRetriever(source, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    docs = [] if mode == "empty" else [
++        {"document_id": "a", "text": "alpha", "source_locator": "source:a",
++         "metadata": {"fixture": "alpha", "nested": {"unicode": "Łatka"}}},
++        {"document_id": "z", "text": "omega", "source_locator": "source:z"},
++    ]
++    retriever.rebuild(docs, rebuild_vectors=mode != "fts-only")
++    generation = _generation(source)
++    registry_before = registry.path.read_bytes()
++    receipt = _retain(candidate, generation)
++    assert receipt.document_count == len(docs)
++    assert receipt.vector_count == (0 if mode == "fts-only" else len(docs))
++    assert _verify(candidate, receipt) == receipt
++    previous = (receipt.directory / "index.sqlite3").read_bytes()
++    retriever.rebuild([{"document_id": "b", "text": "beta", "source_locator": "source:b"}])
++    successor_generation = _generation(source)
++    assert successor_generation != generation
++    successor = _retain(candidate, successor_generation)
++    assert _verify(candidate, successor) == successor
++    source.unlink()
++    assert _verify(candidate, receipt) == receipt
++    assert _verify(candidate, successor) == successor
++    assert not receipt.publication_allowed and not successor.publication_allowed
++    assert not source.exists()
++    assert (receipt.directory / "index.sqlite3").read_bytes() == previous
++    assert registry.path.read_bytes() == registry_before
++
++
++def test_stale_generation_cannot_be_retained_after_real_publication(candidate):
++    _, source, parent = candidate
++    retriever = HybridRetriever(source)
++    retriever.rebuild([{"document_id": "a", "text": "alpha"}])
++    stale = _generation(source)
++    retriever.rebuild([{"document_id": "b", "text": "beta"}])
++    with pytest.raises(snapshots.HybridSnapshotError, match="generation_conflict"):
++        _retain(candidate, stale)
++    assert not list(parent.glob("*/receipt.json"))
++    assert retriever.search("beta")[0].text == "beta"
++
++
++def test_rebuild_accepts_supplied_hash_but_retention_refuses_unverified_content(candidate):
++    _, source, parent = candidate
++    retriever = HybridRetriever(source)
++    retriever.rebuild([{"document_id": "a", "text": "alpha", "text_hash": "wrong"}])
++    # Existing rebuild accepts a supplied hash. A snapshot must not upgrade that
++    # value to proof of raw-source integrity. No active repair or data mutation.
++    before = source.read_bytes()
++    with pytest.raises(snapshots.HybridSnapshotError, match="document_identity"):
++        _retain(candidate, _generation(source))
++    assert source.read_bytes() == before
++    assert not list(parent.glob("*/receipt.json"))
++
++
++def test_separate_retention_then_rebuild_does_not_cover_intervening_generation(candidate):
++    """Characterization: NOT evidence of automatic retention or its acceptance."""
++    _, source, parent = candidate
++    first = HybridRetriever(source, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    first.rebuild([{"document_id": "a", "text": "alpha"}])
++    retained_a = _retain(candidate, _generation(source))
++    second = HybridRetriever(source, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    second.rebuild([{"document_id": "b", "text": "beta"}])
++    generation_b = _generation(source)
++    # First caller does not pass its retained base into rebuild. The actual
++    # rebuild captures B as its base and can publish C. B is not retained.
++    first.rebuild([{"document_id": "c", "text": "gamma"}])
++    assert _generation(source) != generation_b
++    assert first.search("gamma")[0].text == "gamma"
++    assert _verify(candidate, retained_a) == retained_a
++    assert len(list(parent.glob("*/receipt.json"))) == 1
++
++
++def test_retention_bound_cas_refuses_intervening_publication(candidate):
++    """The retained base must be the same base that rebuild compares at COMMIT."""
++    _, source, _ = candidate
++    first = HybridRetriever(source, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    first.rebuild([{"document_id": "a", "text": "alpha"}])
++    retained_a = _retain(candidate, _generation(source))
++    second = HybridRetriever(source, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    second.rebuild([{"document_id": "b", "text": "beta"}])
++    generation_b = _generation(source)
++    with pytest.raises(ValueError, match="hybrid_generation_conflict"):
++        first.rebuild([{"document_id": "c", "text": "gamma"}],
++                      expected_base_generation=retained_a.index_generation)
++    assert _generation(source) == generation_b
++    assert second.search("beta")[0].retrieval_mode == "hybrid"
++    assert _verify(candidate, retained_a) == retained_a
++
++
++def test_retention_bound_cas_allows_only_matching_base(candidate):
++    _, source, _ = candidate
++    retriever = HybridRetriever(source, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    retriever.rebuild([{"document_id": "a", "text": "alpha"}])
++    retained = _retain(candidate, _generation(source))
++    retriever.rebuild([{"document_id": "b", "text": "beta"}],
++                      expected_base_generation=retained.index_generation)
++    assert _generation(source) != retained.index_generation
++    assert retriever.search("beta")[0].retrieval_mode == "hybrid"
++    assert _verify(candidate, retained) == retained
++    assert not retained.publication_allowed
++
++
++def test_retention_bound_cas_refuses_change_during_preparation(candidate, monkeypatch):
++    _, source, _ = candidate
++    first = HybridRetriever(source, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    first.rebuild([{"document_id": "a", "text": "alpha"}])
++    retained = _retain(candidate, _generation(source))
++    second = HybridRetriever(source, embedding_provider=LocalHashEmbeddingProvider(dimensions=16))
++    prepare = first.vector_index._prepare_rebuild
++
++    def publish_intervening(*args, **kwargs):
++        prepared = prepare(*args, **kwargs)
++        second.rebuild([{"document_id": "b", "text": "beta"}])
++        return prepared
++
++    monkeypatch.setattr(first.vector_index, "_prepare_rebuild", publish_intervening)
++    with pytest.raises(ValueError, match="hybrid_generation_conflict"):
++        first.rebuild([{"document_id": "c", "text": "gamma"}],
++                      expected_base_generation=retained.index_generation)
++    assert second.search("beta")[0].retrieval_mode == "hybrid"
++    assert _verify(candidate, retained) == retained
++
++
++@pytest.mark.parametrize("invalid", ["", " ", "bad\0generation", False])
++def test_invalid_expected_base_generation_is_rejected(candidate, invalid):
++    _, source, _ = candidate
++    retriever = HybridRetriever(source)
++    retriever.rebuild([{"document_id": "a", "text": "alpha"}])
++    before = _generation(source)
++    with pytest.raises(ValueError, match="invalid_hybrid_expected_base_generation"):
++        retriever.rebuild([{"document_id": "b", "text": "beta"}],
++                          expected_base_generation=invalid)
++    assert _generation(source) == before

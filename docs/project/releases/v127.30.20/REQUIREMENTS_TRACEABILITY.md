@@ -228,3 +228,12 @@ Original RED 12 FAIL/1 PASS; unchanged full regression 65 PASS/6 FAIL retained; 
 | AUD-001/003/014 | earlier stack preserved | batch04 71/71 historical | fresh cumulative regression NOT_RUN, actual integration/quality matrix |
 
 No formal closure; independent registry reservation is not publication authorization.
+
+## 2026-12-14 — batch 06 evidence increment
+
+| Requirement | Evidence | Remaining |
+|---|---|---|
+| AUD-001/002/003/014 | Fresh 103/103 with real central SQLite + registry/fence; final applied 117/117 (103 unchanged + 14 new) | actual host authority, Windows/full checkout/CI/Pyright and gate prerequisites |
+| AUD-002 / CP5-B0 | Optional expected_base_generation; RED 7/14, first 13/14, corrected 14/14; exact patch application; rejects stale/invalid base and intervening publication | auto retention enforcement, canonical restore authorization, durable independent receipt, raw text_hash compatibility, Windows/power-loss acceptance |
+
+Two characterization cases deliberately document open defects, not completed features. [patch](patch_candidates/AUD-002-retention-base-cas.patch), [evidence](patch_candidates/evidence/AUD-002-retention-base-cas/), [manifest](EVIDENCE_MANIFEST.json). No formal closure.

@@ -1,0 +1,26 @@
+{
+  "latka_jazn/version.py": {
+    "blob_sha": "cae576f5abc1a3e5f4b3334dfbef7a6aed3341ab",
+    "source": "def schema_version(component):\n    return component + \"/v1\"\n"
+  },
+  "latka_jazn/core/admission_owner_context.py": {
+    "blob_sha": "34460def5081551736677c4f6bab2d3db12b3322",
+    "source": "PRIVATE_CONTEXT_OWNER_FILE = \"private-owner.json\"\ndef public_private_context_authorized(*args, **kwargs):\n    raise AssertionError(\"not a real authority implementation\")\n"
+  },
+  "latka_jazn/core/runtime_root.py": {
+    "blob_sha": "30e74726968099b7f1d25dad592dd449740a240e",
+    "source": "from contextlib import contextmanager\nfrom pathlib import Path\nimport os\nclass RuntimeWorkspaceBusyError(RuntimeError): pass\n@contextmanager\ndef runtime_memory_transition_lock(root):\n    p=Path(root)/\"workspace_runtime\"/\".locks\"/\"memory-maintenance.lock\"\n    p.parent.mkdir(parents=True,exist_ok=True)\n    try:\n        fd=os.open(p,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)\n    except FileExistsError as exc:\n        raise RuntimeWorkspaceBusyError(\"memory-maintenance busy\") from exc\n    with os.fdopen(fd,\"w\") as f:\n        f.write(str(os.getpid()))\n    try:\n        yield p\n    finally:\n        p.unlink()\n\ndef workspace_runtime_path(root):\n    return Path(root).resolve()/\"workspace_runtime\"\n"
+  },
+  "latka_jazn/memory/memory_root.py": {
+    "blob_sha": "157dfe4fbdecd5184b838b4b87841146a6bdf18d",
+    "source": "from pathlib import Path\ndef default_memory_root(root): return Path(root).resolve()/\"memory\"\ndef previous_host_memory_root(root): return Path(root).resolve()/\"workspace_runtime\"/\"memory\"\ndef resolve_memory_root(root): return default_memory_root(root)\n"
+  },
+  "latka_jazn/core/turn_execution.py": {
+    "blob_sha": "4535d6a07be45369d26204b28a5d65aa13c971a0",
+    "source": "from contextlib import contextmanager\n\n@contextmanager\ndef turn_worker_startup_guard():\n    yield\n"
+  },
+  "latka_jazn/core/background_execution_authority.py": {
+    "blob_sha": "b039b1e07894c17486185a1e3708a0670b559d68",
+    "source": "from contextlib import contextmanager\n\n@contextmanager\ndef background_commit_guard(resource, *, require_resource=False):\n    yield\n"
+  }
+}
