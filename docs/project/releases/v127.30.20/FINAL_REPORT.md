@@ -38,3 +38,8 @@ RELEASE_BLOCKED. B24 wykazał lokalny związek nowego L2 z grantem i osobną pro
 ### 2026-12-15 · B25 PostgreSQL 16.16 · FAIL
 
 Jednorazowe CI 9ff2c8db zakończone FAIL. Dwie próby bariery wymagają poprawy obserwacji i ponownej autoryzacji. Pozostaje RELEASE_BLOCKED, bez uprawnienia do publikacji.
+
+
+## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
+
+RELEASE_BLOCKED. Pojedyncza syntetyczna finalizacja hosta przy allowed_memory_items=0 nie wykazuje ciągłości autobiograficznej, transportu MCP ani gotowości do rozmowy. CP5-B0 bez formalnego odbioru. FENCED, reconciliation_complete=false, publication_allowed=false. Brak nowej wspólnej operacji pięciu domen.

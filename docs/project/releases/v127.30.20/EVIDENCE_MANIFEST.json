@@ -6877,5 +6877,18 @@
     "full_gate_status": "BLOCKED_BY_PLAN",
     "publication_allowed": false,
     "reconciliation_complete": false
-  }
+  },
+  "cp5_b0_functional_20261216": {
+  "wip": "d3cf854b8bef0ea37e0964498444bde692774967",
+  "functional_tree": "a957a71efe7fc34f2ae3bf1a919ac80a90586ba5",
+  "test_base": "cb2e1da75e35d8fded4ca8529ab5a395dc174336",
+  "posix_tree": "74aea5570ab42e3943e83d6b2d1d108060c0ec55",
+  "chain_sha256": "7a1c52ce538de885a9334fcca55472f15122b640d183c580442f20cb13f03fef",
+  "posix_zip_sha256": "a5780b00389f992e114b8a002658423e5478f4cceeee598dbb0ddbe7d119920d",
+  "candidate_final_sha256": "56a663e1ec9bbc9d43ab9afd39da1d83d87a3b0086ebe7d0f267d075d5167d0f",
+  "checkpoint": "CP5-B0-REST-d3cf854b-1216",
+  "posix_pass": 64,
+  "functional": "PARTIAL",
+  "restore": "FENCED"
+}
 }

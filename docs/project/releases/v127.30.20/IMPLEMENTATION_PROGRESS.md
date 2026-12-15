@@ -374,3 +374,10 @@ Reg25b na 74aea557 zakończony 70 PASS, 9 SKIP (8 PostgreSQL bez DSN i 1 nacl._s
 ### 2026-12-15 · B25 PostgreSQL 16.16 · FAIL
 
 [Jednorazowy run 49569144561](https://github.com/SmuklyLew/jazn_latka/actions/runs/49569144561) z 9ff2c8db, Ubuntu, Python 3.12.16, psycopg 3.3.10. Odtworzono 27 patchy. RED c526534a utrata właściciela wewnątrz transakcji DID NOT RAISE. 74aea557 6 PASS, 2 FAIL, 0 SKIP, 0 ERROR. Potwierdzono odrzucenie i rollback po zmianie właściciela wewnątrz transakcji, konkurencję i generację, odczyt po odrzuceniu odpowiedzi, odmowę po release i zmianie właściciela oraz odmowę snapshot. Historyczny przypadek expiry przesuwa zegar aplikacji przy rzeczywistym INSERT. Dwa nowe przypadki realnego oczekiwania stream/insert nie uzyskały potwierdzenia blokady w 8 s. Nie doszły do sprawdzenia wygaśnięcia. Sześć plików artefaktu zgodnych z logiem, ZIP zgodny z GitHub, cp5_b0_pg16_20261215. Bez rerun, brak trwałej authority. Następny krok opisany w rejestrze defektów.
+
+
+## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
+
+17325def → 9ff2c8db → 45ad10b1 → d3cf854b (batch 24/25 i metadane). Poprzedni checkpoint 17325def ma CHECKPOINT_HEAD_MISMATCH. Odtworzono 27 patchy od cb2e1da7, kontrolując SHA-256, blob i drzewa. Po 25 zgodne 3d5b9c16, po 26 5bf4299e, po 27 74aea557. Na ostatnim 64 PASS POSIX z nowego wykonania WSL2, Python 3.14.4. Windows i PostgreSQL NOT_RUN w tej sesji.
+
+Osobno czysty d3cf854b, WSL2 bwrap, izolowane tmpfs, syntetyczna MEMORY. Próby 1–6 wykazały ograniczenia montowania, parsera start --json, CRLF 14 plików i guardu. Użyto bajtów Git w TEST z potwierdzeniem niezmienionego drzewa. Start/status/stop 7 działały. Próby 8–10 zakończyły się runtime_worker_process_startup_failed przy blokadzie obserwatora worker_owner_guard.py. Po dopuszczeniu obserwatora własnego PID próba 11 osiągnęła generate_then_finalize. Próba 12 z nowym żądaniem i treścią przygotowaną przez hosta przeszła drugą fazę. Bez replay. Surowe dowody funkcjonalne lokalne, bez eksportu pełnych projekcji i bez kompletu run/cases/JUnit dla tej próby ręcznej.

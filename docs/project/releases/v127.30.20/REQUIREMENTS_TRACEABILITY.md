@@ -304,3 +304,8 @@ test_cp5_admission_binding.py::test_capture_global_admission_binding → audit_p
 ## 2026-12-15 · CP5-B0 · B24–25
 
 B0-P3/P4 → Rest/Background → rest_consolidation, memory_tier_schema, rest_contracts, background_execution_authority, memory_restore_rest_evidence, memory_restore_snapshot_evidence → test_cp5_rest_execution. Writer → memory_cloud_gateway → test_cp5_pg_critical, test_cp5_postgres_effect i real_postgres. Źródła i bloby w cp5_b0_b24_25_20261215. IR-01–07 → [rejestr](DEFECT_REGISTER.md). Pozostałe efekty attach/converge, recovery/rebuild, HTML, legacy/verified restore, staging, runtime_sync, SQLite i zewnętrzne DB, startup/repair, podmiany katalogów i markerów nadal wymagają pełnej macierzy.
+
+
+## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
+
+REVIEW-14-r2 przyjęty przez operatora dla 22 patchy i historycznych danych. IR-01 odnaleziony witness, IR-02 częściowe (overlay), IR-03 brak trwałego źródła wspólnej operacji, IR-04 wyjaśnione CRLF, IR-05 nowe powiązanie indeksu z dowodami, historyczna luka pozostaje, IR-06 odnalezione oba run.json, IR-07 częściowe (izolacja bwrap dla bieżącego POSIX). Brak nowego niezależnego wykonania regresji i pinu.

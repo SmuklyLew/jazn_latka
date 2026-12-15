@@ -65,3 +65,8 @@ Prywatny odbiór po odrębnej zgodzie na źródła, integralność, izolację i 
 ### 2026-12-15 · B25 PostgreSQL 16.16 · FAIL
 
 Remote writer PARTIAL, [job 152629553345](https://github.com/SmuklyLew/jazn_latka/actions/runs/49569144561/job/152629553345) 6/8. Wygaśnięcie podczas oczekiwania na stream i insert UNVERIFIED. Kontener usunięty po zadaniu, IR-03 BLOCKED.
+
+
+## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
+
+Poziom 1 PARTIAL na d3cf854b. host-preflight → start → status → chat-gpt → --record-final-reply → status → stop. Zgodne bajty UTF-8 i SHA-256 final_visible_text z consumed, turn/trace, request, instancja i kontrakt z Admission. delivered, envelope_present_in_final. Brak dowodu po restarcie. Następnie nowa tura, host-recover-delivery z tym samym request, turn i hashem kontraktu, kontynuacja sesji i restart. Poziom 2 BLOCKED przed MCP. Poziom 3 NOT_RUN, wymaga odrębnej zgody na źródła i zapisy.

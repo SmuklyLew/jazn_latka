@@ -225,3 +225,8 @@ Nie przenosić atrybucji nowego L2 na historyczne bazy. Przerwanie po L2 pozosta
 ### 2026-12-15 · B25 PostgreSQL 16.16 · FAIL
 
 test_expiry_while_blocked[stream/insert] odpytuje pg_stat_activity w transakcji blokującej. Hipoteza do potwierdzenia to utrwalony obraz aktywnych procesów sprzed dołączenia workera. Sprawdzić PID workera na rzeczywistym połączeniu, porównać pg_blocking_pids(worker_pid) z PID blokującego przez oddzielny odczyt autocommit. Wymagać udowodnionej blokady przed upływem dzierżawy, czasu bazy po upływie, odmowy i braku obu skutków po reopen. Nie wydłużać tylko timeout. [PostgreSQL 16 monitoring](https://www.postgresql.org/docs/16/monitoring-stats.html). Jednorazowa zgoda zużyta, kolejna próba wymaga decyzji.
+
+
+## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
+
+OPEN — po display_exact i commit_accepted odczyt --daemon-result zwrócił host_diagnostic (exit 1). Do rozróżnienia semantyka poll i odzyskanie dostawy. Import MCP w izolowanym Linux z Windows .pyd zablokowany przez brak pydantic_core._pydantic_core. PG run 49569144561 pozostaje 6 PASS / 2 FAIL. Przed wnioskowaniem o wygaśnięciu potwierdzić rzeczywiste oczekiwanie stream/insert przez pg_blocking_pids z osobnej sesji.

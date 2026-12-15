@@ -103,3 +103,8 @@ All four PRs failed both memory-cloud jobs because setup-python could not resolv
 MASTER 5adef1d6, SYSTEM DEV 09426375, MEM DEV f2c6cc3a, WIP 17325def. Otwarte PR na master, kontrole success/failure/skipped dla #487 e05f9ba4 34/3/2, #488 draft a5704474 36/7/2, #489 draft 03849efa 35/2/2 i #491 draft 8b240e35 35/2/2. Oba Ubuntu memory-cloud czerwone wszędzie, dodatkowo Windows cleanroom #487 i verify, host spawn, PowerShell #488. REST check-runs po 401 GraphQL. Sam status nie ustala przyczyny. Bez merge. Rozróżniać infrastrukturę, loader i kod SYSTEMU wg poprzedniej diagnozy.
 
 git diff -U0 6d5f40cf e2856823 wykazuje wyłącznie dopisek 1017–1028 historycznego postępu v127.30.10. Zachowano snapshot. Źródłowe .80 obejmuje stop klienta 505/505, .81 obejmuje 577/578, po korekcie 22/23 i dwa fizyczne RED osierocenia procesu. Nie przypisywać .90. Do przeglądu docs-only z aktualnego MASTER wybrać nowe wpisy ośmiu rejestrów i odnośnik do źródłowych linii ponad dotychczasowe uzgodnienie, po porównaniu PR i nowszych wpisów. Wyłączyć patch_candidates, workflow, kod, testy, ZIP i lokalne dane.
+
+
+## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
+
+64 PASS POSIX na 74aea557. Test funkcjonalny dotyczy osobno d3cf854b. Nie rozszerza zakresu transferu docs-only. Zachować wcześniejsze rozliczenie CP10 i wyłączenia artefaktów TEST. Bez ponownej weryfikacji PR w tym kroku.
