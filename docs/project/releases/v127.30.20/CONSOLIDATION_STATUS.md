@@ -1,5 +1,15 @@
 # Konsolidacja dokumentacji 127.30.20 — stan i zasady pracy
 
+## 2026-12-15 — RELEASE_BLOCKED · zakres do odbioru
+
+W [manifeście](EVIDENCE_MANIFEST.json) obowiązuje lista docs_reconciliation_3c6c98fc.docs_only_review_allowlist z decyzjami per plik w docs_review_20261215. Na świeżej gałęzi docs/* z ponownie sprawdzonego MASTER pobrać dokładnie 66 dokumentów ze zweryfikowanego commita dokumentacji. Sprawdzić diff względem aktualnej bazy i odłożyć każdą kolizję do uzgodnienia. Nie kopiować manifestów pakietu z WIP.
+
+- #487 obejmuje 35 identycznych i 16 rozszerzonych dokumentów względem wejściowego WIP. W 15 zachowano tekst, w JSON wszystkie oryginalne wartości. Pozostałe 13 ścieżek audytu i CP9 wyłączyć. Dodać 15 ścieżek listy spoza PR. Nie scalać obu zestawów.
+- W pochodnej docs/* zachować linki wewnętrzne. Dla 20 plików i sześciu katalogów dowodów poza wyborem użyć https://github.com/SmuklyLew/jazn_latka/ z segmentem blob lub tree, SHA 3c6c98fc7e543feea6a057c846b343255ec544be i ścieżką z pola links. Katalog inherited/v127.30.10 pozostaje lokalny. Numery linii odnoszą się do wejścia, dopasować po celu. Nie zmieniać kopii inherited ani historycznych list. Ścieżki tekstowe artefaktów w inwentarzach rozwiązywać względem ich własnych źródeł.
+- #488 pozostawić w osobnym przeglądzie sześciu plików operacyjnych. #489 i #491 poza 66. Trzy bloby #489 potwierdzone także w #491 i MEM, przyjąć raz po osobnym odbiorze. Dodatkowe 38 z #491 oceniać oddzielnie. Przy zwrocie zatwierdzonej dokumentacji do MEM zachować lokalną sekcję MRS-P00 i porównać jej wartości z mem_reference.
+
+Dalsze sekcje dokumentują poprzednie punkty odniesienia.
+
 **Data:** 2026-12-08. **Zakres:** wyłącznie dokumentacja; **RELEASE_BLOCKED**, CP10 PENDING. Nie jest to deklaracja zamknięcia T00, uruchomienia runtime ani publikacji SYSTEMU.
 
 ## 1. Kanoniczne źródło i rozdzielenie wersji
@@ -73,3 +83,15 @@ Praca przez GitHub API, bez dostępu do lokalnego Windows worktree i bez urucham
 ## 7. Uzupełnienie — aktualizacja dokumentacji na aktywnym DEV
 
 Decyzja operatora 2026-12-08: wzmocnić ciągłość przez obowiązkowy zapis każdego etapu także na gałęzi, na której powstaje kod. [DEVELOPMENT_CONTINUITY.md](../../DEVELOPMENT_CONTINUITY.md) jest ogólnym kontraktem operacyjnym. Gałąź update/127.30.10-to-127.30.20-wzmocnienie-ciągłości oparta jest na .87, importuje dokumenty z PR #487 bez zastępowania historycznych artefaktów wykonywalnych już istniejących w DEV. Opis wykluczenia skryptów z MASTER w sekcji 2 pozostaje właściwy dla docs-only PR. Nowa gałąź nie zawiera lokalnego kodu .90; formalny CP10 PENDING. Nie zmienia polityki ingress, wersji ani kolejności gate.
+
+## 2026-12-14 — RELEASE_BLOCKED · reconciliation at 3c6c98fc
+
+Current evidence takes precedence over older snapshot counts. See [progress](IMPLEMENTATION_PROGRESS.md), [evidence](EVIDENCE_MANIFEST.json) entry docs_reconciliation_3c6c98fc and [consolidation](CONSOLIDATION_STATUS.md). CP5-B0 batches 01–20 cover 22 reversible patches. Isolated TEST 7b4824c3eb13d2d764641330b5d3cdd83e108833 recorded 509 passed, 67 skipped across disjoint reports. No WIP runtime activation. T00-A/B partial, T00-E blocked, CP10 pending. No acceptance or deployment.
+
+MASTER 5adef1d6 has neither release tree. SYSTEM DEV 09426375, MEM f2c6cc3a and WIP share all ten v127.30.10 files, tree e50f10685bafe412971111fd94659a153929005f. Nine inherited copies match. The source progress log has twelve additional lines. Keep both versions and all historical checkpoints. Full historical external artifact custody remains unverified.
+
+Selective docs PR from fresh master only. Use the exact 66-path review allowlist in the manifest, taking the reconciled versions of these eight registers and entry points. Review every JSON and link before transfer. Link excluded evidence to immutable WIP blobs. Exclude patch_candidates, cp9-candidate, chatgpt-audit, scripts, workflows, private records and metadata from the content selection. Preserve historical inventories. No wholesale branch import.
+
+#487 has 64 paths, 16 differ against WIP. Reconcile individually before superseding. #488 has six operational files, all differ from WIP and need separate contract review. #489 has three docs/memory paths identical in MEM and #491. Take once. #491 adds 37 memory-affect-learning files and docs/plans/RESEARCH_EVIDENCE_BASE.md beyond those three. Keep separate subject review. MEM differs from SYSTEM in release progress and evidence for MRS-P00. Preserve that entry independently and sync approved documentation back without replacing MEM progress.
+
+All four PRs failed both memory-cloud jobs because setup-python could not resolve x64 Python 3.12.9 on Ubuntu 26.04. #487 Windows cleanroom timed out on /live, /status-lite, /live. Underlying latency cause unknown. #488 host spawn failed three loader assertions per OS including missing materialization and cognitive wording and unexpected run.py. Windows and Ubuntu regression reported 24 failures each. See exact job and node lists in manifest. No CI fixes or approval inferred.

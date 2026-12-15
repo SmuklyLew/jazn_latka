@@ -1,5 +1,7 @@
 # JAŹŃ v127.30.20 — dokumentacja kontynuacji
 
+> **2026-12-15 · RELEASE_BLOCKED** — [Konsolidacja](CONSOLIDATION_STATUS.md) i [postęp](IMPLEMENTATION_PROGRESS.md) obejmują batch 01–20. [Manifest](EVIDENCE_MANIFEST.json) wiąże 22 patche z dowodami TEST. CP5-B0 pozostaje FENCED. Poniższe datowane stany zachowują znaczenie historyczne.
+
 > **Aktualizacja 2026-12-08 — konsolidacja:** bieżący punkt wejścia to [CONSOLIDATION_STATUS.md](CONSOLIDATION_STATUS.md). Zdalne źródło dokumentów .87, lokalny kandydat .90 (26 celowanych + 2 fizyczne PASS), formalny CP10 PENDING, wydanie 127.30.20 RELEASE_BLOCKED. Poniżej zachowano historyczną bazę i wszystkie wcześniejsze wymagania. MASTER ma zawierać zatwierdzoną dokumentację niezależnie od niedokończonego SYSTEMU; proces docs/* w dokumencie konsolidacji. Historyczne patche i harnessy: [HISTORICAL_ARTIFACT_INDEX](HISTORICAL_ARTIFACT_INDEX.md); pełny [inwentarz źródła](SOURCE_INVENTORY_20261208.json).
 
 **Status: PLAN / RELEASE BLOCKED / brak wdrożenia.** Data: 2026-12-01.
@@ -40,3 +42,7 @@ Obowiązuje [kontrakt ciągłości rozwoju](../../DEVELOPMENT_CONTINUITY.md). Ka
 Przed dalszą implementacją uwzględnić rozdzielenie właściciela stanu, planowania wypowiedzi, modelowej realizacji językowej i kanonicznej finalizacji. [ARCHITECTURE_AUDIT](ARCHITECTURE_AUDIT.md) zawiera przypięty przekrój MASTER/DEV i mapę do audytu; [MEMORY_AND_COGNITION](MEMORY_AND_COGNITION.md) uściśla przepływ treści, [CAPABILITY_EVALUATION](CAPABILITY_EVALUATION.md) proponuje przypadki NLG-V01–08 jako rozszerzenia istniejących EV, a [ACCEPTANCE_MATRIX](ACCEPTANCE_MATRIX.md), [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md), [SECURITY_AND_AUTHORITY](SECURITY_AND_AUTHORITY.md) i [RESEARCH_SOURCES](RESEARCH_SOURCES.md) wiążą je z dotychczasowymi wymaganiami.
 
 To uzupełnienie nie zastępuje planu, nie zmienia DAG ani klas SYS, nie zamraża nowych progów i nie nadaje uprawnień do eksperymentu na MASTER. Pełny odbiór CP10 nadal PENDING; T00 niezamknięty. RELEASE_BLOCKED. Następny krok pozostaje uzgodnieniem lokalnego .90 i oryginalnych dowodów z autoryzowanym DEV oraz rozliczeniem CI.
+
+## 2026-12-14 — RELEASE_BLOCKED · reconciliation at 3c6c98fc
+
+Current evidence takes precedence over older snapshot counts. See [progress](IMPLEMENTATION_PROGRESS.md), [evidence](EVIDENCE_MANIFEST.json) entry docs_reconciliation_3c6c98fc and [consolidation](CONSOLIDATION_STATUS.md). CP5-B0 batches 01–20 cover 22 reversible patches. Isolated TEST 7b4824c3eb13d2d764641330b5d3cdd83e108833 recorded 509 passed, 67 skipped across disjoint reports. No WIP runtime activation. T00-A/B partial, T00-E blocked, CP10 pending. No acceptance or deployment.

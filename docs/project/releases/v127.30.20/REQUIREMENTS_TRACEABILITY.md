@@ -268,3 +268,13 @@ No new gate, class or closure. [patch](patch_candidates/CP5-B0-bound-source-sema
 ### 2026-12-14 CP5-B0 B0-P3/P4 and recovery prerequisites
 
 A-R1/R2 and B-R1/R2 additions scoped to R04-01–13, LK04, H59 and MU in [operator review](CP5_B0_INDEPENDENT_REVIEW_20261214.md). A-R3 links the candidate case lists and JUnit hashes in [evidence](EVIDENCE_MANIFEST.json), entries cp5_b0_batch_14_20261214 through cp5_b0_batch_20_20261214. No new inherited PASS. T00-A/B partial. Independent review, current writer evidence, effect reconciliation and later positive publication recovery remain gated.
+
+## 2026-12-14 — disposition overlay
+
+Retain every inherited requirement and prior classification. Batch execution complete within recorded scope only. CP5-B0 partial, T00-E blocked, CP10 pending. Skips cover 60 POSIX, 3 symlinks, 3 PostgreSQL and one host path. Independent review, current writer and settlement pending. Retention and hash modernization deferred behind predecessors. SYS-13 M and SYS-14 O preserved. J-012/SYS-02 open. Full atomic inherited mapping still partial. See [consolidation](CONSOLIDATION_STATUS.md).
+
+## 2026-12-15 — odczyt indywidualnych pozycji
+
+Dla każdego z dziesięciu dokumentów kluczem jest ścieżka inherited i blob z docs_review_20261215.inherited. Ten sam numer wiersza w odpowiedniku .10 zachowuje wymaganie, decyzję lub dowód bez zmiany statusu. Wyjątek L1017–1028 opisano w [postępie](IMPLEMENTATION_PROGRESS.md). Zachować oryginalne identyfikatory i przypisania właścicieli z tabel powyżej. Niewykazany wynik pozostaje oczekujący. Spójność dokumentów nie potwierdza dostępności wszystkich historycznych checkpointów.
+
+Wykonano kontrolę integralności 01–20 według docs_review_20261215.batches → cp5_b0_review_14_20_20261214.chain. Częściowe wyniki AUD nie zamykają CP5-B0. Pominięto 60 POSIX, trzy symlinki, trzy PostgreSQL i jeden przypadek reprezentacji ścieżki. Blokady obejmują authority, bieżącą dzierżawę i skutki pięciu domen. Oczekują T00-A R1–R3, T00-B R1–R2 i warunki T00-D. Retencja automatyczna i odroczone zmiany hashy pozostają za poprzednikami.

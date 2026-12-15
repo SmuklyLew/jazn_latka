@@ -144,3 +144,11 @@ AUD-002 OPEN / PARTIAL: source and semantic evidence previously lacked exact rev
 ### 2026-12-14 CP5-B0 / AUD-002 — OPEN, candidate 14–20
 
 Reproduced mutable stream redirection and expiry during ingest, lower legacy rebuild, cross-thread lock borrowing, install and marker canaries, HTML writes before pipeline checks, raw L0 import and actual loss of an intervening SQLite commit. Candidate refusals and scope in [the effect map](CP5_B0_INDEPENDENT_REVIEW_20261214.md). Unresolved outbox identity, causal grant evidence, external target authority, daemon freshness, uncoordinated writers and cross-store rollback preclude closure. No live unauthorized effect inferred.
+
+## 2026-12-14 — documentation blockers
+
+RELEASE_BLOCKED. Keep AUD-002 open. Track Ubuntu interpreter resolution, Windows cleanroom timeout and #488 loader incompatibility separately per [consolidation](CONSOLIDATION_STATUS.md). No runtime defect closure from documentation review.
+
+## 2026-12-15 — ograniczenia dowodu
+
+Rozbieżność CP10 L1017–1028 wyjaśniona jako przyrost źródła .10. Otwarte pozostają fizyczne pokrycie restartu, deadline i pochodzenie lokalnego .90. AUD-002 nadal FENCED, reconciliation_complete = false, publication_allowed = false. Nierozliczone Sync outbox_without_envelope, Background effect_verified=false, przyczynowość Rest, semantyka Phase2 i globalne powiązanie Admission wymagają wspólnej operacji.

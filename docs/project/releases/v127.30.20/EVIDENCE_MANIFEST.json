@@ -5352,5 +5352,1010 @@
     "sync20.candidate.py": "87923b2ac4046307ee36a557107ceed1de6d27ef794440d89b86c0715fb8de31",
     "verified-chain.json": "b1928115527822e061b27ea2dd920dc66ffe3b606c0a22055f6a125ac26876a0"
   }
-}
+},
+  "docs_reconciliation_3c6c98fc": {
+  "refs": {
+    "487": "e05f9ba443e7178e739986a96a04e25afeab2a11",
+    "488": "a57044742e0fb349121b6da5bc94dd0bea89a325",
+    "489": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+    "491": "8b240e3526d2edcae311ad2f5b38c15c744333f9",
+    "MEM": "f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24",
+    "DEV": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "WIP": "3c6c98fc7e543feea6a057c846b343255ec544be"
+  },
+  "master": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+  "release_status": "RELEASE_BLOCKED",
+  "docs_only_review_allowlist": [
+    "docs/project/releases/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md",
+    "docs/project/releases/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+    "docs/project/releases/v127.30.10/IMPLEMENTATION_PLAN.md",
+    "docs/project/releases/v127.30.10/IMPLEMENTATION_PROGRESS.md",
+    "docs/project/releases/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md",
+    "docs/project/releases/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md",
+    "docs/project/releases/v127.30.10/STAGE05_PC_ACCEPTANCE.md",
+    "docs/project/releases/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json",
+    "docs/project/releases/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json",
+    "docs/project/releases/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
+    "docs/project/releases/v127.30.20/ACCEPTANCE_MATRIX.md",
+    "docs/project/releases/v127.30.20/ARCHITECTURE_AUDIT.md",
+    "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+    "docs/project/releases/v127.30.20/AUTONOMY_CONTRACT.md",
+    "docs/project/releases/v127.30.20/CAPABILITY_EVALUATION.md",
+    "docs/project/releases/v127.30.20/COMPATIBILITY_AND_MIGRATION.md",
+    "docs/project/releases/v127.30.20/CONSOLIDATION_STATUS.md",
+    "docs/project/releases/v127.30.20/CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md",
+    "docs/project/releases/v127.30.20/CP5_B0_BOUND_EVIDENCE_20261214.md",
+    "docs/project/releases/v127.30.20/CP5_B0_HISTORY_CHECKPOINT_20261214.md",
+    "docs/project/releases/v127.30.20/CP5_B0_INDEPENDENT_REVIEW_20261214.md",
+    "docs/project/releases/v127.30.20/CP5_B0_RESTORE_AUTHORITY_LOCK_AUDIT_20261214.md",
+    "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+    "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+    "docs/project/releases/v127.30.20/FINAL_REPORT.md",
+    "docs/project/releases/v127.30.20/GATE_DEPENDENCIES.md",
+    "docs/project/releases/v127.30.20/HARDFIXES_AUDIT_20261212.md",
+    "docs/project/releases/v127.30.20/HISTORICAL_ARTIFACT_INDEX.md",
+    "docs/project/releases/v127.30.20/IMPLEMENTATION_PLAN.md",
+    "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+    "docs/project/releases/v127.30.20/INHERITED_REQUIREMENTS.md",
+    "docs/project/releases/v127.30.20/MEMORY_AND_COGNITION.md",
+    "docs/project/releases/v127.30.20/MEMORY_REBUILD_AND_RESEARCH_ROADMAP.md",
+    "docs/project/releases/v127.30.20/README.md",
+    "docs/project/releases/v127.30.20/RELEASE_SCOPE.md",
+    "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+    "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md",
+    "docs/project/releases/v127.30.20/SECURITY_AND_AUTHORITY.md",
+    "docs/project/releases/v127.30.20/SOURCE_INVENTORY_20261208.json",
+    "docs/project/releases/v127.30.20/STUDIO_PARITY.md",
+    "docs/project/releases/v127.30.20/T00_AB_ENTRYPOINT_REVIEW_AND_CD_PROPOSALS.md",
+    "docs/project/releases/v127.30.20/T00_A_B_RECONCILIATION_REVIEW.md",
+    "docs/project/releases/v127.30.20/T00_A_CALLER_LOCK_EVIDENCE_CHECKPOINT_04.md",
+    "docs/project/releases/v127.30.20/T00_A_CONSOLIDATED_REGISTER_06.json",
+    "docs/project/releases/v127.30.20/T00_A_EXIT_REVIEW_06.md",
+    "docs/project/releases/v127.30.20/T00_A_IDENTITY_CONTINUITY_CHECKPOINT_01.md",
+    "docs/project/releases/v127.30.20/T00_A_MEMORY_FLOW_CHECKPOINT_05.md",
+    "docs/project/releases/v127.30.20/T00_A_MEMORY_LINEAGE_CHECKPOINT_02.md",
+    "docs/project/releases/v127.30.20/T00_A_MUTATION_BOUNDARIES_CHECKPOINT_03.md",
+    "docs/project/releases/v127.30.20/T00_A_RECONCILIATION_04.json",
+    "docs/project/releases/v127.30.20/T00_A_RESOLUTION_OVERLAY.json",
+    "docs/project/releases/v127.30.20/T00_A_SOURCE_INVENTORY_03.json",
+    "docs/project/releases/v127.30.20/T00_B_AUD006_TRIAGE.md",
+    "docs/project/releases/v127.30.20/T00_E_EXECUTION_PLAN_FOR_APPROVAL.md",
+    "docs/project/releases/v127.30.20/T00_OPERATOR_DECISIONS_20261202.md",
+    "docs/project/releases/v127.30.20/audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PLAN.md",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_ACCEPTANCE.md",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json",
+    "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md"
+  ],
+  "failed_jobs": [
+    {
+      "job": 147835000287,
+      "pr": 487,
+      "reason": "live_status_lite_timeout",
+      "failures": []
+    },
+    {
+      "job": 147832422258,
+      "pr": 487,
+      "reason": "python_3.12.9_missing_ubuntu_26.04",
+      "failures": []
+    },
+    {
+      "job": 147832421617,
+      "pr": 487,
+      "reason": "python_3.12.9_missing_ubuntu_26.04",
+      "failures": []
+    },
+    {
+      "job": 148002284809,
+      "pr": 488,
+      "reason": "loader_contract",
+      "failures": [
+        "tests/test_agent_runtime_identity_continuity_convergence.py::test_chatgpt_project_instructions_remain_thin_loader",
+        "tests/test_chatgpt_bootstrap_package_contract.py::test_chatgpt_project_loader_is_thin_and_exposes_no_operator_recovery",
+        "tests/test_chatgpt_capability_loader_convergence.py::test_project_loader_is_pasteable_thin_loader_with_current_message_gate",
+        "tests/test_chatgpt_capability_loader_convergence.py::test_project_loader_declares_bounded_local_fallback_without_automatic_handoff",
+        "tests/test_chatgpt_cold_bootstrap_without_remote_mcp.py::test_short_loader_is_consistent_with_cold_path",
+        "tests/test_chatgpt_host_executor_epoch_recovery.py::test_runbook_and_thin_loader_make_executor_failure_generation_scoped",
+        "tests/test_chatgpt_host_executor_recovery.py::test_project_loader_documents_bounded_recovery_and_external_support_boundary",
+        "tests/test_chatgpt_host_executor_truth_boundary.py::test_project_loader_preserves_unknown_local_state_on_pre_process_host_failure",
+        "tests/test_chatgpt_host_memory_ingress.py::test_runbook_no_longer_requires_default_memory_zip_join_or_repack",
+        "tests/test_chatgpt_hybrid_adaptive_ingress_convergence.py::test_project_loader_declares_hybrid_remote_first_and_preserves_finalization_gate",
+        "tests/test_chatgpt_library_discovery.py::test_project_loader_searches_library_before_declaring_system_zip_absent",
+        "tests/test_chatgpt_loader_ci_regression.py::test_loader_host_failure_and_library_discovery_remain_fail_closed",
+        "tests/test_chatgpt_loader_pylance_static_gate.py::test_project_loader_requires_runtime_binding_before_visible_or_tool_action",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_defines_non_circular_host_bootstrap_primitive",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_neuro_inspired_cognition_runtime_owned",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_runtime_details_outside_app_instruction",
+        "tests/test_chatgpt_sandbox_bootstrap_hardening.py::test_chatgpt_loader_supports_transport_truth_and_single_zip_recovery",
+        "tests/test_chatgpt_startup_evidence_hardening.py::test_startup_instructions_and_manifests_have_one_exact_file_identity_policy",
+        "tests/test_chatgpt_transport_timeout_mcp_idempotency.py::test_chatgpt_loader_contract_names_transport_timeout_and_idempotent_resume",
+        "tests/test_conversation_runtime_orchestration_convergence.py::test_chatgpt_project_loader_requires_fresh_runtime_turn_before_host_text",
+        "tests/test_host_contract_neutralization.py::test_chatgpt_project_loader_is_system_only_and_fits_plus_limit",
+        "tests/test_memory_deictic_recall_library_attach.py::test_chatgpt_loader_and_runbook_require_library_memory_discovery",
+        "tests/test_runtime_owned_agent_boundaries.py::test_project_instructions_are_thin_loader_to_agents_router",
+        "tests/test_visible_turn_tty_host_route_convergence.py::test_chatgpt_loader_binds_tool_results_back_to_same_turn"
+      ]
+    },
+    {
+      "job": 148001651423,
+      "pr": 488,
+      "reason": "loader_contract",
+      "failures": [
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_defines_non_circular_host_bootstrap_primitive",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_neuro_inspired_cognition_runtime_owned",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_runtime_details_outside_app_instruction"
+      ]
+    },
+    {
+      "job": 148001651258,
+      "pr": 488,
+      "reason": "loader_contract",
+      "failures": [
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_defines_non_circular_host_bootstrap_primitive",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_neuro_inspired_cognition_runtime_owned",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_runtime_details_outside_app_instruction"
+      ]
+    },
+    {
+      "job": 148001650968,
+      "pr": 488,
+      "reason": "loader_contract",
+      "failures": [
+        "tests/test_agent_runtime_identity_continuity_convergence.py::test_chatgpt_project_instructions_remain_thin_loader",
+        "tests/test_chatgpt_bootstrap_package_contract.py::test_chatgpt_project_loader_is_thin_and_exposes_no_operator_recovery",
+        "tests/test_chatgpt_capability_loader_convergence.py::test_project_loader_is_pasteable_thin_loader_with_current_message_gate",
+        "tests/test_chatgpt_capability_loader_convergence.py::test_project_loader_declares_bounded_local_fallback_without_automatic_handoff",
+        "tests/test_chatgpt_cold_bootstrap_without_remote_mcp.py::test_short_loader_is_consistent_with_cold_path",
+        "tests/test_chatgpt_host_executor_epoch_recovery.py::test_runbook_and_thin_loader_make_executor_failure_generation_scoped",
+        "tests/test_chatgpt_host_executor_recovery.py::test_project_loader_documents_bounded_recovery_and_external_support_boundary",
+        "tests/test_chatgpt_host_executor_truth_boundary.py::test_project_loader_preserves_unknown_local_state_on_pre_process_host_failure",
+        "tests/test_chatgpt_host_memory_ingress.py::test_runbook_no_longer_requires_default_memory_zip_join_or_repack",
+        "tests/test_chatgpt_hybrid_adaptive_ingress_convergence.py::test_project_loader_declares_hybrid_remote_first_and_preserves_finalization_gate",
+        "tests/test_chatgpt_library_discovery.py::test_project_loader_searches_library_before_declaring_system_zip_absent",
+        "tests/test_chatgpt_loader_ci_regression.py::test_loader_host_failure_and_library_discovery_remain_fail_closed",
+        "tests/test_chatgpt_loader_pylance_static_gate.py::test_project_loader_requires_runtime_binding_before_visible_or_tool_action",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_defines_non_circular_host_bootstrap_primitive",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_neuro_inspired_cognition_runtime_owned",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_runtime_details_outside_app_instruction",
+        "tests/test_chatgpt_sandbox_bootstrap_hardening.py::test_chatgpt_loader_supports_transport_truth_and_single_zip_recovery",
+        "tests/test_chatgpt_startup_evidence_hardening.py::test_startup_instructions_and_manifests_have_one_exact_file_identity_policy",
+        "tests/test_chatgpt_transport_timeout_mcp_idempotency.py::test_chatgpt_loader_contract_names_transport_timeout_and_idempotent_resume",
+        "tests/test_conversation_runtime_orchestration_convergence.py::test_chatgpt_project_loader_requires_fresh_runtime_turn_before_host_text",
+        "tests/test_host_contract_neutralization.py::test_chatgpt_project_loader_is_system_only_and_fits_plus_limit",
+        "tests/test_memory_deictic_recall_library_attach.py::test_chatgpt_loader_and_runbook_require_library_memory_discovery",
+        "tests/test_runtime_owned_agent_boundaries.py::test_project_instructions_are_thin_loader_to_agents_router",
+        "tests/test_visible_turn_tty_host_route_convergence.py::test_chatgpt_loader_binds_tool_results_back_to_same_turn"
+      ]
+    },
+    {
+      "job": 148001650921,
+      "pr": 488,
+      "reason": "loader_contract",
+      "failures": [
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_defines_non_circular_host_bootstrap_primitive",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_neuro_inspired_cognition_runtime_owned",
+        "tests/test_chatgpt_project_bootstrap_primitive_convergence.py::test_project_loader_keeps_runtime_details_outside_app_instruction"
+      ]
+    },
+    {
+      "job": 148001650510,
+      "pr": 488,
+      "reason": "python_3.12.9_missing_ubuntu_26.04",
+      "failures": []
+    },
+    {
+      "job": 148001650191,
+      "pr": 488,
+      "reason": "python_3.12.9_missing_ubuntu_26.04",
+      "failures": []
+    },
+    {
+      "job": 150400597235,
+      "pr": 489,
+      "reason": "python_3.12.9_missing_ubuntu_26.04",
+      "failures": []
+    },
+    {
+      "job": 150400596828,
+      "pr": 489,
+      "reason": "python_3.12.9_missing_ubuntu_26.04",
+      "failures": []
+    },
+    {
+      "job": 150448299006,
+      "pr": 491,
+      "reason": "python_3.12.9_missing_ubuntu_26.04",
+      "failures": []
+    },
+    {
+      "job": 150448298575,
+      "pr": 491,
+      "reason": "python_3.12.9_missing_ubuntu_26.04",
+      "failures": []
+    }
+  ],
+  "mem_reference": {
+    "date": "2026-12-12",
+    "scope": "Operator-approved parallel SYSTEM/MEM versioning and documentation-only branch preparation",
+    "base_system_branch": "update/127.30.10-to-127.30.20-wzmocnienie-ciaglosci",
+    "base_system_sha": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "base_system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "master_reference_sha": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "target_mem_branch": "upgrade/MEM-0.1-memory-rebuild-studio",
+    "source_docs_pr": 489,
+    "source_docs_sha": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+    "source_docs_blobs": [
+      {
+        "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+        "sha": "c5671ce218f4507e121f7dcc16472b6713bc9f01"
+      },
+      {
+        "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+        "sha": "9cc1551931ca052c57cbdbb4e04d816a43ae9984"
+      },
+      {
+        "path": "docs/memory/README.md",
+        "sha": "de22d2d12e6739b302465ffbbf9389648c0036aa"
+      }
+    ],
+    "planned_mem_version": "MEM-0.1",
+    "implemented_mem_version": null,
+    "final_target": "MEM-F-1.0",
+    "mrs_p00": "PARTIAL",
+    "versioning_implementation": "BLOCKED",
+    "execution_status": "NOT_RUN",
+    "full_gate_status": "BLOCKED",
+    "private_acceptance_status": "NOT_RUN",
+    "tested_system_sha": null,
+    "local_worktree": "UNKNOWN",
+    "account_usage": "UNKNOWN",
+    "ci": "NOT_RUN_AT_CHECKPOINT",
+    "formal_cp10_status": "PENDING",
+    "release_status": "RELEASE_BLOCKED",
+    "tests_mrs": "NOT_RUN",
+    "tests_versioning": "NOT_RUN",
+    "runtime_or_memory_modified": false,
+    "limits": [
+      "Local .88-.90 and original artifacts not reconciled; DEVELOPMENT_CONTINUITY section 6 requires reconciliation before subsequent implementation.",
+      "Terminal ClientError before execution; canonical metadata sync and tests not executed.",
+      "No changes to package identity, code, runtime policy, workflow, MEMORY, manifests or release gates."
+    ],
+    "next": "Reconcile local .90 and original evidence with authorized DEV, verify checkpoint and CI, audit version consumers and implement first atomic MEM patch on synchronized branch with tests and canonical metadata sync."
+  },
+  "chain_reference": "cp5_b0_review_14_20_20261214",
+  "batch_count": 20,
+  "patch_count": 22,
+  "historical_checkpoint_coverage": "PARTIAL"
+},
+  "docs_review_20261215": {
+    "pr": {
+      "487": {
+        "docs/project/releases/v127.30.20/ACCEPTANCE_MATRIX.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/ARCHITECTURE_AUDIT.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/AUTONOMY_CONTRACT.md": "take WIP same",
+        "docs/project/releases/v127.30.20/CAPABILITY_EVALUATION.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/COMPATIBILITY_AND_MIGRATION.md": "take WIP same",
+        "docs/project/releases/v127.30.20/CONSOLIDATION_STATUS.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md": "take WIP same",
+        "docs/project/releases/v127.30.20/DEFECT_REGISTER.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json": "take WIP compare",
+        "docs/project/releases/v127.30.20/FINAL_REPORT.md": "take WIP same",
+        "docs/project/releases/v127.30.20/GATE_DEPENDENCIES.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/HISTORICAL_ARTIFACT_INDEX.md": "take WIP same",
+        "docs/project/releases/v127.30.20/IMPLEMENTATION_PLAN.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/INHERITED_REQUIREMENTS.md": "take WIP same",
+        "docs/project/releases/v127.30.20/MEMORY_AND_COGNITION.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/MEMORY_REBUILD_AND_RESEARCH_ROADMAP.md": "take WIP same",
+        "docs/project/releases/v127.30.20/README.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/RELEASE_SCOPE.md": "take WIP same",
+        "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/RESEARCH_SOURCES.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/SECURITY_AND_AUTHORITY.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/SOURCE_INVENTORY_20261208.json": "take WIP same",
+        "docs/project/releases/v127.30.20/STUDIO_PARITY.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_AB_ENTRYPOINT_REVIEW_AND_CD_PROPOSALS.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_B_RECONCILIATION_REVIEW.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_CALLER_LOCK_EVIDENCE_CHECKPOINT_04.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_CONSOLIDATED_REGISTER_06.json": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_EXIT_REVIEW_06.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_IDENTITY_CONTINUITY_CHECKPOINT_01.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_MEMORY_FLOW_CHECKPOINT_05.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_MEMORY_LINEAGE_CHECKPOINT_02.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_MUTATION_BOUNDARIES_CHECKPOINT_03.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_RECONCILIATION_04.json": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_RESOLUTION_OVERLAY.json": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_A_SOURCE_INVENTORY_03.json": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_B_AUD006_TRIAGE.md": "take WIP same",
+        "docs/project/releases/v127.30.20/T00_E_EXECUTION_PLAN_FOR_APPROVAL.md": "take WIP compare",
+        "docs/project/releases/v127.30.20/T00_OPERATOR_DECISIONS_20261202.md": "take WIP same",
+        "docs/project/releases/v127.30.20/audits/AUDYT_TECHNICZNY_I_ARCHITEKTONICZNY_SYSTEMU_JAZN.red.1.md": "take WIP same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_86_1827cea8.md": "exclude same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_87_CRASH_BEFORE_COMMIT_MULTIPLATFORM.md": "exclude same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_87_PHASE2_MULTIPLATFORM.md": "exclude same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/ACCEPTANCE_87_PHASE2_WINDOWS.md": "exclude same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/CONTINUATION_64e29d4f.md": "exclude same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/EVIDENCE_87_48054875652.md": "exclude same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/EVIDENCE_87_PHYSICAL_DAEMON_CRASH.md": "exclude same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/EVIDENCE_87_PHYSICAL_DAEMON_CRASH_BEFORE_COMMIT.md": "exclude same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/HANDOFF_DAEMON_PHASE1_ce753070.md": "exclude same",
+        "docs/project/releases/v127.30.20/chatgpt-audit/README.md": "exclude same",
+        "docs/project/releases/v127.30.20/cp9-candidate/FULL_PRECOMMIT.md": "exclude same",
+        "docs/project/releases/v127.30.20/cp9-candidate/README.md": "exclude same",
+        "docs/project/releases/v127.30.20/cp9-candidate/TYPED_EXCEPTIONS.md": "exclude same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md": "take WIP same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md": "take WIP same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PLAN.md": "take WIP same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md": "take WIP same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md": "take WIP same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md": "take WIP same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_ACCEPTANCE.md": "take WIP same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json": "take WIP same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json": "take WIP same",
+        "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md": "take WIP same"
+      },
+      "488": {
+        "AGENTS.chatgpt.md": "exclude compare",
+        "AGENTS.codex.md": "exclude compare",
+        "AGENTS.md": "exclude compare",
+        "docs/project/DEVELOPMENT_CONTINUITY.md": "exclude compare",
+        "docs/runtime/CHATGPT_PROJECT_INSTRUCTIONS.txt": "exclude compare",
+        "docs/tools/DEV_CHECKPOINT_TOOLS.md": "exclude compare"
+      },
+      "489": {
+        "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md": "exclude compare",
+        "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md": "exclude compare",
+        "docs/memory/README.md": "exclude compare"
+      },
+      "491": {
+        "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md": "exclude compare",
+        "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md": "exclude compare",
+        "docs/memory/README.md": "exclude compare",
+        "docs/plans/RESEARCH_EVIDENCE_BASE.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/ACCEPTANCE_MATRIX.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/ARCHITECTURE_AUDIT.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/ARCHITECTURE_DECISIONS.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/AUDIT_REPORT_20261212.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/CAPABILITY_EVALUATION.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/COGNITION.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/COMPATIBILITY_AND_MIGRATION.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/CONTINUATION.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/DATASET_AND_TRAINING.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/DEFECT_REGISTER.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/EMOTIONAL_MEMORY.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/EMOTION_ENGINE.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/EVIDENCE_MANIFEST.json": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/FINAL_REPORT.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/GATE_DEPENDENCIES.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/IMPLEMENTATION_PLAN.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/IMPLEMENTATION_PROGRESS.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/INHERITED_REQUIREMENTS.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/LEARNING_AND_PLASTICITY.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/LICENSE_REGISTER.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/LITERATURE_AUDIT.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/LITERATURE_INVENTORY.json": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/MEMORY_ASSOCIATIONS.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/MEMORY_REBUILD.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/MEMORY_SEMANTICS.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/MEMORY_VERSIONING.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/README.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/RELEASE_SCOPE.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/REQUIREMENTS_CONSISTENCY_AUDIT.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/REQUIREMENTS_TRACEABILITY.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/REQUIREMENT_RELATIONS.json": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/RESEARCH_SOURCES.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/REST_REPLAY_DREAM.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/SECURITY_AND_AUTHORITY.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/SOURCE_INVENTORY.json": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/STUDIO_PARITY.md": "exclude compare",
+        "docs/project/releases/v127.30.20/memory-affect-learning/SYSTEM_MEM_SYNC.md": "exclude compare"
+      }
+    },
+    "links": {
+      "docs/project/releases/v127.30.20/patch_candidates/AUD-002-atomic-publication.patch": {
+        "blob": "1c48cb340483c87bb155bd89913ce72d6f509581",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            51
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            121
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            203
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            218
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-atomic-publication": {
+        "blob": null,
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            51
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            121
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            203
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            218
+          ]
+        ],
+        "tree": "d71ebb8e3f2b2689088111fc657b36771a79e454"
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/AUD-002-retained-generation.patch": {
+        "blob": "7f0e3a6337a6f87caf757f55df6694e66f95267f",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            55
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            126
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            211
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            227
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retained-generation": {
+        "blob": null,
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            55
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            126
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            211
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            227
+          ]
+        ],
+        "tree": "1c2c036cc45310821da26dff5b4ebde8275ece9d"
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/AUD-002-retention-base-cas.patch": {
+        "blob": "7fdff9c66b597677c8db4d3564a6b33f1a0d73a3",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            59
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            130
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            217
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            239
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-retention-base-cas": {
+        "blob": null,
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            59
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            130
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            217
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            239
+          ]
+        ],
+        "tree": "ba71f7acb6ddd5c2ce2a6e61d5c4fb1d5eed4e5f"
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-restore-fence-and-reviewed-receipt.patch": {
+        "blob": "ce446a35e46b286a77ef969f2a031b99378f8ae5",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            63
+          ],
+          [
+            "docs/project/releases/v127.30.20/CP5_B0_RESTORE_AUTHORITY_LOCK_AUDIT_20261214.md",
+            21
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            134
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            223
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            248
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-restore-fence-and-reviewed-receipt": {
+        "blob": null,
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            63
+          ],
+          [
+            "docs/project/releases/v127.30.20/CP5_B0_RESTORE_AUTHORITY_LOCK_AUDIT_20261214.md",
+            21
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            134
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            223
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            248
+          ]
+        ],
+        "tree": "059f82366336877d4be927c5be57007f45d5957f"
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-history-checkpoint-seal.patch": {
+        "blob": "6a31c61b725b60c71e829ec54c2e6f70c8523b03",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            67
+          ],
+          [
+            "docs/project/releases/v127.30.20/CP5_B0_HISTORY_CHECKPOINT_20261214.md",
+            23
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            138
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            229
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            257
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-history-checkpoint-seal": {
+        "blob": null,
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            67
+          ],
+          [
+            "docs/project/releases/v127.30.20/CP5_B0_HISTORY_CHECKPOINT_20261214.md",
+            23
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            138
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            229
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            257
+          ]
+        ],
+        "tree": "25d52720ba98caa5f46aa77b967666ad808b9f0b"
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-bound-source-semantic-evidence.patch": {
+        "blob": "bd58f4b867a0c0e1bd3e0fc435125ce058dab163",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            71
+          ],
+          [
+            "docs/project/releases/v127.30.20/CP5_B0_BOUND_EVIDENCE_20261214.md",
+            11
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            142
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            235
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            266
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/evidence/CP5-B0-bound-source-semantic-evidence": {
+        "blob": null,
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/ARCHITECTURE_DECISIONS.md",
+            71
+          ],
+          [
+            "docs/project/releases/v127.30.20/CP5_B0_BOUND_EVIDENCE_20261214.md",
+            11
+          ],
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            142
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            235
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            266
+          ]
+        ],
+        "tree": "5c0d470fa6c09ea8458258d3752e9d5ede1d1de3"
+      },
+      "docs/project/DEVELOPMENT_CONTINUITY.md": {
+        "blob": "1ea4d212f7f641e17880ae8affcfcc9862ffc2a1",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/CONSOLIDATION_STATUS.md",
+            75
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PLAN.md",
+            52
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            145
+          ],
+          [
+            "docs/project/releases/v127.30.20/README.md",
+            36
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/chatgpt-audit/README.md": {
+        "blob": "bc8b1e5416f905dbd57b0c6e8142832de2b21d8d",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/CP10_2_A_6_3_5D_DEVELOPMENT_CHECKPOINT.md",
+            3
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            129
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/AUD-001.patch": {
+        "blob": "2bf468803cd6384829d0b97b673cea8057c47a82",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            97
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            183
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            191
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/AUD-003.patch": {
+        "blob": "fff350df7db3b7d7141713ad219438e4ef5642ef",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            98
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            183
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            192
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/AUD-014.patch": {
+        "blob": "7bf988c45a7132cfcf422a3548cdc1635052d9c0",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            104
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            187
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            200
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/AUD-002.patch": {
+        "blob": "79c31ef963b9ac7cd8f7210dfe30a683b43e45fd",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            105
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            187
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            201
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/AUD-002-014-interop.patch": {
+        "blob": "49a4c34aef2b6ccf268629c8b189dcc8294e817a",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
+            111
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            191
+          ],
+          [
+            "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
+            209
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-phase2-admission-ack.patch": {
+        "blob": "4ebfa1bca9c9da1514fbda4b9519d5e5e74e712f",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+            4648
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            255
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-domain-effects.patch": {
+        "blob": "4d1031848fc1dcf2c51d8524522913fe3e99a3a2",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+            4701
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            261
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-snapshot-writer-fence.patch": {
+        "blob": "ba973ab3499cb0d040e17624a95b36eef5baf1bc",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+            4770
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            267
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-direct-recovery-fence.patch": {
+        "blob": "84ac0052bfd1bfd10e22800a613001ed56440733",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
+            4871
+          ],
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            273
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-014-interop/baseline.junit.xml": {
+        "blob": "7ad2fc09ee9a944845ddb04d53fafe507d980bb5",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            195
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-014-interop/candidate.junit.xml": {
+        "blob": "2c29b855ab73eb0e6d79b54439eecf520a39d434",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            195
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/patch_candidates/evidence/AUD-002-014-interop/regression_applied.junit.xml": {
+        "blob": "d0d47a64398b0595207aafc2b344f347ad18e58b",
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
+            195
+          ]
+        ]
+      },
+      "docs/project/releases/v127.30.20/inherited/v127.30.10": {
+        "blob": null,
+        "from": [
+          [
+            "docs/project/releases/v127.30.20/README.md",
+            12
+          ]
+        ],
+        "tree": "60d043d4905a9915d22d08f9d3c20c8ee6e80e59"
+      }
+    },
+    "inherited": {
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_MANIFEST.json": [
+        "ad9429da60a59eb8adcb1e9f11af9bc255602c85"
+      ],
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md": [
+        "b5907638a63239d5690bb9417553901cd299a910"
+      ],
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PLAN.md": [
+        "9304b947854af12cef5ab6cb96d8b3c0e76dc1a4"
+      ],
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/IMPLEMENTATION_PROGRESS.md": [
+        "6d5f40cf5f1564281b153baa7116cd7ddb586864",
+        "e2856823bd2ccac4d0497a402de684f75ffc2753",
+        1017,
+        1028
+      ],
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_EVIDENCE_RESULTS.json": [
+        "e3cdceedf52c7413ccd87c81c0929e5bcba668ba"
+      ],
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_INGRESS_RESILIENCE_AUDIT.md": [
+        "7556eaf308e0fed34ae7452d8a97c49326f2129f"
+      ],
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/PUBLIC_PRIVATE_CONTEXT_BOUNDARY.md": [
+        "0f64fb9475b4300d60641acdd74921a66914e78c"
+      ],
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/F01_D4_MUTATOR_AUDIT.md": [
+        "8e67088364b2abb0ee3ef7457f64c0214a137877"
+      ],
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_ACCEPTANCE.md": [
+        "692e5c0cc45c7e796cc9caa3fee804d3a7383982"
+      ],
+      "docs/project/releases/v127.30.20/inherited/v127.30.10/DEDICATED_PRIVATE_CONTEXT_SCOPE.md": [
+        "a2b6105120745514d0f002d377f9082c906b627c"
+      ]
+    },
+    "batches": {
+      "hardfixes_candidate_batch_01_20261212": [
+        1,
+        2
+      ],
+      "hardfixes_candidate_batch_02_20261212": [
+        3,
+        4
+      ],
+      "hardfixes_candidate_batch_03_20261212": [
+        5
+      ],
+      "hardfixes_candidate_batch_04_20261214": [
+        6
+      ],
+      "hardfixes_candidate_batch_05_20261214": [
+        7
+      ],
+      "hardfixes_candidate_batch_06_20261214": [
+        8
+      ],
+      "hardfixes_candidate_batch_07_20261214": [
+        9
+      ],
+      "hardfixes_candidate_batch_08_20261214": [
+        10
+      ],
+      "hardfixes_candidate_batch_09_20261214": [
+        11
+      ],
+      "cp5_b0_domain_ack_20261214": [
+        12
+      ],
+      "cp5_b0_domain_effects_20261214": [
+        13
+      ],
+      "cp5_b0_snapshot_fence_20261214": [
+        14
+      ],
+      "cp5_b0_direct_recovery_20261214": [
+        15
+      ],
+      "cp5_b0_batch_14_20261214": [
+        16
+      ],
+      "cp5_b0_batch_15_20261214": [
+        17
+      ],
+      "cp5_b0_batch_16_20261214": [
+        18
+      ],
+      "cp5_b0_batch_17_20261214": [
+        19
+      ],
+      "cp5_b0_batch_18_20261214": [
+        20
+      ],
+      "cp5_b0_batch_19_20261214": [
+        21
+      ],
+      "cp5_b0_batch_20_20261214": [
+        22
+      ]
+    },
+    "scope": "Input WIP 3c6c98fc plus DOCS patch e6dc734d07f060c2ae457864d86bcad8018f146393a8ec6a90ccb4f979a210ee. Lines before entry-point insertions. PR comparison against unedited WIP. Batches refer to 1-based chain indices. Inherited blob then source blob and inclusive delta if different.",
+    "verified_sha256": {
+      "patches": 22,
+      "local_test": 109,
+      "local_checkpoint": 32
+    },
+    "transfer": "docs_reconciliation_3c6c98fc.docs_only_review_allowlist only from reviewed docs commit. Resolve external blob/tree at refs.WIP. No approval inferred."
+  }
 }

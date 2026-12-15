@@ -73,3 +73,11 @@ Reuse the existing independent RestoreHistoryAnchor and local canonical restore 
 ### 2026-12-14 CP5-B0 / AUD-002 — PROPOSED, batch 14–20
 
 Keep the existing RestoreHistoryAnchor. Expose private canonical review bytes without a new approval store. Preserve separate history and evidence pins. Production identity and protected provisioning are unresolved. Keep strict snapshot refusal and require authority at the actual writer boundary. Existing maintenance owner now checked on the current thread. Use the existing per-target SQLite guard only for final runtime sync comparison and replacement. No lock graph or publication approval. [Procedure and limits](CP5_B0_INDEPENDENT_REVIEW_20261214.md).
+
+## 2026-12-14 — continuity
+
+Preserve MRS-P00 parallel MEM-0.1 decision at f2c6cc3a. MEM-F-1.0 remains acceptance-dependent. No SYSTEM integration or gate reorder. Separate operational loader changes from release documentation.
+
+## 2026-12-15 — granice transferu
+
+Podtrzymano MRS-P00 PARTIAL z f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24. MEM-0.1 jest planowane, implemented_mem_version pozostaje null. Wersjonowanie BLOCKED, testy MRS i wersjonowania NOT_RUN. Zachować odrębne osie SYSTEM i MEMORY oraz warunki MEM-F-1.0. Żaden transfer dokumentacji nie przydziela wersji ani prawa restore.

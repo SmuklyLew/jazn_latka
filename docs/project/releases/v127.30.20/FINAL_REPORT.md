@@ -1,5 +1,7 @@
 # Raport końcowy v127.30.20 — NOT_RUN
 
+> **2026-12-15 · RELEASE_BLOCKED** — pełny odbiór NOT_RUN. Wynik 509 PASS i 67 SKIP dotyczy wyłącznie drzewa TEST 7b4824c3eb13d2d764641330b5d3cdd83e108833. Stan .90 pochodzi z relacji lokalnej. CP10 PENDING, T00-E bez odbioru, CP5-B0 bez niezależnej authority i bez zgody na publikację. [Rozliczenie](IMPLEMENTATION_PROGRESS.md) uzupełnia wcześniejsze stany.
+
 > **Stan bieżący 2026-12-08:** nadal RELEASE_BLOCKED / NOT_RUN dla pełnego odbioru. Lokalny .90 ma 26/26 targeted i 2/2 physical PASS w ograniczonym zakresie, bez formalnej akceptacji CP10 i bez publikacji. Poniżej zachowano historyczny raport otwarcia. SYS-14 O, SYS-13 M od decyzji 2026-12-02; protokół i cele EV zaakceptowane warunkowo, freeze niezaliczony. Aktualny stan: [CONSOLIDATION_STATUS](CONSOLIDATION_STATUS.md), [IMPLEMENTATION_PROGRESS](IMPLEMENTATION_PROGRESS.md). Zgoda na merge zweryfikowanej dokumentacji nie jest zgodą na merge kodu, release ani deployment.
 
 **RELEASE BLOCKED.** Dokument otwarcia, nie potwierdzenie wykonania aktualizacji. Baza 1bde4846a25535b35806568a9fc6ff5d71eec867, docelowa gałąź fix/v12730-10-to-v12730-20. Aktualny numer kodu w punkcie bazowym v127.30.10.74.
@@ -20,3 +22,9 @@ Przed finalnym raportem uzupełnić rzeczywiste source SHA i final metadata SHA,
 
 ## Rewizja 2
 CP7 zamyka stabilizację, A7 finalny zakres v127.30.20. T00-A–E nadal niezamknięte, CP5-B0/CP5-A/B/C niezaliczone na nowej linii, SYS-14 U, progi jakości wymagają zatwierdzenia. Wymagana traceability wszystkich historycznych atomowych wpisów, EV-01–13 i AUT-01–09, compatibility/rollback, ponowny OR i A–F na finalnym kandydacie. Dokumentacja ani 4/4 wcześniejszych docs workflows nie stanowią odbioru. RELEASE_BLOCKED.
+
+## 2026-12-14 — RELEASE_BLOCKED · reconciliation at 3c6c98fc
+
+Current evidence takes precedence over older snapshot counts. See [progress](IMPLEMENTATION_PROGRESS.md), [evidence](EVIDENCE_MANIFEST.json) entry docs_reconciliation_3c6c98fc and [consolidation](CONSOLIDATION_STATUS.md). CP5-B0 batches 01–20 cover 22 reversible patches. Isolated TEST 7b4824c3eb13d2d764641330b5d3cdd83e108833 recorded 509 passed, 67 skipped across disjoint reports. No WIP runtime activation. T00-A/B partial, T00-E blocked, CP10 pending. No acceptance or deployment.
+
+Interim report only. Older totals describe their own sources. No final release decision.
