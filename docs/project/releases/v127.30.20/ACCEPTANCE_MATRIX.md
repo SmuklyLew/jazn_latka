@@ -61,3 +61,7 @@ Wczesna diagnostyka bez zmiany DAG. Po uzgodnionym buildzie TEST z kanoniczną w
 MCP w prywatnym TEST wymaga osobnego endpointu i autoryzowanego klienta. Potwierdzić callable jazn_status, jazn_generate_visible_reply, jazn_resume_visible_reply i jazn_finalize_reply dla tej samej instancji. Dwie wiadomości w jednej sesji z różnymi request ID. Po zerwaniu transportu tylko resume pierwotnego requestu tą samą trasą. Porównać turn/trace, accepted finalization, persistence i MessageEnvelope z ponownym odczytem. Zakaz replay. NOT_RUN.
 
 Prywatny odbiór po odrębnej zgodzie na źródła, integralność, izolację i zapisy. Operator wybiera nieujawnione w promptach rozmowy, osoby, miejsca i chronologię oraz próbę bez źródła. Śledzić treść, ID, pochodzenie, binding i wykorzystanie w generacji, rozróżnić przypuszczenie i bieżący kontekst, sprawdzić nowy zapis i ciągłość po restarcie. Wymaga full_autobiographical_recall_ready i continuity_ready. Bez wniosków o świadomości.
+
+### 2026-12-15 · B25 PostgreSQL 16.16 · FAIL
+
+Remote writer PARTIAL, [job 152629553345](https://github.com/SmuklyLew/jazn_latka/actions/runs/49569144561/job/152629553345) 6/8. Wygaśnięcie podczas oczekiwania na stream i insert UNVERIFIED. Kontener usunięty po zadaniu, IR-03 BLOCKED.

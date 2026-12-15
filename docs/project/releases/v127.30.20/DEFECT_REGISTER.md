@@ -221,3 +221,7 @@ Decyzja operatora wg raportu ChatGPT z 15 grudnia. Lokalny oryginał historyczny
 | IR-07 | częściowy | bwrap --unshare-all, czyste środowisko, RO kod i biblioteki, odcięte dyski hosta, prywatny out, osłona Python dodatkowa. Natywny Windows bez potwierdzonego odcięcia od produkcji NOT_RUN. |
 
 Nie przenosić atrybucji nowego L2 na historyczne bazy. Przerwanie po L2 pozostawia intent, brak projekcji i aktywny grant. Utrata odpowiedzi symulowana wyjątkiem. Bez replay i bez dowodu odporności na zanik zasilania.
+
+### 2026-12-15 · B25 PostgreSQL 16.16 · FAIL
+
+test_expiry_while_blocked[stream/insert] odpytuje pg_stat_activity w transakcji blokującej. Hipoteza do potwierdzenia to utrwalony obraz aktywnych procesów sprzed dołączenia workera. Sprawdzić PID workera na rzeczywistym połączeniu, porównać pg_blocking_pids(worker_pid) z PID blokującego przez oddzielny odczyt autocommit. Wymagać udowodnionej blokady przed upływem dzierżawy, czasu bazy po upływie, odmowy i braku obu skutków po reopen. Nie wydłużać tylko timeout. [PostgreSQL 16 monitoring](https://www.postgresql.org/docs/16/monitoring-stats.html). Jednorazowa zgoda zużyta, kolejna próba wymaga decyzji.

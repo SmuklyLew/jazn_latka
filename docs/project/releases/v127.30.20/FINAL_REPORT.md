@@ -34,3 +34,7 @@ Interim report only. Older totals describe their own sources. No final release d
 ## 2026-12-15 · CP5-B0 · B24–25
 
 RELEASE_BLOCKED. B24 wykazał lokalny związek nowego L2 z grantem i osobną projekcją. Nie zamyka pięciu domen. Historyczne źródła IR-01/02 odzyskano. SYSTEM TEST odmawia startu na niespójnym pakiecie. Brak rozmowy, odbioru MCP i recall. Obowiązuje [macierz](ACCEPTANCE_MATRIX.md), [postęp](IMPLEMENTATION_PROGRESS.md) i cp5_b0_b24_25_20261215. Bez zmiany kolejności lub statusu bramek.
+
+### 2026-12-15 · B25 PostgreSQL 16.16 · FAIL
+
+Jednorazowe CI 9ff2c8db zakończone FAIL. Dwie próby bariery wymagają poprawy obserwacji i ponownej autoryzacji. Pozostaje RELEASE_BLOCKED, bez uprawnienia do publikacji.

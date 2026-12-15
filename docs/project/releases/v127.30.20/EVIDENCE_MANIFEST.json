@@ -6845,5 +6845,37 @@
     "publication_allowed": false,
     "reconciliation_complete": false,
     "full_gate_status": "BLOCKED_BY_PLAN"
+  },
+  "cp5_b0_pg16_20261215": {
+    "source": "9ff2c8db7ab4ea844bfa221df40af71fffe2efac",
+    "run": 49569144561,
+    "job": 152629553345,
+    "attempt": 1,
+    "artifact": 16893867017,
+    "local": "CP5-B0-B24-17325-1215/pg16.zip",
+    "sha256": "3416e90ed5790ff702a25a66d5ac48a9b0b76a71018dcb0e95d2cc80c02e9fa1",
+    "files": {
+      "red/cases.json": "5ecf8e6020879b003d0d5f90d9ec15925c2bea80496e9c8a03975ec41c2d94bd",
+      "red/junit.xml": "71012438aa4e838b070801797d17e76c6d871656a3b2486040697385bbd444c9",
+      "red/run.json": "019a5fb05992b4fc2acc10b6b457f4c634420870cebecf41d39aca59dbb55ab4",
+      "green/cases.json": "511e1995f54eff6352f0e7bbe25ad9c9c63e496dda8946737d9b25537bab5c41",
+      "green/junit.xml": "71bb9d1c5233e7cb8a0248b8dc11b5a5acdae1c4e400b95032eebbc1daae7f5d",
+      "green/run.json": "7d53023d9d1dcf5363b48944a929f80ae949904750c203ae9097f74e0ee50349"
+    },
+    "red": {
+      "tree": "c526534ae5c8565b2bf2892eeb9b54e890dca7a5",
+      "failed": 1
+    },
+    "candidate": {
+      "tree": "74aea5570ab42e3943e83d6b2d1d108060c0ec55",
+      "passed": 6,
+      "failed": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "execution_status": "FAIL",
+    "full_gate_status": "BLOCKED_BY_PLAN",
+    "publication_allowed": false,
+    "reconciliation_complete": false
   }
 }
