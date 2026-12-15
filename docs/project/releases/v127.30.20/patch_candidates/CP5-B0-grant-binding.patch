@@ -1,0 +1,119 @@
+diff --git a/latka_jazn/tools/memory_restore_snapshot_evidence.py b/latka_jazn/tools/memory_restore_snapshot_evidence.py
+index 90c624b8c9b5352b9317c34a3b6bdb9240d1931a..2cc9bae59e959a88d2546da8cb37419d481401a5 100644
+--- a/latka_jazn/tools/memory_restore_snapshot_evidence.py
++++ b/latka_jazn/tools/memory_restore_snapshot_evidence.py
+@@ -247,6 +247,14 @@ def _authority_inventory(registry: MemoryGenerationRegistry) -> dict[str, Any]:
+                 entry, _ = _read_file(workspace, path)
+                 entries.append([hashlib.sha256(path.name.encode("utf-8")).hexdigest(), entry.sha256])
+         phase2[state] = entries
++    from latka_jazn.config import JaznConfig
++    config = JaznConfig(root=registry.root)
++    # Match the issuer's canonical resource order. Never resolve a path
++    # supplied by a persisted grant. A subset cannot prove the full effect.
++    tier = str(config.memory_tier_db_path.resolve())
++    rest = str(config.rest_cycle_db_path.resolve())
++    expected_resources = {"rest": sorted([rest, tier]), "rest_maintenance": [rest], "memory_sync": [tier]}
++    operations: Counter[str] = Counter()
+     background: dict[str, Any] = {}
+     for kind in ("rest", "rest_maintenance", "memory_sync"):
+         path = private_child(workspace, workspace / ("daemon_chat_jobs.background-" + kind + ".json"))
+@@ -259,15 +267,22 @@ def _authority_inventory(registry: MemoryGenerationRegistry) -> dict[str, Any]:
+             grant = BackgroundAuthorityIssuer.validate_record(kind, value, 1)
+         except BackgroundAuthorityDenied as exc:
+             raise RestoreSnapshotEvidenceError("memory_restore_background_inventory_unverified") from exc
++        operation = hashlib.sha256(grant["operation_id"].encode("utf-8")).hexdigest()
++        operations[operation] += 1
+         background[kind] = {
++            "resource_set_matches": rest != tier and grant["resources"] == expected_resources[kind],
++            "issuer_matches_ledger": bool(grant["daemon_instance_id"]) and (
++                grant["daemon_instance_id"] == ledger.get("execution_daemon_instance_id")
++            ),
+             "observed_state": grant["state"], "generation": grant["generation"],
+             "sha256": entry.sha256, "effect_verified": False,
+-            "operation_id_sha256": hashlib.sha256(grant["operation_id"].encode("utf-8")).hexdigest(),
++            "operation_id_sha256": operation,
+             "issuer_sha256": hashlib.sha256(grant["daemon_instance_id"].encode("utf-8")).hexdigest(),
+             "replay_policy": "never_replay_during_restore",
+         }
+-    from latka_jazn.config import JaznConfig
+-    config = JaznConfig(root=registry.root)
++    for record in background.values():
++        if "operation_id_sha256" in record:
++            record["operation_id_unique"] = operations[record["operation_id_sha256"]] == 1
+     memory_db = private_child(registry.memory_root, config.memory_tier_db_path)
+     sync = (audit_closed_sync_database(memory_db) if memory_db.is_file()
+             else {"scope": "local_sync_effects", "state": "missing", "remote_verified": False})
+diff --git a/tests/test_cp5_grant_binding.py b/tests/test_cp5_grant_binding.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa97656debf1bb0594a8fe4644d9a21723bff204
+--- /dev/null
++++ b/tests/test_cp5_grant_binding.py
+@@ -0,0 +1,68 @@
++"""Check owner-specific grant resources without treating a grant as a commit."""
++import json
++
++
++import pytest
++
++from latka_jazn.memory.memory_generation_registry import MemoryGenerationRegistry
++
++from latka_jazn.tools.memory_restore_snapshot_evidence import _authority_inventory
++from test_cp5_common_review import test_common_review as _common
++from test_stage05_f01_execution_settlement_fence import _server
++from test_stage05_f01_memory_restore_primary_evidence import source_bundle
++
++
++def test_common_review_owner_bindings(tmp_path, monkeypatch, source_bundle):
++    _common(tmp_path, monkeypatch, source_bundle, True)
++    source = json.loads((tmp_path / "review" / "source.json").read_bytes())
++    inventory = source["observation"]["authority_inventory"]
++    for kind in ("rest", "memory_sync"):
++        row = inventory["background_records"][kind]
++        assert row["resource_set_matches"] and row["issuer_matches_ledger"]
++        assert row["operation_id_unique"]
++        assert not row["effect_verified"]
++    assert not inventory["settlement_verified"]
++
++
++@pytest.mark.parametrize("damage", ["foreign", "empty", "duplicate", "issuer", "collision", "subset"])
++def test_settled_grant_never_substitutes_for_effect(tmp_path, monkeypatch, damage):
++    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", "$ROOT/workspace_runtime")
++    with _server(tmp_path, monkeypatch, bootstrap_background_owner=True) as server:
++        config = server.config
++        with server._background_authority.scope("rest", resources=(
++            config.rest_cycle_db_path, config.memory_tier_db_path,
++        )):
++            pass
++        with server._background_authority.scope("memory_sync", resources=(config.memory_tier_db_path,)):
++            pass
++        workspace = server._chat_state_path.parent
++    path = workspace / "daemon_chat_jobs.background-rest.json"
++    grant = json.loads(path.read_bytes())
++    field = "resource_set_matches"
++    if damage == "foreign":
++        grant["resources"][0] = str(tmp_path / "other.sqlite3")
++    elif damage == "empty":
++        grant["resources"] = []
++    elif damage == "subset":
++        grant["resources"].pop()
++    elif damage == "duplicate":
++        grant["resources"].append(grant["resources"][0])
++    elif damage == "issuer":
++        grant["daemon_instance_id"] = "previous"
++        field = "issuer_matches_ledger"
++    else:
++        other = workspace / "daemon_chat_jobs.background-memory_sync.json"
++        grant["operation_id"] = json.loads(other.read_bytes())["operation_id"]
++        field = "operation_id_unique"
++    path.write_text(json.dumps(grant), encoding="utf-8")
++    before = path.read_bytes()
++    registry = MemoryGenerationRegistry(tmp_path)
++    assert registry.workspace == workspace and registry.memory_root == config.memory_root
++    records = _authority_inventory(registry)["background_records"]
++    row = records["rest"]
++    assert row["observed_state"] == "settled" and not row["effect_verified"]
++    assert row[field] is False
++    if damage == "collision":
++        assert records["memory_sync"][field] is False
++    assert path.read_bytes() == before
++    assert str(tmp_path) not in json.dumps(records)

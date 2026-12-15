@@ -6357,5 +6357,250 @@
       "local_checkpoint": 32
     },
     "transfer": "docs_reconciliation_3c6c98fc.docs_only_review_allowlist only from reviewed docs commit. Resolve external blob/tree at refs.WIP. No approval inferred."
+  },
+  "cp5_b0_review_20261215": {
+    "source_wip": "0e088011d01a25a0eef42a24b9e765135590c36a",
+    "test_base": "cb2e1da75e35d8fded4ca8529ab5a395dc174336",
+    "previous_chain": "cp5_b0_review_14_20_20261214.chain",
+    "previous_tree": "7b4824c3eb13d2d764641330b5d3cdd83e108833",
+    "batches": [
+      {
+        "batch": 21,
+        "file": "CP5-B0-sync-review.patch",
+        "sha256": "46a69d0a6ce69aedd9eab218bad9ba7de572255b46d9f12f151625bc3a63ba9b",
+        "blob": "bd84ef584c72dce43c5fe396d6cbe691fa8fb21b",
+        "source": "7b4824c3eb13d2d764641330b5d3cdd83e108833",
+        "tree": "f6e388bba827a3f4b64cd0e0aacdcc92d1185424",
+        "before_after": {
+          "latka_jazn/tools/memory_restore_remote_evidence.py": [
+            "2ee8a9b7e599c80118e55715470881c7d5600ff0",
+            "323041146b90949bc33a924b4a33312588cf2a58"
+          ],
+          "tests/test_cp5_sync_review.py": [
+            "0000000000000000000000000000000000000000",
+            "f91bb18497257c6046f70a51cea02ae0c4d61663"
+          ]
+        }
+      },
+      {
+        "batch": 22,
+        "file": "CP5-B0-grant-binding.patch",
+        "sha256": "fe980307c587876adbbfb6197b6ed7877ba7ebf815f2cef31c7af95c07034ec7",
+        "blob": "20caa6e0993427d5fbff8112a10270469fb2b78b",
+        "source": "f6e388bba827a3f4b64cd0e0aacdcc92d1185424",
+        "tree": "1f29b13fc76500c2df587abe7f41d383ac48459f",
+        "before_after": {
+          "latka_jazn/tools/memory_restore_snapshot_evidence.py": [
+            "90c624b8c9b5352b9317c34a3b6bdb9240d1931a",
+            "2cc9bae59e959a88d2546da8cb37419d481401a5"
+          ],
+          "tests/test_cp5_grant_binding.py": [
+            "0000000000000000000000000000000000000000",
+            "aa97656debf1bb0594a8fe4644d9a21723bff204"
+          ]
+        }
+      },
+      {
+        "batch": 23,
+        "file": "CP5-B0-admission-binding.patch",
+        "sha256": "c1fb006b101055a983dd824d2530f7481c7765943f29a4a28fc6941fe08ea89e",
+        "blob": "8f0725f30cc91ae7938032eda609eda70bbe6ef5",
+        "source": "1f29b13fc76500c2df587abe7f41d383ac48459f",
+        "tree": "3d5b9c165d19c967f0b237dc6a8bdd4be77fe052",
+        "before_after": {
+          "latka_jazn/tools/memory_restore_phase2_audit.py": [
+            "d0d67123964ef286855acbc3691069cbb0be7692",
+            "3b5a70f273dc6dc54df237475978e013a268ae85"
+          ],
+          "tests/test_cp5_admission_binding.py": [
+            "0000000000000000000000000000000000000000",
+            "04e6483f30c58d38e9a76b41bc42ee10e4c6cc41"
+          ]
+        }
+      }
+    ],
+    "runs": {
+      "posix3": {
+        "passed": 61,
+        "failure": 3,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "9a1fb581e8bb830660aa603284ebf907e19d62f1d3e6a5cfda93aa06615f6758",
+          "run.json": "4eb2c08de2b6e3a8c2c62bada71ee5202dbfe97956ce6fb2c805b98f86ec34ff",
+          "junit.xml": "f5cb3c15659f3c2fec215f12b9a3cef84238be01040de7687f7bdc5e6529b55b"
+        }
+      },
+      "posix4": {
+        "passed": 3,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "8493393da9a83a44f2b6243f39137deeb765ee1cc59e935fa86c3e1e34c00085",
+          "run.json": "6e1e080acbd1ec8e68dc3e4fe45de5780bdc3f1371f582265c68d88000264840",
+          "junit.xml": "b88807b5dae3017c3239c4359a17f069861055f6d0d478a2bc5d4818078719aa"
+        }
+      },
+      "red21": {
+        "passed": 2,
+        "failure": 6,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "d64d169aa67a3481b6db231f34892931b9bdf4e40e51d943d0b574a6cbe91880",
+          "run.json": "2ec33604ec828e74e4491ed8b297bbe926446db2fde09d3bd2a5b2a53ffa7844",
+          "junit.xml": "48c5ba984b3ad3982f75f1c14935ad120b413c903d199b2c0b721aaffdf61367"
+        }
+      },
+      "green21": {
+        "passed": 33,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "2cd5002d00d74da73e22af8f106bf869957c6270c541fffef600f48cc3aba1e7",
+          "run.json": "a605328c173e1c51956536766ce8fd79620f8840646c05575bbc6778bca6ad45",
+          "junit.xml": "9b3915d476f6a0222c268d35154a22b9f37b8619c2041e19d8d2c8c3ec7f8345"
+        }
+      },
+      "reg21": {
+        "passed": 508,
+        "failure": 1,
+        "error": 0,
+        "skipped": 67,
+        "sha256": {
+          "cases.json": "9c70e55f5a32f95d3902f1ddd16585ccb302c95ac614d464f89178062fbe90eb",
+          "run.json": "7f6fe44c22e46c0b0eaff1d9f09e7e413264767af1a95bd6a61773339a598b23",
+          "junit.xml": "0ab04f4beb8489cb294b174bf2f07752ace87a9864e13e9306f923ebb6a00bd6"
+        }
+      },
+      "supp21": {
+        "passed": 9,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "32a3c16ef98d270123d5b2af668cdbbc18f04612c1e075f4068dcc892f5035ac",
+          "run.json": "9a6e991e9b084561e90aa8caa1a19a48741b2db0d8a2f020b4dde4466ea84e22",
+          "junit.xml": "be1d39f9ae553bc28a1915059f7a3cd5af2a62216786b49062475972968088d9"
+        }
+      },
+      "red22": {
+        "passed": 0,
+        "failure": 7,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "22f663d0fcd29ab306c6999292e21dd2194a3923b87e102fd759b4248e50bff1",
+          "run.json": "ed261ca596a5249d2e06ab50221763729273d1de9b22eb9a47c89e7afd5f791b",
+          "junit.xml": "639ec65a3babebcb2592fd1ffad7660194ed0f23fbcd13a0c705f2bbe4e2a9c9"
+        }
+      },
+      "green22": {
+        "passed": 36,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "67901c92d6bbcb84ad90e8757f6e9e8c0d481e37279fa459bd3248ab826ab791",
+          "run.json": "cf6d1fde173d84e52b61b11b83ffb3545342dd1b5c100c067c842b91019a6d70",
+          "junit.xml": "8f349fef3f01901d1bd05c9d50a45d19743594ffe955d4ca6d9b14b412bcb3ea"
+        }
+      },
+      "green22b": {
+        "passed": 7,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "22f663d0fcd29ab306c6999292e21dd2194a3923b87e102fd759b4248e50bff1",
+          "run.json": "c53a77a34705611f1a4b2408029b4f17488479906888fda2f312939600143482",
+          "junit.xml": "72757e9dffdb431162a3e37f5bba0055ff25518ff139d4d2cb008c096086e935"
+        }
+      },
+      "reg22": {
+        "passed": 524,
+        "failure": 0,
+        "error": 0,
+        "skipped": 67,
+        "sha256": {
+          "cases.json": "bbfd579e107af7fb04e9153fbc8943c352a8b5e8a8bf51264829136830b8acfe",
+          "run.json": "006ba52c740dc010893d7b62847b52e0d2f072c06e6987461427d6cf6ec21657",
+          "junit.xml": "a03d4f0e2f79feb40ee92318ef8dcf012b479b5814072f40b9505d611279ffd7"
+        }
+      },
+      "posix5": {
+        "passed": 64,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "9a1fb581e8bb830660aa603284ebf907e19d62f1d3e6a5cfda93aa06615f6758",
+          "run.json": "e53ce6bed3a99daf0375689b24f3e89b5a39fb3c7ea2fa1df9ef5f7e49923c26",
+          "junit.xml": "ba853e5ad710303c765bfb5fcbe7668b440fb42f92366b506a055106ee6f6c15"
+        }
+      },
+      "red23": {
+        "passed": 2,
+        "failure": 2,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "a78826f0023d77b6a6e0e38c53ace1a0f3ab6ddd502e849a9159c3ccd0496950",
+          "run.json": "f67f8960894abbea9211882af2b6b1afef94b877de542c65a447882f234fb762",
+          "junit.xml": "f23ff9e15f0adbea3ec905cbfe9eef86a99b73bccd1ea7bd4679516efaa8e949"
+        }
+      },
+      "green23": {
+        "passed": 28,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "cases.json": "8c4d200df0dc0bf29a4a04b2bb3227f2393f7fa52498ebfce9eafdcad55ed6b0",
+          "run.json": "546935202a9dba7c7a63ba61cda4b19bc05518710db28ad76fc8d23b88621a79",
+          "junit.xml": "0c49f330db86970e54449f09a8c3c7616a013e4b7ebc2e042b8e6023ca814aca"
+        }
+      },
+      "reg23": {
+        "passed": 528,
+        "failure": 0,
+        "error": 0,
+        "skipped": 67,
+        "sha256": {
+          "cases.json": "8f24848fb04a50d04e40b28bdf7be663aba241913cc4520340e6fca4c094c28e",
+          "run.json": "006ba52c740dc010893d7b62847b52e0d2f072c06e6987461427d6cf6ec21657",
+          "junit.xml": "aa9f4f4d701da2a7fe252c4ffb9c3d167fec782ed9fb57615fb8c2b57bb295d9"
+        }
+      }
+    },
+    "local_files": {
+      "guarded.py": "daaf2e9f2681256324c92bc25c4751d7a50bb07abe3f2a368d6c5497051e0571",
+      "sitecustomize.py": "dd8e47212f4ff5bc8e8961c1862eb2cdc1cc5c8a8db19a4f38375553ad94a726",
+      "posix.py": "17bedf057b29a71d272a69541fc215cbc22dee43bbbc71f8816a1abe534b8f7c",
+      "psguard.py": "03434f15b8e1bb7f7b9fd579b8e332a28ddfe0e83c461348a793957b5ad3aae8",
+      "posix4.py": "fc70a5b3cbc3e4c56473cecdd4790c9dd98bd0c9d15b7b6ec50ecadff2364db9",
+      "posix5.py": "f5a247ecd5331c265eeaad900e6cac23ea5b4787642c6f8f1599dfa15e035386",
+      "psguard5.py": "33cda0d3fd36b0bebfb7993b6c2fd4b85b6ce7af5203c2c550339e3fbf0bceb1",
+      "skips.json": "09aa11251bb1b8f638d0e2d6f9b3c8405f1c87ac216a57111752ecea828fbcfd",
+      "type21.log": "c584b21ee012de391dc2799d5455db619d3fefbb192ab07ea4ba83fb0d704c14",
+      "type22.log": "3ce46958d16185cc5c90260cf2fce704f3325321c8d564e67fdf560f2e443149",
+      "type22b.log": "c584b21ee012de391dc2799d5455db619d3fefbb192ab07ea4ba83fb0d704c14",
+      "type23.log": "14222cb011485729d697eaabfaa045fec6d0637393f327bad1dcb5664f123ec2",
+      "type23b.log": "c584b21ee012de391dc2799d5455db619d3fefbb192ab07ea4ba83fb0d704c14",
+      "posix1.log": "97aa9b6836966b151b740c6fc038aefecff012c3a44cd21d611832c18b5b90a7",
+      "posix2.log": "e508c1e3da0bd2a0c908f0a13a69fecc0032394d6284991a57a7bbd37716d121"
+    },
+    "review": {
+      "REVIEW-14-r2.zip": "71cb4cc8e0e89c332e779f33e5b265f820219274010e4b8c205e9786976426b2",
+      "SHA256SUMS-r2": "4edb45845449926020ab433ad94604477c25b609cdcf07c49169b6ec23651079",
+      "REVIEW-r2.md": "f0c08ecdef2fb48136168980207e9a250dd16e01a011d0afd7a5a7e93a16c003",
+      "scope": "review-14 historical TEST 7b4824c3 only, generation released, no independent pin"
+    },
+    "test_binding": "posix3+4 initial tree, reg21+supp21 batch 21, reg22+posix5 batch 22. reg23 batch 23 Windows only, green23 before type assertion, red21/22/23 add new tests before fix. green22 before fixture type correction. Windows 3.14.4 pytest 9.1.1, Ubuntu WSL2 26.04.1 9p 3.14.4 shared pure pytest 9.1.1. No WIP runtime tests.",
+    "status": "FENCED",
+    "reconciliation_complete": false,
+    "publication_allowed": false
   }
 }

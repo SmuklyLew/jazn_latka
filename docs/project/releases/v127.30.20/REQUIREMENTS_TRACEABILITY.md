@@ -278,3 +278,25 @@ Retain every inherited requirement and prior classification. Batch execution com
 Dla każdego z dziesięciu dokumentów kluczem jest ścieżka inherited i blob z docs_review_20261215.inherited. Ten sam numer wiersza w odpowiedniku .10 zachowuje wymaganie, decyzję lub dowód bez zmiany statusu. Wyjątek L1017–1028 opisano w [postępie](IMPLEMENTATION_PROGRESS.md). Zachować oryginalne identyfikatory i przypisania właścicieli z tabel powyżej. Niewykazany wynik pozostaje oczekujący. Spójność dokumentów nie potwierdza dostępności wszystkich historycznych checkpointów.
 
 Wykonano kontrolę integralności 01–20 według docs_review_20261215.batches → cp5_b0_review_14_20_20261214.chain. Częściowe wyniki AUD nie zamykają CP5-B0. Pominięto 60 POSIX, trzy symlinki, trzy PostgreSQL i jeden przypadek reprezentacji ścieżki. Blokady obejmują authority, bieżącą dzierżawę i skutki pięciu domen. Oczekują T00-A R1–R3, T00-B R1–R2 i warunki T00-D. Retencja automatyczna i odroczone zmiany hashy pozostają za poprzednikami.
+
+## 2026-12-15 — T00 i AUTH-11, przyrost do istniejącej mapy
+
+| Zakres | Wywołanie, zasób i obserwacja | Weryfikacja i luka |
+|---|---|---|
+| A-R1/R2 · R04-11, H59-20 | CloudMemorySyncWorker.sync_once → claim_outbox → dispatch → backend → complete_outbox_with_receipt. compare_closed_remote_effects czyta zamknięty tier i przekazany prefix, bez sieci pod blokadami restore. | test_cp5_sync_review.py::test_owner_delivery_no_replay obejmuje sukces, utratę ACK po skutku i cztery uszkodzenia. test_review_retains_sync_gap_with_owners wiąże oba warianty projekcji z nową obserwacją. Brak envelope nie rozstrzyga doręczenia. |
+| A-R1/R2 · M12, LK04 | runtime_daemon przekazuje Rest zbiór rest_cycle i tier, maintenance tylko rest_cycle, Sync tylko tier. BackgroundAuthorityIssuer.scope zapisuje grant, audyt _authority_inventory porównuje rekordy w offline fence bez rozwiązywania ścieżek z grantu. | test_cp5_grant_binding.py::test_common_review_owner_bindings oraz test_settled_grant_never_substitutes_for_effect. Brak trwałego ID grantu w skutku Rest uniemożliwia przypisanie przez samą zgodność zasobów. |
+| A-R3, B-R1/R2 | Dokładne przypadki cases.json i JUnit wg cp5_b0_review_20261215. Zachować AUTH-01–12 i obecny DAG. | AUTH-11 PARTIAL. Otwarta autoryzacja, niekooperujący writer, zewnętrzne SQLite, startup, repair, recovery markerów, rollback v5 i fizyczne przerwania. B-R2 zależy od pełnej ścieżki A-R1. |
+| T00-D | Rewizja protokołu 532e59e17792521d01eca909573ea102de027ef7 i ostatnia .74 przed .75 aa3431ab2fd1952e4e08c882f28fb9c010fcd17a mają ten sam podkatalog latka_jazn 9911f9f79ad41fccb796858d414795b9f07e67aa i version.py 4de35588d48c9ec4e59585c43c4ff74d3d794693. Drzewa całe różne, MASTER ma inną wersję. | Przy pomiarze zapisać dokładny checkout, licencje i skróty korpusu syntetycznego, separację źródeł i sesji, limity, host, SQLite, model, rewizję dostawcy, mianowniki i niepewność per EV. Baseline NOT_RUN, freeze BLOCKED. Bez zmian progów przed odbiorem. |
+
+### PostgreSQL 16 — zakres do osobnej autoryzacji CI
+
+Job postgres-lease w b92ee9e5 używa usługi postgres:16, profilu memory-cloud-server i selektora -k real_postgres. Nie wybiera test_cp5_postgres_effect.py. Na jednorazowym runnerze bez dostępu do produkcji pobrać bazę cb2e1da7 i komplet patchy z przypiętego commita WIP. Przed instalacją istniejącego profilu w runnerze sprawdzić SHA-256, blob i git write-tree po każdym git apply --index, również końcowe drzewo. Po osobnej zgodzie użyć jednorazowego DSN wyłącznie usługi joba, praw tworzenia schematu testowego i lokalnych transakcji, bez sekretów repo i zapisu do GitHub. Wykonać w osobnych wywołaniach pytest z JUnit:
+
+- tests/test_stage05_f01_remote_lease_generation.py::test_real_postgres_generation_and_contending_writers
+- tests/test_cp5_postgres_effect.py bez globalnego filtra, expiry po INSERT, released, successor, odmowa snapshotu i reopen bez zdarzenia.
+
+Wymagać czterech rzeczywistych przypadków bez SKIP, wersji serwera i klienta, logu selekcji i drzewa. Nie stosować do SQL osłony blokującej wszystkie połączenia. Dopuścić wyłącznie izolowany port usługi. Lokalnie nie wykryto psql, postgres ani Docker w PATH Windows i WSL, brak psycopg w WSL. Bez instalacji i uruchomienia workflow.
+
+### 2026-12-15 — A-R1/R2/R3 · Phase2
+
+test_cp5_admission_binding.py::test_capture_global_admission_binding → audit_phase2_bindings → ledger i consumed w canonical workspace. Zgodność pojedyncza, zmieniona nazwa pliku, powielona tura i powielony request. Wyłącznie odczyt przy istniejącej blokadzie offline. Zachować kontrolę witness w memory_generation_baseline i weryfikację finalizacji u właściciela. Wyniki reg23 w manifeście.

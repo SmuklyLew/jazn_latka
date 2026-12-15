@@ -1,0 +1,106 @@
+diff --git a/latka_jazn/tools/memory_restore_phase2_audit.py b/latka_jazn/tools/memory_restore_phase2_audit.py
+index d0d67123964ef286855acbc3691069cbb0be7692..3b5a70f273dc6dc54df237475978e013a268ae85 100644
+--- a/latka_jazn/tools/memory_restore_phase2_audit.py
++++ b/latka_jazn/tools/memory_restore_phase2_audit.py
+@@ -62,7 +62,9 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+     }
+     seen: Counter[str] = Counter()
+     turns: Counter[str] = Counter()
+-    records: list[tuple[str, str, dict[str, Any] | None]] = []
++    admission_turns = Counter(turn for row in rows
++                              if isinstance((turn := row.get("host_turn_id")), str) and turn)
++    records: list[tuple[str, str, str, dict[str, Any] | None]] = []
+     counts: Counter[str] = Counter()
+     evidence: list[dict[str, str]] = []
+     for state in ("pending", "claimed", "consumed", "expired"):
+@@ -78,7 +80,7 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+                     record = payload
+             except (ValueError, UnicodeError, RecursionError):
+                 pass
+-            records.append((state, entry.sha256, record))
++            records.append((state, entry.sha256, path.name, record))
+             binding = record.get("binding") if record is not None else None
+             if isinstance(binding, dict):
+                 request_id, turn_id = binding.get("daemon_request_id"), binding.get("turn_id")
+@@ -86,10 +88,7 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+                     seen[request_id] += 1
+                 if isinstance(turn_id, str) and turn_id:
+                     turns[turn_id] += 1
+-                # A valid record must occupy the exact canonical filename.
+-                if not isinstance(turn_id, str) or path.name != _hash(turn_id) + ".json":
+-                    records[-1] = (state, entry.sha256, None)
+-    for state, digest, record in records:
++    for state, digest, name, record in records:
+         identity: dict[str, str] = {}
+         outcome = "malformed_host_record"
+         if record is not None:
+@@ -103,9 +102,10 @@ def audit_phase2_bindings(root: Path, workspace: Path, rows: list[dict[str, Any]
+                 contract = record.get("request_contract_hash")
+                 if not isinstance(request_id, str) or not request_id:
+                     outcome = "unbound_host_record"
+-                elif not isinstance(turn_id, str) or not turn_id:
++                elif not isinstance(turn_id, str) or not turn_id or name != _hash(turn_id) + ".json":
++                    # Retain hashes of the claimed identities, never accept a misplaced record.
+                     outcome = "malformed_host_record"
+-                elif seen[request_id] != 1 or turns[turn_id] != 1:
++                elif seen[request_id] != 1 or turns[turn_id] != 1 or admission_turns[turn_id] > 1:
+                     outcome = "duplicate_host_binding"
+                 elif request_id not in by_id:
+                     outcome = "orphan_host_record"
+diff --git a/tests/test_cp5_admission_binding.py b/tests/test_cp5_admission_binding.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..04e6483f30c58d38e9a76b41bc42ee10e4c6cc41
+--- /dev/null
++++ b/tests/test_cp5_admission_binding.py
+@@ -0,0 +1,51 @@
++"""Admission and Phase2 must retain unresolved attribution without promoting conflicts."""
++import hashlib
++import json
++
++import pytest
++
++from latka_jazn.core.runtime_root import workspace_runtime_path
++from latka_jazn.tools.memory_restore_phase2_audit import audit_phase2_bindings
++from test_stage05_f01_phase2_settlement_fence import _committed_job
++
++
++@pytest.mark.parametrize("damage", ["none", "alias", "duplicate_turn", "duplicate_request"])
++def test_capture_global_admission_binding(tmp_path, monkeypatch, damage):
++    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", "$ROOT/workspace_runtime")
++    workspace = workspace_runtime_path(tmp_path)
++    with _committed_job(tmp_path, monkeypatch) as (server, job):
++        with server._chat_jobs_lock:
++            assert server._reconcile_committed_notification_locked(job)
++        ledger = server._chat_state_path.read_bytes()
++        rows = json.loads(ledger)["jobs"]
++        capture, = (workspace / "chatgpt_host_bridge" / "consumed").glob("*.json")
++        before = capture.read_bytes()
++        if damage == "alias":
++            # Use a second canonical-looking name with a different turn hash.
++            alternate = capture.with_name("a" * 64 + ".json")
++            capture.rename(alternate)
++            capture = alternate
++            guard = next(capture.parent.glob("*.runtime-write.lock"), None)
++            if guard:
++                guard.rename(capture.with_name(capture.name + ".runtime-write.lock"))
++        if damage == "duplicate_turn":
++            rows.append(dict(rows[0], request_id="other-admission"))
++        if damage == "duplicate_request":
++            with pytest.raises(ValueError, match="duplicate_admission"):
++                audit_phase2_bindings(tmp_path, workspace, rows + rows)
++            return
++        result = audit_phase2_bindings(tmp_path, workspace, rows)
++        assert not result["publication_allowed"] and not result["reconciliation_complete"]
++        assert server._chat_state_path.read_bytes() == ledger and capture.read_bytes() == before
++        row = result["records"][0]
++        assert row["admission_id_sha256"] == hashlib.sha256(job.request_id.encode()).hexdigest()
++        assert isinstance(job.host_turn_id, str)
++        assert row["turn_id_sha256"] == hashlib.sha256(job.host_turn_id.encode()).hexdigest()
++        assert row["admission_row_sha256"] and row["replay_policy"] == "never_replay_during_restore"
++        assert row["outcome"] == {
++            "none": "accepted_capture_acknowledged",
++            "alias": "malformed_host_record",
++            "duplicate_turn": "duplicate_host_binding",
++        }[damage]
++        if damage == "duplicate_turn":
++            assert result["records"][1]["outcome"] == "missing_host_record"

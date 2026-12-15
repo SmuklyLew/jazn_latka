@@ -81,3 +81,9 @@ Preserve MRS-P00 parallel MEM-0.1 decision at f2c6cc3a. MEM-F-1.0 remains accept
 ## 2026-12-15 — granice transferu
 
 Podtrzymano MRS-P00 PARTIAL z f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24. MEM-0.1 jest planowane, implemented_mem_version pozostaje null. Wersjonowanie BLOCKED, testy MRS i wersjonowania NOT_RUN. Zachować odrębne osie SYSTEM i MEMORY oraz warunki MEM-F-1.0. Żaden transfer dokumentacji nie przydziela wersji ani prawa restore.
+
+## 2026-12-15 — CP5-B0 · zakres obserwacji
+
+Pozostaje jeden RestoreHistoryAnchor i osobny pin dla bound evidence. Programowe porównanie chronionego skrótu nie uwierzytelnia recenzenta. Rozdział uprawnień wymaga odrębnej kontroli operatora. Nie zatwierdzać review-14. Nowe pola dowodu zmieniają jego kanoniczne bajty. Nie przepisywać dawnych proof_json ani pieczęci. Weryfikacja historycznej operacji wymaga jej oryginalnego drzewa. Zmiana schematu dowodów i zgodność odczytu wymagają uzgodnienia przed integracją.
+
+commit_snapshot pozostaje z odmową dla ścisłego strumienia bez wiązania. Rozszerzenie wymagałoby autoryzacji device, stream, digestu manifestu, oczekiwanej generacji i credential w tej samej transakcji z ponowną kontrolą czasu przed skutkiem, także dla duplikatu. Nie przypisano prawa do publikacji przez sam upload. Nie zmieniono kolejności blokad.

@@ -152,3 +152,56 @@ RELEASE_BLOCKED. Keep AUD-002 open. Track Ubuntu interpreter resolution, Windows
 ## 2026-12-15 — ograniczenia dowodu
 
 Rozbieżność CP10 L1017–1028 wyjaśniona jako przyrost źródła .10. Otwarte pozostają fizyczne pokrycie restartu, deadline i pochodzenie lokalnego .90. AUD-002 nadal FENCED, reconciliation_complete = false, publication_allowed = false. Nierozliczone Sync outbox_without_envelope, Background effect_verified=false, przyczynowość Rest, semantyka Phase2 i globalne powiązanie Admission wymagają wspólnej operacji.
+
+## 2026-12-15 — CI do odrębnej decyzji
+
+Źródła i node IDs w docs_reconciliation_3c6c98fc. Potwierdzono .github/workflows/memory-cloud-capabilities.yml f224b8e100e76f58976970777b778299b686828f na MASTER i czterech PR oraz b92ee9e5e7d5712f82b6696ee9e281ebf384e41e na DEV, MEM i WIP. [ad5f98b0](https://github.com/SmuklyLew/jazn_latka/commit/ad5f98b0c1f3a80c714a162e942d737407fdcb85) wprowadził wyłącznie warunek setup-python z dwoma komentarzami, pośredni blob 869ac56c. [Run 43721904166](https://github.com/SmuklyLew/jazn_latka/actions/runs/43721904166) 4/4 success, osobny release-hardening 43721904103 failure. Ta macierz nie obejmowała późniejszego postgres-lease.
+
+- Wariant zgodny z DEV. Na starszej bazie przenieść wyłącznie hunk setup-python opcjonalnej macierzy z ad5f98b0. Zachować Windows 3.12.9 i Ubuntu 3.12 z ruchomym micro. Nie powtarzać na WIP. Eliminuje zależność od konkretnego starego buildu na nowym Ubuntu, nie gwarantuje identycznego micro.
+- Wariant ścisły do zatwierdzenia na f224b8e1. W jedynym matrix.os zastąpić ubuntu-latest przez ubuntu-24.04, zachować windows-latest i python-version "3.12.9". [Manifest](https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json) zawiera [python-3.12.9-linux-24.04-x64.tar.gz](https://github.com/actions/python-versions/releases/tag/3.12.9-13149478207), brak buildu 26.04 x64. To jedna linia dla obu extras. Na b92ee9e5 wymagałoby również cofnięcia selektora tej macierzy, bez zmiany oddzielnego postgres-lease. Wybrać jeden wariant. Nie przenosić całego workflow.
+- Odbiór po osobnej zgodzie na bazie właściwych PR. Powtórzyć osiem nieudanych zadań i odpowiadające im Windows, potwierdzić image, architekturę, wersję, instalację obu extras, selekcję testów i wyniki. Zachować pozostałe kontrole. W tej sesji workflow i testy kontraktowe bez zmian.
+
+### #488 — 24 wspólne węzły
+
+Numeracja 1–24 według failures dla job 148002284809 (3714 PASS, 19 SKIP) i 148001650968 (3447 PASS, 95 SKIP, 1 deselected). Kolejność obu logów zgodna. Trzy osobne zadania hosta powtarzają podzbiór. Klasyfikacja dotyczy kontraktu loadera a5704474 względem jego AGENTS.chatgpt.md. Pierwsza nieudana asercja może maskować kolejne. Bez dowodu regresji wykonywalnego runtime.
+
+| Nr | Pierwsza rozbieżność i dyspozycja |
+|---|---|
+| 1 | Nagłówek jest redakcyjny, ale wprowadzenie komend run.py i main.py narusza wymóg cienkiego routera. |
+| 2 | Brak materialized_operator_ready i ekspozycja procedury startu. Regresja granicy loadera. Zachować rozdział materializacji od readiness. |
+| 3 | Dosłowna etykieta cienkiego loadera nie dowodzi zachowania. Uzgodnić minimalny gate bieżącej wiadomości. |
+| 4 | Hybrid/adaptive i lokalny fallback w zwykłej rozmowie sprzeczne z remote-only PR. Zachować zakaz handoff. |
+| 5 | Dawna fraza o wyłączności MCP nie odpowiada podziałowi trybów. Cold wyłącznie w dozwolonym trybie. |
+| 6 | Brak zakresu generacji executora przed dostępem do runbooka. Regresja instrukcji pre-spawn. |
+| 7 | Limit jednej próby i jednej alternatywy opisano inaczej. Sprawdzić osobno warunek zewnętrznego wsparcia. |
+| 8 | Nie utrwalono obu stanów unknown dla paczki i filesystemu w loaderze. Runbook je zachowuje. Luka pre-spawn. |
+| 9 | Nazwa hybrid_adaptive przestarzała względem remote_only. Zakaz handoff nadal wiążący. |
+| 10 | Dawny hybrid remote-first niezgodny z remote-only. Zachować accepted finalization. |
+| 11 | Biblioteka jest w cold path. Odmienna fraza i kontekst. Uzgodnić wymagany dowód wyszukania przed orzeczeniem braku ZIP. |
+| 12 | Jak 6. Przywrócić unieważnianie starych obserwacji po rzeczywistym spawn bez replay. |
+| 13 | find zwraca -1 dla brakującej frazy. Porządek dwóch napisów nie rozstrzyga związania tury przed narzędziem. Wymaga decyzji dla trybów. |
+| 14 | Materializacja i ekstrakcja opisane osobno. Sprawdzić warunek bootstrapu bez cyklicznej zależności od wypakowanego runbooka. |
+| 15 | Brak dosłownej frazy neuro. Właścicielem poznania ma zostać runtime. Uzgodnić minimalną deklarację. |
+| 16 | run.py, main.py i szczegóły finalizacji w loaderze. Rzeczywiste naruszenie zakazu szczegółów operacyjnych. |
+| 17 | Wskazano SHA-256 bez jawnego niezależnie zaufanego odniesienia dla cold. Przywrócić warunek zaufania. |
+| 18 | Brak warunku niepustych artifacts i dokładnego odkrytego ID w loaderze. Zachować kontrolę manifestu, nie uznawać samej dostępności narzędzia. |
+| 19 | Limit prób i poll/resume bez replay są obecne. Uzgodnić jawny zakaz pętli oraz zakres timeoutu transportu. |
+| 20 | Wymóg świeżej tury semantycznie dotyczy ROZMOWY. Nie przenosić na programowanie. Zachować kolejność przed tekstem. |
+| 21 | Nagłówek i zakazane słowa użyte także w zaprzeczeniu. Rozstrzygnąć neutralność na poziomie instrukcji, zachować limit. |
+| 22 | Oddzielny attach nie dowodzi discovery profilu MEMORY. Uzgodnić dozwolony tryb i źródła, bez automatycznego attach w rozmowie. |
+| 23 | AGENTS.md widoczny bez backticków. Wymóg routera pozostaje, szczegóły operacyjne jak 16. |
+| 24 | Jak 20. Osobno potwierdzić tożsamość tury po wyniku narzędzia. |
+
+### #487 — granica diagnozy
+
+[Job 147835000287](https://github.com/SmuklyLew/jazn_latka/actions/runs/48166421965/job/147835000287) doszedł do run.py start, PID 7288 na 127.0.0.1:8787. W e05f9ba4 latka_jazn/core/runtime_daemon.py L4061–4076 wykonuje trzy próby po 0,75 s z przerwami 0,05 i 0,10 s wewnątrz zewnętrznego budżetu domyślnie 12 s od L4488. Log zawiera ostatnią serię, nie pełną historię. Timeout otwarcia /live i timeouty /status-lite oraz /live poprzedziły sprawdzenie tożsamości. returncode 1 po terminate nie dowodzi samoczynnego crash. Parametr chat 180 s nie kontroluje tej ścieżki.
+
+Od http_bind do serve_forever L3911 wykonywane są m.in. konstruktor, zapis markera i start usług. Sam bind nie dowodzi obsługi HTTP. [Artefakt 16219098792](https://github.com/SmuklyLew/jazn_latka/actions/runs/48166421965/artifacts/16219098792) 3045 B według uploadu, GitHub connector i REST metadata 404, CLI ZIP 401. Nie ustalono, która faza przekroczyła budżet. Potrzebne oryginalne process_events.jsonl, stderr, stdout oraz znaczniki pierwszego obsłużonego requestu dla tego PID i instance_id. Rozdzielić release_verified, runtime_write_ready, http_bind, endpoint_bound i wejście handlera na identycznej paczce. Bez zwiększania timeoutów na podstawie hipotezy.
+
+### CP5-B0 — rozliczenie defektów
+
+W porównaniu remote pomijano identyfikatory bez koperty i klasyfikowano zgodność sekwencji mimo uszkodzenia lokalnego ACK, dispatch lub łańcucha. Poprawka 21 zachowuje lokalną przeszkodę. Ścieżka bez tożsamości strumienia nie otrzymuje dopasowania remote. W 22 kształt poprawnego grantu nie wystarcza do potwierdzenia zbioru zasobów, tożsamości wystawcy ani unikalności. Zgodność pól nie dowodzi skutku. Nie stwierdzono możliwości bezpiecznego zwolnienia witness. AUD-002 nadal otwarty.
+
+### 2026-12-15 — Admission i Phase2
+
+Przy dwóch request_id o tym samym host_turn_id odczyt dopuszczał accepted_capture_acknowledged dla jednego wpisu. Przy błędnej nazwie pliku tracił identyfikatory roszczenia. Kandydat 23 klasyfikuje konflikt i zachowuje skróty bez udzielania prawa odtworzenia. Nadal wymagane są pełny dowód skutków MEMORY i globalne rozliczenie Admission.

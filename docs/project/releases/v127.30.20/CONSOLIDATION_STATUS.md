@@ -1,5 +1,7 @@
 # Konsolidacja dokumentacji 127.30.20 — stan i zasady pracy
 
+> **2026-12-15 · RELEASE_BLOCKED · po batch 23** — [postęp](IMPLEMENTATION_PROGRESS.md) i [manifest](EVIDENCE_MANIFEST.json) cp5_b0_review_20261215 uzupełniają poniższy stan 01–20. Łącznie 25 patchy. Windows TEST 3d5b9c16 528 PASS i 67 SKIP. WSL 64 PASS na wcześniejszym 1f29b13f. Pakiet review-14 dotyczy wyłącznie 7b4824c3. Bez niezależnej akceptacji i publikacji. Zakres 66 ścieżek do ponownej kontroli z najnowszymi wpisami, patche i pakiet poza MASTER.
+
 ## 2026-12-15 — RELEASE_BLOCKED · zakres do odbioru
 
 W [manifeście](EVIDENCE_MANIFEST.json) obowiązuje lista docs_reconciliation_3c6c98fc.docs_only_review_allowlist z decyzjami per plik w docs_review_20261215. Na świeżej gałęzi docs/* z ponownie sprawdzonego MASTER pobrać dokładnie 66 dokumentów ze zweryfikowanego commita dokumentacji. Sprawdzić diff względem aktualnej bazy i odłożyć każdą kolizję do uzgodnienia. Nie kopiować manifestów pakietu z WIP.

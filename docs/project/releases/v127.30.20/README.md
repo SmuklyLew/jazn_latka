@@ -1,5 +1,7 @@
 # JAŹŃ v127.30.20 — dokumentacja kontynuacji
 
+> **2026-12-15 · RELEASE_BLOCKED · po batch 23** — [postęp](IMPLEMENTATION_PROGRESS.md) i [manifest](EVIDENCE_MANIFEST.json) cp5_b0_review_20261215 uzupełniają poniższy stan 01–20. Łącznie 25 patchy. Windows TEST 3d5b9c16 528 PASS i 67 SKIP. WSL 64 PASS na wcześniejszym 1f29b13f. Pakiet review-14 dotyczy wyłącznie 7b4824c3. Bez niezależnej akceptacji i publikacji. Zakres 66 ścieżek do ponownej kontroli z najnowszymi wpisami, patche i pakiet poza MASTER.
+
 > **2026-12-15 · RELEASE_BLOCKED** — [Konsolidacja](CONSOLIDATION_STATUS.md) i [postęp](IMPLEMENTATION_PROGRESS.md) obejmują batch 01–20. [Manifest](EVIDENCE_MANIFEST.json) wiąże 22 patche z dowodami TEST. CP5-B0 pozostaje FENCED. Poniższe datowane stany zachowują znaczenie historyczne.
 
 > **Aktualizacja 2026-12-08 — konsolidacja:** bieżący punkt wejścia to [CONSOLIDATION_STATUS.md](CONSOLIDATION_STATUS.md). Zdalne źródło dokumentów .87, lokalny kandydat .90 (26 celowanych + 2 fizyczne PASS), formalny CP10 PENDING, wydanie 127.30.20 RELEASE_BLOCKED. Poniżej zachowano historyczną bazę i wszystkie wcześniejsze wymagania. MASTER ma zawierać zatwierdzoną dokumentację niezależnie od niedokończonego SYSTEMU; proces docs/* w dokumencie konsolidacji. Historyczne patche i harnessy: [HISTORICAL_ARTIFACT_INDEX](HISTORICAL_ARTIFACT_INDEX.md); pełny [inwentarz źródła](SOURCE_INVENTORY_20261208.json).

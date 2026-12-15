@@ -1,5 +1,7 @@
 # Raport końcowy v127.30.20 — NOT_RUN
 
+> **2026-12-15 · RELEASE_BLOCKED · po batch 23** — [postęp](IMPLEMENTATION_PROGRESS.md) i [manifest](EVIDENCE_MANIFEST.json) cp5_b0_review_20261215 uzupełniają poniższy stan 01–20. Łącznie 25 patchy. Windows TEST 3d5b9c16 528 PASS i 67 SKIP. WSL 64 PASS na wcześniejszym 1f29b13f. Pakiet review-14 dotyczy wyłącznie 7b4824c3. Bez niezależnej akceptacji i publikacji. Zakres 66 ścieżek do ponownej kontroli z najnowszymi wpisami, patche i pakiet poza MASTER.
+
 > **2026-12-15 · RELEASE_BLOCKED** — pełny odbiór NOT_RUN. Wynik 509 PASS i 67 SKIP dotyczy wyłącznie drzewa TEST 7b4824c3eb13d2d764641330b5d3cdd83e108833. Stan .90 pochodzi z relacji lokalnej. CP10 PENDING, T00-E bez odbioru, CP5-B0 bez niezależnej authority i bez zgody na publikację. [Rozliczenie](IMPLEMENTATION_PROGRESS.md) uzupełnia wcześniejsze stany.
 
 > **Stan bieżący 2026-12-08:** nadal RELEASE_BLOCKED / NOT_RUN dla pełnego odbioru. Lokalny .90 ma 26/26 targeted i 2/2 physical PASS w ograniczonym zakresie, bez formalnej akceptacji CP10 i bez publikacji. Poniżej zachowano historyczny raport otwarcia. SYS-14 O, SYS-13 M od decyzji 2026-12-02; protokół i cele EV zaakceptowane warunkowo, freeze niezaliczony. Aktualny stan: [CONSOLIDATION_STATUS](CONSOLIDATION_STATUS.md), [IMPLEMENTATION_PROGRESS](IMPLEMENTATION_PROGRESS.md). Zgoda na merge zweryfikowanej dokumentacji nie jest zgodą na merge kodu, release ani deployment.
