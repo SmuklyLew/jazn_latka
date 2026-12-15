@@ -53,3 +53,11 @@ Nie mylić liczby workflow z liczbą zaliczonych wymagań. Każdy wymagany test 
 - A1/A2: graf rzeczywistych właścicieli, nie tylko importy. A3–A5: przypadki kontrastowe, efekty planu i stanu, source attribution/unknown, porównania providerów z istniejącymi EV i zamrożonymi progami. A7: aktualny full E2E i wszystkie obowiązujące M, powtórzone testy naruszonych wcześniejszych gate, odbiory A–F/OR i dowód rollback. Żaden wynik z mocka nie zastępuje live.
 
 W przypadku testu exact display pre-register porównanie dokładnych Unicode code points i (gdy dostępny kontrakt UTF-8) bajtów, bez NFC/trim/parafrazy. Oczekiwane wyrenderowanie Markdown to odrębna właściwość od surowej treści; rozbieżności dokumentować. Nie twierdzić, że transport sam wymusza tekst identyczny. Testy MASTER jako ewentualny eksperyment izolowany, nie odbiór DEV i nie automatyczna zgoda. Formalny CP10, T00 i RELEASE_BLOCKED bez zmian.
+
+## 2026-12-15 · CP5-B0 · B24–25
+
+Wczesna diagnostyka bez zmiany DAG. Po uzgodnionym buildzie TEST z kanoniczną wersją, manifestem i provenance, wyłącznie syntetycznym MEMORY, workspace pod root i prywatnym loopback wykonać run.py host-preflight --json, start, status --json. Potwierdzić zgodność wersji, instancji, root, kontraktów, autoryzacji i postępu heartbeat przed chat-gpt --session-id cp5-synthetic. Zapisać odpowiedź i potwierdzić ponowny odczyt po restarcie. Obecnie aktywacja BLOCKED.
+
+MCP w prywatnym TEST wymaga osobnego endpointu i autoryzowanego klienta. Potwierdzić callable jazn_status, jazn_generate_visible_reply, jazn_resume_visible_reply i jazn_finalize_reply dla tej samej instancji. Dwie wiadomości w jednej sesji z różnymi request ID. Po zerwaniu transportu tylko resume pierwotnego requestu tą samą trasą. Porównać turn/trace, accepted finalization, persistence i MessageEnvelope z ponownym odczytem. Zakaz replay. NOT_RUN.
+
+Prywatny odbiór po odrębnej zgodzie na źródła, integralność, izolację i zapisy. Operator wybiera nieujawnione w promptach rozmowy, osoby, miejsca i chronologię oraz próbę bez źródła. Śledzić treść, ID, pochodzenie, binding i wykorzystanie w generacji, rozróżnić przypuszczenie i bieżący kontekst, sprawdzić nowy zapis i ciągłość po restarcie. Wymaga full_autobiographical_recall_ready i continuity_ready. Bez wniosków o świadomości.

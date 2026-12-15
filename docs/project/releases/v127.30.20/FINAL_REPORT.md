@@ -30,3 +30,7 @@ CP7 zamyka stabilizację, A7 finalny zakres v127.30.20. T00-A–E nadal niezamkn
 Current evidence takes precedence over older snapshot counts. See [progress](IMPLEMENTATION_PROGRESS.md), [evidence](EVIDENCE_MANIFEST.json) entry docs_reconciliation_3c6c98fc and [consolidation](CONSOLIDATION_STATUS.md). CP5-B0 batches 01–20 cover 22 reversible patches. Isolated TEST 7b4824c3eb13d2d764641330b5d3cdd83e108833 recorded 509 passed, 67 skipped across disjoint reports. No WIP runtime activation. T00-A/B partial, T00-E blocked, CP10 pending. No acceptance or deployment.
 
 Interim report only. Older totals describe their own sources. No final release decision.
+
+## 2026-12-15 · CP5-B0 · B24–25
+
+RELEASE_BLOCKED. B24 wykazał lokalny związek nowego L2 z grantem i osobną projekcją. Nie zamyka pięciu domen. Historyczne źródła IR-01/02 odzyskano. SYSTEM TEST odmawia startu na niespójnym pakiecie. Brak rozmowy, odbioru MCP i recall. Obowiązuje [macierz](ACCEPTANCE_MATRIX.md), [postęp](IMPLEMENTATION_PROGRESS.md) i cp5_b0_b24_25_20261215. Bez zmiany kolejności lub statusu bramek.

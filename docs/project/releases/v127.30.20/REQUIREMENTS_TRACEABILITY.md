@@ -300,3 +300,7 @@ Wymagać czterech rzeczywistych przypadków bez SKIP, wersji serwera i klienta, 
 ### 2026-12-15 — A-R1/R2/R3 · Phase2
 
 test_cp5_admission_binding.py::test_capture_global_admission_binding → audit_phase2_bindings → ledger i consumed w canonical workspace. Zgodność pojedyncza, zmieniona nazwa pliku, powielona tura i powielony request. Wyłącznie odczyt przy istniejącej blokadzie offline. Zachować kontrolę witness w memory_generation_baseline i weryfikację finalizacji u właściciela. Wyniki reg23 w manifeście.
+
+## 2026-12-15 · CP5-B0 · B24–25
+
+B0-P3/P4 → Rest/Background → rest_consolidation, memory_tier_schema, rest_contracts, background_execution_authority, memory_restore_rest_evidence, memory_restore_snapshot_evidence → test_cp5_rest_execution. Writer → memory_cloud_gateway → test_cp5_pg_critical, test_cp5_postgres_effect i real_postgres. Źródła i bloby w cp5_b0_b24_25_20261215. IR-01–07 → [rejestr](DEFECT_REGISTER.md). Pozostałe efekty attach/converge, recovery/rebuild, HTML, legacy/verified restore, staging, runtime_sync, SQLite i zewnętrzne DB, startup/repair, podmiany katalogów i markerów nadal wymagają pełnej macierzy.

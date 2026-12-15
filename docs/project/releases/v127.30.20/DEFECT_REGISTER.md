@@ -205,3 +205,19 @@ W porównaniu remote pomijano identyfikatory bez koperty i klasyfikowano zgodno�
 ### 2026-12-15 — Admission i Phase2
 
 Przy dwóch request_id o tym samym host_turn_id odczyt dopuszczał accepted_capture_acknowledged dla jednego wpisu. Przy błędnej nazwie pliku tracił identyfikatory roszczenia. Kandydat 23 klasyfikuje konflikt i zachowuje skróty bez udzielania prawa odtworzenia. Nadal wymagane są pełny dowód skutków MEMORY i globalne rozliczenie Admission.
+
+## 2026-12-15 · CP5-B0 · B24–25
+
+Decyzja operatora wg raportu ChatGPT z 15 grudnia. Lokalny oryginał historyczny cp5-auth-88b1b6f1-1214/regression/tmp/test_common_review_True_0 zgodny bajtowo ze wszystkimi case/ w r2. Dowody lokalne w CP5-B0-B24-17325-1215.
+
+| ID | Stan | Dowód i granica |
+|---|---|---|
+| IR-01 | potwierdzony historycznie | fence.txt, witness 30ed61e9…53ef, ledger d637361c…6086, pending i SHA fence, ścieżki i binding review-14 epoch 2. admission_identity_witness odpowiada jobs. Bez rekonstrukcji witness. |
+| IR-02 | częściowy | consumed 4a10a182…d7c8 zgodny z source, request, turn, trace, tekst, envelope i kontrakt sprawdzone. Izolowany audyt bez overlay daje conflicting_host_binding. Z install_turn_authority_runtime_overlay jak main.py wynik accepted_capture_acknowledged, ir2/observation.json. Zależność od inicjalizacji identity_canon_sha256 wymaga rozliczenia. Brak dowodu wszystkich projekcji MEMORY i rzeczywistej generacji. |
+| IR-03 | zablokowany | brak trwałego autoryzowanego backendu. Jednorazowy postgres:16 nie zachowuje historii. Nie używać zwolnionej generacji 2. |
+| IR-04 | wyjaśniony | pack2fixed.py czytał plik roboczy. Blob 2d5ecafe na 01af44ec i 0e088011 po LF→CRLF odtwarza wszystkie 315731 bajtów ZIP SHA-256 d721e80c11eb0a3485be8599022f7b924231aca213e2700284079bd18db9b50c. Wpis 14–20 identyczny. ir.txt. |
+| IR-05 | częściowy | candidate-final.json 8181f8cc…443f zgodny z całym cp5_b0_review_20261215. Stary checkpoint nietknięty. Nowy CHECKPOINT.md wiąże wykaz skrótów z manifestem, patchami i surowymi wynikami. Osobna weryfikacja wykazu obowiązkowa. |
+| IR-06 | potwierdzony lokalnie | oryginały regression/run.json 33fd58a5…86e7 i owners/run.json 1070f8b3…d18b istnieją przy zgodnych cases i JUnit. Brak w r2 pozostaje faktem. |
+| IR-07 | częściowy | bwrap --unshare-all, czyste środowisko, RO kod i biblioteki, odcięte dyski hosta, prywatny out, osłona Python dodatkowa. Natywny Windows bez potwierdzonego odcięcia od produkcji NOT_RUN. |
+
+Nie przenosić atrybucji nowego L2 na historyczne bazy. Przerwanie po L2 pozostawia intent, brak projekcji i aktywny grant. Utrata odpowiedzi symulowana wyjątkiem. Bez replay i bez dowodu odporności na zanik zasilania.

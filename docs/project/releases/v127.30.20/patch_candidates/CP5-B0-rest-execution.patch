@@ -1,0 +1,319 @@
+diff --git a/latka_jazn/core/background_execution_authority.py b/latka_jazn/core/background_execution_authority.py
+index 12d5f1a78dff06c0ad2fe834a3bc6dc6d49b3dd7..1841f857d3cb3437206e15c8068b234b0998d128 100644
+--- a/latka_jazn/core/background_execution_authority.py
++++ b/latka_jazn/core/background_execution_authority.py
+@@ -255,6 +255,18 @@ class BackgroundAuthorityIssuer:
+             yield
+
+
++def rest_execution_record(rest: Path, tier: Path) -> dict[str, Any] | None:
++    """Capture only the caller's live grant. The semantic COMMIT rechecks it."""
++    grant = _current.get()
++    if grant is None:
++        return None  # Local callers cannot claim background attribution.
++    check_rest_execution_scope()
++    if grant.resources != tuple(sorted((str(rest.resolve()), str(tier.resolve())))):
++        raise BackgroundAuthorityDenied("background_rest_resources_mismatch")
++    with grant.issuer.guard(grant, resource=tier, require_resource=True):
++        return {**grant.record("active"), "ledger": str(grant.issuer.ledger_path.resolve())}
++
++
+ def background_scope_active() -> bool:
+     return _current.get() is not None
+
+diff --git a/latka_jazn/memory/memory_tier_schema.py b/latka_jazn/memory/memory_tier_schema.py
+index a74118795c25413c4529e8fec4cffad0259e9873..b46da92eda4b5fdafd6127c3205b7bf5a4c257b3 100644
+--- a/latka_jazn/memory/memory_tier_schema.py
++++ b/latka_jazn/memory/memory_tier_schema.py
+@@ -186,6 +186,11 @@ CREATE TABLE IF NOT EXISTS rest_l2_intent_bindings(
+   scene_id TEXT PRIMARY KEY REFERENCES rest_l2_materializations(scene_id),
+   intent_sha256 TEXT NOT NULL UNIQUE CHECK(length(intent_sha256)=64)
+ );
++-- Commit evidence only. Never infer a grant for a pre-existing L2.
++CREATE TABLE IF NOT EXISTS rest_l2_execution(
++  scene_id TEXT PRIMARY KEY NOT NULL REFERENCES rest_l2_intent_bindings(scene_id),
++  binding_sha256 TEXT NOT NULL UNIQUE CHECK(length(binding_sha256)=64)
++);
+ CREATE TABLE IF NOT EXISTS memory_sync_dispatch(
+   event_id TEXT PRIMARY KEY REFERENCES memory_sync_envelopes(event_id),
+   envelope_sha256 TEXT NOT NULL,
+diff --git a/latka_jazn/memory/rest_consolidation.py b/latka_jazn/memory/rest_consolidation.py
+index eaa37e0a6e6a5b68714a14017ea9d95101b0f1bd..d86f1579d48e2f4fd6de9c8a87ff97e026017c14 100644
+--- a/latka_jazn/memory/rest_consolidation.py
++++ b/latka_jazn/memory/rest_consolidation.py
+@@ -221,6 +221,18 @@ class RestConsolidationGate:
+                             "INSERT INTO rest_l2_intent_bindings(scene_id,intent_sha256) VALUES(?,?)",
+                             (scene.scene_id, intent_sha),
+                         )
++                        from latka_jazn.core.background_execution_authority import rest_execution_record
++                        from latka_jazn.memory.rest_contracts import rest_execution_digest
++
++                        grant = rest_execution_record(
++                            self.config.rest_cycle_db_path, store.path,
++                        )
++                        if grant is not None:
++                            digest = rest_execution_digest(grant, scene.scene_id, intent_sha, sha256_text(raw))
++                            store.con.execute(
++                                "INSERT INTO rest_l2_execution(scene_id,binding_sha256) VALUES(?,?)",
++                                (scene.scene_id, digest),
++                            )
+         # The receipt and memory mutation share the fenced COMMIT; a repeat
+         # returns the original decision without refreshing confidence/TTL.
+         return settled
+diff --git a/latka_jazn/memory/rest_contracts.py b/latka_jazn/memory/rest_contracts.py
+index 62e76d15e80485a6c65e460c759bf99c59baf976..6677beeb62f16b83daf325e3aa90186368f70a12 100644
+--- a/latka_jazn/memory/rest_contracts.py
++++ b/latka_jazn/memory/rest_contracts.py
+@@ -55,6 +55,14 @@ def canonical_json(value: Any) -> str:
+     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+
+
++def rest_execution_digest(grant: dict[str, Any], scene: str, intent: str, decision: str) -> str:
++    """Include process identity without storing its raw token in MEMORY."""
++    return sha256_text(canonical_json({
++        "contract": "rest_l2_execution/v1", "active_grant": grant, "scene": scene,
++        "intent_sha256": intent, "decision_sha256": decision,
++    }))
++
++
+ def sha256_text(value: str) -> str:
+     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+diff --git a/latka_jazn/tools/memory_restore_rest_evidence.py b/latka_jazn/tools/memory_restore_rest_evidence.py
+index e9558dd8b16cd8fb10c1a6d497a6d14d70e6366c..47654d42b491d74fb387caf6ddbfe45e31a802f9 100644
+--- a/latka_jazn/tools/memory_restore_rest_evidence.py
++++ b/latka_jazn/tools/memory_restore_rest_evidence.py
+@@ -17,7 +17,7 @@ from typing import Any
+ from latka_jazn.config import JaznConfig
+ from latka_jazn.core.dedicated_private_context import private_database_path
+ from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri
+-from latka_jazn.memory.rest_contracts import canonical_json, sha256_text
++from latka_jazn.memory.rest_contracts import canonical_json, rest_execution_digest, sha256_text
+ from latka_jazn.memory.rest_cycle_store import RestCycleStore
+ from latka_jazn.tools.memory_generation_baseline import _read_file
+
+@@ -37,7 +37,8 @@ def _open_closed_database(path: Path) -> sqlite3.Connection:
+         raise
+
+
+-def audit_closed_rest_effects(config: JaznConfig, *, memory_root: Path, workspace: Path) -> dict[str, Any]:
++def audit_closed_rest_effects(config: JaznConfig, *, memory_root: Path, workspace: Path,
++                              settled_grant: dict[str, Any] | None = None) -> dict[str, Any]:
+     """Read both canonical stores under caller-owned offline fences.
+
+     The caller must prevent external writers. Compare complete file bytes
+@@ -80,7 +81,14 @@ def audit_closed_rest_effects(config: JaznConfig, *, memory_root: Path, workspac
+         receipts = {row[0] for row in memory.execute("SELECT scene_id FROM rest_l2_materializations")}
+         witnesses = {row[0] for row in memory.execute("SELECT scene_id FROM rest_l2_intent_bindings")}
+         materialized_projections = {scene for scene, row in projected.items() if row["materialized_memory_id"] is not None}
+-        for scene in sorted(intents | receipts | witnesses | materialized_projections):
++        executions = {}
++        if "rest_l2_execution" in memory_tables:
++            for scene, digest in memory.execute("SELECT scene_id,binding_sha256 FROM rest_l2_execution"):
++                if scene in executions:
++                    raise ValueError("rest_l2_duplicate_execution")
++                executions[scene] = digest
++        for scene in sorted(intents | receipts | witnesses | materialized_projections | set(executions)):
++            matches = False
+             outcome = "rest_l2_effect_unverified"
+             identities: dict[str, str] = {}
+             decision_sha: str | None = None
+@@ -95,6 +103,8 @@ def audit_closed_rest_effects(config: JaznConfig, *, memory_root: Path, workspac
+                     if settled is None:
+                         outcome = "rest_l2_receipt_missing"
+                     else:
++                        if not settled.materialized_memory_id:
++                            raise ValueError("rest_l2_memory_id_missing")
+                         decision_sha = sha256_text(canonical_json(settled.to_dict()))
+                         identities = {
+                             "memory_id_sha256": sha256_text(settled.materialized_memory_id),
+@@ -113,9 +123,21 @@ def audit_closed_rest_effects(config: JaznConfig, *, memory_root: Path, workspac
+                             outcome = "rest_l2_commit_and_projection_verified"
+                 except (ValueError, TypeError, sqlite3.Error):
+                     outcome = "rest_l2_effect_conflict"
++            if (outcome in ("rest_l2_commit_verified_projection_missing", "rest_l2_commit_and_projection_verified")
++                    and decision_sha and scene in executions and settled_grant is not None
++                    and settled_grant.get("state") == "settled"):
++                intent, = memory.execute(
++                    "SELECT intent_sha256 FROM rest_l2_intent_bindings WHERE scene_id=?", (scene,),
++                )
++                matches = executions[scene] == rest_execution_digest(
++                    {**settled_grant, "state": "active", "ledger": str((workspace / "daemon_chat_jobs.json").resolve())},
++                    scene, intent[0], decision_sha,
++                )
+             counts[outcome] += 1
+             evidence.append({
+                 "scene_id_sha256": hashlib.sha256(scene.encode("utf-8")).hexdigest(),
++                "grant_commit_matches": matches,
++                "grant_and_projection_verified": matches and outcome == "rest_l2_commit_and_projection_verified",
+                 **identities, "projection_verified": outcome == "rest_l2_commit_and_projection_verified",
+                 "decision_sha256": decision_sha, "outcome": outcome,
+                 "replay_policy": "never_replay_during_restore",
+diff --git a/latka_jazn/tools/memory_restore_snapshot_evidence.py b/latka_jazn/tools/memory_restore_snapshot_evidence.py
+index 2cc9bae59e959a88d2546da8cb37419d481401a5..d38661bd712632b7477cd14d95fc98b6953e88e9 100644
+--- a/latka_jazn/tools/memory_restore_snapshot_evidence.py
++++ b/latka_jazn/tools/memory_restore_snapshot_evidence.py
+@@ -254,6 +254,7 @@ def _authority_inventory(registry: MemoryGenerationRegistry) -> dict[str, Any]:
+     tier = str(config.memory_tier_db_path.resolve())
+     rest = str(config.rest_cycle_db_path.resolve())
+     expected_resources = {"rest": sorted([rest, tier]), "rest_maintenance": [rest], "memory_sync": [tier]}
++    rest_grant = None
+     operations: Counter[str] = Counter()
+     background: dict[str, Any] = {}
+     for kind in ("rest", "rest_maintenance", "memory_sync"):
+@@ -269,6 +270,8 @@ def _authority_inventory(registry: MemoryGenerationRegistry) -> dict[str, Any]:
+             raise RestoreSnapshotEvidenceError("memory_restore_background_inventory_unverified") from exc
+         operation = hashlib.sha256(grant["operation_id"].encode("utf-8")).hexdigest()
+         operations[operation] += 1
++        if kind == "rest" and grant["state"] == "settled":
++            rest_grant = grant
+         background[kind] = {
+             "resource_set_matches": rest != tier and grant["resources"] == expected_resources[kind],
+             "issuer_matches_ledger": bool(grant["daemon_instance_id"]) and (
+@@ -283,6 +286,17 @@ def _authority_inventory(registry: MemoryGenerationRegistry) -> dict[str, Any]:
+     for record in background.values():
+         if "operation_id_sha256" in record:
+             record["operation_id_unique"] = operations[record["operation_id_sha256"]] == 1
++    if rest_grant is not None:
++        from latka_jazn.core.daemon_execution_authority import admission_identity_witness
++
++        witness = private_child(workspace, workspace / "daemon_chat_jobs.admission-established")
++        row = background["rest"]
++        if (not row["operation_id_unique"] or not row["resource_set_matches"]
++                or not row["issuer_matches_ledger"] or not witness.is_file()
++                or ledger.get("admission_identity_witness_required") is not True
++                or json.loads(_read_file(workspace, witness, include_bytes=True)[1])
++                != admission_identity_witness(ledger["jobs"])):
++            rest_grant = None
+     memory_db = private_child(registry.memory_root, config.memory_tier_db_path)
+     sync = (audit_closed_sync_database(memory_db) if memory_db.is_file()
+             else {"scope": "local_sync_effects", "state": "missing", "remote_verified": False})
+@@ -292,7 +306,7 @@ def _authority_inventory(registry: MemoryGenerationRegistry) -> dict[str, Any]:
+             "local_record_provenance": (audit_closed_record_provenance(memory_db) if memory_db.is_file()
+                                         else {"state": "missing", "external_source_bytes_verified": False}),
+             "local_rest_evidence": audit_closed_rest_effects(config, memory_root=registry.memory_root,
+-                                                              workspace=workspace),
++                                                              workspace=workspace, settled_grant=rest_grant),
+             "phase2_bidirectional": audit_phase2_bindings(registry.root, workspace, ledger["jobs"]),
+             "settlement_verified": False}
+
+diff --git a/tests/test_cp5_rest_execution.py b/tests/test_cp5_rest_execution.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ef6bd7c8e85127c8c4c8f2fa996a0fafe444c15
+--- /dev/null
++++ b/tests/test_cp5_rest_execution.py
+@@ -0,0 +1,114 @@
++"""Real owner, durable commit and read-only reconciliation across process exit."""
++from contextlib import closing
++import json
++import multiprocessing
++import os
++import sqlite3
++
++import pytest
++
++from latka_jazn.config import JaznConfig
++from latka_jazn.core.background_execution_authority import BackgroundAuthorityDenied
++from latka_jazn.memory.memory_generation_registry import MemoryGenerationRegistry
++from latka_jazn.memory.memory_tier_core_store import MemoryTierCoreStore
++from latka_jazn.memory.rest_consolidation import RestConsolidationGate
++from latka_jazn.memory.rest_cycle_store import RestCycleStore
++from latka_jazn.tools.memory_restore_snapshot_evidence import _authority_inventory
++from test_stage05_f01_execution_settlement_fence import _server
++from test_stage05_f01_rest_l2_intent_recovery import _prepare
++
++
++def _execute(root, monkeypatch, fault=""):
++    with _server(root, monkeypatch, bootstrap_background_owner=True) as server:
++        config = server.config
++        issuer = server._background_authority
++        resources = (config.rest_cycle_db_path, config.memory_tier_db_path)
++        with issuer.scope("rest", resources=resources):
++            with RestCycleStore(resources[0]) as rest:
++                _, scene, evaluation, item = _prepare(rest)
++                if fault == "revoke":
++                    original = MemoryTierCoreStore.write_record
++
++                    def revoke(store, record):
++                        result = original(store, record)
++                        issuer.revoke("rest")
++                        return result
++
++                    monkeypatch.setattr(MemoryTierCoreStore, "write_record", revoke)
++                decision = RestConsolidationGate(config, shadow_mode=False, intent_store=rest).decide(
++                    scene, evaluation, [item],
++                )
++                assert decision.materialized_memory_id
++                if fault == "exit":
++                    os._exit(73)
++                if fault == "lost":
++                    raise TimeoutError("after commit")
++                if fault != "pending":
++                    rest.project_l2_decision(config, decision)
++
++
++@pytest.mark.parametrize("damage", ["", "operation_id", "generation", "daemon_instance_id",
++                                    "daemon_identity_token", "resources", "missing", "binding",
++                                    "pending", "lost", "revoked"])
++def test_grant_attribution(tmp_path, monkeypatch, damage):
++    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", "$ROOT/workspace_runtime")
++    if damage == "lost":
++        with pytest.raises(TimeoutError, match="after commit"):
++            _execute(tmp_path, monkeypatch, damage)
++    else:
++        _execute(tmp_path, monkeypatch, damage)
++    registry = MemoryGenerationRegistry(tmp_path)
++    path = registry.workspace / "daemon_chat_jobs.background-rest.json"
++    grant = json.loads(path.read_bytes())
++    config = JaznConfig(root=tmp_path)
++    if damage == "missing":
++        path.unlink()
++    elif damage == "binding":
++        with closing(sqlite3.connect(config.memory_tier_db_path)) as con:
++            assert con.execute("UPDATE rest_l2_execution SET binding_sha256=?", ("0"*64,)).rowcount == 1
++            con.commit()
++    elif damage in grant or damage == "revoked":
++        if damage == "generation":
++            grant[damage] += 1
++        elif damage == "resources":
++            grant[damage].pop()
++        elif damage == "revoked":
++            grant["state"] = damage
++        else:
++            grant[damage] = "b"*32
++        path.write_text(json.dumps(grant))
++    files = [config.memory_tier_db_path, config.rest_cycle_db_path]
++    before = [f.read_bytes() for f in files]
++    inventory = _authority_inventory(registry)
++    effect, = inventory["local_rest_evidence"]["effects"]
++    assert effect["projection_verified"] is (damage not in ("lost", "pending"))
++    assert effect["grant_commit_matches"] is (damage in ("", "lost", "pending"))
++    assert effect["grant_and_projection_verified"] is (damage == "")
++    assert not inventory["settlement_verified"]
++    assert before == [f.read_bytes() for f in files]
++
++
++def test_revocation_before_real_commit_rolls_back(tmp_path, monkeypatch):
++    with pytest.raises(BackgroundAuthorityDenied, match="revoked"):
++        _execute(tmp_path, monkeypatch, "revoke")
++    with closing(sqlite3.connect(JaznConfig(root=tmp_path).memory_tier_db_path)) as con:
++        for table in ("memory_records", "rest_l2_materializations", "rest_l2_execution"):
++            assert con.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
++
++
++@pytest.mark.skipif(os.name != "posix", reason="fork boundary")
++def test_exit_after_commit_before_projection(tmp_path, monkeypatch):
++    monkeypatch.setenv("JAZN_RUNTIME_WORKSPACE_DIR", "$ROOT/workspace_runtime")
++    context = multiprocessing.get_context('fork')
++    proc = getattr(context, 'Process')(target=_execute, args=(tmp_path, monkeypatch, "exit"))
++    proc.start()
++    proc.join(45)
++    assert proc.exitcode == 73
++    config = JaznConfig(root=tmp_path)
++    with closing(sqlite3.connect(config.memory_tier_db_path)) as memory:
++        assert memory.execute("SELECT count(*) FROM rest_l2_execution JOIN rest_l2_materializations USING(scene_id)").fetchone()[0] == 1
++    with closing(sqlite3.connect(config.rest_cycle_db_path)) as rest:
++        assert rest.execute("SELECT count(*) FROM rest_l2_intents").fetchone()[0] == 1
++        assert rest.execute("SELECT count(*) FROM rest_consolidation_decisions").fetchone()[0] == 0
++    grant = config.runtime_workspace_dir / "daemon_chat_jobs.background-rest.json"
++    assert json.loads(grant.read_bytes())["state"] == "active"

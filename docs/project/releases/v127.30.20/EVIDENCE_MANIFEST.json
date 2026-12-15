@@ -6602,5 +6602,248 @@
     "status": "FENCED",
     "reconciliation_complete": false,
     "publication_allowed": false
+  },
+  "cp5_b0_b24_25_20261215": {
+    "source_wip": "17325defa16e072d411fe600c4060839ea61631d",
+    "test_base": "cb2e1da75e35d8fded4ca8529ab5a395dc174336",
+    "test_root": "b24-17325",
+    "checkpoint": "CP5-B0-B24-17325-1215",
+    "previous_checkpoint_sha256": "a234ce30792f95d1079438f0379860f1a102f3be8269b30f6c6b1467abd4523b",
+    "candidate_final_sha256": "8181f8cc654ebc4097d446d43ff6d8a2fbacbd5c16e0e04fc8d34e4ce329443f",
+    "previous_chain": [
+      "cp5_b0_review_14_20_20261214.chain",
+      "cp5_b0_review_20261215.batches"
+    ],
+    "batches": [
+      {
+        "batch": 24,
+        "file": "CP5-B0-rest-execution.patch",
+        "source": "3d5b9c165d19c967f0b237dc6a8bdd4be77fe052",
+        "tree": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+        "blob": "c12f465cf62ac395e6cb2b313df08d89ed55cb24",
+        "sha256": "4adf24222dc91c82ca3a60c462480233f00f63bd0d43469fb7c118a91b817668",
+        "before_after": {
+          "latka_jazn/core/background_execution_authority.py": [
+            "12d5f1a78dff06c0ad2fe834a3bc6dc6d49b3dd7",
+            "1841f857d3cb3437206e15c8068b234b0998d128"
+          ],
+          "latka_jazn/memory/memory_tier_schema.py": [
+            "a74118795c25413c4529e8fec4cffad0259e9873",
+            "b46da92eda4b5fdafd6127c3205b7bf5a4c257b3"
+          ],
+          "latka_jazn/memory/rest_consolidation.py": [
+            "eaa37e0a6e6a5b68714a14017ea9d95101b0f1bd",
+            "d86f1579d48e2f4fd6de9c8a87ff97e026017c14"
+          ],
+          "latka_jazn/memory/rest_contracts.py": [
+            "62e76d15e80485a6c65e460c759bf99c59baf976",
+            "6677beeb62f16b83daf325e3aa90186368f70a12"
+          ],
+          "latka_jazn/tools/memory_restore_rest_evidence.py": [
+            "e9558dd8b16cd8fb10c1a6d497a6d14d70e6366c",
+            "47654d42b491d74fb387caf6ddbfe45e31a802f9"
+          ],
+          "latka_jazn/tools/memory_restore_snapshot_evidence.py": [
+            "2cc9bae59e959a88d2546da8cb37419d481401a5",
+            "d38661bd712632b7477cd14d95fc98b6953e88e9"
+          ],
+          "tests/test_cp5_rest_execution.py": [
+            "0000000000000000000000000000000000000000",
+            "9ef6bd7c8e85127c8c4c8f2fa996a0fafe444c15"
+          ]
+        }
+      },
+      {
+        "batch": 25,
+        "file": "CP5-B0-pg-critical.patch",
+        "source": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+        "tree": "74aea5570ab42e3943e83d6b2d1d108060c0ec55",
+        "blob": "aea92b71e8a91ef9dcfff18bdcff7f5a7f015a32",
+        "sha256": "258221d7b0d7ccbfe09367d34e0b20a11e9cfe18c7d518bf1b2580a3cccee4d6",
+        "before_after": {
+          "latka_jazn/memory/memory_cloud_gateway.py": [
+            "467fae3f882481669b56890440fa21d5dd2de415",
+            "127e297bdf324d7e9fbda93f42e19337b35c07f0"
+          ],
+          "tests/test_cp5_pg_critical.py": [
+            "0000000000000000000000000000000000000000",
+            "8553dbb42517a9efcf0bdc22f33ac637897d481b"
+          ]
+        }
+      }
+    ],
+    "runs": {
+      "baseline": {
+        "tree": "3d5b9c165d19c967f0b237dc6a8bdd4be77fe052",
+        "passed": 7,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "run.json": "1d524d892af0517849c1b55010c8316c7b0d37025195dafb018fadaf094cd3cd",
+          "cases.json": "390799d526b0401e6c8a2b185e7269de7e411f40c08ca79f6be5d3426a268ddd",
+          "junit.xml": "eec34f23769a01b5981977852af7d8a3828229740ca8cb8be620ba68c5dec0c7"
+        }
+      },
+      "red": {
+        "tree": "6402c22933b9a2e3850b8dc41fa8b1806e5589fa",
+        "passed": 0,
+        "failure": 13,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "run.json": "3566adcf1806b343213bf8aac302ae4b7f7407337048dc2b464a9ceda5c97143",
+          "cases.json": "d5ae19d1840032832c946962d4d82d516fab9a7a3042a9ca94de4fddf2509b54",
+          "junit.xml": "1daac8073569ae4a587c6d0fead259423e3546341d0ba76a2b1430b90aad76fb"
+        }
+      },
+      "green": {
+        "tree": "53c2aeb026e3cb0f5b1fe59b71a2b980afaf348f",
+        "passed": 12,
+        "failure": 1,
+        "error": 7,
+        "skipped": 0,
+        "sha256": {
+          "run.json": "c5bfcc2cc5c5383ad9fa515b4e73d59b8111c78f50a91fe30a4e9307ac5da2d9",
+          "cases.json": "d4d05dbefcc77cc973cf75ba13dd34abce15f8148fcb70555c4e9213d5dce71e",
+          "junit.xml": "85d0d518daf3862b1d9a61ea482758fd4d6489abab9316b68084793d52fc7d17"
+        }
+      },
+      "green2": {
+        "tree": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+        "passed": 20,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "run.json": "53c99dec1f643c10cf715cacea5a58ad323b76f84119787a36c1afea9b7c3bb4",
+          "cases.json": "d4d05dbefcc77cc973cf75ba13dd34abce15f8148fcb70555c4e9213d5dce71e",
+          "junit.xml": "2cf060caabacc6494838318e66006f0a850f0bdeb65b6d61eba3a05b4194c991"
+        }
+      },
+      "ir": {
+        "tree": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+        "passed": 0,
+        "failure": 1,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "run.json": "12ae341afb63866bf0b61bcf92c3caf9e6ff392a1b0d03d7648596b31c404873",
+          "cases.json": "fb5877c86af09b6381ccd4787c8f9e9fe9db63923c76be0751a2f469e2353db0",
+          "junit.xml": "4b0f5cbe3a0a7881497798a1db3ca3a87878fdda268541b3cfa3a0d674280aca"
+        }
+      },
+      "ir2": {
+        "tree": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+        "passed": 1,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "run.json": "dc3355c2fd61fa2b35e336da918f7e33e7949e4ab077ebb3f4fd7a2388fff205",
+          "cases.json": "fb5877c86af09b6381ccd4787c8f9e9fe9db63923c76be0751a2f469e2353db0",
+          "junit.xml": "6fb56f7af1e81194290fc6efaf530efae63db6b25b414f08abdae90904ccb8d4"
+        }
+      },
+      "posix": {
+        "tree": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+        "passed": 64,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "run.json": "6501c30ed9d9a2825b575c619d2441b137fa773eb348519e0ca2056481b914d6",
+          "cases.json": "9a1fb581e8bb830660aa603284ebf907e19d62f1d3e6a5cfda93aa06615f6758",
+          "junit.xml": "1e568607ef613e687468613b383c25c43c3c94cdff3a56f746965b0a9496708f"
+        }
+      },
+      "reg": {
+        "tree": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+        "passed": 61,
+        "failure": 2,
+        "error": 0,
+        "skipped": 1,
+        "sha256": {
+          "run.json": "ef14932aaa8ac133323ccda41711a96c2d9f86a6080cfdbd143d229b4249b214",
+          "cases.json": "b7010cefd3385427e7dfd4cf175b0cf78c93126f4284ddf09aeef493db818728",
+          "junit.xml": "ffde16eab3835a88d9997d76a988227c5f2b66bc20d2ca20f23f35b3a1a54584"
+        }
+      },
+      "reg2": {
+        "tree": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+        "passed": 63,
+        "failure": 0,
+        "error": 0,
+        "skipped": 1,
+        "sha256": {
+          "run.json": "7252f870437c2cc2c1c5daec4089a0f0bfc21f878e04400202a04ec74ed26421",
+          "cases.json": "b7010cefd3385427e7dfd4cf175b0cf78c93126f4284ddf09aeef493db818728",
+          "junit.xml": "cdefdbabad5cad673cfe0b638a387e8d74bb28e74d64c6641e56c6d13b2e9920"
+        }
+      },
+      "posix25": {
+        "tree": "undefined",
+        "passed": 64,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "run.json": "6cd884e3c16144adfa567f1b88a0c5762a2ea275fa1b4a6e7c278a0ffcf24e53",
+          "cases.json": "9a1fb581e8bb830660aa603284ebf907e19d62f1d3e6a5cfda93aa06615f6758",
+          "junit.xml": "0f14d46ec82b5bb174d4c9ec873fc4b1f6df42a84a517771be524d1542931469"
+        },
+        "excluded": "invalid tree label in raw run.json, do not count"
+      },
+      "posix25b": {
+        "tree": "74aea5570ab42e3943e83d6b2d1d108060c0ec55",
+        "passed": 64,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "sha256": {
+          "run.json": "d73c43ca1a246fe75f7af28f32574aaa9b80337f237704818b3fd39fc34d0ed7",
+          "cases.json": "9a1fb581e8bb830660aa603284ebf907e19d62f1d3e6a5cfda93aa06615f6758",
+          "junit.xml": "3580a9843cfe93ba5a5e66319e796aba5b9f7f604f31ae3e954235fb768b0822"
+        }
+      },
+      "reg25": {
+        "tree": "undefined",
+        "passed": 70,
+        "failure": 0,
+        "error": 0,
+        "skipped": 9,
+        "sha256": {
+          "run.json": "20445de5c0aa212463b268251297d415644bcf73161a06ae5f65ecc1c2154fca",
+          "cases.json": "8f6567b1f4482d59149f0019ac2fa5b2b5d49104ee0c00da846cdf75bdc41e34",
+          "junit.xml": "1421e49c56c7055fe9ba8fa5c2bc35736569b6c3a6ddaec3e039ae43c79d8be9"
+        },
+        "excluded": "invalid tree label in raw run.json, do not count"
+      },
+      "reg25b": {
+        "tree": "74aea5570ab42e3943e83d6b2d1d108060c0ec55",
+        "passed": 70,
+        "failure": 0,
+        "error": 0,
+        "skipped": 9,
+        "sha256": {
+          "run.json": "9b48f4c2df2c722f288504a7de86ff72e745a50b1d66439298dc4bc3fe09bbd5",
+          "cases.json": "8f6567b1f4482d59149f0019ac2fa5b2b5d49104ee0c00da846cdf75bdc41e34",
+          "junit.xml": "1472e83278e38268f9eb480ccb5e73c584f0c539a69db962a386b2ca8b14d466"
+        }
+      }
+    },
+    "environment": "Ubuntu WSL2 9p bwrap --unshare-all, Python 3.14.4, pytest 9.1.1, SQLite 3.46.1. Windows DEV Python 3.14.4. No native Windows candidate rerun.",
+    "review_report": "CP5-B0_REVIEW-14-r2_NIEZALEZNY_PRZEGLAD_20261215.md",
+    "review_report_sha256": "87f4aed86aaf1525b82a1576b9d23bbf91cd66a8032e9f8361415b0f255e4ece",
+    "review_14_local": {
+      "ir.txt": "ae44eb5852dfcab6648c2d0aab20c03b5afb96353fa22cc02ea31e0e5c7af7c4",
+      "fence.txt": "cbe3afbeb672cec01fe7a9e66dd94891acaec49b756ac95684d4d87e3cdd8166",
+      "chain.json": "93c96f7de5548f32a5a3f7744acc7b52fb14775dcff2e223b55e1b8ee3b43247",
+      "node.json": "324939e98a9fec92f3dbf1763f1e34501a97d19e62774e072cda76b109480f25"
+    },
+    "status": "FENCED",
+    "publication_allowed": false,
+    "reconciliation_complete": false,
+    "full_gate_status": "BLOCKED_BY_PLAN"
   }
 }
