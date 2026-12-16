@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-16T15:15:21+00:00",
-  "updated_at_utc": "2026-12-16T15:15:21+00:00",
+  "generated_at_utc": "2026-12-16T20:32:08+00:00",
+  "updated_at_utc": "2026-12-16T20:32:08+00:00",
   "start_file": "run.py",
-  "file_count": 4475,
-  "static_file_count": 4475,
+  "file_count": 4478,
+  "static_file_count": 4478,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -679,8 +679,8 @@
     },
     {
       "path": "SOURCE_PROVENANCE.json",
-      "size_bytes": 3013,
-      "sha256": "2f542779973e49813aebf32c99524d91dea8d2574d7e2a7c253d7655712887bf",
+      "size_bytes": 2938,
+      "sha256": "a5a7ab9f66e577ef47d238b4a3fa443e29ef9bcbb2328e2ec872683086a6934f",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3010,8 +3010,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/ACCEPTANCE_MATRIX.md",
-      "size_bytes": 12842,
-      "sha256": "bd80473686267b985d17d03f163631cbac6317f762270f0f6994007a78e815e8",
+      "size_bytes": 13483,
+      "sha256": "6ffac1cae13542dad912985ffe3da86aabb11fe1a516eb99fa9f5f3c832094fa",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3118,8 +3118,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/DEFECT_REGISTER.md",
-      "size_bytes": 34313,
-      "sha256": "f34f0566f11160761c94b18ed9171006b541b13d564b715d048386f2426d5531",
+      "size_bytes": 35056,
+      "sha256": "3cd8b9cfc2bd08749ef33e9442b93867d24d6034f1482f8c1e3096d149f5e0ce",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3127,8 +3127,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
-      "size_bytes": 336036,
-      "sha256": "b7565fe81ba7ae1ebb769f5b760e4fd927d0f6a7d3fdab8b29b559fc72f1e8b4",
+      "size_bytes": 342355,
+      "sha256": "73c1f31ea47c012fd8e1b04e30bd6d050f2a6b93dfd2b9fddf26e694907e5b60",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3181,8 +3181,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 91944,
-      "sha256": "103ae4b790b4212e83b782bc7c854b99470b379f11a17397ac766ebcd45ab670",
+      "size_bytes": 95993,
+      "sha256": "8ece58ffd0c606532615baf682429a317ccdb4e69084cd124ce17e0aed8e2711",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3235,8 +3235,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
-      "size_bytes": 40164,
-      "sha256": "413975772d77e8cb4a2ad29236e5de3ef60d92183e492ed4c27fe8f1990e3cb4",
+      "size_bytes": 40448,
+      "sha256": "b4411f5a3e3a811c918437bea2cccbce867d01ff4cc94d78412e4e426e5bba77",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -4098,6 +4098,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-claim-provenance.patch",
+      "size_bytes": 7790,
+      "sha256": "2e70c25ef28a391e877fe70d64d9e28a2706d20556da5e0b242717e5463ae30a",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-common-review.patch",
       "size_bytes": 27645,
       "sha256": "0801045add288d552c34ffc98d3b29af364ec9f8503997c8963435c22850e683",
@@ -4134,6 +4143,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-historical-binding.patch",
+      "size_bytes": 11253,
+      "sha256": "46f59ca5fcf65383d2fc168190777a8a855741681d4b907d9ea776981ea66435",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-history-checkpoint-seal.patch",
       "size_bytes": 40276,
       "sha256": "322e8f245ed58d71a26135dcc319b44615a19b519cfc1a40b059f161d104c400",
@@ -4155,6 +4173,15 @@
       "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-lower-rebuild.patch",
       "size_bytes": 9485,
       "sha256": "18cbb312a6cebd41f7fb862983972f673773a64979a8a55b21618f7f8ffee371",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/CP5-B0-ollama-retrieval.patch",
+      "size_bytes": 3300,
+      "sha256": "dcc64e613e5082f3d9a3f786db8b770f7e1b0b90f412b2746bab58bdc73775e0",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
