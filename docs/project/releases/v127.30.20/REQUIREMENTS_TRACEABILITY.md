@@ -309,3 +309,8 @@ B0-P3/P4 → Rest/Background → rest_consolidation, memory_tier_schema, rest_co
 ## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
 
 REVIEW-14-r2 przyjęty przez operatora dla 22 patchy i historycznych danych. IR-01 odnaleziony witness, IR-02 częściowe (overlay), IR-03 brak trwałego źródła wspólnej operacji, IR-04 wyjaśnione CRLF, IR-05 nowe powiązanie indeksu z dowodami, historyczna luka pozostaje, IR-06 odnalezione oba run.json, IR-07 częściowe (izolacja bwrap dla bieżącego POSIX). Brak nowego niezależnego wykonania regresji i pinu.
+
+
+## 2026-12-16 — CP5-B0 / Admission i dostarczenie
+
+B0-P3/P4 → test_cp5_html_effect, lower_rebuild, grant_binding, rest_execution, admission_session_observation. B0-P5 → procesy generation_registry, restore_intent, legacy_enrollment i recovery pamięci. Zakres w reg28/cases.json. SKIP obejmuje 7 PostgreSQL i kolekcję Qt. Brak pełnego settlement, live writer fence i niezależnej authority.

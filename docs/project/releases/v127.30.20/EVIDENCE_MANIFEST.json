@@ -6890,5 +6890,37 @@
   "posix_pass": 64,
   "functional": "PARTIAL",
   "restore": "FENCED"
+},
+  "cp5_b0_delivery_20261216": {
+  "checkpoint": "CP5-B0-DELIVERY-8239-1216",
+  "wip": "8239af363a4c473970c79c0ee355dff3600a9f93",
+  "base": "cb2e1da75e35d8fded4ca8529ab5a395dc174336",
+  "patch28": {
+    "file": "CP5-B0-admission-session-observation.patch",
+    "sha256": "ce389255fd09b9711ee3e124f620d697aa47743c6a62d5f5d59ed43ca7e751cc",
+    "blob": "fa9f382c2ede27da0959b2c22ba0518c651680f8",
+    "source": "74aea5570ab42e3943e83d6b2d1d108060c0ec55",
+    "tree": "4ac646a9f653dafa1ae38a332cb96f60c66aad46",
+    "blobs": {
+      "latka_jazn/core/conversation_turn_api.py": [
+        "0cd31f9dced7d99ab191c30dc54ac5e34e495a70",
+        "497f3fccf37f5deb40855dd6bd3e270cbbbcc21c"
+      ],
+      "tests/test_cp5_admission_session_observation.py": [
+        "0000000000000000000000000000000000000000",
+        "8bf1d7e16c7c0e3f584d5da892d2c02b56acdcf1"
+      ]
+    }
+  },
+  "chain_sha256": "dc9656834e812d2a1fac124085c3740df98969967db54406c4cee88cb10fb57f",
+  "results_sha256": "68ff4d24690f446dfa5c17ded87e08cbbf9f23bd5fbddebdb5312df63db1fe79",
+  "red_tree": "1e6594e67e25424d2e398fed495f82b200af4ec2",
+  "test_diff_sha256": "9e0f5e2f652d3777044782ba1427df306b27b60e44ed252e42d3528863a3a408",
+  "package27": "00e44a6a2f6d37f739a8e2fea78cd658211c55f4",
+  "package28": "a11aaf6fc3172908d7bdaeb873aa329869daff54",
+  "mcp": "synthetic loopback only, display_exact, delivered, published",
+  "reg28": "262 passed, 8 skipped, 48 deselected",
+  "restore": "FENCED",
+  "candidate_final_sha256": "a220394f7b8c08bd1c57dbd9ec18ddf3b569e80981d9c07081df7482526cd3a5"
 }
 }

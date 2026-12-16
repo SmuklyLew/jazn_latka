@@ -1,0 +1,66 @@
+diff --git a/latka_jazn/core/conversation_turn_api.py b/latka_jazn/core/conversation_turn_api.py
+index 0cd31f9dced7d99ab191c30dc54ac5e34e495a70..497f3fccf37f5deb40855dd6bd3e270cbbbcc21c 100644
+--- a/latka_jazn/core/conversation_turn_api.py
++++ b/latka_jazn/core/conversation_turn_api.py
+@@ -71,3 +71,11 @@ class TurnStateMachine:
+             raise TurnProtocolViolation("request_id_missing")
++        from latka_jazn.core.admission_owner_context import admission_session_id, current_admission_owner
++
+         self.handle = handle
++        # Preserve the caller's handle. Admission alone names the daemon session.
++        owner = current_admission_owner()
++        self._expected_session = (
++            admission_session_id(handle.session_id, request_id=handle.request_id, owner_sha256=owner)
++            if owner is not None and handle.session_id else handle.session_id
++        )
+         self.phase = phase
+@@ -96,3 +104,3 @@ class TurnStateMachine:
+         observed_session = str(session.get("session_id") or payload.get("session_id") or "")
+-        if self.handle.session_id and observed_session and self.handle.session_id != observed_session:
++        if self._expected_session and observed_session and self._expected_session != observed_session:
+             raise TurnProtocolViolation("turn_handle_session_mismatch")
+diff --git a/tests/test_cp5_admission_session_observation.py b/tests/test_cp5_admission_session_observation.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8bf1d7e16c7c0e3f584d5da892d2c02b56acdcf1
+--- /dev/null
++++ b/tests/test_cp5_admission_session_observation.py
+@@ -0,0 +1,39 @@
++"""Observe daemon Admission identities without changing the caller's handle."""
++import pytest
++
++from latka_jazn.core.admission_owner_context import (
++    AUTHENTICATED_HTTP_OWNER, admission_session_id, public_owner_digest,
++)
++from latka_jazn.core.conversation_turn_api import TurnHandle, TurnStateMachine
++from latka_jazn.runtime.turn_runtime import TurnPhase, TurnProtocolViolation
++
++
++def _session(owner: str, session: str = "room") -> str:
++    value = admission_session_id(session, request_id="req", owner_sha256=public_owner_digest(owner))
++    assert value is not None
++    return value
++
++
++@pytest.mark.parametrize("observed", [_session("alice"), "room", _session("bob"), _session("alice", "other")])
++def test_public_observation_uses_only_bound_session(observed: str) -> None:
++    token = AUTHENTICATED_HTTP_OWNER.set("alice")
++    try:
++        handle = TurnHandle("req", "room")
++        machine = TurnStateMachine(handle, TurnPhase.SUBMITTED)
++        result = {"request_id": "req", "result": {"session": {"session_id": observed}}}
++        if observed == _session("alice"):
++            snap = machine.observe(result)
++            assert snap.handle == handle and snap.phase == TurnPhase.POLLING
++        else:
++            with pytest.raises(TurnProtocolViolation, match="turn_handle_session_mismatch"):
++                machine.observe(result)
++            assert machine.phase == TurnPhase.SUBMITTED
++    finally:
++        AUTHENTICATED_HTTP_OWNER.reset(token)
++
++
++def test_local_observation_does_not_accept_derived_session() -> None:
++    machine = TurnStateMachine(TurnHandle("req", "room"), TurnPhase.SUBMITTED)
++    with pytest.raises(TurnProtocolViolation, match="turn_handle_session_mismatch"):
++        machine.observe({"session_id": _session("alice")})
++    assert machine.observe({"session_id": "room"}).phase == TurnPhase.POLLING

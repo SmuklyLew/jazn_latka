@@ -381,3 +381,12 @@ Reg25b na 74aea557 zakończony 70 PASS, 9 SKIP (8 PostgreSQL bez DSN i 1 nacl._s
 17325def → 9ff2c8db → 45ad10b1 → d3cf854b (batch 24/25 i metadane). Poprzedni checkpoint 17325def ma CHECKPOINT_HEAD_MISMATCH. Odtworzono 27 patchy od cb2e1da7, kontrolując SHA-256, blob i drzewa. Po 25 zgodne 3d5b9c16, po 26 5bf4299e, po 27 74aea557. Na ostatnim 64 PASS POSIX z nowego wykonania WSL2, Python 3.14.4. Windows i PostgreSQL NOT_RUN w tej sesji.
 
 Osobno czysty d3cf854b, WSL2 bwrap, izolowane tmpfs, syntetyczna MEMORY. Próby 1–6 wykazały ograniczenia montowania, parsera start --json, CRLF 14 plików i guardu. Użyto bajtów Git w TEST z potwierdzeniem niezmienionego drzewa. Start/status/stop 7 działały. Próby 8–10 zakończyły się runtime_worker_process_startup_failed przy blokadzie obserwatora worker_owner_guard.py. Po dopuszczeniu obserwatora własnego PID próba 11 osiągnęła generate_then_finalize. Próba 12 z nowym żądaniem i treścią przygotowaną przez hosta przeszła drugą fazę. Bez replay. Surowe dowody funkcjonalne lokalne, bez eksportu pełnych projekcji i bez kompletu run/cases/JUnit dla tej próby ręcznej.
+
+
+## 2026-12-16 — CP5-B0 / Admission i dostarczenie
+
+WIP 8239af36, WSL2 bwrap. Z odzyskanego consumed na d3cf854b host-recover-delivery zwróciło identyczną turę functional12 bez ponowienia. Pierwsze próby pair i session przerwane przez licznik i ścieżkę skryptu. W linked wyszukiwanie tekstowe zwróciło dwukrotnie drugą turę. W across dokładne binding.daemon_request_id, dwie tury w jednej sesji, restart między turami i po drugiej. Odczyt obu odpowiedzi zgodny z ledgerem, witness i conversation_turns. Kontekst zawierał poprzednią treść.
+
+Pochodna TEST 27 z kanonicznymi metadanymi 00e44a6a. Próba regression 189 PASS / 35 FAIL / 1 ERROR / 15 SKIP miała wspólny root, brak PyNaCl i zbyt wąski guard. P5 4 PASS / 4 FAIL przed dopuszczeniem dokładnych procesów potomnych, następnie 8 PASS. isolated 238 PASS / 2 FAIL / 8 SKIP (guard -I), verified 240 PASS / 8 SKIP. Nie sumować powtórzeń.
+
+Patch 28 wyłącznie w TEST. RED 3 PASS / 2 FAIL na 1e6594e6. GREEN 22 PASS, regresja 4ac646a9 262 PASS / 0 FAIL / 0 ERROR / 8 SKIP, 48 deselected. Pyright 2 pliki bez diagnostyk. WIP patch z kontekstem U1 zamiast U3 po kontroli whitespace, ten sam wynikowy tree, sprawdzono zastosowanie i odwracalność. Pakiet TEST z metadanymi a11aaf6f, źródło d26c4aef. MCP HTTP loopback zwrócił zaakceptowany tekst hosta oraz identyczny odczyt historyczny.

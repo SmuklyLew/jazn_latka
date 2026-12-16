@@ -98,3 +98,8 @@ PostgreSQL zachowuje kolejność stream → lease, kontrolę generacji i odmowę
 ## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
 
 Zachować rozdział dowodu finalizacji syntetycznej tury od rozliczenia restore. W PostgreSQL 16 po uzyskaniu blokad sprawdzić właściciela, generację i czas clock_timestamp() w sekcji zapisu. now() oznacza początek transakcji. Zachować odmowę commit_snapshot bez pełnego fencing. Bez zmiany workflow.
+
+
+## 2026-12-16 — CP5-B0 / Admission i dostarczenie
+
+Zachować oryginalną sesję w TurnHandle i istniejące admission_session_id dla uwierzytelnionego właściciela. W nowym pustym TEST operator zatwierdził tylko loopback-development. JAZN_LLM_ROUTE=chatgpt_bridge i JAZN_VISIBLE_CHANNEL=chatgpt ustawiono przed startem nowej instancji. Brak zmiany trasy rozpoczętej tury, brak replay.

@@ -230,3 +230,8 @@ test_expiry_while_blocked[stream/insert] odpytuje pg_stat_activity w transakcji 
 ## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
 
 OPEN — po display_exact i commit_accepted odczyt --daemon-result zwrócił host_diagnostic (exit 1). Do rozróżnienia semantyka poll i odzyskanie dostawy. Import MCP w izolowanym Linux z Windows .pyd zablokowany przez brak pydantic_core._pydantic_core. PG run 49569144561 pozostaje 6 PASS / 2 FAIL. Przed wnioskowaniem o wygaśnięciu potwierdzić rzeczywiste oczekiwanie stream/insert przez pg_blocking_pids z osobnej sesji.
+
+
+## 2026-12-16 — CP5-B0 / Admission i dostarczenie
+
+TurnStateMachine porównywał sesję klienta z identyfikatorem wyprowadzonym przez Admission. RED obejmuje odrzucenie prawidłowej sesji i przyjęcie surowej nazwy. Patch 28 wiąże oczekiwaną sesję z właścicielem bez zmiany uchwytu. MCP bez ownera odmówił, z ownerem na d3cf854b session mismatch i resume external_model_not_configured. Na kandydacie z domyślnym --chat poll i ten sam brak modelu. Jawny kanał hosta przed nową turą umożliwił finalizację. PostgreSQL CI 49569144561 obie odmowy testu przy linii 88, timeout obserwacji przed asercją expiry. Sprawdzić PID wykonawcy przez connection_factory i pg_blocking_pids z osobnego autocommit. Hipoteza nieodświeżanej listy pg_stat_activity wymaga odrębnej próby.

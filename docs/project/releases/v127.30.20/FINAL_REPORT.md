@@ -43,3 +43,8 @@ Jednorazowe CI 9ff2c8db zakończone FAIL. Dwie próby bariery wymagają poprawy 
 ## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
 
 RELEASE_BLOCKED. Pojedyncza syntetyczna finalizacja hosta przy allowed_memory_items=0 nie wykazuje ciągłości autobiograficznej, transportu MCP ani gotowości do rozmowy. CP5-B0 bez formalnego odbioru. FENCED, reconciliation_complete=false, publication_allowed=false. Brak nowej wspólnej operacji pięciu domen.
+
+
+## 2026-12-16 — CP5-B0 / Admission i dostarczenie
+
+RELEASE_BLOCKED. Syntetyczny odbiór CLI i MCP w ograniczonym zakresie. Host przygotował treść, allowed_memory_item_ids puste. Brak dowodu długoterminowej pamięci. Następnie osobny test syntetycznej treści i jej wykorzystania po indeksowaniu. CP5-B0 otwarte, bez CP5-A. FENCED, reconciliation_complete=false, publication_allowed=false.

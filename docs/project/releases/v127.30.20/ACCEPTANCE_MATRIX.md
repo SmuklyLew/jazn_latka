@@ -70,3 +70,8 @@ Remote writer PARTIAL, [job 152629553345](https://github.com/SmuklyLew/jazn_latk
 ## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
 
 Poziom 1 PARTIAL na d3cf854b. host-preflight → start → status → chat-gpt → --record-final-reply → status → stop. Zgodne bajty UTF-8 i SHA-256 final_visible_text z consumed, turn/trace, request, instancja i kontrakt z Admission. delivered, envelope_present_in_final. Brak dowodu po restarcie. Następnie nowa tura, host-recover-delivery z tym samym request, turn i hashem kontraktu, kontynuacja sesji i restart. Poziom 2 BLOCKED przed MCP. Poziom 3 NOT_RUN, wymaga odrębnej zgody na źródła i zapisy.
+
+
+## 2026-12-16 — CP5-B0 / Admission i dostarczenie
+
+d3cf854b CLI → dwa restarty i dwie odzyskane tury. a11aaf6f MCP 2026-07-28 → status, zgodna instancja, heartbeat, generate poll_runtime, resume generate_then_finalize, finalize accepted display_exact, resume historical_delivery_only. Porównano tekst, SHA, kontrakt, turn/trace, Admission i kopertę z consumed i trwałą projekcją. Test ręczny z hostem, bez OAuth i bez symulacji zerwania transportu. Indeksowanie syntetycznej pamięci NOT_RUN.

@@ -108,3 +108,8 @@ git diff -U0 6d5f40cf e2856823 wykazuje wyłącznie dopisek 1017–1028 historyc
 ## 2026-12-16 — CP5-B0 / TEST POSIX i finalizacja hosta
 
 64 PASS POSIX na 74aea557. Test funkcjonalny dotyczy osobno d3cf854b. Nie rozszerza zakresu transferu docs-only. Zachować wcześniejsze rozliczenie CP10 i wyłączenia artefaktów TEST. Bez ponownej weryfikacji PR w tym kroku.
+
+
+## 2026-12-16 — CP5-B0 / Admission i dostarczenie
+
+27 patchy na cb2e1da7 dziedziczyło manifest źródła 5a51837d. 56 nowych i 7 zmienionych ścieżek przed patchami, kolejne 37 i 24 w patchach. Zgodność całego zbioru różnic z weryfikatorem. Osobno 14 plików CRLF na starcie, odtworzono bajty Git i sprawdzono tree. Metadane wyłącznie osobnych pochodnych TEST. Patch 28 poza transferem docs-only.
