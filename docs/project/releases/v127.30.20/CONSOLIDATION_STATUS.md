@@ -113,3 +113,10 @@ git diff -U0 6d5f40cf e2856823 wykazuje wyłącznie dopisek 1017–1028 historyc
 ## 2026-12-16 — CP5-B0 / Admission i dostarczenie
 
 27 patchy na cb2e1da7 dziedziczyło manifest źródła 5a51837d. 56 nowych i 7 zmienionych ścieżek przed patchami, kolejne 37 i 24 w patchach. Zgodność całego zbioru różnic z weryfikatorem. Osobno 14 plików CRLF na starcie, odtworzono bajty Git i sprawdzono tree. Metadane wyłącznie osobnych pochodnych TEST. Patch 28 poza transferem docs-only.
+
+
+## 2026-12-16 — CP5-B0, pamięć długoterminowa, kandydaci 29–30
+
+Dwa patche wyłącznie w patch_candidates. WIP bez integracji kodu. TEST 30 potwierdza odczyt L3 i kontekst MCP. Wymagane dalsze B0-P3/P4/P5, obserwator PostgreSQL, aktualny writer fence, niezależna authority, settlement pięciu domen i recovery. CP5-A bez przejścia. FENCED, reconciliation_complete=false, publication_allowed=false.
+
+Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.

@@ -314,3 +314,11 @@ REVIEW-14-r2 przyjęty przez operatora dla 22 patchy i historycznych danych. IR-
 ## 2026-12-16 — CP5-B0 / Admission i dostarczenie
 
 B0-P3/P4 → test_cp5_html_effect, lower_rebuild, grant_binding, rest_execution, admission_session_observation. B0-P5 → procesy generation_registry, restore_intent, legacy_enrollment i recovery pamięci. Zakres w reg28/cases.json. SKIP obejmuje 7 PostgreSQL i kolekcję Qt. Brak pełnego settlement, live writer fence i niezależnej authority.
+
+
+## 2026-12-16 — CP5-B0, pamięć długoterminowa, kandydaci 29–30
+
+Pamięć długoterminowa A–H. ShortTermMemoryPolicy i LongTermPromotionPolicy → TurnMemoryTransaction.stage_promotion i commit → ledger i indeks → MemoryTierStore → LivingMemoryGateway.search → host_generation_context.model_context.allowed_memory_items i allowed_memory_item_ids. Porównanie tekstu oraz lokalizatora memory_records z niezależnie zachowanym oczekiwaniem poza pytaniem i historią. W próbie tylko L3 źródło a411e64cc950a58e5344709ba59a8cd3ecf28c17568ec7947fb109e508e1c2f2 odpowiada memory_32cb933e343c7591cb1f4f19. Wykorzystanie w inferencji, wybór między źródłami oraz dalsze etapy odpowiedzi pozostają bez dowodu.
+Regresja 28 → 29/30 obejmuje różnych właścicieli, jednakową nazwę sesji, brak właściciela, brak i pustą sesję, transport, restart i cudzą odpowiedź. Testy kontraktów z kontrolnym dispatch. Dwa niezależne konta OAuth poza zakresem wykonania.
+
+Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.

@@ -48,3 +48,10 @@ RELEASE_BLOCKED. Pojedyncza syntetyczna finalizacja hosta przy allowed_memory_it
 ## 2026-12-16 — CP5-B0 / Admission i dostarczenie
 
 RELEASE_BLOCKED. Syntetyczny odbiór CLI i MCP w ograniczonym zakresie. Host przygotował treść, allowed_memory_item_ids puste. Brak dowodu długoterminowej pamięci. Następnie osobny test syntetycznej treści i jej wykorzystania po indeksowaniu. CP5-B0 otwarte, bez CP5-A. FENCED, reconciliation_complete=false, publication_allowed=false.
+
+
+## 2026-12-16 — CP5-B0, pamięć długoterminowa, kandydaci 29–30
+
+RELEASE_BLOCKED. W kontrolowanej próbie zmiana źródła zmienia treść kontekstu. Brak wyniku generacji modelowej oraz podstaw do przypisania odpowiedzi Łatce. Można opracować procedurę odbioru MEMORY. Podłączenie wymaga odrębnej decyzji, weryfikacji pochodzenia, integralności, izolacji i uprawnień. CP5-B0 pozostaje otwarty.
+
+Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.

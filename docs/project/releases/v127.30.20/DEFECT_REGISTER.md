@@ -235,3 +235,12 @@ OPEN — po display_exact i commit_accepted odczyt --daemon-result zwrócił hos
 ## 2026-12-16 — CP5-B0 / Admission i dostarczenie
 
 TurnStateMachine porównywał sesję klienta z identyfikatorem wyprowadzonym przez Admission. RED obejmuje odrzucenie prawidłowej sesji i przyjęcie surowej nazwy. Patch 28 wiąże oczekiwaną sesję z właścicielem bez zmiany uchwytu. MCP bez ownera odmówił, z ownerem na d3cf854b session mismatch i resume external_model_not_configured. Na kandydacie z domyślnym --chat poll i ten sam brak modelu. Jawny kanał hosta przed nową turą umożliwił finalizację. PostgreSQL CI 49569144561 obie odmowy testu przy linii 88, timeout obserwacji przed asercją expiry. Sprawdzić PID wykonawcy przez connection_factory i pg_blocking_pids z osobnego autocommit. Hipoteza nieodświeżanej listy pg_stat_activity wymaga odrębnej próby.
+
+
+## 2026-12-16 — CP5-B0, pamięć długoterminowa, kandydaci 29–30
+
+CP5-B0-29. Pusta lub pominięta sesja pozwalała na obserwację z błędną sesją, spacje blokowały prawidłową. Naprawa kandydacka w TurnStateMachine normalizuje sesję zgodnie z Admission i wiąże domyślną z właścicielem i żądaniem. Brak dowodu wycieku pomiędzy właścicielami.
+CP5-B0-30. TEST 28 po podmianie treści L3 przy zachowanym skrócie i poprawnym integrity_check ujawniał zmieniony tekst w odczycie, gateway, kontekście i po ponownym otwarciu, również FTS5. W TEST 30 wszystkie cztery obserwacje negatywne w obu wariantach, poprawne L2 dostępne. Otwarte ograniczenie dla starych schematów bez content_sha256 i jednoczesnej podmiany treści oraz skrótu.
+PostgreSQL 16 pozostaje otwarty. Historycznie 6 PASS / 2 FAIL. Możliwa nieaktualna obserwacja pg_stat_activity wymaga sprawdzenia na żywym backendzie.
+
+Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.

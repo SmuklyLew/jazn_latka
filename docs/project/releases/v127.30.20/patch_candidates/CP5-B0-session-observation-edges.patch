@@ -1,0 +1,81 @@
+diff --git a/latka_jazn/core/conversation_turn_api.py b/latka_jazn/core/conversation_turn_api.py
+index 497f3fccf37f5deb40855dd6bd3e270cbbbcc21c..b7b2abd9931469d350dd0889abaed3f84ab9cca2 100644
+--- a/latka_jazn/core/conversation_turn_api.py
++++ b/latka_jazn/core/conversation_turn_api.py
+@@ -68,3 +68,4 @@ class TurnStateMachine:
+     """
+-    def __init__(self, handle: TurnHandle, phase: TurnPhase = TurnPhase.NEW) -> None:
++    def __init__(self, handle: TurnHandle, phase: TurnPhase = TurnPhase.NEW, *,
++                 submission: bool = False) -> None:
+         if not handle.request_id.strip():
+@@ -76,5 +77,12 @@ class TurnStateMachine:
+         owner = current_admission_owner()
++        session = handle.session_id
++        if submission:
++            from latka_jazn.core.runtime_daemon import normalize_daemon_session_id
++
++            session = normalize_daemon_session_id(session)
++        # An omitted session on submission is scoped to the request. A resume
++        # can omit a previously explicit session and relies on durable ownership.
+         self._expected_session = (
+-            admission_session_id(handle.session_id, request_id=handle.request_id, owner_sha256=owner)
+-            if owner is not None and handle.session_id else handle.session_id
++            admission_session_id(session, request_id=handle.request_id, owner_sha256=owner)
++            if owner is not None and (submission or session) else session
+         )
+@@ -149,3 +157,3 @@ class RunnerOperations:
+             raise TurnProtocolViolation("turn_already_submitted_use_resume")
+-        machine = TurnStateMachine(handle)
++        machine = TurnStateMachine(handle, submission=True)
+         self._machines[handle.request_id] = machine
+diff --git a/tests/test_cp5_session_observation_edges.py b/tests/test_cp5_session_observation_edges.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d3e814b22a312106f9b836b58b98a5a8077f3ce2
+--- /dev/null
++++ b/tests/test_cp5_session_observation_edges.py
+@@ -0,0 +1,45 @@
++"""Transport contract probes. No daemon writes or response generation."""
++from typing import Any
++
++import pytest
++
++from latka_jazn.core.admission_owner_context import (
++    AUTHENTICATED_HTTP_OWNER, admission_session_id, public_owner_digest,
++)
++from latka_jazn.core.conversation_runner import ConversationRunner
++from latka_jazn.core.conversation_turn_api import TurnRequest
++from latka_jazn.runtime.turn_runtime import TurnProtocolViolation
++
++
++class Observation:
++    def __init__(self, observed: str | None, request: str) -> None:
++        self.observed = observed
++        self.request = request
++
++    def chat(self, message: str, **kwargs: Any) -> dict[str, Any]:
++        return {"request_id": self.request, "session_id": self.observed, "accepted": True}
++
++
++@pytest.mark.parametrize("session", [None, "", "  ", " room ", "room"])
++@pytest.mark.parametrize("variant", ["same", "other_owner", "other_session", "other_request", "local"])
++def test_admission_response(session: str | None, variant: str) -> None:
++    subject = None if variant == "local" else "alice"
++    token = AUTHENTICATED_HTTP_OWNER.set(subject)
++    try:
++        normalized = (session or "").strip() or None
++        owner = "bob" if variant == "other_owner" else subject
++        observed = admission_session_id(
++            "foreign" if variant == "other_session" else normalized,
++            request_id="r", owner_sha256=public_owner_digest(owner) if owner else None,
++        )
++        gateway = Observation(observed, "different" if variant == "other_request" else "r")
++        runner = ConversationRunner.for_transport(gateway)
++        turn = TurnRequest("synthetic", "r", session)
++        if variant in ("same", "local"):
++            assert runner.submit_turn(turn).session_id == session
++        else:
++            reason = "daemon_request_id_mismatch" if variant == "other_request" else "turn_handle_session_mismatch"
++            with pytest.raises(TurnProtocolViolation, match=reason):
++                runner.submit_turn(turn)
++    finally:
++        AUTHENTICATED_HTTP_OWNER.reset(token)

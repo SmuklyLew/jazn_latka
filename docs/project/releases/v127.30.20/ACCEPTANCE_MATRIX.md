@@ -75,3 +75,11 @@ Poziom 1 PARTIAL na d3cf854b. host-preflight → start → status → chat-gpt �
 ## 2026-12-16 — CP5-B0 / Admission i dostarczenie
 
 d3cf854b CLI → dwa restarty i dwie odzyskane tury. a11aaf6f MCP 2026-07-28 → status, zgodna instancja, heartbeat, generate poll_runtime, resume generate_then_finalize, finalize accepted display_exact, resume historical_delivery_only. Porównano tekst, SHA, kontrakt, turn/trace, Admission i kopertę z consumed i trwałą projekcją. Test ręczny z hostem, bez OAuth i bez symulacji zerwania transportu. Indeksowanie syntetycznej pamięci NOT_RUN.
+
+
+## 2026-12-16 — CP5-B0, pamięć długoterminowa, kandydaci 29–30
+
+Syntetyczne próby MCP w oddzielnych TEST. A dostępne L2 i L3. B brak źródła i pusty wynik. C brak potwierdzenia właściciela, public_private_context_owner_unverified przed kontekstem. D obcy binding odrzucony przed promocją. E trzy źródła, sześć trafień, pięć pozycji kontekstu z alternatywami. F nowa pusta historia. G restart daemona z nową instancją. H inna treść zmienia kontekst. Kontrola dodatkowa 30 po dezaktywacji L2 i restarcie daje jedno trafienie memory_records_fts:rank, dokładną treść L3 w MCP i pustą historię. Potwierdzono ponowny odczyt po zatrzymaniu. Bez testu zaniku zasilania.
+Model BLOCKED decyzją operatora. Finalizacja, MessageEnvelope, persistence i odzyskanie nowej odpowiedzi NOT_RUN. SKIP reg30 obejmuje 7 PostgreSQL i 1 Qt. Windows i nowe CI NOT_RUN.
+
+Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.

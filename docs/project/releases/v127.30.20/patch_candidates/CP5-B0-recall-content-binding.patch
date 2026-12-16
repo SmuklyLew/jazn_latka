@@ -1,0 +1,116 @@
+diff --git a/latka_jazn/memory/_living_memory_gateway_impl.py b/latka_jazn/memory/_living_memory_gateway_impl.py
+index 62456dbbe713747ac84c900f93c8460b618e11f3..517c434fd0570caa0daac48dd2109a3b155a5d24 100644
+--- a/latka_jazn/memory/_living_memory_gateway_impl.py
++++ b/latka_jazn/memory/_living_memory_gateway_impl.py
+@@ -18,3 +18,5 @@ from latka_jazn.memory.graph_aware_retrieval import GraphAwareRetrievalControlle
+ from latka_jazn.db.runtime_sqlite import connect_runtime_readonly
+-from latka_jazn.memory.memory_tier_reader import search_memory_tier_database_readonly
++from latka_jazn.memory.memory_tier_reader import (
++    memory_content_matches, memory_digest_projection, search_memory_tier_database_readonly,
++)
+ from latka_jazn.tools.memory_rebuild_common import DATABASE_FILENAMES, fts_queries
+@@ -609,3 +611,3 @@ class LivingMemoryGateway:
+             rows = con.execute(
+-                "SELECT memory_id,tier,kind,content,domain,truth_status,"
++                f"SELECT {memory_digest_projection(con)}memory_id,tier,kind,content,domain,truth_status,"
+                 "confidence,importance,created_at_utc,updated_at_utc "
+@@ -614,2 +616,3 @@ class LivingMemoryGateway:
+             ).fetchall()
++            rows = [row for row in rows if memory_content_matches(row)]
+             evidence_by_memory: dict[str, list[dict[str, str]]] = {}
+diff --git a/latka_jazn/memory/memory_tier_reader.py b/latka_jazn/memory/memory_tier_reader.py
+index 1b6b9fb8034aeddc1d0408af523d998b36e20b5b..45eae9f69ed1d6adf29e76d5d2619943458f3876 100644
+--- a/latka_jazn/memory/memory_tier_reader.py
++++ b/latka_jazn/memory/memory_tier_reader.py
+@@ -6,2 +6,3 @@ from typing import Any
+ import re
++import hashlib
+ import sqlite3
+@@ -151,2 +152,16 @@ def _evidence_for(con: sqlite3.Connection, memory_id: str) -> list[dict[str, str
+
++def memory_digest_projection(con: sqlite3.Connection) -> str:
++    """Select the binding in the same row. Historical layouts can predate it."""
++    if any(str(row[1]).casefold() == "content_sha256" for row in con.execute("PRAGMA table_info(memory_records)")):
++        return "memory_records.content_sha256 AS content_sha256,"
++    return ""
++
++
++def memory_content_matches(row: sqlite3.Row) -> bool:
++    if "content_sha256" not in row.keys():
++        return True  # Preserve pre-digest readers without claiming a verified binding.
++    content = row["content"]
++    return isinstance(content, str) and hashlib.sha256(content.encode("utf-8")).hexdigest() == row["content_sha256"]
++
++
+ def search_memory_tier_database_readonly(
+@@ -186,2 +201,3 @@ def search_memory_tier_database_readonly(
+             }
++            digest = memory_digest_projection(con)
+             use_fts = bool(not chronological and terms and "memory_records_fts" in table_names)
+@@ -191,3 +207,3 @@ def search_memory_tier_database_readonly(
+                 rows = con.execute(
+-                    """SELECT memory_records.memory_id,memory_records.tier,memory_records.kind,
++                    f"""SELECT {digest}memory_records.memory_id,memory_records.tier,memory_records.kind,
+                               memory_records.content,memory_records.domain,memory_records.mode,
+@@ -208,2 +224,4 @@ def search_memory_tier_database_readonly(
+                 for row in rows:
++                    if not memory_content_matches(row):
++                        continue
+                     raw_rank = float(row["fts_rank"] or 0.0)
+@@ -214,3 +232,3 @@ def search_memory_tier_database_readonly(
+                 rows = con.execute(
+-                    f"""SELECT memory_id,tier,kind,content,domain,mode,truth_status,confidence,importance,
++                    f"""SELECT {digest}memory_id,tier,kind,content,domain,mode,truth_status,confidence,importance,
+                                created_at_utc,updated_at_utc,tags_json
+@@ -224,2 +242,4 @@ def search_memory_tier_database_readonly(
+                 for row in rows:
++                    if not memory_content_matches(row):
++                        continue
+                     content = str(row["content"] or "")
+diff --git a/tests/test_cp5_recall_content_binding.py b/tests/test_cp5_recall_content_binding.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc05f28230edd1db1d50c1d76f39d5c92c889b9b
+--- /dev/null
++++ b/tests/test_cp5_recall_content_binding.py
+@@ -0,0 +1,41 @@
++"""An inconsistent synthetic memory row must not become model evidence."""
++from contextlib import closing
++from pathlib import Path
++import sqlite3
++
++import pytest
++
++from latka_jazn.memory.living_memory_gateway import LivingMemoryGateway
++from latka_jazn.memory.memory_tier_reader import search_memory_tier_database_readonly
++from latka_jazn.memory.memory_tier_store import MemoryTierStore
++from latka_jazn.tools.memory_rebuild_app.unified_memory import UnifiedMemoryDatabase
++from test_memory_tier_store import short_record
++
++
++@pytest.mark.parametrize("fts", [False, True])
++@pytest.mark.parametrize("reader", ["rank", "chronological", "gateway"])
++@pytest.mark.parametrize("damage", ["content", "digest"])
++def test_corrupt_content_is_excluded(tmp_path: Path, fts: bool, reader: str, damage: str) -> None:
++    db = tmp_path / "memory_jazn.sqlite3"
++    if fts:
++        UnifiedMemoryDatabase(db).initialize()
++    valid = short_record("Latarnia świt")
++    bad = short_record("Latarnia zachód")
++    with MemoryTierStore(db) as store:
++        store.save_record(valid)
++        store.save_record(bad)
++    with closing(sqlite3.connect(db)) as con:
++        with con:
++            if damage == "content":
++                con.execute("UPDATE memory_records SET content='Latarnia zmiana' WHERE memory_id=?", (bad.memory_id,))
++            else:
++                con.execute("UPDATE memory_records SET content_sha256='' WHERE memory_id=?", (bad.memory_id,))
++        assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
++    if reader == "gateway":
++        hits = LivingMemoryGateway(tmp_path)._search_memory(db, "Latarnia", mode="semantic_query", limit=8)
++        found = {h.record_id: h.content_excerpt for h in hits}
++    else:
++        mode = "chronological_latest" if reader == "chronological" else "semantic_query"
++        rows = search_memory_tier_database_readonly(db, "Latarnia", mode=mode)
++        found = {r["memory_id"]: r["content"] for r in rows}
++    assert found == {valid.memory_id: valid.content}

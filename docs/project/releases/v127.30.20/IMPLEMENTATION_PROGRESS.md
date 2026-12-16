@@ -390,3 +390,12 @@ WIP 8239af36, WSL2 bwrap. Z odzyskanego consumed na d3cf854b host-recover-delive
 Pochodna TEST 27 z kanonicznymi metadanymi 00e44a6a. Próba regression 189 PASS / 35 FAIL / 1 ERROR / 15 SKIP miała wspólny root, brak PyNaCl i zbyt wąski guard. P5 4 PASS / 4 FAIL przed dopuszczeniem dokładnych procesów potomnych, następnie 8 PASS. isolated 238 PASS / 2 FAIL / 8 SKIP (guard -I), verified 240 PASS / 8 SKIP. Nie sumować powtórzeń.
 
 Patch 28 wyłącznie w TEST. RED 3 PASS / 2 FAIL na 1e6594e6. GREEN 22 PASS, regresja 4ac646a9 262 PASS / 0 FAIL / 0 ERROR / 8 SKIP, 48 deselected. Pyright 2 pliki bez diagnostyk. WIP patch z kontekstem U1 zamiast U3 po kontroli whitespace, ten sam wynikowy tree, sprawdzono zastosowanie i odwracalność. Pakiet TEST z metadanymi a11aaf6f, źródło d26c4aef. MCP HTTP loopback zwrócił zaakceptowany tekst hosta oraz identyczny odczyt historyczny.
+
+
+## 2026-12-16 — CP5-B0, pamięć długoterminowa, kandydaci 29–30
+
+WIP e96bca8b5184d5d4065506608202372c365243a9. CHECKS_OK online dla CP5-B0-DELIVERY-8239-1216, zgodność 382 skrótów. Korekta wcześniejszego opisu results.zip wg zachowanych bajtów SHA-256 68ff4d24690f446dfa5c17ded87e08cbbf9f23bd5fbddebdb5312df63db1fe79.
+TEST z cb2e1da75e35d8fded4ca8529ab5a395dc174336, po 28 patchach 4ac646a9f653dafa1ae38a332cb96f60c66aad46, pakiet a11aaf6fc3172908d7bdaeb873aa329869daff54. Dwa nowe odwracalne patche. Git bloby, drzewa i SHA w manifeście. Regresja 30 na 23b2145bbeb9c4bdb2615894fb013a49e2f292a3. MCP na pakiecie 0289dbb0a4916cbf90577bd419fae5b9b87e8f89 (commit 14a044eceefb3d797e382179b94bf838e98deaf6).
+WSL2 bwrap. RED29 18 PASS / 7 FAIL, GREEN 59 PASS. Reg29 najpierw 405 PASS / 2 FAIL (guard subprocess QUIESCED i FENCED), po dopuszczeniu konkretnych komend 407 PASS / 8 SKIP. RED30 12 FAIL, próba celowana 43 PASS / 1 FAIL (guard dynamicznego portu). Po dopuszczeniu wyłącznie lokalnego loopback na portach 1024–65535 w izolacji reg30 451 PASS / 0 FAIL / 0 ERROR / 8 SKIP, w tym 64 przypadki POSIX w zakresie regresji. Pyright bez błędów dla 2 i 3 plików. Wyniki kolejnych prób nie sumują się. 717 lokalnych skrótów zgodnych. Weryfikacja 217 plików wyciągu review.zip przez wykonawcę, niezależny odbiór oczekuje.
+
+Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.

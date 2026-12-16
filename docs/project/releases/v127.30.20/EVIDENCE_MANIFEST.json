@@ -6922,5 +6922,67 @@
   "reg28": "262 passed, 8 skipped, 48 deselected",
   "restore": "FENCED",
   "candidate_final_sha256": "a220394f7b8c08bd1c57dbd9ec18ddf3b569e80981d9c07081df7482526cd3a5"
+},
+  "cp5_b0_recall_20261216": {
+  "checkpoint": "CP5-B0-RECALL-e96b-1216",
+  "source": "e96bca8b5184d5d4065506608202372c365243a9",
+  "patches": [
+    {
+      "file": "CP5-B0-session-observation-edges.patch",
+      "source": "4ac646a9f653dafa1ae38a332cb96f60c66aad46",
+      "tree": "a7bde18e8a6c1d61872c0476af1b2733cbb82094",
+      "blob": "7ecadd10bcfed436dccd35e076481e2c4a0b9783",
+      "sha256": "64b3c64b4308440b8027c7f0aa8fcafc85d4403f7d43bcbe37a3299f611946e8",
+      "blobs": {
+        "latka_jazn/core/conversation_turn_api.py": [
+          "497f3fccf37f5deb40855dd6bd3e270cbbbcc21c",
+          "b7b2abd9931469d350dd0889abaed3f84ab9cca2"
+        ],
+        "tests/test_cp5_session_observation_edges.py": [
+          "0000000000000000000000000000000000000000",
+          "d3e814b22a312106f9b836b58b98a5a8077f3ce2"
+        ]
+      }
+    },
+    {
+      "file": "CP5-B0-recall-content-binding.patch",
+      "source": "a7bde18e8a6c1d61872c0476af1b2733cbb82094",
+      "tree": "23b2145bbeb9c4bdb2615894fb013a49e2f292a3",
+      "blob": "a8ed18e150c08b96dc7490ca49cc87db4cfa031e",
+      "sha256": "b0302e4ab292884e128af699471e38c12a1f7e989f6a3c77f6b95e8892392850",
+      "blobs": {
+        "latka_jazn/memory/_living_memory_gateway_impl.py": [
+          "62456dbbe713747ac84c900f93c8460b618e11f3",
+          "517c434fd0570caa0daac48dd2109a3b155a5d24"
+        ],
+        "latka_jazn/memory/memory_tier_reader.py": [
+          "1b6b9fb8034aeddc1d0408af523d998b36e20b5b",
+          "45eae9f69ed1d6adf29e76d5d2619943458f3876"
+        ],
+        "tests/test_cp5_recall_content_binding.py": [
+          "0000000000000000000000000000000000000000",
+          "dc05f28230edd1db1d50c1d76f39d5c92c889b9b"
+        ]
+      }
+    }
+  ],
+  "chain_sha256": "b2b3e79cd6dd9cb388ee68c3685160a7fc61cb6f2de0c7e8c52626426c1f7c57",
+  "review_sha256": "e1e6049476ee741ec4516aae12a63eb2a6c36ecad36590030a7b79fedbfda55f",
+  "runtime_package30": "0289dbb0a4916cbf90577bd419fae5b9b87e8f89",
+  "package30_source": "53c922d0d96fccead3814ea7dc81dfd03a6bf7c8",
+  "red29": "4e867b526ca8971f581201ccbb58c88a737ffec6",
+  "red30": "d6afbcaacbfa8cc81a9ab7ef01335042540f932a",
+  "reg30": "451 passed / 8 skipped",
+  "generation": "BLOCKED",
+  "restore": "FENCED",
+  "candidate_final_sha256": "a822289eb2d4345915aa8f0970eb08a93450d87afcf3edbd75a9cd411da148c1",
+  "environment": "WSL2 Linux bwrap synthetic",
+  "reg30_skip": {
+    "PostgreSQL": 7,
+    "Qt": 1
+  },
+  "finalization": "NOT_RUN",
+  "publication_allowed": false,
+  "reconciliation_complete": false
 }
 }

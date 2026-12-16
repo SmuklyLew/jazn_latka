@@ -103,3 +103,11 @@ Zachować rozdział dowodu finalizacji syntetycznej tury od rozliczenia restore.
 ## 2026-12-16 — CP5-B0 / Admission i dostarczenie
 
 Zachować oryginalną sesję w TurnHandle i istniejące admission_session_id dla uwierzytelnionego właściciela. W nowym pustym TEST operator zatwierdził tylko loopback-development. JAZN_LLM_ROUTE=chatgpt_bridge i JAZN_VISIBLE_CHANNEL=chatgpt ustawiono przed startem nowej instancji. Brak zmiany trasy rozpoczętej tury, brak replay.
+
+
+## 2026-12-16 — CP5-B0, pamięć długoterminowa, kandydaci 29–30
+
+Zachowano normalize_daemon_session_id oraz admission_session_id przy przyjęciu. Resume bez sesji nadal wymaga trwałego powiązania właściciela. Reader i gateway sprawdzają bajty UTF-8 względem skrótu z tego samego wiersza przed zwróceniem treści. Brak kolumny w starym schemacie pozostaje ścieżką zgodności bez dowodu integralności.
+Propozycja pg-observer-proposed.patch tylko w pakiecie review, poza łańcuchem. PID z connection_factory przez kolejkę, osobny obserwator autocommit, pg_blocking_pids z właściwym blokującym, clock_timestamp przed i po oczekiwaniu. Sprawdzono składnię i git apply --check. Bez zmian CI. Źródła https://www.postgresql.org/docs/16/monitoring-stats.html i https://www.postgresql.org/docs/16/functions-info.html oraz https://www.postgresql.org/docs/16/functions-datetime.html.
+
+Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.
