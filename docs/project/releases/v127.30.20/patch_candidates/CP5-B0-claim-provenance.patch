@@ -1,0 +1,120 @@
+diff --git a/latka_jazn/core/memory_grounded_generation_bridge.py b/latka_jazn/core/memory_grounded_generation_bridge.py
+index 6a8d0e96c83e85b1daa29b5b87ac9d4bcf0997a5..43a8c8cd958b4b60b42be7bd1127d40aeabc8258 100644
+--- a/latka_jazn/core/memory_grounded_generation_bridge.py
++++ b/latka_jazn/core/memory_grounded_generation_bridge.py
+@@ -6,2 +6,3 @@ from typing import Any
+
++from latka_jazn.core.typed_memory_source_policy import provenance_label_for_source_type
+ from latka_jazn.core.response_candidate import CandidateEvaluation, ResponseCandidate
+@@ -69,3 +70,15 @@ class GroundedMemoryItem:
+         self.gateway_source_kind = _optional_text(self.gateway_source_kind)
+-        self.autobiographical_source_ready = self.autobiographical_source_ready is True
++        # A selected database is a prerequisite, not per-item authority.
++        self.autobiographical_source_ready = (
++            self.autobiographical_source_ready is True
++            and self.gateway_source_kind == "native_unified"
++            and self.semantic_source_type == "active_memory"
++            and self.truth_status in {"user_confirmed", "source_recorded"}
++            and bool(self.source_locator and self.source_locator.startswith("memory_records:"))
++        )
++        if not self.autobiographical_source_ready and self.provenance_label.casefold() == "pamiętam":
++            self.provenance_label = {
++                "active_memory": "zapis pamięci",
++                "journal_reflection": "zapis refleksji",
++            }.get(self.semantic_source_type, provenance_label_for_source_type(self.semantic_source_type))
+         self.schema_version = str(self.schema_version or SCHEMA_VERSION)
+@@ -162,2 +175,23 @@ def enforce_memory_grounding(candidate: ResponseCandidate, grounded_items: list[
+
++def _claim_ready(data: dict[str, Any], metadata: dict[str, Any]) -> bool:
++    # Preserve the already bounded model-context projection on re-evaluation.
++    # An explicit denial on either representation cannot be overridden.
++    flags = [m["autobiographical_source_ready"] for m in (metadata, data) if "autobiographical_source_ready" in m]
++    if not flags or not all(flag is True for flag in flags):
++        return False
++    for m in (metadata, data):
++        if "selected_canonical" in m and m["selected_canonical"] is not True:
++            return False
++        for key in ("evidence_sources", "evidence"):
++            if key not in m:
++                continue
++            evidence = m[key]
++            if not isinstance(evidence, list) or not evidence:
++                return False
++            if not all(isinstance(e, dict) and e.get("source_type") == "validated_memory"
++                       and isinstance(e.get("source_id"), str) and e["source_id"].strip() for e in evidence):
++                return False
++    return True
++
++
+ def _grounded_item_from_raw(raw: Any, *, index: int) -> GroundedMemoryItem:
+@@ -190,6 +224,3 @@ def _grounded_item_from_raw(raw: Any, *, index: int) -> GroundedMemoryItem:
+         gateway_source_kind=str(metadata.get("gateway_source_kind") or data.get("gateway_source_kind") or "") or None,
+-        autobiographical_source_ready=(
+-            metadata.get("autobiographical_source_ready") is True
+-            or data.get("autobiographical_source_ready") is True
+-        ),
++        autobiographical_source_ready=_claim_ready(data, metadata),
+     )
+diff --git a/latka_jazn/memory/memory_recall_contract.py b/latka_jazn/memory/memory_recall_contract.py
+index a0959ba1bc1279b15227445072233aaf6c1659f8..772ffc0db36260ae38e57e38275dc513fdc769c7 100644
+--- a/latka_jazn/memory/memory_recall_contract.py
++++ b/latka_jazn/memory/memory_recall_contract.py
+@@ -77,3 +77,3 @@ class MemoryRecallContractBuilder:
+                         "autobiographical_source_ready": raw_metadata.get("autobiographical_source_ready") is True,
+-                        "evidence_sources": raw_metadata.get("evidence_sources") or [],
++                        "evidence_sources": raw_metadata.get("evidence_sources") or raw_metadata.get("evidence") or [],
+                     },
+diff --git a/tests/test_cp5_claim_provenance.py b/tests/test_cp5_claim_provenance.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..6286faf796751a15a4ef9e44bd6ad557782b79ce
+--- /dev/null
++++ b/tests/test_cp5_claim_provenance.py
+@@ -0,0 +1,48 @@
++"""Grounded and personally remembered are separate claims."""
++from typing import Any
++import pytest
++
++from latka_jazn.core.memory_grounded_generation_bridge import build_grounded_memory_items, enforce_memory_grounding
++from latka_jazn.core.model_context_compiler import extract_allowed_memory_items
++from latka_jazn.core.response_candidate import ResponseCandidate
++from latka_jazn.memory.memory_recall_contract import MemoryRecallContractBuilder
++
++
++@pytest.mark.parametrize("kind,truth,ready,evidence,allowed", [
++    ("active_memory", "source_recorded", False, "runtime_turn", False),
++    ("active_memory", "source_recorded", True, "synthetic_test", False),
++    ("active_memory", "user_confirmed", True, "web_content", False),
++    ("active_memory", "user_confirmed", True, "external_source", False),
++    ("active_memory", "user_confirmed", True, "validated_memory", True),
++    ("active_memory", "unknown", True, "validated_memory", False),
++    ("active_memory", "conflicting", True, "validated_memory", False),
++    ("journal_reflection", "source_recorded", True, "validated_memory", False),
++    ("inference", "inferred", True, "runtime_turn", False),
++    ("conversation_archive", "source_recorded", True, "conversation_text", False),
++    ("active_memory", "source_recorded", True, "runtime_turn", False),
++    ("active_memory", "source_recorded", True, "", False),
++])
++def test_claim_gate(kind: str, truth: str, ready: bool, evidence: str, allowed: bool) -> None:
++    meta: dict[str, Any] = dict(semantic_source_type=kind, truth_status=truth, provenance_label="pamiętam",
++        autobiographical_source_ready=ready, gateway_source_kind="native_unified", selected_canonical=True,
++        source_locator="memory_records:a", evidence_sources=[dict(source_type=evidence, source_id="s")] if evidence else [])
++    raw = dict(item_id="a", content="Cisza", source="memory_jazn", metadata=meta, autobiographical_source_ready=True)
++    items = extract_allowed_memory_items({"items": [raw]}, {"memory_policy": "required_grounded_payload"})
++    assert items[0]["autobiographical_source_ready"] is allowed
++    assert (items[0]["provenance_label"] == "pamiętam") is allowed
++    grounded = build_grounded_memory_items({"items": items})
++    for text, expected in [("Pamiętam ciszę.", allowed), ("Nie pamiętam.", True),
++                           ("Nie pamiętam daty, ale pamiętam ciszę.", allowed)]:
++        candidate = ResponseCandidate("c", text, "model_adapter", "test", "test", "completed", ["a"], "test")
++        assert enforce_memory_grounding(candidate, grounded).accepted is expected
++
++
++def test_native_gateway_evidence_survives_freeze() -> None:
++    evidence = [{"source_type": "synthetic_test", "source_id": "s"}]
++    item = dict(content_excerpt="Cisza", source="memory_jazn", semantic_source_type="active_memory",
++                truth_status="user_confirmed", provenance_label="pamiętam",
++                metadata=dict(evidence=evidence, selected_canonical=True, gateway_source_kind="native_unified",
++                              autobiographical_source_ready=True, source_locator="memory_records:a"))
++    frozen = MemoryRecallContractBuilder().build({"memory_recall_payload": {"items": [item]}}, user_text="Cisza")
++    assert frozen.items[0]["metadata"]["evidence_sources"] == evidence
++    assert not build_grounded_memory_items(frozen.to_dict())[0].autobiographical_source_ready

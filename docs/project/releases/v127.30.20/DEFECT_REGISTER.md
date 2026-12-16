@@ -244,3 +244,7 @@ CP5-B0-30. TEST 28 po podmianie treści L3 przy zachowanym skrócie i poprawnym 
 PostgreSQL 16 pozostaje otwarty. Historycznie 6 PASS / 2 FAIL. Możliwa nieaktualna obserwacja pg_stat_activity wymaga sprawdzenia na żywym backendzie.
 
 Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.
+
+## 2026-12-16 — CP5-B0 / Historyczny odczyt i deklaracja wspomnienia
+
+31–33 ograniczają niespójne projekcje i deklaracje bez pochodzenia. Pełne przepisanie rekordu i atrybucja autorstwa nadal otwarte. L3 A–H, retrieval 1/0/1/3/2/0/0/1. Treść tylko w osobnym JSON retrieval. Surowy model poprawny kod A/C/D/H, D błędna atrybucja do sesji. B/F/G zmyślone kody i źródła. E jeden z dwóch sprzecznych kodów, błędnie zaakceptowany i zapisany, para user/assistant. Po restarcie GET po request_id completed_request_result_unavailable bez kolejnej generacji. Pozostałe tury i dodatkowa singleA odrzucone. F osobne rooty i kontrola odmowy, bez pełnego publicznego E2E. Priorytet naprawy E i odczytu po restarcie bez replay. RED.

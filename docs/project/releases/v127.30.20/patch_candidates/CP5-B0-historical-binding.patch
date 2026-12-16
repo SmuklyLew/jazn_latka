@@ -1,0 +1,211 @@
+diff --git a/latka_jazn/memory/_living_memory_gateway_impl.py b/latka_jazn/memory/_living_memory_gateway_impl.py
+index 517c434fd0570caa0daac48dd2109a3b155a5d24..11c45a8f917e9a6eb2f59ce36ea2b472dd3248b1 100644
+--- a/latka_jazn/memory/_living_memory_gateway_impl.py
++++ b/latka_jazn/memory/_living_memory_gateway_impl.py
+@@ -429,2 +429,3 @@ class LivingMemoryGateway:
+             query,
++            require_digest=True,
+             limit=max(1, int(limit)),
+@@ -609,3 +610,3 @@ class LivingMemoryGateway:
+             )
+-            params.append(limit)
++            params.append(max(limit, min(512, limit * 4)))
+             rows = con.execute(
+@@ -616,3 +617,3 @@ class LivingMemoryGateway:
+             ).fetchall()
+-            rows = [row for row in rows if memory_content_matches(row)]
++            rows = [row for row in rows if memory_content_matches(row)][:limit]
+             evidence_by_memory: dict[str, list[dict[str, str]]] = {}
+diff --git a/latka_jazn/memory/memory_tier_core_store.py b/latka_jazn/memory/memory_tier_core_store.py
+index eec3d9693322bdeae07b1347c051712d00ff243c..ecc54c38d5124b8c749caee62234bf8aac555e09 100644
+--- a/latka_jazn/memory/memory_tier_core_store.py
++++ b/latka_jazn/memory/memory_tier_core_store.py
+@@ -12,2 +12,3 @@ from latka_jazn.db.runtime_sqlite import connect_runtime_writable, runtime_sqlit
+
++from latka_jazn.memory.memory_tier_reader import memory_content_matches
+ from latka_jazn.memory.memory_tier_schema import SCHEMA_SQL
+@@ -329,2 +330,8 @@ class MemoryTierCoreStore:
+
++    @staticmethod
++    def _checked_record(row: sqlite3.Row) -> MemoryRecord:
++        if not memory_content_matches(row):
++            raise ValueError("memory content binding mismatch")
++        return record_from_dict(json.loads(row["record_json"]))
++
+     def get_canonical_record(self, candidate: MemoryRecord) -> MemoryRecord | None:
+@@ -332,3 +339,3 @@ class MemoryTierCoreStore:
+         row = self.con.execute(
+-            """SELECT memory_id,record_json FROM memory_records
++            """SELECT * FROM memory_records
+                WHERE tier=? AND kind=? AND content_sha256=? AND domain=? AND mode=?""",
+@@ -339,3 +346,3 @@ class MemoryTierCoreStore:
+             return None
+-        record = record_from_dict(json.loads(str(row["record_json"])))
++        record = self._checked_record(row)
+         if record.memory_id != str(row["memory_id"]):
+@@ -345,4 +352,4 @@ class MemoryTierCoreStore:
+     def get_record(self, memory_id: str) -> MemoryRecord | None:
+-        row = self.con.execute("SELECT record_json FROM memory_records WHERE memory_id=?", (memory_id,)).fetchone()
+-        return record_from_dict(json.loads(row["record_json"])) if row else None
++        row = self.con.execute("SELECT * FROM memory_records WHERE memory_id=?", (memory_id,)).fetchone()
++        return self._checked_record(row) if row else None
+
+@@ -351,3 +358,3 @@ class MemoryTierCoreStore:
+             rows = self.con.execute(
+-                """SELECT r.record_json FROM memory_records r JOIN working_memory_index w ON w.memory_id=r.memory_id
++                """SELECT r.* FROM memory_records r JOIN working_memory_index w ON w.memory_id=r.memory_id
+                    WHERE w.session_id=? ORDER BY r.updated_at_utc,r.memory_id""", (session_id,),
+@@ -356,3 +363,3 @@ class MemoryTierCoreStore:
+             rows = self.con.execute(
+-                "SELECT record_json FROM memory_records WHERE tier=? ORDER BY updated_at_utc,memory_id",
++                "SELECT * FROM memory_records WHERE tier=? ORDER BY updated_at_utc,memory_id",
+                 (tier.value,),
+@@ -361,5 +368,5 @@ class MemoryTierCoreStore:
+             rows = self.con.execute(
+-                "SELECT record_json FROM memory_records ORDER BY tier,updated_at_utc,memory_id"
++                "SELECT * FROM memory_records ORDER BY tier,updated_at_utc,memory_id"
+             ).fetchall()
+-        return [record_from_dict(json.loads(row["record_json"])) for row in rows]
++        return [self._checked_record(row) for row in rows]
+
+diff --git a/latka_jazn/memory/memory_tier_reader.py b/latka_jazn/memory/memory_tier_reader.py
+index 45eae9f69ed1d6adf29e76d5d2619943458f3876..7ed5d2fa09ac25065a324bb3a3ee3ae458ad13ac 100644
+--- a/latka_jazn/memory/memory_tier_reader.py
++++ b/latka_jazn/memory/memory_tier_reader.py
+@@ -7,2 +7,3 @@ import re
+ import hashlib
++import json
+ import sqlite3
+@@ -154,5 +155,6 @@ def memory_digest_projection(con: sqlite3.Connection) -> str:
+     """Select the binding in the same row. Historical layouts can predate it."""
+-    if any(str(row[1]).casefold() == "content_sha256" for row in con.execute("PRAGMA table_info(memory_records)")):
+-        return "memory_records.content_sha256 AS content_sha256,"
+-    return ""
++    columns = {str(row[1]).casefold() for row in con.execute("PRAGMA table_info(memory_records)")}
++    return "".join(
++        f"memory_records.{name} AS {name}," for name in ("content_sha256", "record_json") if name in columns
++    )
+
+@@ -160,6 +162,17 @@ def memory_digest_projection(con: sqlite3.Connection) -> str:
+ def memory_content_matches(row: sqlite3.Row) -> bool:
++    """Check local consistency only. A coordinated rewrite is not authenticated."""
+     if "content_sha256" not in row.keys():
+-        return True  # Preserve pre-digest readers without claiming a verified binding.
++        return False
+     content = row["content"]
+-    return isinstance(content, str) and hashlib.sha256(content.encode("utf-8")).hexdigest() == row["content_sha256"]
++    if not isinstance(content, str) or hashlib.sha256(content.encode("utf-8")).hexdigest() != row["content_sha256"]:
++        return False
++    if "record_json" not in row.keys():
++        return True
++    try:
++        record = json.loads(row["record_json"])
++    except (ValueError, TypeError, RecursionError):
++        return False
++    return isinstance(record, dict) and all(
++        record.get(name) == row[name] for name in ("memory_id", "content", "content_sha256", "tier", "truth_status")
++    )
+
+@@ -174,2 +187,3 @@ def search_memory_tier_database_readonly(
+     busy_timeout_ms: int = 10_000,
++    require_digest: bool = False,
+ ) -> list[dict[str, Any]]:
+@@ -202,2 +216,6 @@ def search_memory_tier_database_readonly(
+             digest = memory_digest_projection(con)
++            # Keep historical discovery available to read-only inspection tools.
++            legacy = "content_sha256" not in digest
++            if legacy and require_digest:
++                return []
+             use_fts = bool(not chronological and terms and "memory_records_fts" in table_names)
+@@ -221,7 +239,9 @@ def search_memory_tier_database_readonly(
+                        LIMIT ?""",
+-                    (_fts_query(terms), hard_limit),
++                    (_fts_query(terms), window),
+                 ).fetchall()
+                 for row in rows:
+-                    if not memory_content_matches(row):
++                    if not legacy and not memory_content_matches(row):
+                         continue
++                    if len(selected) >= hard_limit:
++                        break
+                     raw_rank = float(row["fts_rank"] or 0.0)
+@@ -242,3 +262,3 @@ def search_memory_tier_database_readonly(
+                 for row in rows:
+-                    if not memory_content_matches(row):
++                    if not legacy and not memory_content_matches(row):
+                         continue
+@@ -277,2 +297,3 @@ def search_memory_tier_database_readonly(
+                     "kind": str(row["kind"]),
++                    "content_binding": "missing_digest" if legacy else "digest_matches",
+                     "content": str(row["content"]),
+diff --git a/tests/test_cp5_digest_history.py b/tests/test_cp5_digest_history.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc33259d310dd3cc1f7b166d7355b5b4ac048bca
+--- /dev/null
++++ b/tests/test_cp5_digest_history.py
+@@ -0,0 +1,65 @@
++"""Legacy discovery is not evidence for generation."""
++from contextlib import closing
++import hashlib
++from pathlib import Path
++import sqlite3
++
++import pytest
++
++from latka_jazn.memory.living_memory_gateway import LivingMemoryGateway
++from latka_jazn.memory.memory_tier_reader import search_memory_tier_database_readonly as search
++from latka_jazn.memory.memory_tier_store import MemoryTierStore
++from latka_jazn.tools.memory_rebuild_app.unified_memory import UnifiedMemoryDatabase
++from test_memory_tier_fts5_rank import _build_database
++from test_memory_tier_store import short_record
++
++
++@pytest.mark.parametrize("mode", ["chronological_latest", "semantic_query"])
++@pytest.mark.parametrize("damage", ["missing", "null", "empty", "malformed", "mismatch"])
++def test_historical_discovery(tmp_path: Path, mode: str, damage: str) -> None:
++    db = tmp_path / "memory_jazn.sqlite3"
++    _build_database(db)
++    with closing(sqlite3.connect(db)) as con, con:
++        if damage != "missing":
++            con.execute("ALTER TABLE memory_records ADD COLUMN content_sha256 TEXT")
++            con.execute("UPDATE memory_records SET content_sha256=?",
++                        ({"null": None, "empty": "", "malformed": "zz", "mismatch": "0"*64}[damage],))
++        assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
++    query = "tarasie"
++    raw = search(db, query, mode=mode)
++    if damage == "missing":
++        assert raw and all(row.get("content_binding") == "missing_digest" for row in raw)
++    else:
++        assert not raw
++    gateway = LivingMemoryGateway(tmp_path)
++    assert not gateway._search_memory(db, query, mode=mode, limit=4)
++    assert not gateway._search_transactional_tier(db, query, mode=mode, limit=4, temporal_scope=None)
++
++
++@pytest.mark.parametrize("fts", [True, False])
++@pytest.mark.parametrize("mode", ["chronological_latest", "semantic_query"])
++def test_projection_replaced_without_serialized_record(tmp_path: Path, fts: bool, mode: str) -> None:
++    db = tmp_path / "memory_jazn.sqlite3"
++    if fts:
++        UnifiedMemoryDatabase(db).initialize()
++    valid = short_record("Kaskada wysoka")
++    other = short_record("Kaskada niska")
++    with MemoryTierStore(db) as store:
++        store.save_record(valid)
++        store.save_record(other)
++    changed = "Kaskada obca"
++    with closing(sqlite3.connect(db)) as con, con:
++        con.execute("UPDATE memory_records SET content=?, content_sha256=?, importance=1 WHERE memory_id=?",
++                    (changed, hashlib.sha256(changed.encode()).hexdigest(), other.memory_id))
++        assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
++    rows = search(db, "Kaskada", mode=mode)
++    assert [row["content"] for row in rows] == [valid.content]
++    assert rows[0]["content_binding"] == "digest_matches"
++    gateway = LivingMemoryGateway(tmp_path)
++    assert [h.record_id for h in gateway._search_memory(db, "Kaskada", mode=mode, limit=1)] == [valid.memory_id]
++    with MemoryTierStore(db) as store:
++        assert store.get_record(valid.memory_id) == valid
++        with pytest.raises(ValueError, match="content binding"):
++            store.get_record(other.memory_id)
++        with pytest.raises(ValueError, match="content binding"):
++            store.list_records()

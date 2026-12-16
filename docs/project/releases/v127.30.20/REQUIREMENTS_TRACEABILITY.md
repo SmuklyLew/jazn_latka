@@ -322,3 +322,7 @@ Pamięć długoterminowa A–H. ShortTermMemoryPolicy i LongTermPromotionPolicy 
 Regresja 28 → 29/30 obejmuje różnych właścicieli, jednakową nazwę sesji, brak właściciela, brak i pustą sesję, transport, restart i cudzą odpowiedź. Testy kontraktów z kontrolnym dispatch. Dwa niezależne konta OAuth poza zakresem wykonania.
 
 Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.
+
+## 2026-12-16 — CP5-B0 / B0-P3/P4/P5
+
+31–33 → test_cp5_digest_history, test_cp5_claim_provenance, test_cp5_ollama_retrieval. Reg33 obejmuje odmowy i recovery procesów. Wpis cp5_b0_origin_experiment_20261216. Brak pełnego settlement Phase2, Admission, Rest, Sync, Background.
