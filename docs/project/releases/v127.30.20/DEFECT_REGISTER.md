@@ -248,3 +248,7 @@ Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RE
 ## 2026-12-16 — CP5-B0 / Historyczny odczyt i deklaracja wspomnienia
 
 31–33 ograniczają niespójne projekcje i deklaracje bez pochodzenia. Pełne przepisanie rekordu i atrybucja autorstwa nadal otwarte. L3 A–H, retrieval 1/0/1/3/2/0/0/1. Treść tylko w osobnym JSON retrieval. Surowy model poprawny kod A/C/D/H, D błędna atrybucja do sesji. B/F/G zmyślone kody i źródła. E jeden z dwóch sprzecznych kodów, błędnie zaakceptowany i zapisany, para user/assistant. Po restarcie GET po request_id completed_request_result_unavailable bez kolejnej generacji. Pozostałe tury i dodatkowa singleA odrzucone. F osobne rooty i kontrola odmowy, bez pełnego publicznego E2E. Priorytet naprawy E i odczytu po restarcie bez replay. RED.
+
+## 2026-12-17 — CP5-B0 34–37
+
+TEST 37 PARTIAL. A RED, 10/11 z odczytem. Patrz IMPLEMENTATION_PROGRESS i cp5_b0_truth_37. FENCED.

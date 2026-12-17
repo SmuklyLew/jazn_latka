@@ -1,0 +1,116 @@
+diff --git a/latka_jazn/core/reasoning_controller.py b/latka_jazn/core/reasoning_controller.py
+index 59f8c50ba727929e9fb29897415af73a91865a0d..7a9f8f6bf8364d6498923d837252fad49149ece9 100644
+--- a/latka_jazn/core/reasoning_controller.py
++++ b/latka_jazn/core/reasoning_controller.py
+@@ -121,7 +121,15 @@ class ReasoningController:
+                 ", ".join(validation.get("missing_required_components") or []), True,
+                 details=base_details,
+             )
+-        if policy.get("source_boundary_required") and not any(x in (body or "").lower() for x in ("runtime", "chatgpt", "aktywn", "model", "granica")):
++        from latka_jazn.core.recall_evidence import CONFLICT, GAP
++
++        explicit_gap = (
++            validation.get("accepted") is True and validation.get("recall_bound") is True
++            and route in {"memory_experience_recall", "compound_dialogue"}
++            and handler_name == "ModelGuidedResponseSynthesizer"
++            and body in {CONFLICT, GAP, "Nie wiem.", "Nie mogę tego potwierdzić."}
++        )
++        if policy.get("source_boundary_required") and not explicit_gap and not any(x in (body or "").lower() for x in ("runtime", "chatgpt", "aktywn", "model", "granica")):
+             return ReasoningDecision(
+                 "regenerate", "source_boundary_required_but_missing", "Add runtime/model/source boundary.", True,
+                 details=base_details,
+diff --git a/latka_jazn/core/recall_evidence.py b/latka_jazn/core/recall_evidence.py
+index 95d53be19c45e361966644fc8134dc475779195d..cf9b3233fefcdf26edcf25306383f5c086c079f3 100644
+--- a/latka_jazn/core/recall_evidence.py
++++ b/latka_jazn/core/recall_evidence.py
+@@ -5,6 +5,13 @@ import re
+ from typing import Any
+
+
++def verified_synthesis(synthesis: Any, body: str) -> bool:
++    evaluation = getattr(synthesis, "candidate_validation", None)
++    return bool(isinstance(evaluation, dict) and evaluation.get("accepted") is True
++                and "recall_evidence_bound" in evaluation.get("reasons", [])
++                and synthesis.used and synthesis.body == body)
++
++
+ def requires_quote(plan: dict[str, Any]) -> bool:
+     return (plan.get("memory_policy") == "required_grounded_payload"
+             and plan.get("route") in {"compound_dialogue", "memory_experience_recall"}
+diff --git a/latka_jazn/core/recovery_policy.py b/latka_jazn/core/recovery_policy.py
+index 5af8e61045f3fa332a1e9ad1e52ad73829d6eccc..2e8e811c2ccbf94e0b62f3145ab64417fdc06009 100644
+--- a/latka_jazn/core/recovery_policy.py
++++ b/latka_jazn/core/recovery_policy.py
+@@ -205,10 +205,12 @@ class RecoveryPolicy:
+         engine = self.engine
+         _project_verified_session_quote(state, engine)
+         state.speech_truth_gate_required = _speech_truth_gate_required(state.detected_dialogue_intent, state.handler_result)
+-        # A validated model citation carries its own source boundary. Do
++        from latka_jazn.core.recall_evidence import verified_synthesis
++
++        # A validated model citation or gap carries its own source boundary. Do
+         # not force it back through the memory handler's internal draft.
+         if (state.model_synthesis.used and state.first_validation.accepted
+-                and state.model_synthesis.sources and not state.template_origin.get("template_id")
++                and verified_synthesis(state.model_synthesis, state.body) and not state.template_origin.get("template_id")
+                 and state.decision_dict.get("route") == "memory_experience_recall"
+                 and state.body == state.model_synthesis.body):
+             state.speech_truth_gate_required = True
+diff --git a/latka_jazn/core/response_candidate_evaluator.py b/latka_jazn/core/response_candidate_evaluator.py
+index 5261a2ede9c031aa27d71b9c07660599e19ba446..ba70974edd4f2a6076e323828536e55948b74063 100644
+--- a/latka_jazn/core/response_candidate_evaluator.py
++++ b/latka_jazn/core/response_candidate_evaluator.py
+@@ -64,6 +64,8 @@ def evaluate_response_candidate(
+         plan, context.get("allowed_memory_items") or [], text, candidate.used_memory_item_ids,
+     ):
+         violations.append("unverified_recall_claim")
++    elif requires_quote(plan) and candidate.source == "model_adapter":
++        reasons.append("recall_evidence_bound")
+     grounding_evaluation = enforce_memory_grounding(candidate, grounded_items)
+     if not text.strip():
+         violations.append("empty_candidate_text")
+diff --git a/latka_jazn/core/validation_pipeline.py b/latka_jazn/core/validation_pipeline.py
+index 8ab969edcc54567bd53ba8d46409cd88b1481d1f..f84beefc0b95c08819105d1a946174c80425287d 100644
+--- a/latka_jazn/core/validation_pipeline.py
++++ b/latka_jazn/core/validation_pipeline.py
+@@ -60,6 +60,10 @@ class ValidationPipeline:
+             stage="synthesis_validation",
+             commit=lambda: engine.turn_logic_auditor.append(state.logic_audit),
+         )
++        from latka_jazn.core.recall_evidence import verified_synthesis
++
++        validation = state.answer_validation.to_dict()
++        validation["recall_bound"] = verified_synthesis(state.model_synthesis, state.body)
+         state.reasoning_decision = engine.reasoning_controller.assess_turn(
+             user_text=state.request.text,
+             intent=str(state.detected_dialogue_intent),
+@@ -68,7 +72,7 @@ class ValidationPipeline:
+             body=state.body,
+             policy=state.turn_response_policy.to_dict() if state.turn_response_policy is not None else {},
+             logic_audit=state.logic_audit.to_dict(),
+-            validation=state.answer_validation.to_dict(),
++            validation=validation,
+         )
+         state.decision_dict["turn_logic_audit"] = state.logic_audit.to_dict()
+         state.decision_dict["reasoning_controller"] = state.reasoning_decision.to_dict()
+diff --git a/tests/test_cp5_recall_uncertainty.py b/tests/test_cp5_recall_uncertainty.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a77bd9759e16bce686b5edb1a0a02efc70c80bc
+--- /dev/null
++++ b/tests/test_cp5_recall_uncertainty.py
+@@ -0,0 +1,15 @@
++"""An explicit source gap can satisfy the source boundary only on a validated grounded route."""
++import pytest
++
++from latka_jazn.core.recall_evidence import CONFLICT, GAP
++from latka_jazn.core.reasoning_controller import ReasoningController
++
++
++@pytest.mark.parametrize("body", [CONFLICT, GAP, "Nie wiem.", "Nie mogę tego potwierdzić."])
++@pytest.mark.parametrize("verified", [True, False])
++def test_boundary_assessment(body, verified):
++    decision = ReasoningController().assess_turn(
++        user_text="Jaką temperaturę odnotowano?", body=body, route="compound_dialogue",
++        intent="compound_dialogue_question", handler_name="ModelGuidedResponseSynthesizer",
++        policy={"source_boundary_required": True}, validation={"accepted": True, "recall_bound": verified})
++    assert decision.decision == ("accept" if verified else "regenerate")

@@ -326,3 +326,7 @@ Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RE
 ## 2026-12-16 — CP5-B0 / B0-P3/P4/P5
 
 31–33 → test_cp5_digest_history, test_cp5_claim_provenance, test_cp5_ollama_retrieval. Reg33 obejmuje odmowy i recovery procesów. Wpis cp5_b0_origin_experiment_20261216. Brak pełnego settlement Phase2, Admission, Rest, Sync, Background.
+
+## 2026-12-17 — CP5-B0 34–37
+
+TEST 37 PARTIAL. A RED, 10/11 z odczytem. Patrz IMPLEMENTATION_PROGRESS i cp5_b0_truth_37. FENCED.

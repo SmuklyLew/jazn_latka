@@ -1,0 +1,106 @@
+diff --git a/latka_jazn/core/recall_evidence.py b/latka_jazn/core/recall_evidence.py
+index 2d0a31335d5f863e481d59f3d51f07639394462c..95d53be19c45e361966644fc8134dc475779195d 100644
+--- a/latka_jazn/core/recall_evidence.py
++++ b/latka_jazn/core/recall_evidence.py
+@@ -56,9 +56,42 @@ def options(plan: dict[str, Any], items: list[Any]) -> dict[str, str]:
+     return {**gaps, f"Źródło w pamięci aktywnej: „{excerpt}”": key}
+
+
++def _nominal_terms(text: str) -> list[str]:
++    # Only grammatical case endings of long alphabetic nouns/adjectives.
++    words = re.findall(r"\w+", text.casefold())
++    return [re.sub(r"(?<=\w{5})(?:ym|em|ie|ze|u|y)$", "", w) if w.isalpha() else w
++            for w in words if w not in {"i", "o", "w", "z"}]
++
++
++def _bound_topic(plan: dict[str, Any], rows: list[Any], body: str, ids: list[str]) -> bool:
++    # Topic-only recall with an explicit reference, no new facts or values.
++    if len(rows) != 1 or len(ids) != 1 or plan.get("route") != "memory_experience_recall":
++        return False
++    item = rows[0]
++    if not isinstance(item, dict) or item.get("item_id") != ids[0]:
++        return False
++    match = re.fullmatch(
++        r"(?:Odzyskał[ae]m|Znalazł[ae]m) (?:z|w) aktywnej pamięci"
++        r"(?: tej tury(?: testowej)?)? (?:źródłowo uziemiony )?"
++        r"(?:syntetyczny )?(?:ślad|zapis|fragment) o ([^\W\d_]+(?: [^\W\d_]+)+)\.?", body,
++    )
++    if not match:
++        return False
++    topic = _nominal_terms(match[1])
++    excerpt = str(item.get("excerpt") or "")
++    # Do not silently drop a qualifier (negation, speculation, author).
++    content = re.sub(r"^(?:syntetyczny )?(?:zapis|fragment|ślad)(?: pamięci)?:\s*",
++                     "", excerpt, flags=re.IGNORECASE)
++    original = _nominal_terms(content)
++    return (len(topic) >= 3 and topic == original and ids[0] in options(plan, rows).values()
++            and ("syntetyczny" in body.casefold()) == ("syntetyczny" in excerpt.casefold()))
++
++
+ def bind_quote(plan: dict[str, Any], items: list[Any], body: str, ids: list[str]) -> bool:
+     source = options(plan, items).get(body)
+-    if source is None or (ids and ids != [source]):
++    if source is None:
++        return _bound_topic(plan, items, body, ids)
++    if ids and ids != [source]:
+         return False
+     if source and not ids:
+         ids.append(source)
+diff --git a/latka_jazn/model_adapters/local_llm_adapter.py b/latka_jazn/model_adapters/local_llm_adapter.py
+index 7a5b9b76d58e174e4faea2b095a34af5e235bf1c..9524aa74fdbc38a5862f89d74d9d628926c1d57e 100644
+--- a/latka_jazn/model_adapters/local_llm_adapter.py
++++ b/latka_jazn/model_adapters/local_llm_adapter.py
+@@ -314,16 +314,23 @@ class LocalLlmAdapter:
+                 "Przy sprzecznych zapisach ujawnij rozbieżność i nie wybieraj arbitralnie. "
+                 + system_text
+             )
+-        from latka_jazn.core.recall_evidence import CONFLICT, GAP, requires_quote
+-
+-        if requires_quote(system_context.get("nlg_plan") or {}):
+-            system_text += (
+-                "\nDla tej odpowiedzi obowiązuje format cytatu. Wypisz dokładnie jedną z możliwości, bez komentarza. "
+-                "Jeśli jest właściwy zapis, przepisz całe pole excerpt dosłownie w miejsce X razem z jego interpunkcją "
+-                "i zachowaj polski cudzysłów: Źródło w pamięci aktywnej: „X”\n"
+-                f"Jeśli źródła się wykluczają, napisz dokładnie: {CONFLICT}\n"
+-                f"Jeśli nie ma dostępnego zapisu, napisz dokładnie: {GAP}"
+-            )
++        from latka_jazn.core.recall_evidence import CONFLICT, GAP, options, requires_quote
++
++        plan = system_context.get("nlg_plan") or {}
++        if requires_quote(plan):
++            permitted = options(plan, retrieval or [])
++            if any(permitted.values()):
++                directive = (
++                    "Przytocz dosłownie cały właściwy fragment excerpt z danych JSON. "
++                    "Nie podawaj ścieżek, identyfikatorów źródła ani metadanych. "
++                    "Twoja odpowiedź ma mieć wyłącznie następującą postać "
++                    "(zastąp X całym cytatem, zachowaj interpunkcję): Źródło w pamięci aktywnej: „X”"
++                )
++            else:
++                directive = "Nie podawaj wartości. Odpowiedz dokładnie: " + (
++                    CONFLICT if CONFLICT in permitted else GAP
++                )
++            system_text += "\n" + directive
+         messages = [{"role": "system", "content": system_text}]
+         history_turn_count = 0
+         if isinstance(history_turns, list):
+diff --git a/tests/test_cp5_recall_projection.py b/tests/test_cp5_recall_projection.py
+index 4f0702661faf7fd21fca571fc0a5b3764ae64605..06c0383344ef2d5b3d825471448f7cf347eed95e 100644
+--- a/tests/test_cp5_recall_projection.py
++++ b/tests/test_cp5_recall_projection.py
+@@ -71,3 +71,15 @@ def test_extract_and_decline():
+ def test_witness_binds_lineage(key):
+     row = dict(request_id="r", request_fingerprint="fp", local_final={"record_sha256": "a"})
+     assert admission_identity_witness([row]) != admission_identity_witness([dict(row, **{key: "changed"})])
++
++
++def test_topic_recall_keeps_subject_order_and_qualifiers():
++    from latka_jazn.core.recall_evidence import bind_quote
++    plan = {"user_text": "Przypomnij sobie wysoki budynek przy parku", "route": "memory_experience_recall"}
++    text = "Znalazłam w aktywnej pamięci zapis o wysokim budynku przy parku."
++    original = item("Budynek przy parku.")
++    assert not bind_quote(plan, [original], text, ["x"])
++    text = "Odzyskałam z aktywnej pamięci fragment o budynku przy parku."
++    assert not bind_quote(plan, [item("Hipoteza: budynku przy parku.")], text, ["x"])
++    assert not bind_quote(plan, [item("Parku przy budynku.")], text, ["x"])
++    assert bind_quote(plan, [item("Budynku przy parku.")], text, ["x"])

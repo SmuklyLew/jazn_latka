@@ -1,0 +1,93 @@
+diff --git a/latka_jazn/model_adapters/local_llm_adapter.py b/latka_jazn/model_adapters/local_llm_adapter.py
+index 9524aa74fdbc38a5862f89d74d9d628926c1d57e..26c756a967602814146e0512a1eaf52f8d6fb392 100644
+--- a/latka_jazn/model_adapters/local_llm_adapter.py
++++ b/latka_jazn/model_adapters/local_llm_adapter.py
+@@ -317,20 +317,19 @@ class LocalLlmAdapter:
+         from latka_jazn.core.recall_evidence import CONFLICT, GAP, options, requires_quote
+
+         plan = system_context.get("nlg_plan") or {}
++        choices: dict[str, str] = {}
+         if requires_quote(plan):
+             permitted = options(plan, retrieval or [])
+             if any(permitted.values()):
+-                directive = (
+-                    "Przytocz dosłownie cały właściwy fragment excerpt z danych JSON. "
+-                    "Nie podawaj ścieżek, identyfikatorów źródła ani metadanych. "
+-                    "Twoja odpowiedź ma mieć wyłącznie następującą postać "
+-                    "(zastąp X całym cytatem, zachowaj interpunkcję): Źródło w pamięci aktywnej: „X”"
+-                )
++                # Offer every retrieved handle, including distractors. Never
++                # embed a value, path, or oracle in the generation schema.
++                choices = {row["item_id"]: f'Źródło w pamięci aktywnej: „{row["excerpt"]}”'
++                           for row in retrieval or []}
++                directive = "Wybierz item_id wpisu odpowiadającego pytaniu."
+             else:
+-                directive = "Nie podawaj wartości. Odpowiedz dokładnie: " + (
+-                    CONFLICT if CONFLICT in permitted else GAP
+-                )
+-            system_text += "\n" + directive
++                choices = {"conflict": CONFLICT} if CONFLICT in permitted else {"unknown": GAP}
++                directive = "Zwróć stan dostępności dowodu."
++            system_text += "\n" + directive + " Zwróć obiekt JSON z jednym polem selection."
+         messages = [{"role": "system", "content": system_text}]
+         history_turn_count = 0
+         if isinstance(history_turns, list):
+@@ -385,6 +384,11 @@ class LocalLlmAdapter:
+             "messages": messages,
+             "options": {"num_predict": self.max_output_tokens, "num_ctx": num_ctx},
+         }
++        if choices:
++            payload["format"] = {
++                "type": "object", "additionalProperties": False, "required": ["selection"],
++                "properties": {"selection": {"type": "string", "enum": list(choices)}},
++            }
+         encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+         estimated_prompt_tokens = int(math.ceil(sum(
+             len(str(message.get("content") or ""))
+@@ -511,6 +515,14 @@ class LocalLlmAdapter:
+                     "error_type": "OllamaOutputLimitError",
+                 })
+                 return "", metadata, OllamaOutputLimitError(code)
++            if choices:
++                selection = _read_selection(text, choices)
++                if selection is None:
++                    raise OllamaResponseContractError("ollama_recall_selection_invalid")
++                metadata["recall_rendering"] = "bounded_source_selection"
++                metadata["recall_selection"] = selection
++                # Body must independently pass bind_quote in the evaluator.
++                text = choices[selection]
+             return text, metadata, None
+         except OllamaModelAuthorizationError as exc:
+             code = str(exc)
+@@ -751,3 +763,14 @@ class LocalLlmAdapter:
+                 "local_request_performance": self._performance_summary(),
+             },
+         )
++
++
++def _read_selection(text: str, choices: dict[str, str]) -> str | None:
++    try:
++        pairs = json.loads(text, object_pairs_hook=tuple)
++    except (ValueError, RecursionError):
++        return None
++    if not isinstance(pairs, tuple) or len(pairs) != 1:
++        return None
++    key, value = pairs[0]
++    return value if key == "selection" and isinstance(value, str) and value in choices else None
+diff --git a/tests/test_cp5_recall_selection.py b/tests/test_cp5_recall_selection.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e124fb9820f60828911df6dbc8f801b1890ff5d3
+--- /dev/null
++++ b/tests/test_cp5_recall_selection.py
+@@ -0,0 +1,11 @@
++import pytest
++
++
++@pytest.mark.parametrize("reply,expected", [
++    ('{"selection":"x"}', "x"), ('{"selection":"y"}', None), ('["x"]', None),
++    ('{"selection":"x","selection":"x"}', None), ('{"selection":"x","fact":1}', None),
++    ('{"selection":[]}', None), ('x', None),
++])
++def test_closed_selection(reply, expected):
++    from latka_jazn.model_adapters.local_llm_adapter import _read_selection
++    assert _read_selection(reply, {"x": "text"}) == expected

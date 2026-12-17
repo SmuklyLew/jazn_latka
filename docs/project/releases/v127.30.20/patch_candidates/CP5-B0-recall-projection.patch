@@ -1,0 +1,428 @@
+diff --git a/latka_jazn/core/accepted_local_projection.py b/latka_jazn/core/accepted_local_projection.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..70cfc523286b250930f014fe271353fc46578d47
+--- /dev/null
++++ b/latka_jazn/core/accepted_local_projection.py
+@@ -0,0 +1,102 @@
++"""Read back an already accepted local turn. No execution or history writes."""
++from __future__ import annotations
++
++import hashlib
++from pathlib import Path
++from typing import Any
++
++from latka_jazn.core.conversation_state_store import ConversationStateStore
++from latka_jazn.core.message_envelope import MessageEnvelope
++
++
++def _pick(mapping: dict[str, Any], names: str) -> dict[str, Any]:
++    return {key: mapping[key] for key in names.split()}
++
++
++def capture(result: dict[str, Any], session: str, turn: str, trace: str) -> dict[str, Any] | None:
++    """Called only behind the daemon's accepted-final predicate. No prompt or body in Admission."""
++    try:
++        projection = result["conversation_state_persistence"]
++        final = result["final_response_contract"]
++        envelope = MessageEnvelope(**final["message_envelope"])
++        if (not session or not turn or not trace or projection["ok"] is not True
++                or result["session_persistence_ok"] is not True or result["session"]["session_id"] != session
++                or result["execution_state"] != "final_visible_answer"
++                or projection["session_id"] != session or envelope.render() != result["final_visible_text"]
++                or final["body"] != envelope.body or not envelope.timestamp_matches_sample()
++                or any(obj["turn_id"] != turn or obj["trace_id"] != trace
++                       for obj in (projection, final, result["trace"]))):
++            return None
++        header = envelope.to_dict()
++        del header["body"]
++        return {
++            "envelope": header,
++            "projection": _pick(projection, "session_id turn_id trace_id record_sha256 ok"),
++            "integrity": _pick(result["final_visible_integrity"],
++                               "valid text_sha256 message_envelope_valid origin_truth_valid timestamp_header author_line"),
++            "consensus": _pick(result["final_visible_integrity_consensus"], "valid mismatch"),
++            "truth": _pick(result["runtime_truth_gate"], "ok normal_response_allowed"),
++            "contract": _pick(result["runtime_turn_contract"], "handler_name requires_host_model"),
++            "validation": _pick(result["runtime_turn_contract"]["validation"], "accepted can_show_to_user"),
++            "requires_host_model": final["requires_host_model"],
++            "persistence": _pick(result, "canonical_persistence_ok persistence_degraded answer_ok session_persistence_ok"),
++        }
++    except (KeyError, ValueError, TypeError, AttributeError):
++        return None
++
++
++def read_accepted(root: Path, row: dict[str, Any]) -> dict[str, Any] | None:
++    """Caller verifies live admission witness and owner. Never promote a host Phase2 record."""
++    from latka_jazn.core.chat_command_contract import chatgpt_result_has_displayable_runtime_final
++
++    try:
++        receipt = row["local_final"]
++        projection = receipt["projection"]
++        session, turn, trace = (projection[k] for k in ("session_id", "turn_id", "trace_id"))
++        if (not all(isinstance(v, str) and v for v in (session, turn, trace))
++                or row["status"] != "completed" or not row["accepted_finalization_at_utc"]
++                or row["command"] != "--chat-ollama" or row["admission_owner_sha256"] is not None
++                or any(row.get(k) for k in ("host_request_contract_hash", "host_turn_id", "host_trace_id"))
++                or row["session_id"] != session or row["execution_session_id"] != session
++                or row["execution_turn_id"] != turn or row["execution_trace_id"] != trace
++                or row["request_id"] != trace or projection["ok"] is not True):
++            return None
++        found = ConversationStateStore(root).lookup_accepted_turn(session, selector="turn_id", turn_id=turn)
++        if found["ok"] is not True:
++            return None
++        record = found["record"]
++        text = record["assistant_text"]
++        integrity = receipt["integrity"]
++        if (any(record[k] != projection[k] for k in ("turn_id", "session_id", "trace_id", "record_sha256"))
++                or record["user_text_sha256"] != row["user_text_sha256"]
++                or hashlib.sha256(text.encode("utf-8")).hexdigest() != integrity["text_sha256"]
++                or integrity["message_envelope_valid"] is not True or integrity["origin_truth_valid"] is not True):
++            return None
++        body = text.partition("\n\n")[2]
++        envelope = MessageEnvelope(body=body, **receipt["envelope"])
++        if not body or envelope.render() != text or not envelope.timestamp_matches_sample():
++            return None
++        persisted = receipt["persistence"]
++        if (persisted["canonical_persistence_ok"] is not True or persisted["persistence_degraded"] is not False
++                or persisted["answer_ok"] is not True or persisted["session_persistence_ok"] is not True
++                or receipt["validation"]["can_show_to_user"] is not True):
++            return None
++        result = {
++            **persisted, "ok": True, "execution_state": "final_visible_answer",
++            "request_id": trace, "session_id": session, "turn_id": turn, "trace_id": trace,
++            "trace": {"turn_id": turn, "trace_id": trace},
++            "final_visible_text": text, "exact_runtime_text": text,
++            "runtime_turn_contract": {**receipt["contract"], "validation": receipt["validation"]},
++            "final_response_contract": {
++                "message_envelope": envelope.to_dict(), "body": body, "final_visible_text": text,
++                "turn_id": turn, "trace_id": trace, "requires_host_model": receipt["requires_host_model"],
++            },
++            "runtime_truth_gate": receipt["truth"], "final_visible_integrity": integrity,
++            "final_visible_integrity_consensus": receipt["consensus"],
++            "conversation_state_persistence": projection,
++            "automatic_replay_performed": False, "must_not_replay": True,
++            "recovery_disposition": "accepted_local_projection_verified",
++        }
++        return result if chatgpt_result_has_displayable_runtime_final(result) else None
++    except (KeyError, ValueError, TypeError, AttributeError, OSError):
++        return None
+diff --git a/latka_jazn/core/daemon_execution_authority.py b/latka_jazn/core/daemon_execution_authority.py
+index cc774aefa68d643fe96a1158b8b9f0a304d34c03..5f5664089376e03762ab8804647291ed4e54b20f 100644
+--- a/latka_jazn/core/daemon_execution_authority.py
++++ b/latka_jazn/core/daemon_execution_authority.py
+@@ -36,6 +36,11 @@ def admission_identity_witness(rows: list[dict[str, Any]]) -> dict[str, Any]:
+     identities = [
+         [row["request_id"], row.get("request_fingerprint")]
+         + ([row["admission_owner_sha256"]] if row.get("admission_owner_sha256") is not None else [])
++        + ([{key: row.get(key) for key in (
++            "local_final", "session_id", "execution_session_id", "execution_turn_id",
++            "execution_trace_id", "execution_daemon_instance_id", "user_text_sha256",
++            "accepted_finalization_at_utc", "command", "status",
++        )}] if row.get("local_final") is not None else [])
+         for row in sorted(rows, key=lambda row: row["request_id"])
+     ]
+     encoded = json.dumps(identities, ensure_ascii=False, sort_keys=True,
+diff --git a/latka_jazn/core/recall_evidence.py b/latka_jazn/core/recall_evidence.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d0a31335d5f863e481d59f3d51f07639394462c
+--- /dev/null
++++ b/latka_jazn/core/recall_evidence.py
+@@ -0,0 +1,65 @@
++"""Bounded extractive answers for factual recall. Ranking is not authority."""
++from __future__ import annotations
++
++import re
++from typing import Any
++
++
++def requires_quote(plan: dict[str, Any]) -> bool:
++    return (plan.get("memory_policy") == "required_grounded_payload"
++            and plan.get("route") in {"compound_dialogue", "memory_experience_recall"}
++            and "bare_session_recall" not in (plan.get("style_constraints") or []))
++
++
++GAP = "Nie mam w pamięci wystarczających źródeł, żeby to potwierdzić."
++CONFLICT = "Źródła w pamięci są sprzeczne. Nie mogę potwierdzić jednej odpowiedzi."
++
++
++def _terms(text: str) -> set[str]:
++    return set(re.findall(r"\w{3,}", text.casefold()))
++
++
++def options(plan: dict[str, Any], items: list[Any]) -> dict[str, str]:
++    """Return allowed whole statements and their exact source IDs, never free suffixes."""
++    gaps = {GAP: "", "Nie mogę tego potwierdzić.": "", "Nie wiem.": ""}
++    query = _terms(str(plan.get("user_text") or ""))
++    rows: dict[str, tuple[str, set[str]]] = {}
++    for item in items:
++        if not isinstance(item, dict):
++            return gaps
++        key = item.get("item_id")
++        text = item.get("excerpt")
++        if (not isinstance(key, str) or not key or key in rows
++                or not isinstance(text, str) or not text.strip() or len(text) > 1024
++                or any(c in text for c in '\n\r„”«»<>')
++                or item.get("semantic_source_type") != "active_memory"
++                or item.get("gateway_source_kind") != "transactional_tier_memory"
++                or item.get("truth_status") != "source_recorded"
++                or not item.get("source_locator") or not item.get("source")):
++            return gaps
++        rows[key] = (text, query & _terms(text))
++    if not rows:
++        return gaps
++    # Similar subjects may be distractors. Require an unambiguous strict
++    # superset of matched query terms. Never resolve a tie by order or score.
++    best = [(k, t) for k, (t, hits) in rows.items()
++            if len(hits) >= 2 and all(hits >= other for _, other in rows.values())]
++    if not best:
++        return gaps
++    if len({t for _, t in best}) > 1:
++        # Only call a direct disagreement when the assertion prefix matches.
++        clauses = [t.rstrip(".").rsplit(maxsplit=1) for _, t in best]
++        if all(len(c) == 2 for c in clauses) and len({c[0] for c in clauses}) == 1:
++            return {**gaps, CONFLICT: ""}
++        return gaps
++    key, excerpt = best[0]
++    return {**gaps, f"Źródło w pamięci aktywnej: „{excerpt}”": key}
++
++
++def bind_quote(plan: dict[str, Any], items: list[Any], body: str, ids: list[str]) -> bool:
++    source = options(plan, items).get(body)
++    if source is None or (ids and ids != [source]):
++        return False
++    if source and not ids:
++        ids.append(source)
++    return True
+diff --git a/latka_jazn/core/recovery_policy.py b/latka_jazn/core/recovery_policy.py
+index a4558c88c7df25982ac001162c0ce4a91042a3e1..5af8e61045f3fa332a1e9ad1e52ad73829d6eccc 100644
+--- a/latka_jazn/core/recovery_policy.py
++++ b/latka_jazn/core/recovery_policy.py
+@@ -205,6 +205,13 @@ class RecoveryPolicy:
+         engine = self.engine
+         _project_verified_session_quote(state, engine)
+         state.speech_truth_gate_required = _speech_truth_gate_required(state.detected_dialogue_intent, state.handler_result)
++        # A validated model citation carries its own source boundary. Do
++        # not force it back through the memory handler's internal draft.
++        if (state.model_synthesis.used and state.first_validation.accepted
++                and state.model_synthesis.sources and not state.template_origin.get("template_id")
++                and state.decision_dict.get("route") == "memory_experience_recall"
++                and state.body == state.model_synthesis.body):
++            state.speech_truth_gate_required = True
+         if state.speech_truth_gate_required:
+             state.candidate_valid = bool(state.model_synthesis.used and state.first_validation.accepted and not state.template_origin.get("template_id"))
+             if _semantic_retry_allowed(state):
+diff --git a/latka_jazn/core/response_candidate_evaluator.py b/latka_jazn/core/response_candidate_evaluator.py
+index 9aff6b35b0f077122cfec31ab9350539192fb63b..5261a2ede9c031aa27d71b9c07660599e19ba446 100644
+--- a/latka_jazn/core/response_candidate_evaluator.py
++++ b/latka_jazn/core/response_candidate_evaluator.py
+@@ -55,10 +55,16 @@ def evaluate_response_candidate(
+     text = candidate.text or ""
+     low = _fold(text)
+     grounded_items = build_grounded_memory_items({"items": context.get("allowed_memory_items") or []})
+-    grounding_evaluation = enforce_memory_grounding(candidate, grounded_items)
+     violations: list[str] = []
+     reasons: list[str] = []
+
++    from latka_jazn.core.recall_evidence import bind_quote, requires_quote
++
++    if requires_quote(plan) and not bind_quote(
++        plan, context.get("allowed_memory_items") or [], text, candidate.used_memory_item_ids,
++    ):
++        violations.append("unverified_recall_claim")
++    grounding_evaluation = enforce_memory_grounding(candidate, grounded_items)
+     if not text.strip():
+         violations.append("empty_candidate_text")
+     if "materiał dowodowy do naturalnej odpowiedzi:" in low or "material dowodowy do naturalnej odpowiedzi:" in low:
+diff --git a/latka_jazn/core/runtime_daemon.py b/latka_jazn/core/runtime_daemon.py
+index af7016ee8cf78d2385f3aea9b34c57bc47bc9972..4a602c793ebe46b493b2a18f8d78e91e32723cc3 100644
+--- a/latka_jazn/core/runtime_daemon.py
++++ b/latka_jazn/core/runtime_daemon.py
+@@ -834,6 +834,8 @@ class DaemonChatJob:
+     watchdog_terminalized: bool = False
+     execution_phase: str = "queued"
+     pickup_timings_ms: dict[str, float] = field(default_factory=dict)
++    local_final: dict[str, Any] | None = None
++    recovered_lineage: dict[str, Any] = field(default_factory=dict)
+     execution_settlement_pending: bool = False
+     host_settlement_unverified: bool = False
+     host_ack_recovered: bool = False
+@@ -1833,9 +1835,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
+                 "timeout_profile": job.timeout_profile,
+                 "worker_generation": job.worker_generation,
+                 "execution_daemon_instance_id": job.execution_daemon_instance_id,
+-                "execution_turn_id": job.turn_context.turn_id if job.turn_context else None,
+-                "execution_trace_id": job.turn_context.trace_id if job.turn_context else None,
+-                "execution_session_id": job.turn_context.session_id if job.turn_context else None,
++                "local_final": job.local_final,
++                "execution_turn_id": job.turn_context.turn_id if job.turn_context else job.recovered_lineage.get("execution_turn_id"),
++                "execution_trace_id": job.turn_context.trace_id if job.turn_context else job.recovered_lineage.get("execution_trace_id"),
++                "execution_session_id": job.turn_context.session_id if job.turn_context else job.recovered_lineage.get("execution_session_id"),
+                 "phase_result_ready_at_utc": job.phase_result_ready_at_utc,
+                 "host_turn_id": job.host_turn_id,
+                 "host_trace_id": job.host_trace_id,
+@@ -1885,7 +1888,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
+                     "recovery_disposition", "last_heartbeat_at_utc",
+                     "execution_timeout_seconds", "timeout_profile",
+                     "worker_generation", "execution_daemon_instance_id",
+-                    "execution_turn_id", "execution_trace_id", "execution_session_id",
++                    "execution_turn_id", "execution_trace_id", "execution_session_id", "local_final",
+                     "phase_result_ready_at_utc", "host_turn_id", "host_trace_id",
+                     "host_request_contract_hash", "host_request_expires_at_utc",
+                     "host_finalization_reason", "host_finalization_attempt_count",
+@@ -2433,6 +2436,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
+                 host_finalization_gate_wait_seconds=float(raw.get("host_finalization_gate_wait_seconds") or 0.0),
+                 host_finalization_error_code=str(raw.get("host_finalization_error_code") or "") or None,
+             )
++            recovered.local_final = raw.get("local_final")
++            recovered.recovered_lineage = {k: raw.get(k) for k in (
++                "execution_turn_id", "execution_trace_id", "execution_session_id",
++            )}
+             recovered.done_event.set()
+             self.chat_jobs[request_id] = recovered
+             if previous_status == DAEMON_CHAT_JOB_HOST_PENDING_STATE:
+@@ -3528,6 +3535,10 @@ class JaznDaemonServer(ThreadingHTTPServer):
+                 )
+             except (ValueError, TypeError):
+                 return None
++            job.local_final = raw.get("local_final")
++            job.recovered_lineage = {k: raw.get(k) for k in (
++                "execution_turn_id", "execution_trace_id", "execution_session_id",
++            )}
+             job.done_event.set()
+             return job
+         return None
+@@ -3565,6 +3576,22 @@ class JaznDaemonServer(ThreadingHTTPServer):
+                     self._advance_host_finalization_waiters_locked(source="chat_job_probe")
+                 if job is not None and not self._chat_execution_recovery_required:
+                     self._reconcile_committed_notification_locked(job)
++                    if (job.local_final is not None and not job.execution_settlement_pending
++                            and job.status == "recovered_after_restart" and admission_owner_sha256 is None):
++                        from latka_jazn.core.accepted_local_projection import read_accepted
++                        rows = self._read_chat_admission_ledger_locked() or []
++                        if self._read_chat_admission_witness_locked() != self._chat_admission_identity_witness(rows):
++                            raise _ChatAdmissionLedgerError("daemon_chat_ledger_unresolved_record")
++                        for row in rows:
++                            if (row.get("request_id") == job.request_id
++                                    and row.get("request_fingerprint") == job.request_fingerprint
++                                    and row.get("session_id") == job.session_id
++                                    and row.get("local_final") == job.local_final):
++                                accepted = read_accepted(self.config.root, row)
++                                if accepted is not None:
++                                    # Return a read-only view. Keep the durable replay barrier untouched.
++                                    return replace(job, status="completed", result=accepted, error=None,
++                                                   recovery_disposition="accepted_local_projection_verified")
+             return job
+
+     def _recover_committed_job_projections_locked(self, job: DaemonChatJob) -> None:
+@@ -4753,6 +4780,11 @@ class JaznDaemonServer(ThreadingHTTPServer):
+                             and result.get("answer_ok") is True
+                             and chatgpt_result_has_displayable_runtime_final(result)):
+                         job.accepted_finalization_at_utc = utc_now_iso()
++                        ctx = job.turn_context
++                        if (ctx and job.command == "--chat-ollama" and job.admission_owner_sha256 is None
++                                and job.session_id == ctx.session_id and job.request_id == ctx.trace_id):
++                            from latka_jazn.core.accepted_local_projection import capture
++                            job.local_final = capture(result, ctx.session_id, ctx.turn_id, ctx.trace_id)
+                     self.state.chat_job_completed_count += 1
+                 else:
+                     job.status = "failed"
+diff --git a/latka_jazn/model_adapters/local_llm_adapter.py b/latka_jazn/model_adapters/local_llm_adapter.py
+index 909411d3c83db8b28bea3762752300b32545294b..7a5b9b76d58e174e4faea2b095a34af5e235bf1c 100644
+--- a/latka_jazn/model_adapters/local_llm_adapter.py
++++ b/latka_jazn/model_adapters/local_llm_adapter.py
+@@ -314,6 +314,16 @@ class LocalLlmAdapter:
+                 "Przy sprzecznych zapisach ujawnij rozbieżność i nie wybieraj arbitralnie. "
+                 + system_text
+             )
++        from latka_jazn.core.recall_evidence import CONFLICT, GAP, requires_quote
++
++        if requires_quote(system_context.get("nlg_plan") or {}):
++            system_text += (
++                "\nDla tej odpowiedzi obowiązuje format cytatu. Wypisz dokładnie jedną z możliwości, bez komentarza. "
++                "Jeśli jest właściwy zapis, przepisz całe pole excerpt dosłownie w miejsce X razem z jego interpunkcją "
++                "i zachowaj polski cudzysłów: Źródło w pamięci aktywnej: „X”\n"
++                f"Jeśli źródła się wykluczają, napisz dokładnie: {CONFLICT}\n"
++                f"Jeśli nie ma dostępnego zapisu, napisz dokładnie: {GAP}"
++            )
+         messages = [{"role": "system", "content": system_text}]
+         history_turn_count = 0
+         if isinstance(history_turns, list):
+diff --git a/tests/test_cp5_recall_projection.py b/tests/test_cp5_recall_projection.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f0702661faf7fd21fca571fc0a5b3764ae64605
+--- /dev/null
++++ b/tests/test_cp5_recall_projection.py
+@@ -0,0 +1,73 @@
++"""Source-bound factual recall and read-only accepted local result recovery."""
++
++import pytest
++
++from latka_jazn.core.response_candidate import ResponseCandidate
++from latka_jazn.core.response_candidate_evaluator import evaluate_response_candidate
++from latka_jazn.core.daemon_execution_authority import admission_identity_witness
++
++
++def item(value, key="x"):
++    return dict(item_id=key, excerpt=value, semantic_source_type="active_memory",
++                gateway_source_kind="transactional_tier_memory", truth_status="source_recorded",
++                source="store / " + key, source_locator=key, autobiographical_source_ready=False)
++
++
++def evaluate(text, items, ids=()):
++    candidate = ResponseCandidate("one", text, "model_adapter", "local", "any", "completed",
++                                  list(ids), "adapter_completed")
++    result = evaluate_response_candidate(
++        candidate=candidate, model_context={"allowed_memory_items": items},
++        nlg_plan={"memory_policy": "required_grounded_payload", "route": "compound_dialogue",
++                  "user_text": "Jaką barwę ma most Lira? Podaj źródło."}, response_policy={})
++    return result.violations
++
++
++record = item("Most Lira ma barwę zieloną.")
++quote = "Źródło w pamięci aktywnej: „Most Lira ma barwę zieloną.”"
++
++
++@pytest.mark.parametrize("text,items", [
++    ("Barwa jest szara według dokumentacji.", []),
++    ("Prawdopodobnie niebieska.", []),
++    ("Użytkownik podał wcześniej kolor zielony.", [record]),
++    ("W historii sesji widzę most zielony.", [record]),
++    ("Pamiętam, że most był zielony.", [record]),
++    (quote + " Potwierdził to kierownik.", [record]),
++    (quote, [record, item("Most Lira ma barwę białą.", "y")]),
++    (quote, [dict(record, truth_status="hypothesis")]),
++    (quote, [dict(record, semantic_source_type="external_web")]),
++    (quote, [dict(record, semantic_source_type="user_statement")]),
++])
++def test_unbound_recall_is_not_a_fact(text, items):
++    assert "unverified_recall_claim" in evaluate(text, items)
++
++
++def test_wrong_declared_source():
++    assert "unverified_recall_claim" in evaluate(quote, [record], ["wrong"])
++
++
++def test_witness_covers_local_projection():
++    row = dict(request_id="r", request_fingerprint="fp", local_final={"record_sha256": "a"})
++    assert admission_identity_witness([row]) != admission_identity_witness([dict(row, local_final={})])
++
++
++def test_extract_and_decline():
++    from latka_jazn.core.recall_evidence import bind_quote, CONFLICT, GAP
++    plan = {"user_text": "Jaką barwę ma most Lira?"}
++    ids = []
++    assert bind_quote(plan, [item("Most Lino ma barwę szarą.", "y"), record], quote, ids)
++    assert ids == ["x"]
++    assert bind_quote(plan, [item("Most Lira ma barwę żółtą.", "z"), record], CONFLICT, [])
++    assert not bind_quote(plan, [record], CONFLICT, [])
++    assert bind_quote(plan, [], GAP, [])
++    assert not bind_quote(plan, [], GAP + " Ale to chyba czerwony.", [])
++
++
++@pytest.mark.parametrize("key", [
++    "request_id", "session_id", "execution_trace_id", "execution_turn_id",
++    "admission_owner_sha256", "execution_session_id", "command", "user_text_sha256",
++])
++def test_witness_binds_lineage(key):
++    row = dict(request_id="r", request_fingerprint="fp", local_final={"record_sha256": "a"})
++    assert admission_identity_witness([row]) != admission_identity_witness([dict(row, **{key: "changed"})])

@@ -7126,5 +7126,129 @@
     "result": "L3 A–H, retrieval 1/0/1/3/2/0/0/1. Treść tylko w osobnym JSON retrieval. Surowy model poprawny kod A/C/D/H, D błędna atrybucja do sesji. B/F/G zmyślone kody i źródła. E jeden z dwóch sprzecznych kodów, błędnie zaakceptowany i zapisany, para user/assistant. Po restarcie GET po request_id completed_request_result_unavailable bez kolejnej generacji. Pozostałe tury i dodatkowa singleA odrzucone. F osobne rooty i kontrola odmowy, bez pełnego publicznego E2E. Priorytet naprawy E i odczytu po restarcie bez replay. RED.",
     "reconciliation_complete": false,
     "publication_allowed": false
-  }
+  },
+  "cp5_b0_truth_37": {
+  "summary": "CP5-B0 34\u201337 WIP wip/127.30.20-hardfixes-memory-generation-retrieval-20261212 z 38d88fa5, SYSTEM .87 bez integracji. Poprzedni TEST 298f3b01 commit, 96456d36 tree. Brak zwi\u0105zania twierdze\u0144 z tre\u015bci\u0105, leksykalne pokrycie, wymuszona naprawa singleA i utrata lineage lokalnego wyniku po restarcie. Patche 34\u201337, odwr\u00f3cone do c644b9e2. TEST Windows Python 3.14 Gemma 3 lokalna, \u017ar\u00f3d\u0142o 74020ffd6821e16b6dad69cb433784da373977e2 tree 31264b7b910a33215f4001ca780151bbeda40e5e pakiet d17d02c7. Wyb\u00f3r \u017ar\u00f3d\u0142a i renderowanie SYSTEM. 10/11 zgodnych z dwukrotnym GET po restarcie, A brak danych inferencji RED. F izolacja bez publicznego E2E. pytest RED34 12, GREEN 23, reg34 563/1/8, reg35 565/0/8, RED36 4 GREEN 32, RED37 7 GREEN 39. WSL2 bwrap reg37 580 PASS 8 SKIP, domeny 133 PASS 1 SKIP, MCP offline 32 PASS. Pyright 12 bez b\u0142\u0119d\u00f3w. CP5-B0-TRUTH-38d8-1217 review.zip, cp5-truth-38d8-1217. Dalej wyja\u015bni\u0107 brak odpowiedzi A w izolacji bez konkurencji, testy korupcji i pe\u0142ne Phase2 consumed. Brak niezale\u017cnego pin, remote fence i settlement pi\u0119ciu domen. FENCED RELEASE_BLOCKED reconciliation_complete=false publication_allowed=false. Pe\u0142ne CI NOT_RUN.",
+  "patches": [
+    {
+      "file": "CP5-B0-recall-projection.patch",
+      "source": "c644b9e220feae202b0f9ce2f728e1744d06c5b0",
+      "tree": "b309eb763e4cc052700a7bcc0937733fcee9a624",
+      "blob": "eabf017c57c944aed9c5724f9be26f17653fb649",
+      "sha256": "699e1f9c642b2804ec16331cc09a6288b58736e3940b9b8924f80992fa149836",
+      "blobs": {
+        "latka_jazn/core/accepted_local_projection.py": [
+          null,
+          "70cfc523286b250930f014fe271353fc46578d47"
+        ],
+        "latka_jazn/core/daemon_execution_authority.py": [
+          "cc774aefa68d643fe96a1158b8b9f0a304d34c03",
+          "5f5664089376e03762ab8804647291ed4e54b20f"
+        ],
+        "latka_jazn/core/recall_evidence.py": [
+          null,
+          "2d0a31335d5f863e481d59f3d51f07639394462c"
+        ],
+        "latka_jazn/core/recovery_policy.py": [
+          "a4558c88c7df25982ac001162c0ce4a91042a3e1",
+          "5af8e61045f3fa332a1e9ad1e52ad73829d6eccc"
+        ],
+        "latka_jazn/core/response_candidate_evaluator.py": [
+          "9aff6b35b0f077122cfec31ab9350539192fb63b",
+          "5261a2ede9c031aa27d71b9c07660599e19ba446"
+        ],
+        "latka_jazn/core/runtime_daemon.py": [
+          "af7016ee8cf78d2385f3aea9b34c57bc47bc9972",
+          "4a602c793ebe46b493b2a18f8d78e91e32723cc3"
+        ],
+        "latka_jazn/model_adapters/local_llm_adapter.py": [
+          "909411d3c83db8b28bea3762752300b32545294b",
+          "7a5b9b76d58e174e4faea2b095a34af5e235bf1c"
+        ],
+        "tests/test_cp5_recall_projection.py": [
+          null,
+          "4f0702661faf7fd21fca571fc0a5b3764ae64605"
+        ]
+      }
+    },
+    {
+      "file": "CP5-B0-topic-binding.patch",
+      "source": "b309eb763e4cc052700a7bcc0937733fcee9a624",
+      "tree": "9c2a99613c23875e8bc802449cf3e0575d851eff",
+      "blob": "48fec3dafb8bb0112e1d08d3f0c2b377c368a84b",
+      "sha256": "5068164bff358f3d6d51d94a443ccef620c788f31f1886c4167b9d7b232c7d54",
+      "blobs": {
+        "latka_jazn/core/recall_evidence.py": [
+          "2d0a31335d5f863e481d59f3d51f07639394462c",
+          "95d53be19c45e361966644fc8134dc475779195d"
+        ],
+        "latka_jazn/model_adapters/local_llm_adapter.py": [
+          "7a5b9b76d58e174e4faea2b095a34af5e235bf1c",
+          "9524aa74fdbc38a5862f89d74d9d628926c1d57e"
+        ],
+        "tests/test_cp5_recall_projection.py": [
+          "4f0702661faf7fd21fca571fc0a5b3764ae64605",
+          "06c0383344ef2d5b3d825471448f7cf347eed95e"
+        ]
+      }
+    },
+    {
+      "file": "CP5-B0-recall-uncertainty.patch",
+      "source": "9c2a99613c23875e8bc802449cf3e0575d851eff",
+      "tree": "a438798e4f781356b708ec1337dbf69505c97ab2",
+      "blob": "65687276bbdb00112f528128421cc7785930f70b",
+      "sha256": "831380234b99d34a43cf9ead90fbf259e0029676bb8bedb17bf5f7995833b41d",
+      "blobs": {
+        "latka_jazn/core/reasoning_controller.py": [
+          "59f8c50ba727929e9fb29897415af73a91865a0d",
+          "7a9f8f6bf8364d6498923d837252fad49149ece9"
+        ],
+        "latka_jazn/core/recall_evidence.py": [
+          "95d53be19c45e361966644fc8134dc475779195d",
+          "cf9b3233fefcdf26edcf25306383f5c086c079f3"
+        ],
+        "latka_jazn/core/recovery_policy.py": [
+          "5af8e61045f3fa332a1e9ad1e52ad73829d6eccc",
+          "2e8e811c2ccbf94e0b62f3145ab64417fdc06009"
+        ],
+        "latka_jazn/core/response_candidate_evaluator.py": [
+          "5261a2ede9c031aa27d71b9c07660599e19ba446",
+          "ba70974edd4f2a6076e323828536e55948b74063"
+        ],
+        "latka_jazn/core/validation_pipeline.py": [
+          "8ab969edcc54567bd53ba8d46409cd88b1481d1f",
+          "f84beefc0b95c08819105d1a946174c80425287d"
+        ],
+        "tests/test_cp5_recall_uncertainty.py": [
+          null,
+          "8a77bd9759e16bce686b5edb1a0a02efc70c80bc"
+        ]
+      }
+    },
+    {
+      "file": "CP5-B0-source-selection.patch",
+      "source": "a438798e4f781356b708ec1337dbf69505c97ab2",
+      "tree": "31264b7b910a33215f4001ca780151bbeda40e5e",
+      "blob": "f0aff4657fc506b899a899a12ff18f93b6056e8a",
+      "sha256": "781cd69793e1aa9ee6bd7f4d25a23eab96b75d94af79705cefe714b230b7eb84",
+      "blobs": {
+        "latka_jazn/model_adapters/local_llm_adapter.py": [
+          "9524aa74fdbc38a5862f89d74d9d628926c1d57e",
+          "26c756a967602814146e0512a1eaf52f8d6fb392"
+        ],
+        "tests/test_cp5_recall_selection.py": [
+          null,
+          "e124fb9820f60828911df6dbc8f801b1890ff5d3"
+        ]
+      }
+    }
+  ],
+  "sha256": {
+    "chain.json": "69534ce0c90b6b36bc17eb71aa81646d3a391781e74343cb47360569d10da81f",
+    "experiment.json": "5d52658b7e6be5b9e46e41c6eff27e75f3e6167c2b88519ca16d4cd3dd73a1b7",
+    "review.zip": "a80ff0db30aa7f4a59d0aa14e6b54265e3a2525a4f523fba4988ae57349448e3"
+  },
+  "publication_allowed": false,
+  "reconciliation_complete": false
+}
 }
