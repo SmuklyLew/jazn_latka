@@ -1,12 +1,12 @@
 {
   "base_branch": "master",
-  "base_merge_commit": "9be49af1228b968626a2649dcdf2911d43cafb57",
+  "base_merge_commit": "d8abdd78989a7f3a8760aae11d7625dd6b732f68",
   "base_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
-  "commit_date": "2026-12-16T21:32:08+01:00",
+  "commit_date": "2026-12-17T20:51:50+01:00",
   "dirty": false,
-  "generated_at_utc": "2026-12-16T20:32:08+00:00",
+  "generated_at_utc": "2026-12-17T19:51:50+00:00",
   "generation_mode": "release_metadata",
-  "git_tree_sha": "f08d9d0b9a2a69198f2d44efdc4ae03e68458a06",
+  "git_tree_sha": "c8d9a39d4aa3089841859faada26b167e783052e",
   "legacy_aliases": {
     "base_merge_commit": "source_commit",
     "base_version": "source_version",
@@ -18,7 +18,7 @@
     "base_version": null,
     "relationship": "merge_base_to_immutable_source_commit",
     "resolution": "base_ref_unavailable",
-    "source_commit": "9be49af1228b968626a2649dcdf2911d43cafb57",
+    "source_commit": "d8abdd78989a7f3a8760aae11d7625dd6b732f68",
     "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence"
   },
   "metadata_only_paths": [
@@ -48,7 +48,7 @@
     }
   },
   "schema_version": "source_provenance/v2",
-  "source_commit": "9be49af1228b968626a2649dcdf2911d43cafb57",
+  "source_commit": "d8abdd78989a7f3a8760aae11d7625dd6b732f68",
   "source_commit_policy": "base_merge_commit identifies the immutable code/content commit; current HEAD may be that commit or a descendant changing only release metadata files",
   "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "tag": null,
