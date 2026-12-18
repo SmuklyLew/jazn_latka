@@ -91,3 +91,7 @@ L3 A–H, retrieval 1/0/1/3/2/0/0/1. Treść tylko w osobnym JSON retrieval. Sur
 ## 2026-12-17 — CP5-B0 34–37
 
 TEST 37 PARTIAL. A RED, 10/11 z odczytem. Patrz IMPLEMENTATION_PROGRESS i cp5_b0_truth_37. FENCED.
+
+## 2026-12-18 — CP5-B0 38–41, TEST WIP
+
+cp5_b0_measure_41 PARTIAL. Kontrola 37 świeże A/B 2/2 z ponownym odczytem. Swobodne 40–41 0/14 przyjętych. Host2 70 PASS, MCP offline 32 PASS na 40. Regression41 687 PASS / 8 SKIP. Brak pełnego gate, CI PostgreSQL NOT_RUN. FENCED, RELEASE_BLOCKED, CP5-A NOT_STARTED.

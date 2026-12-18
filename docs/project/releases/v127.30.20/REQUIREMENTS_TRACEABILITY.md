@@ -330,3 +330,7 @@ Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RE
 ## 2026-12-17 — CP5-B0 34–37
 
 TEST 37 PARTIAL. A RED, 10/11 z odczytem. Patrz IMPLEMENTATION_PROGRESS i cp5_b0_truth_37. FENCED.
+
+## 2026-12-18 — CP5-B0 38–41, TEST WIP
+
+CP5-B0 P3/P4/P5 → reg, domains, mcp, host2 na 40 i regression41. Projekcja i admission witness → test_cp5_local_readback, adnotacje → test_cp5_measure, generacja → test_cp5_natural_probe i test_cp5_context_attribution. Dokładne przypadki, SHA i JUnit w cp5_b0_measure_41 i review.zip. Brak niezależnego pin, live fence, settlement pięciu domen i fizycznego E2E dwóch właścicieli.

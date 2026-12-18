@@ -1,0 +1,69 @@
+diff --git a/latka_jazn/model_adapters/local_llm_adapter.py b/latka_jazn/model_adapters/local_llm_adapter.py
+index 26c756a967602814146e0512a1eaf52f8d6fb392..34b24f61fc7e2cfff762a8f587f10b036b5d0624 100644
+--- a/latka_jazn/model_adapters/local_llm_adapter.py
++++ b/latka_jazn/model_adapters/local_llm_adapter.py
+@@ -318,7 +318,17 @@ class LocalLlmAdapter:
+
+         plan = system_context.get("nlg_plan") or {}
+         choices: dict[str, str] = {}
+-        if requires_quote(plan):
++        # Synthetic TEST probe only. The evaluator still requires source
++        # binding. Never substitute a rendered choice for a failed free draft.
++        free_probe = requires_quote(plan) and os.environ.get("JAZN_TEST_FREE_RECALL") == "1"
++        if free_probe:
++            system_text += (
++                "\nSformułuj własnymi słowami krótką odpowiedź po polsku, bez JSON. "
++                "Odwołuj się tylko do przekazanych danych. Odróżniaj zapis od "
++                "własnego doświadczenia, a przypuszczenie od faktu. "
++                "Jeśli brakuje informacji lub zapisy są sprzeczne, wyjaśnij to bez zgadywania."
++            )
++        elif requires_quote(plan):
+             permitted = options(plan, retrieval or [])
+             if any(permitted.values()):
+                 # Offer every retrieved handle, including distractors. Never
+@@ -515,6 +525,8 @@ class LocalLlmAdapter:
+                     "error_type": "OllamaOutputLimitError",
+                 })
+                 return "", metadata, OllamaOutputLimitError(code)
++            if free_probe:
++                metadata["recall_rendering"] = "free_candidate"
+             if choices:
+                 selection = _read_selection(text, choices)
+                 if selection is None:
+diff --git a/tests/test_cp5_natural_probe.py b/tests/test_cp5_natural_probe.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc8b136f49a20d4949b8d134bb863c17974f5b31
+--- /dev/null
++++ b/tests/test_cp5_natural_probe.py
+@@ -0,0 +1,31 @@
++"""Free generation changes no authority, grounding, or delivery policy."""
++import json
++import pytest
++from latka_jazn.model_adapters.base import ModelAdapterRequest
++from latka_jazn.model_adapters.local_llm_adapter import LocalLlmAdapter
++from test_ollama_grounded_context_history import _fake_ollama_capture
++
++
++@pytest.mark.parametrize("open_probe", [True, False])
++@pytest.mark.parametrize("n", [0, 1, 2])
++def test_probe(monkeypatch, n, open_probe):
++    monkeypatch.setenv("JAZN_TEST_FREE_RECALL", "1" if open_probe else "0")
++    captured = _fake_ollama_capture(monkeypatch)
++    q = "Co opisuje zapis o wieży?"
++    rows = [dict(item_id=str(i), excerpt="Zapis o wieży " + str(i), source="store",
++                 source_locator=str(i), semantic_source_type="active_memory",
++                 gateway_source_kind="transactional_tier_memory", truth_status="source_recorded") for i in range(n)]
++    plan = dict(memory_policy="required_grounded_payload", route="memory_experience_recall", user_text=q)
++    text, meta, error = LocalLlmAdapter(model="gemma3:latest")._chat_once(
++        ModelAdapterRequest(prompt=q, system_context={"nlg_plan": plan, "allowed_memory_items": rows}),
++        strict_retry=False)
++    if open_probe:
++        assert "format" not in captured and error is None and text
++        assert meta["recall_rendering"] == "free_candidate"
++        assert "selection" not in captured["messages"][0]["content"]
++    else:
++        assert "selection" in captured["format"]["properties"]
++        assert error is not None
++    if n:
++        assert json.loads(captured["messages"][-2]["content"])["allowed_memory_items"]
++        assert "Zapis o wieży" not in captured["messages"][0]["content"]

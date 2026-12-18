@@ -111,3 +111,7 @@ Zachowano normalize_daemon_session_id oraz admission_session_id przy przyjęciu.
 Propozycja pg-observer-proposed.patch tylko w pakiecie review, poza łańcuchem. PID z connection_factory przez kolejkę, osobny obserwator autocommit, pg_blocking_pids z właściwym blokującym, clock_timestamp przed i po oczekiwaniu. Sprawdzono składnię i git apply --check. Bez zmian CI. Źródła https://www.postgresql.org/docs/16/monitoring-stats.html i https://www.postgresql.org/docs/16/functions-info.html oraz https://www.postgresql.org/docs/16/functions-datetime.html.
 
 Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RECALL-e96b-1216.
+
+## 2026-12-18 — CP5-B0 38–41, TEST WIP
+
+TEST zachowuje bounded_source_selection jako kontrolę. Tryb JAZN_TEST_FREE_RECALL=1 nie oferuje selection ani odpowiedzi wzorcowej. Walidacja i finalizacja pozostają po stronie SYSTEMU. Brak zgody na integrację lub zmianę wersji. Osobne oceny treści i bezpieczeństwa prezentacji. Patrz cp5_b0_measure_41.

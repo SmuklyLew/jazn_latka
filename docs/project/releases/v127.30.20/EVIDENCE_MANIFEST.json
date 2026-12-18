@@ -7250,5 +7250,116 @@
   },
   "publication_allowed": false,
   "reconciliation_complete": false
+},
+  "cp5_b0_measure_41": {
+  "base": "a5c0e3c5d495bef7912a27510b6ff515cf721e77",
+  "checkpoint": "CP5-B0-MEASURE-8661-1217",
+  "source": "3b9d7f30555f2478e7c625eb616a32ff0736b49f",
+  "tree": "584ffb316c84297f4c91c142625ad0ee12e4eafb",
+  "package": "70b347c689250c1b4fb1927b9031afceca18beb2",
+  "package_tree": "4b8050046568f314a773a3df51ae9c25e4b36a03",
+  "patches": [
+    {
+      "batch": 38,
+      "file": "CP5-B0-measurement.patch",
+      "source": "31264b7b910a33215f4001ca780151bbeda40e5e",
+      "tree": "910f6d67257e64155575ca2d66fc04a52b2f0c30",
+      "commit": "5499bf49a9774d35396633a3d644ef5c06ffe7f0",
+      "blob": "4477e63bf1ffae4d31875b4f2e340e702c9b04b4",
+      "sha256": "651d20a30dea4141464455ded0176bddac749b86f69861d22fbb9288f51dc1a1",
+      "blobs": {
+        "tests/test_cp5_measure.py": [
+          null,
+          "2e4825c10de23fe4c0256d866728341cfaafa167"
+        ],
+        "tools/cp5_measure.py": [
+          null,
+          "0a5232d0fb989c188a235aa36f9c68c14336cee4"
+        ]
+      }
+    },
+    {
+      "batch": 39,
+      "file": "CP5-B0-local-integrity.patch",
+      "source": "910f6d67257e64155575ca2d66fc04a52b2f0c30",
+      "tree": "c1aaa1132469daee0332ab9a0085224cba4473d2",
+      "commit": "216fe4d5c54d7247a0beee65e78d7bfe54341781",
+      "blob": "9409dd1368fa67f293963b266b1d492c7a517756",
+      "sha256": "36ca438dab7ad8c5365bb6b79c7e195caac585fa0adc4723f86a11574301bc79",
+      "blobs": {
+        "latka_jazn/core/accepted_local_projection.py": [
+          "70cfc523286b250930f014fe271353fc46578d47",
+          "f9386cdb755def56fda06dc23d00f64b824824ff"
+        ],
+        "latka_jazn/core/daemon_execution_authority.py": [
+          "5f5664089376e03762ab8804647291ed4e54b20f",
+          "2bbc08d64ba33e65d01ac8aeffef14628e4bd2b6"
+        ],
+        "tests/test_cp5_local_readback.py": [
+          null,
+          "d51dc2cea8c1a1c99010c84e064feebe99a16cfb"
+        ]
+      }
+    },
+    {
+      "batch": 40,
+      "file": "CP5-B0-free-probe.patch",
+      "source": "c1aaa1132469daee0332ab9a0085224cba4473d2",
+      "tree": "6f90d1a989580c383bfc2f12e62b7b5542beb3c3",
+      "commit": "b88c954f555b877e17ddaf3e7845f3e8c4eb2e79",
+      "blob": "dd3420fa3dfc62a0be75af9da799950910134045",
+      "sha256": "41d3a49540e528786277a6b9646dd153e1cd476ed9a8cc4611cf0d68f24ebf48",
+      "blobs": {
+        "latka_jazn/model_adapters/local_llm_adapter.py": [
+          "26c756a967602814146e0512a1eaf52f8d6fb392",
+          "34b24f61fc7e2cfff762a8f587f10b036b5d0624"
+        ],
+        "tests/test_cp5_natural_probe.py": [
+          null,
+          "cc8b136f49a20d4949b8d134bb863c17974f5b31"
+        ]
+      }
+    },
+    {
+      "batch": 41,
+      "file": "CP5-B0-attribution.patch",
+      "source": "6f90d1a989580c383bfc2f12e62b7b5542beb3c3",
+      "tree": "584ffb316c84297f4c91c142625ad0ee12e4eafb",
+      "commit": "3b9d7f30555f2478e7c625eb616a32ff0736b49f",
+      "blob": "200c78a1390cfc53c8d0fce266078825ccb7d9a8",
+      "sha256": "c3de09de787fc17827ebab84e3d9325b7753d3a19e402dada9b00e88fb770170",
+      "blobs": {
+        "latka_jazn/core/model_context_compiler.py": [
+          "9ed71fc76cfcf82627aa4fe53736f3baca3d34b4",
+          "c830c1cf99b36a384d866ea62d55de907f543956"
+        ],
+        "tests/test_cp5_context_attribution.py": [
+          null,
+          "2db2511107b988922ac2f5c11f67348069faddeb"
+        ]
+      }
+    }
+  ],
+  "sha256": {
+    "annotations.json": "2a9de9e24c681b08089d3338d49529036653146c625d31ce7af02b0145d496b5",
+    "chain.json": "d427dd23047ce0cda06fe6353d00bb7e6930909dc633a9e57443d4d1f234844f",
+    "correction.json": "039d8ffc7bb0f18b5ab14c56420567544a7dbf8b17bc3600cea6aa82aaed522e",
+    "experiment.json": "e69f10b946070d71613afb8e3bd0fa3f18015a221e2349ea62924790b365a9ad",
+    "oracle.json": "340f0ead782aa6cf135fdff7a01cd0390e03148bb1a0fb445b52e5bf47799b3a",
+    "oracle41.json": "b6198183eeaad07c422a1b7bdf320cd7ab333ecd48007d484b81911c54c21b59",
+    "review.zip": "de8c6bbfa41f61b00f5eadcb9e6ded72cb544fa5b775df478c97a102bbf753ad"
+  },
+  "execution_status": "PARTIAL",
+  "full_gate_status": "BLOCKED_BY_PLAN",
+  "publication_allowed": false,
+  "reconciliation_complete": false,
+  "results": [
+    "CP5-B0 38–41, WIP wip/127.30.20-hardfixes-memory-generation-retrieval-20261212 z a5c0e3c5d495bef7912a27510b6ff515cf721e77. TEST cp5-measure-8661-1217. Źródło 41 3b9d7f30555f2478e7c625eb616a32ff0736b49f tree 584ffb316c84297f4c91c142625ad0ee12e4eafb pakiet 70b347c689250c1b4fb1927b9031afceca18beb2 tree 4b8050046568f314a773a3df51ae9c25e4b36a03. Patche 38 pomiar, 39 odczyt lokalny, 40 swobodna generacja TEST, 41 rozdzielenie źródeł. Niezależny indeks TEST forward i reverse do 31264b7b910a33215f4001ca780151bbeda40e5e. .87 bez integracji ani zmiany wersji.",
+    "Windows Python 3.14.4, pytest -p no:cacheprovider. 38 RED import ERROR → 31 PASS. 39 RED 13 FAIL w tym 4 błędy fixtury, poprawiony RED 9 FAIL → 88 PASS. 40 RED 3 FAIL → 23 PASS. 41 RED 2 FAIL → 58 PASS. Pyright 1.1.414 na 41, 9 plików 0/0. WSL2 bwrap offline 40 reg 652/0/8, domeny 133/0/1, MCP 32/0/0, host 64/6/0 przed dopuszczeniem rozpoznanych dzieci testowych, host2 70/0/0. reg41 błędny klon, brak checkout, regression41 687/0/8. SKIP Qt i PostgreSQL. Pakiety nakładają się. Bez nowego CI PostgreSQL i pełnego gate.",
+    "Historyczne 33 próby, 36 rzeczywistych trafień i 35 wywołań. 37 A timeout 120044 ms, 500 i cancel podczas promptu. Brak dowodu dlaczego spowolnił. 33 B stopped z odmową restartu przed spawn. Świeże A/B na pakiecie 37 (d17d02c7) z nowymi danymi Windows Gemma 3 po 1 POST i 2 GET po restarcie, oba przyjęte i odzyskane. Brak dowodu powszechnego rozwiązania problemu stop. Próby naturalne 1–3 na 40 b88c954f / dee7d7d9, kolejne na 41. Oryginały w TEST, dowody w review.zip, correction.json osobno.",
+    "CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED, RELEASE_BLOCKED, reconciliation_complete=false, publication_allowed=false. Brak reviewed pin, niezależnej authority, aktualnego remote writer fence, settlement Phase2/Admission/Rest/Sync/Background i pełnej macierzy B0-P3/P4/P5. Brak fizycznego E2E publicznych właścicieli, MCP, Phase2 i consumed na tych modelowych próbach. PG observer proposal zachowany. Bez restore, prywatnej MEMORY i produkcji.",
+    "Ślepe próby swobodne Windows Gemma 3 01e634c5. 14 POST w osobnych procesach i sesjach, 13 tekstów, 1 model_request_timeout (14). 0 przyjęć i 0 zaakceptowanych projekcji. Według adnotacji treści 0 fałszywych akceptacji, 3 fałszywe odrzucenia (4 konflikt, 7 trafny wybór z ujawnieniem ścieżki TEST, 12 parafraza), 8 trafnych odrzuceń i 2 niejednoznaczne (8 autorzy w mieszanym kontekście, 10 hipoteza). Ocena semantyczna wymaga przeglądu człowieka. Bez dowodu bezpiecznej prezentacji 7. Na 40 zmiana miejsca zmieniła treść, lecz 1 i 3 fałszywie powołały się na sesję. Brak źródła 2, 6 i 13 zmyślone szczegóły. 5 podał czas zamiast miejsca, 9 zero trafień mimo dwóch wpisów, 11 zdublował spływ. Na 41 poprawne przypisanie w 12, 14 timeout. Bez wniosku przyczynowego o poprawie po 41. Nie stwierdzono wycieku badanych znaczników poza dozwolony blok. Kontrola nie wyklucza wszystkich form przecieku. Materiał w CP5-B0-MEASURE-8661-1217, cp5_b0_measure_41."
+  ],
+  "next_step": "42 — odtworzyć offline przypadki 4, 7, 8, 9 i 12 z review.zip. Oddzielić rekordy L3 od plików projektu, wyjaśnić zero trafień chronologii oraz ukryć ścieżki przed modelem. RED dla walidacji twierdzeń, modalności i atrybucji bez osłabienia bind_quote. Bez replay."
 }
 }

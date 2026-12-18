@@ -252,3 +252,7 @@ Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RE
 ## 2026-12-17 — CP5-B0 34–37
 
 TEST 37 PARTIAL. A RED, 10/11 z odczytem. Patrz IMPLEMENTATION_PROGRESS i cp5_b0_truth_37. FENCED.
+
+## 2026-12-18 — CP5-B0 38–41, TEST WIP
+
+Korekta cp5_b0_truth_37. Zliczano klucze gateway i zaliczano odpowiedzi na podstawie słów. A timeout, B historyczna odmowa po potwierdzonym stop. 39 uszczelnia odczyt przy obcych polach hosta, niepełnej kopercie i persistence. Pozostają fałszywa atrybucja, zmyślenia przy braku danych, nadmierne odrzucenia, techniczne ścieżki w odpowiedzi, domieszka manifestu, brak trafień chronologii oraz timeouty. Dowody i ograniczenia cp5_b0_measure_41.

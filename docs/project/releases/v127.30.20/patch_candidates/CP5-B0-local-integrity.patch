@@ -1,0 +1,157 @@
+diff --git a/latka_jazn/core/accepted_local_projection.py b/latka_jazn/core/accepted_local_projection.py
+index 70cfc523286b250930f014fe271353fc46578d47..f9386cdb755def56fda06dc23d00f64b824824ff 100644
+--- a/latka_jazn/core/accepted_local_projection.py
++++ b/latka_jazn/core/accepted_local_projection.py
+@@ -6,7 +6,7 @@ from pathlib import Path
+ from typing import Any
+
+ from latka_jazn.core.conversation_state_store import ConversationStateStore
+-from latka_jazn.core.message_envelope import MessageEnvelope
++from latka_jazn.core.message_envelope import MessageEnvelope, SCHEMA_VERSION
+
+
+ def _pick(mapping: dict[str, Any], names: str) -> dict[str, Any]:
+@@ -56,7 +56,12 @@ def read_accepted(root: Path, row: dict[str, Any]) -> dict[str, Any] | None:
+         if (not all(isinstance(v, str) and v for v in (session, turn, trace))
+                 or row["status"] != "completed" or not row["accepted_finalization_at_utc"]
+                 or row["command"] != "--chat-ollama" or row["admission_owner_sha256"] is not None
+-                or any(row.get(k) for k in ("host_request_contract_hash", "host_turn_id", "host_trace_id"))
++                or not isinstance(row["execution_daemon_instance_id"], str)
++                or not row["execution_daemon_instance_id"].strip()
++                or not isinstance(row["request_fingerprint"], str)
++                or not row["request_fingerprint"].strip()
++                or row["host_finalization_gate_state"] != "not_required"
++                or any(row[k] is not None for k in ("host_request_contract_hash", "host_turn_id", "host_trace_id"))
+                 or row["session_id"] != session or row["execution_session_id"] != session
+                 or row["execution_turn_id"] != turn or row["execution_trace_id"] != trace
+                 or row["request_id"] != trace or projection["ok"] is not True):
+@@ -74,10 +79,16 @@ def read_accepted(root: Path, row: dict[str, Any]) -> dict[str, Any] | None:
+             return None
+         body = text.partition("\n\n")[2]
+         envelope = MessageEnvelope(body=body, **receipt["envelope"])
+-        if not body or envelope.render() != text or not envelope.timestamp_matches_sample():
++        if (not body or envelope.render() != text or not envelope.timestamp_matches_sample()
++                or envelope.schema_version != SCHEMA_VERSION
++                or type(envelope.timestamp_trusted) is not bool
++                or any(not isinstance(v, str) or not v.strip() for k, v in receipt["envelope"].items()
++                       if k != "timestamp_trusted")):
+             return None
+         persisted = receipt["persistence"]
+-        if (persisted["canonical_persistence_ok"] is not True or persisted["persistence_degraded"] is not False
++        if (set(persisted) != {"canonical_persistence_ok", "persistence_degraded", "answer_ok",
++                              "session_persistence_ok"}
++                or persisted["canonical_persistence_ok"] is not True or persisted["persistence_degraded"] is not False
+                 or persisted["answer_ok"] is not True or persisted["session_persistence_ok"] is not True
+                 or receipt["validation"]["can_show_to_user"] is not True):
+             return None
+diff --git a/latka_jazn/core/daemon_execution_authority.py b/latka_jazn/core/daemon_execution_authority.py
+index 5f5664089376e03762ab8804647291ed4e54b20f..2bbc08d64ba33e65d01ac8aeffef14628e4bd2b6 100644
+--- a/latka_jazn/core/daemon_execution_authority.py
++++ b/latka_jazn/core/daemon_execution_authority.py
+@@ -41,6 +41,14 @@ def admission_identity_witness(rows: list[dict[str, Any]]) -> dict[str, Any]:
+             "execution_trace_id", "execution_daemon_instance_id", "user_text_sha256",
+             "accepted_finalization_at_utc", "command", "status",
+         )}] if row.get("local_final") is not None else [])
++        # Keep the v37 witness for valid local rows. Bind any foreign
++        # Phase2 evidence or missing fields instead of silently ignoring it.
++        + ([foreign] if row.get("local_final") is not None and (foreign := {
++            key: row.get(key) for key, default in (
++                ("host_request_contract_hash", None), ("host_turn_id", None),
++                ("host_trace_id", None), ("host_finalization_gate_state", "not_required"),
++            ) if key not in row or row[key] != default
++        }) else [])
+         for row in sorted(rows, key=lambda row: row["request_id"])
+     ]
+     encoded = json.dumps(identities, ensure_ascii=False, sort_keys=True,
+diff --git a/tests/test_cp5_local_readback.py b/tests/test_cp5_local_readback.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d51dc2cea8c1a1c99010c84e064feebe99a16cfb
+--- /dev/null
++++ b/tests/test_cp5_local_readback.py
+@@ -0,0 +1,86 @@
++"""Real local projection storage. No daemon or production roots."""
++import hashlib
++import pytest
++
++from latka_jazn.core.accepted_local_projection import capture, read_accepted
++from latka_jazn.core.conversation_state_store import ConversationStateStore
++from latka_jazn.core.message_envelope import MessageEnvelope
++from latka_jazn.core.daemon_execution_authority import admission_identity_witness
++
++
++def sha(s):
++    return hashlib.sha256(s.encode()).hexdigest()
++
++
++@pytest.fixture
++def row(tmp_path):
++    env = MessageEnvelope("🕒 2026-01-02 10:11:12", "UTC", "2026-01-02T10:11:12+00:00",
++                          "local_fallback", False, "latka_runtime", "Łatka", "jazn_runtime", "🗂️", "Próba.")
++    text = env.render()
++    projection = ConversationStateStore(tmp_path).append_finalized_turn(
++        session_id="s", turn_id="t", trace_id="r", user_text="q", assistant_text=text, source="runtime")
++    ids = dict(turn_id="t", trace_id="r")
++    result = dict(conversation_state_persistence=projection, session_persistence_ok=True,
++                  session={"session_id": "s"}, execution_state="final_visible_answer", trace=ids,
++                  final_visible_text=text, final_response_contract=dict(**ids, message_envelope=env.to_dict(),
++                  body=env.body, requires_host_model=False),
++                  final_visible_integrity=dict(valid=True, text_sha256=sha(text), message_envelope_valid=True,
++                  origin_truth_valid=True, timestamp_header=env.timestamp_header, author_line="🗂️ Łatka"),
++                  final_visible_integrity_consensus=dict(valid=True, mismatch=False),
++                  runtime_truth_gate=dict(ok=True, normal_response_allowed=True),
++                  runtime_turn_contract=dict(handler_name="ModelGuidedResponseSynthesizer", requires_host_model=False,
++                  validation=dict(accepted=True, can_show_to_user=True)), canonical_persistence_ok=True,
++                  persistence_degraded=False, answer_ok=True)
++    job = dict(request_id="r", session_id="s", execution_trace_id="r", execution_session_id="s",
++               execution_turn_id="t", user_text_sha256=sha("q"), command="--chat-ollama",
++               admission_owner_sha256=None, host_request_contract_hash=None, host_turn_id=None, host_trace_id=None,
++               host_finalization_gate_state="not_required", execution_daemon_instance_id="instance",
++               request_fingerprint=sha("request"), status="completed", accepted_finalization_at_utc="2026-01-02T10:11:13Z",
++               local_final=capture(result, "s", "t", "r"))
++    assert read_accepted(tmp_path, job)
++    return job
++
++
++@pytest.mark.parametrize("path,value", [
++    ("request_id", "z"), ("execution_trace_id", "z"), ("execution_turn_id", "z"), ("session_id", "z"),
++    ("execution_session_id", "z"), ("execution_daemon_instance_id", ""), ("request_fingerprint", ""),
++    ("admission_owner_sha256", sha("other")), ("status", "running"), ("host_request_contract_hash", sha("other")),
++    ("host_finalization_gate_state", "consumed"), ("host_trace_id", "z"), ("host_turn_id", "z"),
++    ("local_final.projection.record_sha256", sha("changed")), ("local_final.projection.ok", False),
++    ("local_final.integrity.text_sha256", sha("changed")), ("local_final.integrity.valid", False),
++    ("local_final.envelope.timestamp_header", "y"), ("local_final.envelope.author_label", "Other"),
++    ("local_final.envelope.schema_version", "other"), ("local_final.envelope.author_id", ""),
++    ("local_final.envelope.body", "injected"), ("local_final.truth.ok", False),
++    ("local_final.truth.normal_response_allowed", False), ("local_final.validation.accepted", False),
++    ("local_final.persistence.canonical_persistence_ok", False), ("local_final.persistence.answer_ok", False),
++    ("local_final.persistence.persistence_degraded", True), ("local_final.persistence.session_persistence_ok", False),
++    ("local_final.consensus.mismatch", True), ("local_final.persistence.requires_host_model", True),
++])
++def test_corrupt(tmp_path, row, path, value):
++    old = admission_identity_witness([row])
++    parts = path.split(".")
++    obj = row
++    for part in parts[:-1]:
++        obj = obj[part]
++    obj[parts[-1]] = value
++    assert read_accepted(tmp_path, row) is None
++    assert old != admission_identity_witness([row])
++
++
++@pytest.mark.parametrize("damage", ["missing", "partial", "tamper", "lost_ack"])
++def test_restart(tmp_path, row, damage):
++    p, = ConversationStateStore(tmp_path).storage_root.glob("*/*.json")
++    original = p.read_bytes()
++    if damage == "missing":
++        p.unlink()
++    elif damage == "partial":
++        p.write_bytes(original[:10])
++    elif damage == "tamper":
++        p.write_bytes(original.replace(b'Pr', b'XX'))
++    else:
++        first = read_accepted(tmp_path, row)
++        assert first and first["must_not_replay"] and not first["automatic_replay_performed"]
++        assert first == read_accepted(tmp_path, row)
++        assert original == p.read_bytes()
++        return
++    assert read_accepted(tmp_path, row) is None

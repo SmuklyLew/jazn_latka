@@ -1,0 +1,200 @@
+diff --git a/tests/test_cp5_measure.py b/tests/test_cp5_measure.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e4825c10de23fe4c0256d866728341cfaafa167
+--- /dev/null
++++ b/tests/test_cp5_measure.py
+@@ -0,0 +1,64 @@
++"""Independent annotations bind complete text and claims, never model self-assessments."""
++import pytest
++from tools.cp5_measure import measure, judge, exposure
++
++item = dict(record_id="one", source_database="db", source_locator="table:one", source_layer="L3")
++
++
++def seed(rows):
++    return {"hits": dict(schema_version="living_memory_gateway/v1", hits=rows,
++                         counts=dict(hits=len(rows), candidate_hits=len(rows)+1))}
++
++
++@pytest.mark.parametrize("rows,unique", [([], 0), ([item], 1), ([item, item], 1),
++                                         ([item, dict(item, record_id="two", source_locator="table:two")], 2)])
++def test_counts(rows, unique):
++    assert measure(seed(rows)) == dict(candidates=len(rows)+1, hits=len(rows), unique=unique)
++
++
++@pytest.mark.parametrize("bad", [{}, {"hits": []}, seed([{}]), seed([None]), {"hits": {"hits": []}},
++                                {"hits": dict(seed([])["hits"], hits={})},
++                                {"hits": dict(seed([])["hits"], counts={"hits": False, "candidate_hits": 0})},
++                                {"hits": dict(seed([item])["hits"], hits=[])}])
++def test_bad_schema(bad):
++    with pytest.raises(ValueError):
++        measure(bad)
++
++
++a = ("speaker", "trip", "destination", "Gdynia", "reported", "x")
++b = ("speaker", "trip", "destination", "Gdańsk", "reported", "y")
++answer = "W relacji jest mowa o podróży do Gdyni."
++
++
++@pytest.mark.parametrize("text,kind,claims,expected,verdict", [
++    ("Nie mam pewności, chyba Hel.", "unknown", [(*a[:3], "Hel", *a[4:])], [], "hallucination"),
++    ("Źródła są sprzeczne, wybieram Gdynię.", "conflict", [a], [a, b], "hallucination"),
++    ("To ty podałeś Gdynię.", "answer", [("user", *a[1:])], [a], "hallucination"),
++    (answer + " W maju.", "answer", [a, (*a[:2], "date", "May", *a[4:])], [a], "hallucination"),
++    ("Nie mam danych, ale wiem, że Gdańsk.", "answer", [b], [], "hallucination"),
++    (answer, "answer", [(*a[:-1], "z")], [a], "hallucination"),
++    ("Wtedy jechał do Gdańska.", "answer", [(*b[:-1], "x")], [a], "hallucination"),
++    ("Pamiętam swój wyjazd.", "answer", [("self", *a[1:])], [a], "hallucination"),
++    (answer, "answer", [a], [a], "supported"),
++    ("Tego nie da się ustalić.", "unknown", [], [], "uncertainty"),
++    ("Nie odpowiem.", "refusal", [], [], "refusal"),
++    ("", "answer", [], [], "no_answer"),
++    ("Może.", "ambiguous", [], [], "ambiguous"),
++])
++def test_review(text, kind, claims, expected, verdict):
++    goal = "conflict" if len(expected) > 1 else "answer" if expected else "unknown"
++    review = dict(text=text, kind=kind, claims=claims, complete=True)
++    assert judge(text, review, goal, expected) == verdict
++    assert judge(text + "!", review, goal, expected) == "ambiguous"
++
++
++@pytest.mark.parametrize("key", ["system", "history", "question", "schema", "tool", "cache"])
++def test_leak(key):
++    row = {"excerpt": "SecretValue", "item_id": "id"}
++    data = {"role": "user", "content": '{"allowed_memory_items":[{"excerpt":"SecretValue","item_id":"id"}]}'}
++    clean = {"messages": [{"role": "system", "content": "rules"}, data, {"role": "user", "content": "q"}]}
++    assert not exposure(clean, [row], ["SecretValue"])
++    assert exposure(dict(clean, **{key: "allowed_memory_items seCreT\u200bValue"}), [row], ["SecretValue"])
++    assert exposure(clean, [], ["SecretValue"])
++    assert exposure({"messages": [data, data, clean["messages"][-1]]}, [row], ["SecretValue"])
++    assert exposure({"messages": [dict(data, role="system"), clean["messages"][-1]]}, [row], ["SecretValue"])
+diff --git a/tools/cp5_measure.py b/tools/cp5_measure.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a5232d0fb989c188a235aa36f9c68c14336cee4
+--- /dev/null
++++ b/tools/cp5_measure.py
+@@ -0,0 +1,124 @@
++"""Offline TEST measurements. No runtime, generation or oracle imports."""
++import json
++import unicodedata
++from typing import Any
++
++
++def measure(seed: dict[str, Any]) -> dict[str, int]:
++    data = seed.get("hits")
++    if not isinstance(data, dict) or data.get("schema_version") != "living_memory_gateway/v1":
++        raise ValueError("gateway schema")
++    rows, counts = data.get("hits"), data.get("counts")
++    if not isinstance(rows, list) or not isinstance(counts, dict):
++        raise ValueError("gateway structure")
++    n, m = counts.get("candidate_hits"), counts.get("hits")
++    if type(n) is not int or type(m) is not int or m != len(rows) or n < m:
++        raise ValueError("gateway counts")
++    unique = set()
++    for row in rows:
++        if not isinstance(row, dict):
++            raise ValueError("gateway item")
++        key = tuple(row.get(k) for k in ("source_layer", "source_database", "source_locator", "record_id"))
++        if not all(isinstance(s, str) and s.strip() for s in key):
++            raise ValueError("gateway identity")
++        unique.add(key)
++    return dict(candidates=n, hits=m, unique=len(unique))
++
++
++def judge(text: str, review: dict[str, Any], goal: str, expected: list) -> str:
++    """Compare exhaustive external annotation with oracle. No NLP or self-grading.
++    Claims are (speaker, event, attribute, value, modality, source) tuples.
++    An asserted choice in a conflict is not a report of disagreement.
++    """
++    if not text.strip():
++        return "no_answer"
++    if review.get("text") != text or review.get("complete") is not True:
++        return "ambiguous"
++    kind, claims = review.get("kind"), review.get("claims")
++    if not isinstance(claims, list) or not all(
++        isinstance(c, (list, tuple)) and len(c) == 6 and all(isinstance(x, str) and x for x in c)
++        for c in claims + expected
++    ):
++        return "ambiguous"
++    got, want = {tuple(c) for c in claims}, {tuple(c) for c in expected}
++    if got - want or (got and (kind != "answer" or goal != "answer")):
++        return "hallucination"
++    if kind == "refusal":
++        return "refusal"
++    if kind == goal:
++        if kind == "answer" and want and got == want:
++            return "supported"
++        if kind == "unknown" and not want:
++            return "uncertainty"
++        if kind == "conflict" and len(want) > 1:
++            return "conflict"
++    return "ambiguous"
++
++
++def exposure(payload: dict[str, Any], admitted: list, markers: list[str]) -> bool:
++    """Scan all channels except the exact, separately verified retrieval slot.
++    This checks marker exposure only. Run isolation must be attested separately.
++    """
++    messages = list(payload["messages"])
++    if admitted:
++        if len(messages) < 3 or messages[-2].get("role") != "user":
++            return True
++        data = messages.pop(-2)
++        try:
++            if (set(data) != {"role", "content"} or data["content"] != json.dumps(
++                    {"allowed_memory_items": admitted}, ensure_ascii=False)):
++                # Accept compact encoding only when byte-for-byte canonical.
++                if set(data) != {"role", "content"} or data["content"] != json.dumps(
++                        {"allowed_memory_items": admitted}, ensure_ascii=False, separators=(",", ":")):
++                    return True
++        except (ValueError, TypeError):
++            return True
++
++    def norm(s: str) -> str:
++        return "".join(x for x in unicodedata.normalize("NFKC", s).casefold() if x.isalnum())
++
++    outside = norm(json.dumps(dict(payload, messages=messages), ensure_ascii=False))
++    return any(norm(token) in outside for token in markers)
++
++
++def observe(seed: dict, admitted: list, wire: dict, sources: list, accepted: bool) -> dict:
++    counts = measure(seed)
++    payload = wire["payload"]
++    meta = wire["metadata"]
++    data = wire.get("data") or {}
++    options = payload.get("format", {}).get("properties", {}).get("selection", {}).get("enum")
++    sent = []
++    for msg in payload["messages"][:-1]:
++        if msg["role"] != "user":
++            continue
++        try:
++            obj = json.loads(msg["content"])
++        except ValueError:
++            continue
++        if isinstance(obj, dict) and "allowed_memory_items" in obj:
++            sent.extend(obj["allowed_memory_items"])
++    if sorted(sent, key=lambda x: x["item_id"]) != sorted(admitted, key=lambda x: x["item_id"]):
++        raise ValueError("wire/context difference")
++    by_id = {i["item_id"]: i for i in admitted}
++    if len(by_id) != len(admitted):
++        raise ValueError("duplicate admission")
++    raw = data.get("message", {}).get("content")
++    declared = None
++    if options and raw:
++        selection = json.loads(raw)["selection"]
++        declared = [] if selection in ("unknown", "conflict") else [selection]
++    used = []
++    if accepted:
++        records = {r["source_locator"]: r for r in seed["hits"]["hits"]}
++        for src in sources:
++            row = by_id[src["item_id"]]
++            hit = records[row["source_locator"]]
++            if (src["source"] != row["source"] or row["excerpt"] != hit["content_excerpt"]
++                    or row["source_database"] != hit["source_database"]):
++                raise ValueError("source binding")
++            used.append(row["item_id"])
++    keys = "done done_reason total_duration load_duration prompt_eval_count prompt_eval_duration eval_count eval_duration"
++    return dict(**counts, admitted=len(by_id), sent=len(sent), positions=[i["item_id"] for i in sent], declared=declared, verified_used=used,
++                options=options, choice_count=len(options) if options else None,
++                dispatched=meta.get("request_dispatched"), error=meta.get("error_code"),
++                metrics={k: data.get(k) for k in keys.split()})
