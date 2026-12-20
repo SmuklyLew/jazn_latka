@@ -166,3 +166,16 @@ NLG-V01–08 to proponowane identyfikatory przypadków w [CAPABILITY_EVALUATION]
 | NLG-V08 | SYS-03/07/12, F02/F04, AUD-015/016, EV-04/10/13 | CP6/A1/A4/A7; trace etapów pipeline, canonical ledger |
 
 Przed T00-E zweryfikować istniejące obowiązki i testy w skonsolidowanym rejestrze, ująć w T00-D szczegółowy protokół i zatwierdzenie kandydackich doprecyzowań. Rzeczywiste terminy wykonania zgodnie z DAG, bez przesuwania odbiorów Stage05/CP7, bez zmian klas M/O/E. Zapis wyniku w tym rejestrze i istniejącym evidence index, nie w drugim systemie raportowania. Źródło analityczne i pinned bloby: [ARCHITECTURE_AUDIT](ARCHITECTURE_AUDIT.md).
+
+## 2026-12-20 · MEM-0.1 · źródła PDF
+
+[Plan MRS §22.4](../../../memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md) i [MRS-PDF-01](patch_candidates/MRS-PDF-01.patch). Mapowanie do etapów MRS i obowiązków źródłowych. Status każdego wiersza PARTIAL w TEST, odbiór NOT_RUN. Zachowano dotychczasowe bramki wydania.
+
+| Wymóg lokalny | Etap i test planu | Przykład kontroli w test_memory_rebuild_pdf_preview.py | Otwarte |
+|---|---|---|---|
+| PDF-01 | P01–03 · T-PDF01/02 | test_inventory_and_consecutive_roles, test_reference_and_quote | kalibracja fontów i cytatów |
+| PDF-02 | P02–04 · T-PDF03/04 | test_three_pages_and_new_message, test_gap_and_ambiguous_layout | tytuły i złożone układy |
+| PDF-03 | P03–05 · T-PDF05–07 | test_time_is_only_a_hint, test_sibling_no_context, test_conflicting_versions | zakres właściciela, źródła i strefy czasu |
+| PDF-04 | P03–04 · T-PDF08/10 | test_damaged_symbols, test_code_and_repeated_context | obraz, OCR i walidacja glifów |
+| PDF-05 | P03–06 · T-PDF09 | test_technical, test_hidden_and_missing_time | polityka widoczności L0 i recall |
+| PDF-06 | P01–08 · T-PDF11/12 | test_source_change_and_limit, test_repeat_and_cli_privacy | izolacja zasobów, wznowienie, rollback L0 i indeksów |

@@ -4,16 +4,19 @@
 
 | Metadane | Wartość |
 |---|---|
-| Wersja dokumentu | 1.0 — kandydat do zatwierdzenia; redakcja repozytoryjna 2026-12-12 |
-| Data | 2026-12-12, Europe/Warsaw |
+| Wersja dokumentu | 1.1 — zakres MEM-0.1 rozszerzony o PDF |
+| Data | 2026-12-20, Europe/Warsaw |
 | Projekt | Jaźń / Łatka LLM |
-| Status | PROPOSAL / DOCS ONLY / NOT_RUN |
+| Status | MRS-P00 PARTIAL · MRS-PDF-01 TEST · integracja BLOCKED |
 | Zakres | Architektura, implementacja, migracja, testy, odbiór i dalszy rozwój |
 | Odniesienie | v127.30.10 → v127.30.20 → kierunek v17 |
 | Dokument nadrzędny | MEMORY_REBUILD_AND_RESEARCH_ROADMAP.md z 2026-12-04 [P1] |
 | Dane rzeczywiste | Wyłącznie lokalnie, poza repozytorium i aktywną MEMORY |
 
 > Plan nie jest autoryzacją importu, instalacji, publikacji, merge, treningu ani aktywacji pamięci. Nie zastępuje aktualnych AGENTS, normatywnych kontraktów runtime, planu wydania ani macierzy odbioru. Identyfikatory MRS-P*, MRS-R*, MRS-T* są lokalnymi identyfikatorami tego dokumentu, które przed implementacją należy zmapować na obowiązujące Stage/CP/A/SYS oraz katalog testów. Nie wyznacza się nowego numeru wydania SYSTEMU.
+
+> **Rozszerzenie PDF z 20.12.2026 · projekt do przeglądu · DOCS ONLY · NOT_RUN**
+> Baza dokumentu 1.0, gałąź `upgrade/MEM-0.1-memory-rebuild-studio`, rewizja `f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24`. Zmiany dotyczą sekcji 5, 6, 13–16, 21 i 22. Zachowano pierwotne metadane oraz wpisy historyczne. Propozycja dodaje 12 scenariuszy do 77 istniejących w sekcji 15 i zachowuje wszystkie 14 etapów oraz ich zależności. Nie nadaje wersji ani zgody na import.
 
 ## 1. Cel i zasady nadrzędne
 
@@ -127,6 +130,7 @@ Nazwy EmotionEngine, AssociationEngine, Recall Engine, EmotionalWorkingMemory, R
 | Metadane | feedback, shared conversations, user, projekt | nie importować jako dialog; wrażliwe dane ograniczyć do minimum |
 | Dzienniki | dziennik.json, data_journal.json, JSONL, TXT | osobne lineage, daty lub brak dat |
 | Muzyka | analizy_utworow.json, analysis_songs.json, audio, opisy | stabilne tożsamości utworów, rewizje, modality i provenance |
+| PDF | wydruk rozmowy, transkrypcja, skan, dokument, treść mieszana | domyślnie referencja, odrębna kwalifikacja stron i fragmentów według §5.3 i §6.1 |
 | Dokumenty | ODT, TXT, MD, książka, ręczne transkrypcje, zapisy tożsamości | referencje lub zatwierdzone adaptery; odczyt nie jest dowodem importu dialogu |
 | Dawna MEMORY | SQLite, manifesty, JSONL warstw, dzienniki, archiwa | porównanie i odzysk; snapshot, wersja schematu |
 | Afekt i relacje | historyczne etykiety, snapshoty, logi, kontekst tury | zapis źródłowy, nie retrospektywny pomiar |
@@ -152,6 +156,15 @@ Raport przedstawia osobne mianowniki: pliki zadeklarowane, dostępne, zweryfikow
 5. SQLite: nie kopiować samego pliku aktywnej bazy; kwalifikować z użyciem kanonicznego snapshotu, zarejestrować WAL/SHM oraz spójność generacji [S3, S4].
 6. Po imporcie ponownie sprawdzić niezmienność źródeł. Niezgodny hash oznacza przerwanie i wyjaśnienie, nie automatyczną zmianę oczekiwanego hasha.
 
+### 5.3. Rozpoznawanie rozmów w PDF
+
+**Stan wyjściowy.** W badanej rewizji `source_inventory.py` klasyfikuje PDF jako `reference_document / technical / catalog_only`. Domyślny rejestr w `adapters/registry.py` nie zawiera adaptera rozmów PDF. Zachować katalogowanie jako ustawienie domyślne dla zwykłych dokumentów. Po kwalifikacji w `source_detection.py` zaproponować dedykowany adapter zgodny z istniejącym `ImportAdapter`. Włączyć go w Test00 i Test01 oraz w niezależny odczyt kontrolny. Nie uruchamiać alternatywnej ścieżki zapisu do MEMORY.
+
+1. Zweryfikować typ po strukturze pliku, skrót, dozwolone źródło, dostęp i limity. Czytać stronami w odizolowanym procesie bez sieci, skryptów PDF, wykonywania akcji, pobierania odnośników i uruchamiania załączników. Przekroczenie budżetu pamięci, czasu lub liczby stron kończy się jawnym wynikiem częściowym lub odmową. Nie omijać ochrony dokumentu.
+2. Dla każdej strony określić dostępność tekstu, skanu, warstwy mieszanej lub pustej strony. Zapisać wersję czytnika, obrót, rozmiar strony i układ współrzędnych. Zachować kolejność wejściową oraz osobno proponowany porządek czytania. Przy wielu kolumnach i konfliktach układu skierować fragment do REVIEW.
+3. Dla skanów lub uszkodzonych fragmentów dopuścić oddzielną, opcjonalną próbę lokalnego OCR po zatwierdzeniu narzędzia i licencji. Wynik powiązać z regionem, językiem, metodą i oceną jakości, zachować także pierwotną warstwę. Brak OCR oznaczyć w raporcie. Podwójna warstwa skan plus tekst nie może powielać dialogu.
+4. Zapisać osobno rozpoznane fragmenty dialogu, tytuły, elementy druku, cytaty, materiały techniczne i nieustalone. Dopuszczać dokumenty mieszane. Sam napis ChatGPT lub układ przypominający rozmowę nie wystarcza do importu.
+
 ## 6. Wierność źródłowa, grafy i deduplikacja
 
 **MRS-R01 — pełna treść i graf.** Zachować mapping, parent, children, current_node, wszystkie gałęzie, węzły bez tekstu, content_type, status, role, recipient, fragmenty multimodalne, kolejność i ID. Oryginalny rekord/graf oddzielić od projekcji. Nie kwalifikować thoughts, reasoning_recap, code, execution_output i danych narzędzi jako widocznego dialogu wyłącznie dlatego, że istnieją w eksporcie. Dane o ograniczonym dostępie pozostają chronione; nie rekonstruować brakującego prywatnego rozumowania.
@@ -174,6 +187,38 @@ Raport przedstawia osobne mianowniki: pliki zadeklarowane, dostępne, zweryfikow
 **MRS-R04 — reconciliation.** Dziennik.json i data_journal.json pozostają osobne. Poprawione pliki nie zastępują bajtów oryginału; po walidacji można zmienić status wejścia w danym przebiegu, nie usunąć historycznej wersji. Identyfikacja analiz muzycznych przez stabilne ID lub numer + tytuł, z fallbackiem uwzględniającym źródło i pozycję zgodnie z istniejącą implementacją. Test edycji i konfliktów tytułów.
 
 **MRS-R05 — roundtrip.** Niezależny walidator porównuje źródło → L0 → odczyt: dokładne bajty w archiwum, teksty, role, grafy, załączniki, wersje, daty i lineage. Nie opierać kontroli wyłącznie na tym samym parserze. Jeżeli format nie pozwala odzyskać wszystkich pól, oznaczyć coverage i zatrzymać deklarację pełnej wierności tego źródła. Opis załącznika nie jest binarium.
+
+### 6.1. Rekonstrukcja PDF i porównanie ze źródłami rozmów
+
+**PDF-01 · Role.** Wykrywać etykietę na podstawie jej dosłownego zapisu i położenia. Wielkość i krój pisma, pogrubienie, wcięcie oraz odstęp są dodatkowymi przesłankami. Uwzględnić stare wydruki bez pogrubienia. Nie nadawać roli według kolejności. Zachować oryginalną etykietę, hipotezę roli, uzasadnienie i oddzielny status tożsamości. Etykieta ChatGPT nie potwierdza autorstwa konkretnego systemu. Sprzeczne sygnały, napis w cytacie lub w kodzie wymagają osobnej klasyfikacji.
+
+**PDF-02 · Kolejność i podział stron.** Zidentyfikować powtarzalne nagłówki i stopki na podstawie położenia, powtórzeń i wzorca. Zachować je w materiale źródłowym poza projekcją dialogu. Kontynuację dopuścić po sprawdzeniu końca poprzedniej i początku następnej strony, układu akapitu oraz braku nowej etykiety, tytułu lub przerwy w odczycie. Zachować obie lokalizacje i uzasadnienie. Przy niepewności pozostawić oddzielne fragmenty. Rozpoznać wielowierszowe tytuły. Brak nagłówków pozostawia liczbę rozmów nieustaloną. Numery sekcji są lokalne dla dokumentu.
+
+**PDF-03 · Czas i identyfikacja.** Przechowywać osobno datę wydruku, czas eksportu, datę wymienioną w wypowiedzi, czas wiadomości i czas importu. Nie kopiować daty z nazwy pliku, stopki, metadanych dokumentu, wspomnienia ani następnej wiadomości. W braku dowodu zachować null. Oryginalny zapis strefy, precyzję i podstawę konwersji do UTC przechowywać obok wyniku.
+
+| Poziom dopasowania | Dowód i decyzja |
+|---|---|
+| Brak wiarygodnego połączenia | Zostawić null. Zapisać powód i ewentualne sprzeczności. |
+| Kandydat tekstowy | Najpierw porównać tekst dokładny, potem kontrolowaną kopię NFC i białych znaków. Wymagać roli i wskazania konkretnej wersji źródła. Nie zastępować oryginału. Pojedyncza zgodność nie ustala czasu. |
+| Potwierdzenie kontekstu | Zbadać osobno poprzedni i następny blok. Zapisać zgodność z jednej lub obu stron, odległość, pominięte węzły i kierunek relacji parent w jednej wersji grafu. Wykluczyć przeskok między gałęziami, cykl, konflikt wersji i zmianę rozmowy. |
+| Zweryfikowana relacja | Wymagać jednego uzasadnionego powiązania z parą ID i niezależnej kontroli treści, roli, kontekstu oraz pochodzenia. Przenieść czas tylko do zweryfikowanej projekcji, jeżeli wiadomość źródłowa ma wiarygodny czas. Zachować możliwość cofnięcia. |
+
+Wyszukiwać w JSON i zweryfikowanych grafach osadzonych w HTML. HTML statyczny i TXT mogą dostarczyć dodatkowego kontekstu. Kopie tego samego eksportu liczyć jako zależne świadectwa. Powtarzalne odpowiedzi i podobieństwo semantyczne nie wystarczają do przypisania ID. Nie rekonstruować alternatywnych odpowiedzi z liniowego wydruku. Nowe fragmenty bez odpowiednika zachować w oddzielnej kolejce. Rozbieżności zestawiać obok siebie, bez nadpisywania.
+
+**PDF-04 · Znaki.** Wykrywać m.in. U+FFFD, nieczytelne mapy fontów, utratę polskich znaków, rozbite sekwencje emoji, odstępy w kodzie i wyrazy podzielone na końcach linii. Brak U+FFFD nie dowodzi poprawności. Porównywać podejrzane miejsca z obrazem strony i niezależnym źródłem. Każda korekta tworzy wersję pochodną. Nie zgadywać utraconego symbolu ani emocji.
+
+**PDF-05 · Widoczność.** Rozdzielać na poziomie fragmentu dialog, cytat, kod, wynik narzędzia, komunikat techniczny i materiał nieustalony. Zachować wypowiedź użytkownika zawierającą kod, nie przypisywać mu treści cytowanego polecenia. Ograniczenia widoczności źródła pozostają w mocy. Do indeksu autobiograficznego nie trafiają automatycznie komunikaty techniczne, dane syntetyczne ani niezweryfikowane przypisania. Wzmianka o pliku i odnośnik nie dowodzą dostępności załącznika.
+
+**PDF-06 · Pochodzenie.** Jeden blok może mieć wiele uporządkowanych fragmentów. Poniższe pola opisują wymagane informacje logiczne. Przed zmianą schematu przypisać je do istniejących struktur L0.
+
+| Obiekt | Minimalna informacja |
+|---|---|
+| Źródło i przebieg | owner_scope, source_instance_id, SHA-256 oryginału, wersja adaptera, ustawienia, metoda ekstrakcji i status odczytu |
+| Fragment | numer fizycznej strony od 1, opcjonalna etykieta strony, obszar i układ współrzędnych, zakres znaków w warstwie ekstrakcji, tekst przed korektą, jego skrót i flagi uszkodzeń |
+| Blok i relacje | lokalny identyfikator, kolejność fragmentów, etykieta i hipoteza roli, granice sekcji, typ i widoczność, niezależne decyzje o łączeniu oraz wersje |
+| Powiązanie i czas | źródło porównania, wersja grafu, ID rozmowy i wiadomości lub null, alternatywy, zakres kontekstu, dowody za i przeciw, kandydat czasu, czas przyjęty lub null, decyzja i historia wycofania |
+
+Powtórne wczytanie tych samych bajtów przy tej samej konfiguracji ma odtworzyć podział i wszystkie lokalizacje bez mnożenia wpisów. Zmiana parsera lub reguły tworzy nową rewizję. Nie przenosić automatycznie poprzedniej akceptacji na zmienione granice.
 
 ## 7. Model danych i pochodzenie
 
@@ -455,6 +500,10 @@ Preflight rozmiaru: historyczny Test00 mirror wymaga około 3× wielkości źró
 
 Recovery: trwały checkpoint po zatwierdzonym batchu/etapie z manifest hash, schema/parser/config/SHA, owner, source ID i zweryfikowanym kursorem. Resume tylko przy zgodności wejść, niezmienionych źródłach i kompatybilnym kodzie. Replay zatwierdzonego batcha nie duplikuje rekordów. Zmiana źródła wymaga nowej kwalifikacji. Wznowienie ukończonego etapu nie jest wznowieniem wewnątrz pliku; checkpoint pojedynczego rekordu jest osobnym zadaniem. Dla formatów bez bezpiecznego seek można przetworzyć źródło ponownie idempotentnie; nie obiecywać arbitrary byte resume. Cancel zachowuje ostatni spójny checkpoint i raport; nie usuwa źródeł.
 
+### 13.1. Przegląd PDF w GUI i CLI
+
+Operator powinien móc przejść od bloku do właściwego obszaru strony, odczytać obok siebie oryginał i propozycję, obejrzeć kontekst w grafie i samodzielnie zatwierdzić, odrzucić lub odroczyć każdą z decyzji. Zatwierdzenie podziału nie zatwierdza autora ani daty. Przewidzieć filtry dla braku dat, sprzecznych ról, opuszczonych stron, kodu, uszkodzonych znaków i wariantów. CLI i GUI korzystają z tych samych reguł i dziennika decyzji. Raport do udostępnienia zawiera wyłącznie statystyki. Prywatny podgląd oryginałów i rozstrzygnięcia pozostają poza repozytorium.
+
 ## 14. Plan implementacji, zależności i produkty etapów
 
 Wszystkie etapy poniżej NOT_RUN; dopuszczalny research read-only przed gate nie oznacza zgody na kod, integrację ani wykonanie prywatnych testów. Triage: wskazać obowiązujący gate, przyczynę, najmniejszą kompletną naprawę i test. Jeżeli brak blokady istniejącego odbioru, umieścić w backlogu po CP7.
@@ -486,6 +535,18 @@ P03–P06 mogą być iterowane syntetycznie przed prywatnym importem. O1 jest od
 
 **Badania:** MemPalace jako przedmiot porównania metod organizacji pamięci; BDH jako eksperyment alternatywnej architektury neuronowej. Nie kopiować bez analizy licencji, nie traktować repozytoriów jako dowodu jakości. Trening wag osobno od zapisu i retrieval; dataset/holdout, zgoda, zasoby i mierzalna poprawa. Nie rozpoczynać treningu dużego LLM.
 
+### 14.2. Zakres PDF w istniejących etapach
+
+| Etap | Produkt i warunek dalszych prac |
+|---|---|
+| MRS-P00–P01 | Sprawdzenie aktualnej rewizji, zależności, licencji czytnika i OCR, zasobów i zasad dostępu. Inwentaryzacja tylko do odczytu. |
+| MRS-P02 | Niezależnie opisany syntetyczny zestaw testowy. Zamrozić prawidłowe role, granice, strony, teksty, daty i oczekiwane odmowy przed testem. |
+| MRS-P03 / Test00 | Rozpoznawanie, adapter PDF, rejestr, limity, próbna ekstrakcja i raport strat. PDF nie może stać się grafem bezstratnym na podstawie samego odczytu. |
+| MRS-P04 / Test01 | Oryginały, warstwy odczytu, relacje i decyzje w L0. Niezależne przejście od bloku do obrazu źródłowej strony i z powrotem. |
+| MRS-P05 / Test02 | Projekcje oraz indeksy respektują widoczność i decyzje. Ponowne indeksowanie po cofnięciu decyzji usuwa nieaktualne przypisania. |
+| MRS-P06–P07 | Testy ślepego przywoływania, pytań bez odpowiedzi, wznowienia, wycofania i integracji na danych syntetycznych. Zachować zależności SYSTEMU. |
+| MRS-P08 | Wyłącznie po wymaganych odbiorach i odrębnej zgodzie. Prywatne porównanie izolowanej kopii z oryginałami, przegląd wyjątków i decyzja operatora. Brak automatycznej aktywacji. |
+
 ## 15. Macierz testów
 
 Każdy test posiada ID, wymóg, fixture, preconditions, akcję, oczekiwany wynik, independent oracle, artefakty i cleanup. Poniższe ID mapować do istniejącego katalogu, nie zastępować obecnych testów. W każdym przypadku wynik początkowy NOT_RUN.
@@ -516,6 +577,18 @@ Każdy test posiada ID, wymóg, fixture, preconditions, akcję, oczekiwany wynik
 | T-S20 | import tej samej paczki powtórnie | zero nowych logicznych duplikatów |
 | T-S21 | plik zmienia się w trakcie odczytu | zatrzymanie i ponowna kwalifikacja |
 | T-S22 | prywatne ścieżki w logach | sanitizowany raport nie ujawnia danych |
+| T-PDF01 | Zwykła książka, wydruk rozmowy oraz mieszany PDF | Książka pozostaje referencją, fragmenty mieszane mają niezależną kwalifikację. |
+| T-PDF02 | Rola w zwykłej i pogrubionej czcionce, dwie odpowiedzi pod rząd, brak etykiety, cytat | Brak zgadywania z parzystości, konflikt i brak wiarygodnej roli trafiają do REVIEW. |
+| T-PDF03 | Akapit przechodzi przez trzy strony ze stopkami, kolejna strona zaczyna nowy dialog | Jedna ciągła wypowiedź z trzema adresami, brak połączenia z następną rozmową. |
+| T-PDF04 | Dwie kolumny, obrócona strona, wielowierszowy tytuł, brak strony | Zachowana kolejność lub jawna niepewność. Brak sztucznych rozmów i połączeń przez lukę. |
+| T-PDF05 | Data w nazwie, czas wydruku, wzmianka w wiadomości, brak daty JSON | Czas wiadomości pozostaje null. Wszystkie wskazówki zachowują własne źródła. |
+| T-PDF06 | Dwa zgodne sąsiedztwa na jednej ścieżce i kontrprzykład z siostrzaną gałęzią | Tylko spójna ścieżka dostarcza kontekstu. Sprzeczne dopasowanie nie uzyskuje daty. |
+| T-PDF07 | Powtórzone zdanie w wielu rozmowach, dwie kopie tego samego eksportu i odrębni właściciele | Bez fałszywego potwierdzenia, scalenia lub przejścia między właścicielami. |
+| T-PDF08 | Polski tekst, emoji z łącznikiem ZWJ, U+FFFD, kod i encje HTML | Zachowany surowy odczyt i lokalizacje. Korekty tylko jako udokumentowane warianty. |
+| T-PDF09 | Komunikat narzędzia podpisany ChatGPT, cytowane polecenie i link do załącznika | Brak wykonania, automatycznego przypisania autobiograficznego i wymyślonej zawartości pliku. |
+| T-PDF10 | Skan bez OCR, tekst ze skanem i wadliwa mapa znaków | Jawne pokrycie stron. Próba OCR ma oddzielny ślad. Żaden dialog nie jest policzony dwa razy z powodu warstw. |
+| T-PDF11 | PDF uszkodzony, chroniony, przekraczający limit lub zmieniony w trakcie | Bez częściowego PASS, sieci, wykonania akcji i zmiany produkcji. Wznowienie wymaga zgodności źródła. |
+| T-PDF12 | Powtórny import, awaria, restart, cofnięcie decyzji oraz pytanie o nieznany czas | Zgodny odczyt, brak nowych duplikatów, błędna data znika z indeksu i odpowiedzi, historia decyzji pozostaje. |
 
 ### 15.2. SQLite, zasoby i recovery
 
@@ -616,6 +689,12 @@ Progi jakości, budżety zasobów i tolerancje numeryczne ustalić *przed* stroj
 Przykładowe grupy A/B: FTS vs FTS+embedding; baseline bez afektu vs afekt; bez grafu vs temporal/relational; bez spontanicznego recall vs włączony; z bounded resonance vs bez rezonansu. Każda zmiana ma ablation i mierzalny skutek. Brak przewagi → pozostawić baseline lub research, nie automatycznie wdrażać.
 
 Dowód capability zgodny z [P8]: present → constructible → callable → reachable_from_turn → effect_observed → persistence_verified → live_verified. Statusy rozdzielone: execution_status, full_gate_status, private_acceptance_status, tested_sha, evidence_freshness. Dowody z mocków i CI nie stają się prywatnym odbiorem.
+
+### 16.1. Odbiór PDF
+
+Wyniki podawać dla każdego rodzaju układu i każdej metody odczytu. Raportować liczbę stron oczekiwanych, odczytanych, pustych, pominiętych i nieczytelnych. Osobno liczyć bloki, różne treści, pary ID, kandydatów czasu oraz potwierdzone powiązania. Dla wzorca mierzyć trafność i kompletność rozpoznania ról, granic, połączeń stron i czasu. Raportować również odmowy, aby pominięcie całego materiału nie podnosiło pozornie jakości. Zerowy mianownik oznaczyć jako brak pomiaru.
+
+Na zamrożonym zestawie PDF należy rozliczyć wszystkie strony i odtworzyć źródło każdego przyjętego fragmentu. Odbiór blokuje choćby jedno błędne automatyczne przypisanie autora lub daty, połączenie różnych gałęzi lub właścicieli, utrata wersji albo nowy duplikat po wznowieniu. Każdy scenariusz pozytywny musi też odzyskać oczekiwane dane. Niezależny walidator korzysta z przygotowanego wzorca i obrazu strony. Zbiorcza zgodność z JSON nie zastępuje testu źródłowego.
 
 ## 17. Migracja, backup, publikacja i rollback
 
@@ -755,6 +834,12 @@ Decyzje przed rozpoczęciem: aktualna autoryzowana gałąź i .90, zakres gate C
 
 Źródła badań nad ludźmi nie ustalają progów, wag, tau, liczby iteracji ani prawdziwości emocji systemu. Wszystkie takie decyzje są hipotezami wymagającymi pomiarów. Źródła techniczne nie dowodzą implementacji w repozytorium. Przed rozpoczęciem research nad MemPalace/BDH należy przypiąć i zweryfikować ich rewizje i licencje; niniejszy dokument nie przeprowadza porównania ich kodu.
 
+### 21.3. Podstawy techniczne rozszerzenia PDF
+
+- [PyMuPDF — struktura tekstu i kolejność odczytu](https://pymupdf.readthedocs.io/en/latest/app1.html). Położenie tekstu oraz cechy czcionek są dostępne oddzielnie od treści. Kolejność zapisu może różnić się od kolejności czytania.
+- [pypdf — ograniczenia odczytu i OCR](https://pypdf.readthedocs.io/en/stable/user/extract-text.html). Układ graficzny wymaga interpretacji. Przykładowe biblioteki nie przesądzają o wyborze zależności.
+- [W3C PROV-DM](https://www.w3.org/TR/prov-dm/). Podstawa rozdzielenia źródła, operacji i pochodnych.
+
 ## 22. Status i ograniczenia tego dokumentu
 
 Opracowano plan na podstawie aktualnej rozmowy, przedstawionej koncepcji Emotion Engine v0.1, wcześniej odczytanych dokumentów i porównań GitHub oraz zweryfikowanych publicznych źródeł naukowych i technicznych. Ponownie potwierdzono dwa wskazane HEAD dokumentacyjne/DEV; nie ustalono aktualnego lokalnego worktree ani zgodności .90. Nie wykonano kompletnego audytu kodu, aktualnego CI ani wszystkich normatywnych dokumentów bieżącego kandydata; brak kanonicznego DEVELOPMENT_CONTINUITY w sprawdzonych wcześniej rewizjach pozostaje do rozstrzygnięcia. Nie potwierdzono kompletności paczek, prywatnego korpusu ani ich kompatybilności. Nie uruchomiono SYSTEMU, Studia, testów, treningu, importu ani migracji. W trakcie pierwotnego opracowania nie zmodyfikowano GitHub, prywatnych danych ani środowiska. Późniejszy zapis tego planu w GitHub jest wyłącznie dokumentacyjny; nie stanowi wdrożenia ani odbioru.
@@ -775,3 +860,50 @@ Proponowane nazwy kontraktów, identyfikatory etapów/testów, model logiczny, m
 ### 22.2. Decyzja operatora — równoległa numeracja SYSTEM/MEM (2026-12-12)
 
 Właściwa gałąź SYSTEMU: `update/127.30.10-to-127.30.20-wzmocnienie-ciaglosci` (zdalny HEAD `09426375c3a8005193bfa910990134fa7c7f65e9`, .87). Gałąź modernizacji: `upgrade/MEM-0.1-memory-rebuild-studio`. Wersje operatorskie `.MEM-0.1`, `.MEM-0.2` itd., zakończony odebrany zakres `.MEM-F-1.0`. Kod, numer MEM, testy, dokumentacja, migracje i metadane integrować razem; wersja SYSTEMU rośnie niezależnie. Szczegóły, zgodność PEP 440 i 14 dodatkowych scenariuszy: [MEMORY_STUDIO_VERSIONING_CONTRACT.md](MEMORY_STUDIO_VERSIONING_CONTRACT.md). Zachować wszystkie 77 dotychczasowych scenariuszy i 14 etapów. Uzupełnienie koryguje wcześniejszy wybór bazy: DEVELOPMENT_CONTINUITY istnieje na wskazanym DEV i wymaga uzgodnienia lokalnego .88–.90 przed implementacją. Nie promuje gate; MRS-P00 PARTIAL, kod wersjonowania BLOCKED, testy NOT_RUN. Gałąź dokumentacyjna pozostaje oddzielna od kodu.
+
+### 22.3. Projekt rozszerzenia PDF — 20.12.2026
+
+Zakres obejmuje sześć wymagań PDF-01–PDF-06 i dwanaście dodatkowych testów T-PDF01–T-PDF12. Plan przewiduje łącznie 89 scenariuszy w sekcji 15. Status rozszerzenia PROPOSAL / DOCS ONLY, implementacja i odbiór NOT_RUN. Zachowano wcześniejsze zapisy i zależności. Przy zatwierdzeniu uzgodnić indeks dokumentacji, rejestr postępu, dowody i macierz śledzenia wymagań w uprawnionym środowisku. Prywatne wyniki pozostają poza repozytorium.
+
+### 22.4. MEM-0.1 · MRS-PDF-01 · 20.12.2026
+
+Operator zatwierdził zapis rozszerzonego planu i [kandydata TEST](../project/releases/v127.30.20/patch_candidates/MRS-PDF-01.patch) na gałęzi MEM. Ten wpis aktualizuje stan §22.3. Zachowujemy 14 etapów i 77 wcześniejszych scenariuszy. Po dodaniu T-PDF01–12 jest ich 89. Osobną grupą pozostaje 14 testów MEM-V. Identyfikator dokumentu 1.1 nie zmienia numeru MEM ani SYSTEMU.
+
+**Konsekwencje audytów źródeł dla kolejnej integracji**
+
+- Porównać sumę grafów luźnych i archiwalnych w obu kierunkach. Pojedynczy plik poza ZIP może wnosić unikalny początek historii. Pozostawić oryginały w ich lokalizacjach. Rozliczać brakujące skróty historyczne bez dopisywania fałszywych dowodów.
+- Najpierw porównywać oryginalną treść. Dla HTML zachować oddzielny wariant po jednokrotnym dekodowaniu encji. Przetestować literalne encje. Wykluczyć parzystość jako podstawę ról przy analizie HTML i PDF. Etykieta w TXT może być cytatem.
+- Rozdzielać odwołanie do załącznika, obecność pliku i zgodność bajtów. Przy rozbieżnych skrótach pod jednym ID zachować warianty. Brak pliku w jednym archiwum nie przesądza o utracie.
+- Zachować wszystkie ścieżki grafu, widoczność i rozróżnienie między materiałem autobiograficznym, informacją zewnętrzną i materiałem syntetycznym. Odnaleziona wypowiedź asystenta wymaga niezależnego ustalenia tożsamości.
+
+**Zakres działający w TEST**
+
+Kandydat rozszerza istniejące CLI i inwentaryzację. PDF nadal ma tryb `catalog_only`. Podgląd używa opcjonalnego czytnika `pypdf` z istniejącego profilu `pdf`. Wynik ma status REVIEW, a błędy kończą się BLOCKED. Kod wyjścia 0 oznacza ukończenie podglądu. Liczba zaakceptowanych zapisów pozostaje zerowa.
+
+- Etykieta przy lewym brzegu tekstu z rozpoznanym fontem daje hipotezę roli. Podgląd zachowuje oryginalne odczyty, stronę liczoną od 1, numer fragmentu, początek tekstu względem lewego dolnego rogu CropBox, font, rozmiar i skrót dokumentu. Numer fragmentu odpowiada kolejności odczytu przed sortowaniem. Pozycja może być niedokładna.
+- Połączenie stron wymaga bliskości krawędzi, zgodności wcięcia i fontu, braku rozpoznanej granicy i kontynuacji małą literą. Pusta strona przerywa łączenie. Rotacja i część układów wielokolumnowych kierują stronę do przeglądu.
+- Porównanie korzysta tylko z jawnie wskazanych tablic JSON i HTML z osadzoną tablicą jsonData po potwierdzeniu wspólnego właściciela. Trzy kolejne bloki na stronie muszą odpowiadać widocznym tekstom i rolom na tej samej ścieżce z obustronnymi relacjami rodzic–dziecko. Powtórzenie kontekstu w PDF, wiele pasujących ścieżek lub różne czasy dopasowań wykluczają podpowiedź. Pole `time_hint` przenosi liczbę ze źródła. Pole `message_time` pozostaje puste.
+- Filtry wykrywają wybrane komunikaty techniczne, cytaty, ogrodzenia kodu, U+FFFD i część uszkodzeń ZWJ. Treść pozostaje materiałem do kontroli. Zwykły raport zawiera liczniki. Opcja `--show-fragments` ujawnia prywatne teksty i identyfikatory lokalnie.
+
+**Odtworzenie wyłącznie w czystej, jednorazowej kopii TEST**
+
+Baza `f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24` i plik poprawki z tego wpisu. Przykład z katalogu głównego kopii zawierającej dokumentację MEM oraz syntetyczne pliki poza repozytorium.
+
+```powershell
+$patch = "docs/project/releases/v127.30.20/patch_candidates/MRS-PDF-01.patch"
+git apply --check --whitespace=error $patch
+if ($LASTEXITCODE -ne 0) { throw "Niezgodna baza TEST" }
+git apply --whitespace=error $patch
+if ($LASTEXITCODE -ne 0) { throw "Nie zastosowano poprawki" }
+py -3 -B -X utf8 -m unittest discover -s tests -p test_memory_rebuild_pdf_preview.py -v
+py -3 -B -X utf8 tools/rebuild_memory_app.py preview-pdf ../fixture.pdf --reference ../fixture.json --same-owner
+git apply --reverse --check $patch
+if ($LASTEXITCODE -eq 0) { git apply --reverse $patch }
+git status --short
+```
+
+**Pozostało do odbioru**
+
+Wykonać niezależny wzorzec dla 12 pełnych scenariuszy, w tym skany, obrazy, OCR, profile fontów, tytuły i granice wielu rozmów. Uzupełnić rozpoznawanie kodu, osadzone cytaty, jawne przyczyny odmowy, raport wariantów i szczegóły transformacji. Zweryfikować uprawnienia właściciela w Studio. Potwierdzenie CLI jest tylko deklaracją operatora. Sprawdzić kontrolę katalogów oraz izolację procesu, czasu i pamięci przed odczytem niezaufanych dokumentów. Limity rozmiaru wejścia i liczby odczytów nie ograniczają w pełni dekompresji PDF.
+
+Dalszy zakres obejmuje GUI, Test00–02, L0, wycofanie decyzji, restart i ślepe przywołanie. Wymaga uzgodnienia .88–.90, zatwierdzenia numeracji i ponownej walidacji na docelowym SHA. Nie uruchamiać importu prywatnego ani aktywacji na podstawie tego podglądu. Stan prób w [rejestrze postępu](../project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md) oraz [manifeście dowodów](../project/releases/v127.30.20/EVIDENCE_MANIFEST.json).
