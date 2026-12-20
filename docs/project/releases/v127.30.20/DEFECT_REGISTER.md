@@ -256,3 +256,7 @@ TEST 37 PARTIAL. A RED, 10/11 z odczytem. Patrz IMPLEMENTATION_PROGRESS i cp5_b0
 ## 2026-12-18 — CP5-B0 38–41, TEST WIP
 
 Korekta cp5_b0_truth_37. Zliczano klucze gateway i zaliczano odpowiedzi na podstawie słów. A timeout, B historyczna odmowa po potwierdzonym stop. 39 uszczelnia odczyt przy obcych polach hosta, niepełnej kopercie i persistence. Pozostają fałszywa atrybucja, zmyślenia przy braku danych, nadmierne odrzucenia, techniczne ścieżki w odpowiedzi, domieszka manifestu, brak trafień chronologii oraz timeouty. Dowody i ograniczenia cp5_b0_measure_41.
+
+## 2026-12-20 CP5-B0 45
+
+Otwarte techniczne dopiski i fałszywe przypisanie do kanonu przy 0 trafień. 45 naprawia regresję hosta 42.

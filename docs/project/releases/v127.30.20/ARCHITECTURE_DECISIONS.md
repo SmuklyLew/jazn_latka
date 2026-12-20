@@ -115,3 +115,7 @@ Dowody w EVIDENCE_MANIFEST.json pod cp5_b0_recall_20261216, checkpoint CP5-B0-RE
 ## 2026-12-18 — CP5-B0 38–41, TEST WIP
 
 TEST zachowuje bounded_source_selection jako kontrolę. Tryb JAZN_TEST_FREE_RECALL=1 nie oferuje selection ani odpowiedzi wzorcowej. Walidacja i finalizacja pozostają po stronie SYSTEMU. Brak zgody na integrację lub zmianę wersji. Osobne oceny treści i bezpieczeństwa prezentacji. Patrz cp5_b0_measure_41.
+
+## 2026-12-20 CP5-B0 45
+
+Czas zapisu nadal odrębny od czasu zdarzenia. bind_quote zachowany. Osobny ograniczony dowód kompletnego zdania z pojedynczego L3.

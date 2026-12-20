@@ -1,0 +1,232 @@
+diff --git a/latka_jazn/core/recall_evidence.py b/latka_jazn/core/recall_evidence.py
+index cf9b3233fefcdf26edcf25306383f5c086c079f3..ca8374cd17173bd1a978edbd1986cc4941aa7dfd 100644
+--- a/latka_jazn/core/recall_evidence.py
++++ b/latka_jazn/core/recall_evidence.py
+@@ -103,3 +103,64 @@ def bind_quote(plan: dict[str, Any], items: list[Any], body: str, ids: list[str]
+     if source and not ids:
+         ids.append(source)
+     return True
++
++
++# A reported proposition is accepted only with a lossless evidence witness.
++# No fuzzy similarity, removal of negations, or inference from a subset.
++_REPORT = re.compile(
++    r"(?:(?:Według|Zgodnie z|Na podstawie) (?:zapis(?:u|em)|informacj(?:i|ą)|danych)"
++    r"(?: (?:z|w) (?:aktywnej )?pamięci)?,? |"
++    r"Z (?:zapis(?:u|ów)|informacji|danych)(?: (?:z|w) (?:aktywnej )?pamięci)? wynika, że |"
++    r"(?:Zapis|Pamięć) (?:wskazuje|podaje), że )"
++)
++_DAY = re.compile(r"(?:[Ww] (?:poniedziałek|środę|czwartek|piątek|sobotę|niedzielę)|[Ww]e wtorek)")
++
++
++def _proposition(sentence: str) -> tuple[str, ...] | None:
++    """Preserve token identity and case. Only move a single calendar adjunct
++    across a simple subject + past predicate + object. No embedded clauses.
++    """
++    if not sentence.endswith(".") or len(sentence) >= 800:
++        return None
++    words = sentence[:-1].split()
++    if not words or not all(word.isalpha() for word in words):
++        return None
++    for pos in (0, len(words) - 2):
++        day = " ".join(words[pos:pos + 2])
++        if not _DAY.fullmatch(day):
++            continue
++        rest = words[:pos] + words[pos + 2:]
++        if (3 <= len(rest) <= 6 and rest[0].istitle()
++                and re.fullmatch(r"[a-ząćęłńóśźż]+ł(?:a|o|y)?", rest[1])
++                and all(word.islower() for word in rest[2:])
++                and not set(rest[2:]) & {"nie", "i", "ale", "lub", "że", "gdy", "aby", "w", "we", "od", "do"}
++                and not any(word.endswith(("ł", "ła", "ło", "ły", "li", "ć")) for word in rest[2:])):
++            return ("day", day.lower(), *rest)
++    # A conjunction can alter only sentence-initial capitalization of a
++    # preposition. Keep names and all other words byte-for-byte identical.
++    if words[0] in {"Na", "W", "We", "Po", "Przed", "Pod", "Nad", "Z", "Ze"}:
++        words[0] = words[0].lower()
++    return ("whole", *words)
++
++
++def bind_report(plan: dict[str, Any], items: list[Any], body: str, ids: list[str]) -> bool:
++    """Independent, stricter input profile for a single reported L3 fact."""
++    prefix = _REPORT.match(body)
++    if not prefix or len(items) != 1 or not isinstance(items[0], dict):
++        return False
++    item = items[0]
++    key = item.get("item_id")
++    excerpt = item.get("excerpt")
++    if (item.get("source_layer") != "runtime_write_v2:long_term"
++            or item.get("autobiographical_source_ready") is not False
++            or not item.get("source_database") or not isinstance(excerpt, str)
++            or not str(item.get("source_locator")).startswith("memory_records:")
++            or not isinstance(key, str) or not key or (ids and ids != [key])
++            or key not in options(plan, items).values()):
++        return False
++    fact = _proposition(excerpt)
++    if fact is None or fact != _proposition(body[prefix.end():]):
++        return False
++    if not ids:
++        ids.append(key)
++    return True
+diff --git a/latka_jazn/core/response_candidate_evaluator.py b/latka_jazn/core/response_candidate_evaluator.py
+index ba70974edd4f2a6076e323828536e55948b74063..614cbc96f67c335895672c7cacd69ececb307c59 100644
+--- a/latka_jazn/core/response_candidate_evaluator.py
++++ b/latka_jazn/core/response_candidate_evaluator.py
+@@ -58,11 +58,13 @@ def evaluate_response_candidate(
+     violations: list[str] = []
+     reasons: list[str] = []
+
+-    from latka_jazn.core.recall_evidence import bind_quote, requires_quote
++    from latka_jazn.core.recall_evidence import bind_quote, bind_report, requires_quote
+
+     if requires_quote(plan) and not bind_quote(
+         plan, context.get("allowed_memory_items") or [], text, candidate.used_memory_item_ids,
+-    ):
++    ) and not (candidate.source == "model_adapter" and bind_report(
++        plan, context.get("allowed_memory_items") or [], text, candidate.used_memory_item_ids,
++    )):
+         violations.append("unverified_recall_claim")
+     elif requires_quote(plan) and candidate.source == "model_adapter":
+         reasons.append("recall_evidence_bound")
+diff --git a/tests/archive/cp5-b0-2f655ea9/test_cp5_recall_channels_v127_30_10_87.py b/tests/archive/cp5-b0-2f655ea9/test_cp5_recall_channels_v127_30_10_87.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..124202a53fef0891ccc0bc887bf2fcf6df91d204
+--- /dev/null
++++ b/tests/archive/cp5-b0-2f655ea9/test_cp5_recall_channels_v127_30_10_87.py
+@@ -0,0 +1,52 @@
++"""Source separation before ranking and privacy on the actual Ollama wire."""
++import json
++import pytest
++from latka_jazn.core.model_context_compiler import extract_allowed_memory_items
++from latka_jazn.model_adapters.base import ModelAdapterRequest
++from latka_jazn.model_adapters.local_llm_adapter import LocalLlmAdapter
++from test_ollama_grounded_context_history import _fake_ollama_capture
++
++plan = dict(memory_policy="required_grounded_payload", route="memory_experience_recall",
++            user_text="Co wybrała osoba na spotkanie?")
++record = dict(item_id="memory_one", memory_type="living_memory:runtime_write_v2:long_term",
++              content="Osoba wybrała mapę na spotkanie.", source="/private/vault/db.sqlite3",
++              metadata=dict(source_database="/private/vault/db.sqlite3", source_locator="memory_records:opaque",
++                            semantic_source_type="active_memory", truth_status="source_recorded",
++                            gateway_source_kind="transactional_tier_memory", source_layer="runtime_write_v2:long_term",
++                            grounding="read_only_runtime_write_v2_gateway"))
++project = dict(content="INTERNAL", source="manual.md", memory_type="source_file",
++               metadata=dict(semantic_source_type="canon", grounding="canonical_source_file"))
++
++
++@pytest.mark.parametrize("bad", [project, dict(project, memory_type="document"),
++                                dict(record, metadata=dict(record["metadata"], source_layer="runtime_write_v2:short_term"))])
++def test_exclude_before_limit(bad):
++    items = extract_allowed_memory_items({"items": [dict(bad, item_id="wrong"), record]}, plan, limit=1)
++    assert [r["item_id"] for r in items] == ["memory_one"]
++    assert items[0]["source_database"] == "/private/vault/db.sqlite3"
++    assert items[0]["source_layer"] == "runtime_write_v2:long_term"
++
++
++@pytest.mark.parametrize("free", [True, False])
++@pytest.mark.parametrize("retry", [True, False])
++def test_wire(monkeypatch, free, retry):
++    monkeypatch.setenv("JAZN_TEST_FREE_RECALL", "1" if free else "0")
++    cap = _fake_ollama_capture(monkeypatch)
++    rows = extract_allowed_memory_items({"items": [record]}, plan)
++    request = ModelAdapterRequest(prompt=plan["user_text"], system_context={"nlg_plan": plan, "allowed_memory_items": rows})
++    LocalLlmAdapter(model="test")._chat_once(request, strict_retry=retry)
++    encoded = json.dumps(cap)
++    assert not any(path in encoded for path in ("/private", "memory_records:", "db.sqlite3"))
++    sent = json.loads(cap["messages"][-2]["content"])["allowed_memory_items"]
++    assert sent[0]["excerpt"] == record["content"]
++    assert set(sent[0]) <= {"item_id", "excerpt", "semantic_source_type", "truth_status", "autobiographical_source_ready"}
++    assert ("format" in cap) is not free
++
++
++@pytest.mark.parametrize("value", [r"C:\Users\Private\file.txt", "/home/user/test", r"\\server\share\x", "file:///tmp/x"])
++def test_embedded_path_refuses_entire_request(monkeypatch, value):
++    cap = _fake_ollama_capture(monkeypatch)
++    rows = extract_allowed_memory_items({"items": [dict(record, content="Opis " + value)]}, plan)
++    request = ModelAdapterRequest(prompt=plan["user_text"], system_context={"nlg_plan": plan, "allowed_memory_items": rows})
++    _, meta, error = LocalLlmAdapter(model="test")._chat_once(request, strict_retry=False)
++    assert error and meta["request_dispatched"] is False and not cap
+diff --git a/tests/test_cp5_natural_binding.py b/tests/test_cp5_natural_binding.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..923931aad84441f129b3dd83d37b657d279f680e
+--- /dev/null
++++ b/tests/test_cp5_natural_binding.py
+@@ -0,0 +1,52 @@
++"""Natural recall must conserve every assertion and its attribution."""
++import pytest
++from latka_jazn.core.full_canon_model_context import build_full_canon_model_context
++from latka_jazn.core.recall_evidence import bind_quote
++from latka_jazn.core.response_candidate import ResponseCandidate
++from latka_jazn.core.response_candidate_evaluator import evaluate_response_candidate
++
++plan = dict(memory_policy="required_grounded_payload", route="memory_experience_recall",
++            user_text="Co w sobotę wybrała Iga na wystawę?")
++record = dict(item_id="id", excerpt="W sobotę Iga wybrała ceramikę na wystawę.",
++              source="db / memory_records:one", source_database="db", source_locator="memory_records:one",
++              semantic_source_type="active_memory", source_layer="runtime_write_v2:long_term",
++              gateway_source_kind="transactional_tier_memory", truth_status="source_recorded",
++              autobiographical_source_ready=False)
++good = "Według zapisu Iga wybrała ceramikę na wystawę w sobotę."
++
++
++def evaluate(body, rows, ids):
++    candidate = ResponseCandidate("c", body, "model_adapter", "local", "test", "completed", ids, "completed")
++    result = evaluate_response_candidate(candidate=candidate, model_context={
++        "allowed_memory_items": rows, "full_canon_model_context": build_full_canon_model_context()},
++                                       nlg_plan=plan, response_policy={})
++    ids[:] = candidate.used_memory_item_ids
++    return result
++
++
++@pytest.mark.parametrize("body", [good, "Z zapisu wynika, że w sobotę Iga wybrała ceramikę na wystawę.",
++                                  "Zgodnie z informacją z pamięci, Iga wybrała ceramikę na wystawę w sobotę."])
++def test_complete_report(body):
++    ids = []
++    assert not bind_quote(plan, [record], body, [])
++    assert evaluate(body, [record], ids).accepted
++    assert ids == ["id"]
++
++
++@pytest.mark.parametrize("body,rows,ids", [
++    (good, [], []), (good, [record], ["foreign"]),
++    (good, [dict(record, truth_status="hypothesis")], []),
++    (good, [dict(record, source_layer="runtime_write_v2:short_term")], []),
++    (good, [dict(record, excerpt="Być może w sobotę Iga wybrała ceramikę na wystawę.")], []),
++    (good, [dict(record, excerpt="W sobotę Iga nie wybrała ceramiki na wystawę.")], []),
++    (good, [record, dict(record, item_id="b", excerpt="W sobotę Iga wybrała szkło na wystawę.")], []),
++    (good.replace("Iga", "Ola"), [record], []),
++    (good.replace("Według zapisu", "Pamiętam, że"), [record], []),
++    (good.replace("Według zapisu", "Użytkownik powiedział, że"), [record], []),
++    (good.replace("sobotę", "środę"), [record], []),
++    (good+" To było w Krakowie.", [record], []),
++    ("Nie wiem, ale wybrała ceramikę.", [], []),
++    ("Według zapisu Iga kupiła ceramikę.", [record, dict(record, item_id="b", excerpt="Ada kupiła ceramikę.")], []),
++])
++def test_unsupported(body, rows, ids):
++    assert "unverified_recall_claim" in evaluate(body, rows, ids).violations
+diff --git a/tests/test_cp5_recall_channels.py b/tests/test_cp5_recall_channels.py
+index 124202a53fef0891ccc0bc887bf2fcf6df91d204..ff5a38af4ab00d34836ba91d88a0dbf647197aff 100644
+--- a/tests/test_cp5_recall_channels.py
++++ b/tests/test_cp5_recall_channels.py
+@@ -8,7 +8,7 @@ from test_ollama_grounded_context_history import _fake_ollama_capture
+
+ plan = dict(memory_policy="required_grounded_payload", route="memory_experience_recall",
+             user_text="Co wybrała osoba na spotkanie?")
+-record = dict(item_id="memory_one", memory_type="living_memory:runtime_write_v2:long_term",
++record: dict[str, object] = dict(item_id="memory_one", memory_type="living_memory:runtime_write_v2:long_term",
+               content="Osoba wybrała mapę na spotkanie.", source="/private/vault/db.sqlite3",
+               metadata=dict(source_database="/private/vault/db.sqlite3", source_locator="memory_records:opaque",
+                             semantic_source_type="active_memory", truth_status="source_recorded",
+@@ -18,8 +18,12 @@ project = dict(content="INTERNAL", source="manual.md", memory_type="source_file"
+                metadata=dict(semantic_source_type="canon", grounding="canonical_source_file"))
+
+
++dict_metadata = record["metadata"]
++assert isinstance(dict_metadata, dict)
++
++
+ @pytest.mark.parametrize("bad", [project, dict(project, memory_type="document"),
+-                                dict(record, metadata=dict(record["metadata"], source_layer="runtime_write_v2:short_term"))])
++                                dict(record, metadata=dict(dict_metadata, source_layer="runtime_write_v2:short_term"))])
+ def test_exclude_before_limit(bad):
+     items = extract_allowed_memory_items({"items": [dict(bad, item_id="wrong"), record]}, plan, limit=1)
+     assert [r["item_id"] for r in items] == ["memory_one"]

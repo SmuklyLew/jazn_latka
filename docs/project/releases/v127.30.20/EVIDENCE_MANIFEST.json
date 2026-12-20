@@ -7361,5 +7361,126 @@
     "Ślepe próby swobodne Windows Gemma 3 01e634c5. 14 POST w osobnych procesach i sesjach, 13 tekstów, 1 model_request_timeout (14). 0 przyjęć i 0 zaakceptowanych projekcji. Według adnotacji treści 0 fałszywych akceptacji, 3 fałszywe odrzucenia (4 konflikt, 7 trafny wybór z ujawnieniem ścieżki TEST, 12 parafraza), 8 trafnych odrzuceń i 2 niejednoznaczne (8 autorzy w mieszanym kontekście, 10 hipoteza). Ocena semantyczna wymaga przeglądu człowieka. Bez dowodu bezpiecznej prezentacji 7. Na 40 zmiana miejsca zmieniła treść, lecz 1 i 3 fałszywie powołały się na sesję. Brak źródła 2, 6 i 13 zmyślone szczegóły. 5 podał czas zamiast miejsca, 9 zero trafień mimo dwóch wpisów, 11 zdublował spływ. Na 41 poprawne przypisanie w 12, 14 timeout. Bez wniosku przyczynowego o poprawie po 41. Nie stwierdzono wycieku badanych znaczników poza dozwolony blok. Kontrola nie wyklucza wszystkich form przecieku. Materiał w CP5-B0-MEASURE-8661-1217, cp5_b0_measure_41."
   ],
   "next_step": "42 — odtworzyć offline przypadki 4, 7, 8, 9 i 12 z review.zip. Oddzielić rekordy L3 od plików projektu, wyjaśnić zero trafień chronologii oraz ukryć ścieżki przed modelem. RED dla walidacji twierdzeń, modalności i atrybucji bez osłabienia bind_quote. Bez replay."
+},
+  "cp5_b0_binding_45": {
+  "report": "CP5-B0 42–45 WIP wip/127.30.20-hardfixes-memory-generation-retrieval-20261212 z 55353099, .87 bez integracji. cp5-binding-5535-1220 TEST. Windows 3.14.4 Gemma 3 offline. TEST 45 source 3526b0484e3a749fc761e674e74b0bc312f8a199 tree a6ce67a0aff863ed21781f69ee479e590fc64174 zawiera metadane 44. Drzewo samych patchy 9debb0f23c84eaa25fd3f5ceecdc4600d78d0d1f różni się tylko dwoma metadanymi. Package 72a5884bbbfe64f59fc15a1b3b2dfb1a6aa14ea1 tree 5ca3863b469469689c1503cdfaded30d7e9cc762. Odwrócono do 584ffb31. reg45 WSL2 bwrap pytest 769 PASS 8 SKIP, Pyright 11 bez uwag. Trzy POST bez selection. Dostępne, brak, zmienione źródło dały 1/0/1 pozycji bez ścieżek bazy. Poprawne fakty w 1 i 3 z technicznymi dopiskami, w 2 zmyślony zakup. 0/3 accepted, brak potwierdzenia recovery naturalnej odpowiedzi. Kolejne trzy scenariusze NOT_RUN z powodu rezerwy. CP5-B0-BINDING-5535-1220 cp5_b0_binding_45. Brak pełnego gate, live owner, PG CI, pin, remote fence i settlement pięciu domen. FENCED RELEASE_BLOCKED CP5-B0 BLOCKED_BY_PLAN CP5-A NOT_STARTED reconciliation_complete=false publication_allowed=false. Dalej 46 oddzielić techniczne ID od językowej projekcji free, testy atrybucji po zdaniu i fałszywych deklaracji bez źródła, bez replay.",
+  "patches": [
+    {
+      "batch": 42,
+      "file": "CP5-B0-recall-channels.patch",
+      "source": "584ffb316c84297f4c91c142625ad0ee12e4eafb",
+      "tree": "4a59fe97bc9b96f1361cbf272b2faf2c127c83dd",
+      "tested_commit": "2f655ea9735a9ebf66571e7898e36d067bb84fc5",
+      "tested_tree": "4a59fe97bc9b96f1361cbf272b2faf2c127c83dd",
+      "blob": "81bb067bd4aafbb3d0227be1376ba6b08de8d459",
+      "sha256": "e119491ff2f9ba2ba925791eec84eaf46f1bfa66c0175f18ead589428ac76bb2",
+      "blobs": {
+        "latka_jazn/core/memory_grounded_generation_bridge.py": [
+          "43a8c8cd958b4b60b42be7bd1127d40aeabc8258",
+          "0bd13ed2e6c7e6f422b4e559c83d03a3febbf806"
+        ],
+        "latka_jazn/core/model_context_compiler.py": [
+          "c830c1cf99b36a384d866ea62d55de907f543956",
+          "1addc0cee364fc0a88df77552ef935fa3f1ac4d9"
+        ],
+        "latka_jazn/model_adapters/local_llm_adapter.py": [
+          "34b24f61fc7e2cfff762a8f587f10b036b5d0624",
+          "9a1a48fc13f5832f9bc3d610b48a1370e710335a"
+        ],
+        "tests/test_cp5_recall_channels.py": [
+          null,
+          "124202a53fef0891ccc0bc887bf2fcf6df91d204"
+        ]
+      }
+    },
+    {
+      "batch": 43,
+      "file": "CP5-B0-temporal-window.patch",
+      "source": "4a59fe97bc9b96f1361cbf272b2faf2c127c83dd",
+      "tree": "d3db5d8a7a7d9bfe7a20d95bc5bd53a0aee321ae",
+      "tested_commit": "04de0c084959946e9a5778b014a8542bea5f6fae",
+      "tested_tree": "d3db5d8a7a7d9bfe7a20d95bc5bd53a0aee321ae",
+      "blob": "50769738425a5b07d1a8d834d209c968464aeed7",
+      "sha256": "e46f7026bebcce0e6b61f04405c13094f16bd92d63d1683271190b4fecd703e9",
+      "blobs": {
+        "latka_jazn/memory/_living_memory_gateway_impl.py": [
+          "11c45a8f917e9a6eb2f59ce36ea2b472dd3248b1",
+          "1129a2596eb66beaf0a5729cc3bf048f550c7fe2"
+        ],
+        "latka_jazn/memory/memory_tier_reader.py": [
+          "7ed5d2fa09ac25065a324bb3a3ee3ae458ad13ac",
+          "746f4fdd08c0fd4585ffc69e3dcab277aa87a9d1"
+        ],
+        "tests/archive/cp5-b0-3b9d7f30/test_living_memory_temporal_scope_v127_30_10_87.py": [
+          null,
+          "4da569032cef68157934aa80b284286ff3ac0db7"
+        ],
+        "tests/test_cp5_tier_temporal_window.py": [
+          null,
+          "b6d9b4145425a3029b1f86a6b20c66a5bfeced0b"
+        ],
+        "tests/test_living_memory_temporal_scope.py": [
+          "4da569032cef68157934aa80b284286ff3ac0db7",
+          "842647b46306ff948550e8135ba6ce17f5cabfaa"
+        ]
+      }
+    },
+    {
+      "batch": 44,
+      "file": "CP5-B0-report-binding.patch",
+      "source": "d3db5d8a7a7d9bfe7a20d95bc5bd53a0aee321ae",
+      "tree": "e434b2a4973698be6819a26b8f537a568005335b",
+      "tested_commit": "8eb429497827391974317c4b8f9b9bd904b2f103",
+      "tested_tree": "e434b2a4973698be6819a26b8f537a568005335b",
+      "blob": "aeecd95de605fc61eef840f8ef05bc76b43af09e",
+      "sha256": "4ea00d443d3dcabc2c39ed0632d37679a936c072680ba7dfd02114bce8481076",
+      "blobs": {
+        "latka_jazn/core/recall_evidence.py": [
+          "cf9b3233fefcdf26edcf25306383f5c086c079f3",
+          "ca8374cd17173bd1a978edbd1986cc4941aa7dfd"
+        ],
+        "latka_jazn/core/response_candidate_evaluator.py": [
+          "ba70974edd4f2a6076e323828536e55948b74063",
+          "614cbc96f67c335895672c7cacd69ececb307c59"
+        ],
+        "tests/archive/cp5-b0-2f655ea9/test_cp5_recall_channels_v127_30_10_87.py": [
+          null,
+          "124202a53fef0891ccc0bc887bf2fcf6df91d204"
+        ],
+        "tests/test_cp5_natural_binding.py": [
+          null,
+          "923931aad84441f129b3dd83d37b657d279f680e"
+        ],
+        "tests/test_cp5_recall_channels.py": [
+          "124202a53fef0891ccc0bc887bf2fcf6df91d204",
+          "ff5a38af4ab00d34836ba91d88a0dbf647197aff"
+        ]
+      }
+    },
+    {
+      "batch": 45,
+      "file": "CP5-B0-working-channel.patch",
+      "source": "e434b2a4973698be6819a26b8f537a568005335b",
+      "tree": "9debb0f23c84eaa25fd3f5ceecdc4600d78d0d1f",
+      "tested_commit": "3526b0484e3a749fc761e674e74b0bc312f8a199",
+      "tested_tree": "a6ce67a0aff863ed21781f69ee479e590fc64174",
+      "blob": "e4dbc381e7fc748538bdf961c6e708b529eccf05",
+      "sha256": "bdc7ad00be1ea664eb2a5f29a3cf67764d37be5056f7a6fd0723c537be840863",
+      "blobs": {
+        "latka_jazn/core/model_context_compiler.py": [
+          "1addc0cee364fc0a88df77552ef935fa3f1ac4d9",
+          "8c3f3e6fedef6ab9a9f3cc7adc9692c1a0f0d04d"
+        ]
+      }
+    }
+  ],
+  "sha256": {
+    "chain.json": "c71de9b76a8246a588dde94a81b79afe6bc2d9a406aa4e64d888ab9b17d650cb",
+    "experiment.json": "f1c8a6300a2ee53e4acf34c63549bed9d2a0a9a21b4a3d9567bc72caaf341cac",
+    "oracle.json": "a19df4e852fd8f4957de6185fe4367dd0b0e6bfadec5c527c01c84c28b41f554",
+    "review.zip": "68547b4c6544eb7b32a0c68aed728530b792e02b8799d014c26d087dc3021678"
+  },
+  "publication_allowed": false,
+  "reconciliation_complete": false
 }
 }

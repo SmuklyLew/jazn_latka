@@ -95,3 +95,7 @@ TEST 37 PARTIAL. A RED, 10/11 z odczytem. Patrz IMPLEMENTATION_PROGRESS i cp5_b0
 ## 2026-12-18 — CP5-B0 38–41, TEST WIP
 
 cp5_b0_measure_41 PARTIAL. Kontrola 37 świeże A/B 2/2 z ponownym odczytem. Swobodne 40–41 0/14 przyjętych. Host2 70 PASS, MCP offline 32 PASS na 40. Regression41 687 PASS / 8 SKIP. Brak pełnego gate, CI PostgreSQL NOT_RUN. FENCED, RELEASE_BLOCKED, CP5-A NOT_STARTED.
+
+## 2026-12-20 CP5-B0 45
+
+reg45 769/0/8, naturalna 0/3. BLOCKED_BY_PLAN.

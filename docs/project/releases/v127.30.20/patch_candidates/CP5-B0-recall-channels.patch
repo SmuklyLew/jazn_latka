@@ -1,0 +1,165 @@
+diff --git a/latka_jazn/core/memory_grounded_generation_bridge.py b/latka_jazn/core/memory_grounded_generation_bridge.py
+index 43a8c8cd958b4b60b42be7bd1127d40aeabc8258..0bd13ed2e6c7e6f422b4e559c83d03a3febbf806 100644
+--- a/latka_jazn/core/memory_grounded_generation_bridge.py
++++ b/latka_jazn/core/memory_grounded_generation_bridge.py
+@@ -54,6 +54,7 @@ class GroundedMemoryItem:
+     gateway_source_kind: str | None = None
+     autobiographical_source_ready: bool = False
+     schema_version: str = SCHEMA_VERSION
++    source_layer: str | None = None
+
+     def __post_init__(self) -> None:
+         self.item_id = _clean_identifier(self.item_id, fallback="memory_item")
+@@ -219,6 +220,7 @@ def _grounded_item_from_raw(raw: Any, *, index: int) -> GroundedMemoryItem:
+         semantic_source_type=str(metadata.get("semantic_source_type") or data.get("semantic_source_type") or "unknown"),
+         provenance_label=str(metadata.get("provenance_label") or data.get("provenance_label") or "brak dowodu"),
+         truth_status=str(metadata.get("truth_status") or data.get("truth_status") or "unknown"),
++        source_layer=_optional_text(metadata.get("source_layer") or data.get("source_layer")),
+         source_database=str(metadata.get("source_database") or data.get("source_database") or "") or None,
+         source_locator=str(metadata.get("source_locator") or data.get("source_locator") or "") or None,
+         gateway_source_kind=str(metadata.get("gateway_source_kind") or data.get("gateway_source_kind") or "") or None,
+diff --git a/latka_jazn/core/model_context_compiler.py b/latka_jazn/core/model_context_compiler.py
+index c830c1cf99b36a384d866ea62d55de907f543956..1addc0cee364fc0a88df77552ef935fa3f1ac4d9 100644
+--- a/latka_jazn/core/model_context_compiler.py
++++ b/latka_jazn/core/model_context_compiler.py
+@@ -112,6 +112,26 @@ def extract_allowed_memory_items(
+     except (TypeError, ValueError):
+         max_items = 8
+     allowed: list[dict[str, Any]] = []
++    from latka_jazn.core.recall_evidence import requires_quote
++
++    # Admission precedes the limit. Keep the original recall contract for
++    # audit, and keep project/canon lookup available on its own routes.
++    if requires_quote(plan):
++        rows = []
++        for raw in contract.get("items") or []:
++            row = _as_dict(raw)
++            meta = _as_dict(row.get("metadata"))
++            if (row.get("memory_type") == "source_file"
++                    or meta.get("grounding") == "canonical_source_file"
++                    or (meta.get("semantic_source_type") or row.get("semantic_source_type")) == "canon"):
++                continue
++            if (meta.get("gateway_source_kind") or row.get("gateway_source_kind")) == "transactional_tier_memory":
++                if (meta.get("source_layer") != "runtime_write_v2:long_term"
++                        or row.get("memory_type") != "living_memory:runtime_write_v2:long_term"
++                        or meta.get("grounding") != "read_only_runtime_write_v2_gateway"):
++                    continue
++            rows.append(row)
++        contract = dict(contract, items=rows)
+     for item in build_grounded_memory_items(contract, limit=max_items):
+         payload = item.to_dict()
+         payload.pop("schema_version", None)
+@@ -299,6 +319,7 @@ def _sanitize_memory_item(raw: Any) -> dict[str, Any]:
+         "semantic_source_type": _clean_text(data.get("semantic_source_type"), fallback="unknown"),
+         "provenance_label": _clean_text(data.get("provenance_label"), fallback="brak dowodu"),
+         "truth_status": _clean_text(data.get("truth_status"), fallback="unknown"),
++        "source_layer": _optional_text(data.get("source_layer")),
+         "source_database": _optional_text(data.get("source_database")),
+         "source_locator": _optional_text(data.get("source_locator")),
+         "gateway_source_kind": _optional_text(data.get("gateway_source_kind")),
+diff --git a/latka_jazn/model_adapters/local_llm_adapter.py b/latka_jazn/model_adapters/local_llm_adapter.py
+index 34b24f61fc7e2cfff762a8f587f10b036b5d0624..9a1a48fc13f5832f9bc3d610b48a1370e710335a 100644
+--- a/latka_jazn/model_adapters/local_llm_adapter.py
++++ b/latka_jazn/model_adapters/local_llm_adapter.py
+@@ -2,6 +2,7 @@ from __future__ import annotations
+
+ import json
+ import math
++import re
+ import os
+ from time import perf_counter
+ from latka_jazn.runtime.resilience import CircuitOpenError
+@@ -30,6 +31,16 @@ LOCAL_MODEL_REQUEST_MAX_BYTES_DEFAULT = 65_536
+ LOCAL_MODEL_TELEMETRY_MAX_SAMPLES = 256
+
+
++# Reject path-bearing memory instead of silently editing its meaning.
++_MEMORY_PATH = re.compile(r"(?i)(?:[a-z]:[\\/]|\\\\|file:|(?:^|[\s(\x22'])/(?!/)\S+|(?:^|\s)[.~]{1,2}[\\/])")
++
++
++def _memory_wire(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
++    # Locators, store names, scores and storage timestamps stay in SYSTEM.
++    fields = ("item_id", "excerpt", "semantic_source_type", "truth_status", "autobiographical_source_ready")
++    return [{key: row[key] for key in fields if key in row} for row in rows]
++
++
+ class OllamaResponseContractError(ValueError):
+     """An incomplete or malformed /api/chat response is not a generated turn."""
+
+@@ -360,7 +371,7 @@ class LocalLlmAdapter:
+             # Gemma's installed template skips tool roles. Use a distinct,
+             # lower-authority data message and preserve the exact last question.
+             messages.append({"role": "user", "content": json.dumps(
+-                {"allowed_memory_items": retrieval}, ensure_ascii=False,
++                {"allowed_memory_items": _memory_wire(retrieval)}, ensure_ascii=False,
+             )})
+         messages.append({"role": "user", "content": request.prompt})
+         try:
+@@ -430,6 +441,9 @@ class LocalLlmAdapter:
+                 context_diagnostics.get("error_code")
+                 or "local_context_compilation_rejected"
+             )
++        elif retrieval and any(_MEMORY_PATH.search(str(value))
++                               for row in _memory_wire(retrieval) for value in row.values()):
++            budget_error_code = "local_memory_path_rejected"
+         elif len(request.prompt) > user_prompt_max_chars:
+             budget_error_code = "local_model_user_prompt_budget_exceeded"
+         elif len(encoded) > request_max_bytes:
+diff --git a/tests/test_cp5_recall_channels.py b/tests/test_cp5_recall_channels.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..124202a53fef0891ccc0bc887bf2fcf6df91d204
+--- /dev/null
++++ b/tests/test_cp5_recall_channels.py
+@@ -0,0 +1,52 @@
++"""Source separation before ranking and privacy on the actual Ollama wire."""
++import json
++import pytest
++from latka_jazn.core.model_context_compiler import extract_allowed_memory_items
++from latka_jazn.model_adapters.base import ModelAdapterRequest
++from latka_jazn.model_adapters.local_llm_adapter import LocalLlmAdapter
++from test_ollama_grounded_context_history import _fake_ollama_capture
++
++plan = dict(memory_policy="required_grounded_payload", route="memory_experience_recall",
++            user_text="Co wybrała osoba na spotkanie?")
++record = dict(item_id="memory_one", memory_type="living_memory:runtime_write_v2:long_term",
++              content="Osoba wybrała mapę na spotkanie.", source="/private/vault/db.sqlite3",
++              metadata=dict(source_database="/private/vault/db.sqlite3", source_locator="memory_records:opaque",
++                            semantic_source_type="active_memory", truth_status="source_recorded",
++                            gateway_source_kind="transactional_tier_memory", source_layer="runtime_write_v2:long_term",
++                            grounding="read_only_runtime_write_v2_gateway"))
++project = dict(content="INTERNAL", source="manual.md", memory_type="source_file",
++               metadata=dict(semantic_source_type="canon", grounding="canonical_source_file"))
++
++
++@pytest.mark.parametrize("bad", [project, dict(project, memory_type="document"),
++                                dict(record, metadata=dict(record["metadata"], source_layer="runtime_write_v2:short_term"))])
++def test_exclude_before_limit(bad):
++    items = extract_allowed_memory_items({"items": [dict(bad, item_id="wrong"), record]}, plan, limit=1)
++    assert [r["item_id"] for r in items] == ["memory_one"]
++    assert items[0]["source_database"] == "/private/vault/db.sqlite3"
++    assert items[0]["source_layer"] == "runtime_write_v2:long_term"
++
++
++@pytest.mark.parametrize("free", [True, False])
++@pytest.mark.parametrize("retry", [True, False])
++def test_wire(monkeypatch, free, retry):
++    monkeypatch.setenv("JAZN_TEST_FREE_RECALL", "1" if free else "0")
++    cap = _fake_ollama_capture(monkeypatch)
++    rows = extract_allowed_memory_items({"items": [record]}, plan)
++    request = ModelAdapterRequest(prompt=plan["user_text"], system_context={"nlg_plan": plan, "allowed_memory_items": rows})
++    LocalLlmAdapter(model="test")._chat_once(request, strict_retry=retry)
++    encoded = json.dumps(cap)
++    assert not any(path in encoded for path in ("/private", "memory_records:", "db.sqlite3"))
++    sent = json.loads(cap["messages"][-2]["content"])["allowed_memory_items"]
++    assert sent[0]["excerpt"] == record["content"]
++    assert set(sent[0]) <= {"item_id", "excerpt", "semantic_source_type", "truth_status", "autobiographical_source_ready"}
++    assert ("format" in cap) is not free
++
++
++@pytest.mark.parametrize("value", [r"C:\Users\Private\file.txt", "/home/user/test", r"\\server\share\x", "file:///tmp/x"])
++def test_embedded_path_refuses_entire_request(monkeypatch, value):
++    cap = _fake_ollama_capture(monkeypatch)
++    rows = extract_allowed_memory_items({"items": [dict(record, content="Opis " + value)]}, plan)
++    request = ModelAdapterRequest(prompt=plan["user_text"], system_context={"nlg_plan": plan, "allowed_memory_items": rows})
++    _, meta, error = LocalLlmAdapter(model="test")._chat_once(request, strict_retry=False)
++    assert error and meta["request_dispatched"] is False and not cap

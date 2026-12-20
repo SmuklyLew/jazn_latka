@@ -1,0 +1,17 @@
+diff --git a/latka_jazn/core/model_context_compiler.py b/latka_jazn/core/model_context_compiler.py
+index 1addc0cee364fc0a88df77552ef935fa3f1ac4d9..8c3f3e6fedef6ab9a9f3cc7adc9692c1a0f0d04d 100644
+--- a/latka_jazn/core/model_context_compiler.py
++++ b/latka_jazn/core/model_context_compiler.py
+@@ -126,8 +126,10 @@ def extract_allowed_memory_items(
+                     or (meta.get("semantic_source_type") or row.get("semantic_source_type")) == "canon"):
+                 continue
+             if (meta.get("gateway_source_kind") or row.get("gateway_source_kind")) == "transactional_tier_memory":
+-                if (meta.get("source_layer") != "runtime_write_v2:long_term"
+-                        or row.get("memory_type") != "living_memory:runtime_write_v2:long_term"
++                layer = meta.get("source_layer")
++                if (layer not in ("runtime_write_v2:long_term", "runtime_write_v2:short_term",
++                                  "runtime_write_v2:working")
++                        or row.get("memory_type") != f"living_memory:{layer}"
+                         or meta.get("grounding") != "read_only_runtime_write_v2_gateway"):
+                     continue
+             rows.append(row)
