@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-08T23:03:55+00:00",
-  "updated_at_utc": "2026-12-08T23:03:55+00:00",
+  "generated_at_utc": "2026-12-20T14:22:53+00:00",
+  "updated_at_utc": "2026-12-20T14:22:53+00:00",
   "start_file": "run.py",
-  "file_count": 4397,
-  "static_file_count": 4397,
+  "file_count": 4400,
+  "static_file_count": 4400,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -671,7 +671,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3013,
-      "sha256": "0588ad06960b2a5ab4190ede6f26be3f59612cdc12be27d5accfcbb541f7d7f6",
+      "sha256": "347c2918d028a70a09692ab500d7461d0457fe0e35467e03aff6c7d3e47cafc3",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -1695,6 +1695,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+      "size_bytes": 98684,
+      "sha256": "a52ed0dba7bb312a8a5af8470dc010fec6db5409cc8968bbf6c244e180dcc0aa",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/memory/MEMORY_REBUILD_TEST00_RECALL.md",
       "size_bytes": 2657,
       "sha256": "92d52bfe12cea0772469a11b6614306ef861999ac14b8c7701664a7ef7a1608a",
@@ -1767,9 +1776,18 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+      "size_bytes": 11503,
+      "sha256": "fb371fd3147c916a246f34fbb7c2e53e2c6c3393aae1ddd44f207546b1388b31",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "docs/memory/README.md",
-      "size_bytes": 1090,
-      "sha256": "28f17e627635f569f1e4fa3b4998a75d08414a6374f4dbb9f4d18c71b1aa1aa9",
+      "size_bytes": 1917,
+      "sha256": "d645214e1631e4c36d5ecceb881c8e7a555e4b4ca51387261f742b698a368e96",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3082,8 +3100,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
-      "size_bytes": 20622,
-      "sha256": "795fc9500cbc6d01676e04a71f293fe3c1ca777b31e19b8a9d31d1b72d4df637",
+      "size_bytes": 24376,
+      "sha256": "176966eb0aec9b9638f94aa089c80092a55aa4b8e3adca22130196425f9276d2",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3127,8 +3145,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 31854,
-      "sha256": "63339a3fd3fb255562a477f90625dfc6040148450668569b69a59d3742f83f74",
+      "size_bytes": 36463,
+      "sha256": "4579697116a8aae2f3d520e5d013a81f531dd6d365433cb0f7db3cba6c2bf06b",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3181,8 +3199,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/REQUIREMENTS_TRACEABILITY.md",
-      "size_bytes": 18610,
-      "sha256": "12e32173b846ec1cdf0b5365a1dcdfd320b195a11c34d20c79ca0ddc648ea8b9",
+      "size_bytes": 19879,
+      "sha256": "ed064dc198c019dbfd71b13c784d3f68c338157397b9682a174999193d5ed097",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3930,6 +3948,15 @@
       "path": "docs/project/releases/v127.30.20/inherited/v127.30.10/STAGE05_PC_FINDINGS_AND_REMEDIATION.md",
       "size_bytes": 34941,
       "sha256": "bfe83ea84056a3b629ba316cf1182c6405595534c634c43c31e619f30f796243",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "docs/project/releases/v127.30.20/patch_candidates/MRS-PDF-01.patch",
+      "size_bytes": 26872,
+      "sha256": "57917796eabfb880f4f1ff1384e3504387247dc2151602ab537e913c440d5741",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,

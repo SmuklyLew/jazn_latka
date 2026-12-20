@@ -1,0 +1,558 @@
+diff --git a/latka_jazn/tools/memory_rebuild_app/cli.py b/latka_jazn/tools/memory_rebuild_app/cli.py
+index ae29b824..ee498560 100644
+--- a/latka_jazn/tools/memory_rebuild_app/cli.py
++++ b/latka_jazn/tools/memory_rebuild_app/cli.py
+@@ -48,6 +48,11 @@ def build_parser() -> argparse.ArgumentParser:
+     create = sub.add_parser("create-project", help="Utwórz projekt."); create.add_argument("--name", required=True); create.add_argument("--target-root", required=True, type=Path); create.add_argument("--source-directory", type=Path); create.add_argument("--mode", choices=("developer", "system"), default="developer")
+     add_source = sub.add_parser("add-source", help="Dodaj i rozpoznaj źródło."); add_source.add_argument("path", type=Path); add_source.add_argument("--approved", action="store_true"); add_source.add_argument("--verify-zip-crc", action="store_true"); add_source.add_argument("--no-sha256", action="store_true")
+     inspect = sub.add_parser("inspect-source", help="Rozpoznaj plik bez zapisu projektu."); inspect.add_argument("path", type=Path); inspect.add_argument("--verify-zip-crc", action="store_true"); inspect.add_argument("--no-sha256", action="store_true")
++    pdf = sub.add_parser("preview-pdf", allow_abbrev=False, help="Odczyt PDF bez importu do MEMORY.")
++    pdf.add_argument("path", type=Path)
++    pdf.add_argument("--reference", type=Path, action="append", default=[], help="JSON albo HTML z jsonData.")
++    pdf.add_argument("--same-owner", action="store_true", help="Potwierdzam wspólnego właściciela źródeł.")
++    pdf.add_argument("--show-fragments", action="store_true", help="Pokaż prywatną treść oraz identyfikatory.")
+     verify = sub.add_parser("verify-sources", help="Wyłącznie testy formatów i integralności plików; bez importu."); verify.add_argument("sources", nargs="+", type=Path); verify.add_argument("--report-dir", type=Path)
+     test00 = sub.add_parser("test00", help="Historyczny alias kroku 00 (Source Fidelity + mirror)."); test00.add_argument("sources", nargs="*", type=Path); test00.add_argument("--output-root", type=Path); test00.add_argument("--run-id")
+     recall = sub.add_parser("recall-baseline", help="Uruchom mierzalny FTS5-only Recall benchmark bez treningu."); recall.add_argument("--database", required=True, type=Path); recall.add_argument("--benchmark", required=True, type=Path); recall.add_argument("--output-root", type=Path); recall.add_argument("--run-id")
+@@ -74,6 +79,17 @@ def _require_project(store: ProjectStore, identifier: str | None) -> RebuildProj
+ def main(argv: Sequence[str] | None = None) -> int:
+     args = build_parser().parse_args(argv); command = args.command or "studio"
+     try:
++        if command == "preview-pdf":
++            from .pdf_preview import preview_pdf, summary
++
++            try:
++                result = preview_pdf(args.path, args.reference, same_owner=args.same_owner)
++            except Exception as exc:
++                # Third party parser exceptions may contain private text and paths.
++                _emit({"status": "BLOCKED", "error": type(exc).__name__}, json_mode=True)
++                return 2
++            _emit(result if args.show_fragments else summary(result), json_mode=True)
++            return 0
+         if command == "studio":
+             tool_root = Path.cwd().resolve(); shell_root = Path.home() / ".jazn" / "tools" / "memory_rebuild"; shell_settings_path = shell_root / "ui_settings.json"
+             shell_settings = load_shell_settings(shell_settings_path, defaults=ShellSettings(ui_mode="tui"))
+diff --git a/latka_jazn/tools/memory_rebuild_app/pdf_context.py b/latka_jazn/tools/memory_rebuild_app/pdf_context.py
+new file mode 100644
+index 00000000..553df714
+--- /dev/null
++++ b/latka_jazn/tools/memory_rebuild_app/pdf_context.py
+@@ -0,0 +1,111 @@
++"""Suggest time only for a unique visible parent / message / child triple."""
++from __future__ import annotations
++
++from collections import Counter
++import html
++import io
++import math
++from pathlib import Path
++import unicodedata
++
++from latka_jazn.tools.chat_export_reader import iter_json_array_objects
++
++from .html_import import _embedded_array_offset
++from .source_inventory import sha256_file
++
++
++def _key(role, text):
++    return role, ' '.join(unicodedata.normalize('NFC', text).split())
++
++
++def _node_key(node, decode):
++    msg = node.get('message') or {}
++    role = (msg.get('author') or {}).get('role')
++    content = msg.get('content') or {}
++    parts = content.get('parts')
++    if (role not in ('user', 'assistant') or not msg.get('id')
++            or (msg.get('metadata') or {}).get('is_visually_hidden_from_conversation')
++            or msg.get('recipient', 'all') not in ('all', None)
++            or content.get('content_type') != 'text' or not isinstance(parts, list)
++            or len(parts) != 1 or not isinstance(parts[0], str) or not parts[0].strip()):
++        return None
++    return _key(role, html.unescape(parts[0]) if decode else parts[0])
++
++
++def _find_triples(graph, decode, wanted):
++    cid = graph.get('conversation_id') or graph.get('id')
++    nodes = graph.get('mapping')
++    if not cid or not isinstance(nodes, dict):
++        return
++    keys = {k: _node_key(n, decode) for k, n in nodes.items() if isinstance(n, dict)}
++    for tail in keys:
++        mid = nodes[tail].get('parent')
++        if not mid or mid not in keys:
++            continue
++        head = nodes[mid].get('parent')
++        if (head not in keys or len({head, mid, tail}) != 3
++                or any(nodes[k].get('id') != k for k in (head, mid, tail))
++                or mid not in (nodes[head].get('children') or [])
++                or tail not in (nodes[mid].get('children') or [])):
++            continue
++        triple = keys[head], keys[mid], keys[tail]
++        if triple not in wanted:
++            continue
++        messages = [nodes[k]['message'] for k in (head, mid, tail)]
++        ids = tuple(m['id'] for m in messages)
++        if len(set(ids)) != 3:
++            continue
++        stamp = messages[1].get('create_time')
++        if type(stamp) not in (int, float) or not math.isfinite(stamp) or not 0 < stamp < 253402300800:
++            stamp = None
++        yield triple, (cid, head, mid, tail, *ids), stamp
++
++
++def compare_sources(result, references):
++    blocks = result['blocks']
++    keys = [
++        _key(b['role_hint'], ' '.join(r['raw'] for r in b['parts']))
++        if b['role_hint'] and b['parts'] and not any(r['suspect'] for r in b['parts']) else None
++        for b in blocks
++    ]
++    windows = {}
++    for i in range(1, len(keys)-1):
++        triple = tuple(keys[i-1:i+2])
++        if all(triple) and blocks[i-1]['parts'][-1]['page'] == blocks[i+1]['label']['page']:
++            windows[i] = triple
++    counts = Counter(windows.values())
++    wanted = {k: set() for k, count in counts.items() if count == 1}
++    seen = set()
++    for path in references:
++        ext = path.suffix.casefold()
++        if (ext not in {'.json', '.html', '.htm'} or path.is_symlink() or not path.is_file()
++                or not 0 < path.stat().st_size <= 512 * 1024 * 1024):
++            raise ValueError('unsupported_reference')
++        digest = sha256_file(path)
++        if digest in seen:
++            continue
++        seen.add(digest)
++        offset = 0 if ext == '.json' else _embedded_array_offset(path)
++        if offset is None:
++            raise ValueError('no_embedded_graph')
++        with path.open('rb') as binary:
++            binary.seek(offset)
++            with io.TextIOWrapper(binary, encoding='utf-8-sig') as stream:
++                for graph in iter_json_array_objects(stream):
++                    for decode in ([False] if ext == '.json' else [False, True]):
++                        for triple, lineage, stamp in _find_triples(graph, decode, wanted):
++                            hits = wanted[triple]
++                            if len(hits) >= 128:
++                                raise ValueError('too_many_candidates')
++                            hits.add((lineage, stamp, digest))
++        if digest != sha256_file(path):
++            raise ValueError('reference_changed')
++        result['references'].append(dict(sha256=digest, format=ext))
++    for i, triple in windows.items():
++        hits = wanted.get(triple, set())
++        block = blocks[i]
++        for lineage, stamp, digest in sorted(hits, key=repr):
++            block['matches'].append(dict(lineage=lineage, create_time=stamp, source=digest))
++        distinct = {(ids, t) for ids, t, _ in hits}
++        if len(distinct) == 1:
++            block['time_hint'] = next(iter(distinct))[1]
+diff --git a/latka_jazn/tools/memory_rebuild_app/pdf_preview.py b/latka_jazn/tools/memory_rebuild_app/pdf_preview.py
+new file mode 100644
+index 00000000..6396afa0
+--- /dev/null
++++ b/latka_jazn/tools/memory_rebuild_app/pdf_preview.py
+@@ -0,0 +1,176 @@
++"""Private, read-only PDF evidence preview. No import or identity decisions."""
++from __future__ import annotations
++
++from collections import Counter
++import math
++from pathlib import Path
++import re
++from typing import Any
++
++from .source_inventory import sha256_file
++
++MAX_BYTES = 64 * 1024 * 1024
++MAX_PAGES = 6000
++MAX_RUNS = 300_000
++MAX_CHARS = 16_000_000
++_LABELS = {
++    'user': 'user', 'ty': 'user', 'użytkownik': 'user', 'you': 'user',
++    'chatgpt': 'assistant', 'assistant': 'assistant', 'asystent': 'assistant',
++    'tool': 'technical', 'system': 'technical',
++}
++_TOOL = re.compile(
++    r'^(?:tool (?:call|output)\b|to=|turn\d+(?:search|file)|'
++    r'all the files uploaded by the user\b|please remember to search the user\b|'
++    r'\{\s*"(?:content_type|queries|search_query|file_id)"\s*:)', re.I,
++)
++Row = dict[str, Any]
++
++
++def suspect(text: str) -> bool:
++    return bool(re.search(r'[\ufffd\x00\ud800-\udfff]|\(cid:\d+\)|(?:^|\s)\u200d|\u200d(?:\s|$)', text))
++
++
++def _read_pages(stream, result: Row) -> None:
++    from pypdf import PdfReader
++
++    reader = PdfReader(stream, strict=True)
++    if reader.is_encrypted or not 1 <= len(reader.pages) <= MAX_PAGES:
++        raise ValueError('unsupported_pdf')
++    result['expected_pages'] = len(reader.pages)
++    total = chars = 0
++    state: Row = {}
++    for number, page in enumerate(reader.pages, 1):
++        box = page.cropbox
++        width, height = float(box.width), float(box.height)
++        if not (0 < height < 100000 and 0 < width < 100000):
++            raise ValueError('invalid_box')
++        runs: list[Row] = []
++        uncertain = bool(page.rotation)
++
++        def visit(text, cm, tm, font, size):
++            nonlocal total, chars, uncertain
++            if not text.strip():
++                return
++            total += 1
++            chars += len(text)
++            if total > MAX_RUNS or chars > MAX_CHARS:
++                raise ValueError('preview_limit')
++            x = tm[4]*cm[0] + tm[5]*cm[2] + cm[4] - float(box.left)
++            y = tm[4]*cm[1] + tm[5]*cm[3] + cm[5] - float(box.bottom)
++            if not all(math.isfinite(v) for v in (x, y, size)):
++                raise ValueError('invalid_geometry')
++            if (not 0 <= x <= width or not 0 <= y <= height
++                    or any((cm[1], cm[2], tm[1], tm[2])) or '\n' in text.strip()):
++                uncertain = True
++            runs.append(dict(page=number, run=len(runs)+1, raw=text, x=x, y=y,
++                             font=str((font or {}).get('/BaseFont', '')), size=size,
++                             suspect=suspect(text)))
++
++        page.extract_text(visitor_text=visit)
++        runs.sort(key=lambda r: (-r['y'], r['x'], r['run']))
++        if any(abs(a['y']-b['y']) < 2 and abs(a['x']-b['x']) > width*.35
++               for a, b in zip(runs, runs[1:])):
++            uncertain = True
++        body = []
++        for r in runs:
++            if (min(r['y'], height-r['y']) < .045*height and
++                    re.fullmatch(r'(?i)(?:page |strona )?\d+(?:\s*[/z]\s*\d+)?', r['raw'].strip())):
++                result['margins'].append(r)
++            else:
++                body.append(r)
++        status = 'no_text' if not body else 'layout_review' if uncertain else 'text'
++        result['pages'].append(dict(page=number, state=status, runs=len(runs),
++                                    width=width, height=height, rotation=page.rotation))
++        if status != 'text':
++            state.pop('open', None)
++            if body:
++                result['blocks'].append(_block('unknown', parts=body))
++            continue
++        _segment(body, height, result['blocks'], state)
++
++
++def _block(kind, label=None, role=None, parts=None) -> Row:
++    return dict(kind=kind, label=label, role_hint=role, parts=parts or [], joins=[],
++                identity='unverified', message_time=None, time_hint=None, matches=[])
++
++
++def _segment(body: list[Row], height: float, blocks: list[Row], state: Row) -> None:
++    left = min(r['x'] for r in body)
++    current = state.get('open')
++    first = body[0]
++    if current:
++        last = current['parts'][-1]
++        if (first['y'] < height*.85 or abs(first['x']-last['x']) > 8
++                or (first['font'], first['size']) != (last['font'], last['size'])
++                or not first['raw'].lstrip()[0].islower() or last['raw'].rstrip().endswith(('.', '!', '?', ':'))):
++            current = None
++    fenced = state.get('fenced', False)
++    for r in body:
++        value = r['raw'].strip()
++        token = value.casefold().removesuffix(':')
++        role = _LABELS.get(token)
++        if value.startswith(('```', '‘‘‘', '~~~')):
++            fenced = not fenced
++            kind = 'code'
++        elif fenced:
++            kind = 'code'
++        elif role and not r['suspect'] and r['x'] <= left+8 and r['font'] and r['size'] > 0:
++            current = _block('technical' if role == 'technical' else 'dialogue', r,
++                             None if role == 'technical' else role)
++            blocks.append(current)
++            continue
++        elif role or value.startswith('>'):
++            kind = 'quote_or_unknown'
++        elif _TOOL.match(value):
++            kind = 'technical'
++        elif current and current['kind'] in {'dialogue', 'technical'}:
++            kind = current['kind']
++        else:
++            kind = 'unknown'
++        if current and not current['parts'] and kind == 'technical':
++            current.update(kind=kind, role_hint=None)
++        if not current or current['kind'] != kind:
++            current = _block(kind)
++            blocks.append(current)
++        if current['parts'] and current['parts'][-1]['page'] != r['page']:
++            current['joins'].append(dict(to_page=r['page'], reason='edge_indent_font_lowercase'))
++        current['parts'].append(r)
++    state['fenced'] = fenced
++    state['open'] = (current if current and current['kind'] == 'dialogue' and current['parts']
++                     and current['parts'][-1]['y'] <= height*.15 else None)
++
++
++def preview_pdf(path: Path, references=(), *, same_owner=False) -> Row:
++    if references and not same_owner:
++        raise ValueError('owner_confirmation_required')
++    if (path.is_symlink() or not path.is_file() or path.suffix.casefold() != '.pdf'
++            or not 0 < path.stat().st_size <= MAX_BYTES):
++        raise ValueError('invalid_input')
++    import pypdf
++
++    digest = sha256_file(path)
++    result = dict(status='REVIEW', method='pypdf', version=pypdf.__version__,
++                  sha256=digest, pages=[], blocks=[], margins=[], references=[])
++    with path.open('rb') as stream:
++        if stream.read(5) != b'%PDF-':
++            raise ValueError('invalid_pdf')
++        stream.seek(0)
++        _read_pages(stream, result)
++    if references:
++        from .pdf_context import compare_sources
++        compare_sources(result, references)
++    if digest != sha256_file(path):
++        raise ValueError('source_changed')
++    return result
++
++
++def summary(result: Row) -> Row:
++    blocks = result['blocks']
++    return dict(status=result['status'], pages=result['expected_pages'],
++                page_states=dict(Counter(p['state'] for p in result['pages'])),
++                blocks=dict(Counter(b['kind'] for b in blocks)),
++                roles=dict(Counter(b['role_hint'] for b in blocks if b['role_hint'])),
++                joins=sum(len(b['joins']) for b in blocks),
++                suspect_runs=sum(r['suspect'] for b in blocks for r in b['parts']),
++                time_hints=sum(b['time_hint'] is not None for b in blocks),
++                accepted=0)
+diff --git a/latka_jazn/tools/memory_rebuild_app/source_inventory.py b/latka_jazn/tools/memory_rebuild_app/source_inventory.py
+index 73c4002d..d43e3c45 100644
+--- a/latka_jazn/tools/memory_rebuild_app/source_inventory.py
++++ b/latka_jazn/tools/memory_rebuild_app/source_inventory.py
+@@ -359,6 +359,8 @@ def inspect_source(
+                 result.warnings.append("blocking:zip_duplicate_members")
+             if zip_meta.get("crc_checked") and zip_meta.get("crc_error_member"):
+                 result.warnings.append("blocking:zip_crc_failed")
++        elif path.suffix.casefold() == ".pdf":
++            metadata["pdf"] = {"preview": "preview-pdf", "automatic_import": False}
+         elif path.suffix.casefold() == ".json":
+             metadata["json"] = _sniff_json(path)
+             if metadata["json"].get("parse_error"):
+diff --git a/tests/test_memory_rebuild_pdf_preview.py b/tests/test_memory_rebuild_pdf_preview.py
+new file mode 100644
+index 00000000..236e75e1
+--- /dev/null
++++ b/tests/test_memory_rebuild_pdf_preview.py
+@@ -0,0 +1,206 @@
++"""Frozen synthetic observations. No private sources and no runtime."""
++import contextlib
++import io
++import json
++from pathlib import Path
++import tempfile
++import unittest
++
++try:
++    from pypdf import PdfWriter
++    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
++except ModuleNotFoundError as exc:
++    if exc.name != "pypdf":
++        raise
++    raise unittest.SkipTest("requires the pdf extra") from exc
++
++from latka_jazn.tools.memory_rebuild_app.cli import main
++from latka_jazn.tools.memory_rebuild_app.pdf_preview import preview_pdf, suspect
++from latka_jazn.tools.memory_rebuild_app.source_inventory import inspect_source
++
++
++def document(path, pages, password=False):
++    writer = PdfWriter()
++    for lines in pages:
++        page = writer.add_blank_page(600, 800)
++        font = DictionaryObject({
++            NameObject('/Type'): NameObject('/Font'),
++            NameObject('/Subtype'): NameObject('/Type1'),
++            NameObject('/BaseFont'): NameObject('/Helvetica'),
++        })
++        page[NameObject('/Resources')] = DictionaryObject({
++            NameObject('/Font'): DictionaryObject({NameObject('/F1'): font})
++        })
++        stream = DecodedStreamObject()
++        stream.set_data(b''.join(
++            f'BT /F1 12 Tf {x} {y} Td ({s}) Tj ET\n'.encode('ascii') for x, y, s in lines
++        ))
++        page[NameObject('/Contents')] = stream
++    if password:
++        writer.encrypt('test-only')
++    writer.write(str(path))
++
++
++def graph():
++    mapping = {}
++    for i, (role, text) in enumerate([('user', 'Left'), ('assistant', 'A & B'), ('assistant', 'Right')]):
++        mapping[str(i)] = dict(
++            id=str(i), parent=str(i-1) if i else None, children=[str(i+1)] if i < 2 else [],
++            message=dict(id='m'+str(i), author=dict(role=role), create_time=1000+i,
++                         content=dict(content_type='text', parts=[text])),
++        )
++    return dict(id='c', mapping=mapping)
++
++
++DIALOGUE = [[(40, 750, 'User'), (40, 730, 'Left'), (40, 710, 'ChatGPT'),
++             (40, 690, 'A & B'), (40, 670, 'ChatGPT'), (40, 650, 'Right')]]
++
++
++class TestPreview(unittest.TestCase):
++    def setUp(self):
++        folder = tempfile.TemporaryDirectory()
++        self.addCleanup(folder.cleanup)
++        self.pdf = Path(folder.name) / '2025-01-01.pdf'
++        self.ref = self.pdf.with_suffix('.json')
++        document(self.pdf, DIALOGUE)
++        self.ref.write_text(json.dumps([graph()]), encoding='utf8')
++
++    def test_inventory_and_consecutive_roles(self):
++        source = inspect_source(self.pdf)
++        self.assertEqual(source.pipeline, 'catalog_only')
++        self.assertEqual(source.metadata['pdf']['preview'], 'preview-pdf')
++        blocks = preview_pdf(self.pdf)['blocks']
++        self.assertEqual([b['role_hint'] for b in blocks], ['user', 'assistant', 'assistant'])
++        self.assertTrue(all(b['message_time'] is None for b in blocks))
++
++    def test_reference_and_quote(self):
++        document(self.pdf, [[(40, 620, 'Chapter'), (100, 550, 'User'), (40, 510, '> ChatGPT')]])
++        report = preview_pdf(self.pdf)
++        self.assertFalse(any(b['role_hint'] for b in report['blocks']))
++
++    def test_three_pages_and_new_message(self):
++        document(self.pdf, [[(40, 100, 'User'), (40, 65, 'First'), (40, 10, '1')],
++                            [(40, 740, 'second'), (40, 65, 'third')],
++                            [(40, 745, 'last'), (40, 600, 'ChatGPT'), (40, 560, 'Answer')]])
++        report = preview_pdf(self.pdf)
++        self.assertEqual(len(report['blocks']), 2)
++        first = report['blocks'][0]
++        self.assertEqual([i['page'] for i in first['parts']], [1, 2, 2, 3])
++        self.assertEqual(len(report['margins']), 1)
++        self.assertEqual(len(first['joins']), 2)
++
++    def test_gap_and_ambiguous_layout(self):
++        document(self.pdf, [[(40, 100, 'User'), (40, 65, 'First')], [],
++                            [(40, 745, 'last'), (350, 745, 'other column')]])
++        report = preview_pdf(self.pdf)
++        self.assertEqual(report['pages'][1]['state'], 'no_text')
++        self.assertEqual(report['pages'][2]['state'], 'layout_review')
++        self.assertIsNone(report['blocks'][-1]['role_hint'])
++
++    def test_time_is_only_a_hint(self):
++        html = self.pdf.with_suffix('.html')
++        html.write_text('var jsonData = ' + json.dumps([graph()]).replace('&', '&amp;') + ';')
++        report = preview_pdf(self.pdf, [self.ref, html], same_owner=True)
++        middle = report['blocks'][1]
++        self.assertIsNone(middle['message_time'])
++        self.assertEqual(middle['time_hint'], 1001)
++        self.assertEqual(len(middle['matches']), 2)
++        self.assertIsNone(report['blocks'][0]['time_hint'])
++
++    def test_sibling_no_context(self):
++        g = graph()
++        g['mapping']['2']['parent'] = '0'
++        self.ref.write_text(json.dumps([g]))
++        self.assertIsNone(preview_pdf(self.pdf, [self.ref], same_owner=True)['blocks'][1]['time_hint'])
++
++    def test_ownership_duplicate_and_conflict(self):
++        with self.assertRaises(ValueError):
++            preview_pdf(self.pdf, [self.ref])
++        g = graph()
++        g['id'] = 'other'
++        self.ref.write_text(json.dumps([graph(), g]))
++        block = preview_pdf(self.pdf, [self.ref, self.ref], same_owner=True)['blocks'][1]
++        self.assertIsNone(block['time_hint'])
++        self.assertEqual(len(block['matches']), 2)
++
++    def test_damaged_symbols(self):
++        self.assertTrue(suspect('strata �'))
++        self.assertTrue(suspect('👩\u200d'))
++        self.assertFalse(suspect('żółć 👩\u200d💻'))
++
++    def test_technical(self):
++        document(self.pdf, [[(40, 630, 'ChatGPT'), (40, 610, 'tool output: test')]])
++        item = preview_pdf(self.pdf)['blocks'][0]
++        self.assertEqual(item['kind'], 'technical')
++        self.assertIsNone(item['role_hint'])
++
++    def test_block_encrypted_and_corrupt(self):
++        document(self.pdf, DIALOGUE, True)
++        with self.assertRaises(ValueError):
++            preview_pdf(self.pdf)
++        self.pdf.write_bytes(b'broken')
++        with self.assertRaises(ValueError):
++            preview_pdf(self.pdf)
++
++    def test_repeat_and_cli_privacy(self):
++        before = self.pdf.read_bytes()
++        self.assertEqual(preview_pdf(self.pdf), preview_pdf(self.pdf))
++        out = io.StringIO()
++        with contextlib.redirect_stdout(out):
++            self.assertEqual(main(['preview-pdf', str(self.pdf)]), 0)
++        self.assertNotIn('Right', out.getvalue())
++        self.assertNotIn(str(self.pdf), out.getvalue())
++        self.assertEqual(json.loads(out.getvalue())['status'], 'REVIEW')
++        self.assertEqual(self.pdf.read_bytes(), before)
++
++    def test_hidden_and_missing_time(self):
++        for hidden in [True, False]:
++            g = graph()
++            msg = g['mapping']['1']['message']
++            if hidden:
++                msg['metadata'] = {'is_visually_hidden_from_conversation': True}
++            else:
++                msg['create_time'] = None
++            self.ref.write_text(json.dumps([g]))
++            middle = preview_pdf(self.pdf, [self.ref], same_owner=True)['blocks'][1]
++            self.assertIsNone(middle['time_hint'])
++            self.assertEqual(len(middle['matches']), int(not hidden))
++
++    def test_conflicting_versions(self):
++        g = graph()
++        g['mapping']['1']['message']['create_time'] = 9999
++        self.ref.write_text(json.dumps([graph(), g]))
++        item = preview_pdf(self.pdf, [self.ref], same_owner=True)['blocks'][1]
++        self.assertIsNone(item['time_hint'])
++        self.assertEqual(len(item['matches']), 2)
++
++    def test_code_and_repeated_context(self):
++        document(self.pdf, [[(40, 740, '```'), (40, 710, 'ChatGPT'), (40, 690, '```')]])
++        report = preview_pdf(self.pdf)
++        self.assertEqual([b['kind'] for b in report['blocks']], ['code'])
++        document(self.pdf, DIALOGUE * 2)
++        report = preview_pdf(self.pdf, [self.ref], same_owner=True)
++        self.assertFalse(any(b['time_hint'] for b in report['blocks']))
++
++    def test_static_html_rejected(self):
++        html = self.pdf.with_suffix('.html')
++        html.write_text('<p>ChatGPT</p>')
++        with self.assertRaises(ValueError):
++            preview_pdf(self.pdf, [html], same_owner=True)
++
++    def test_source_change_and_limit(self):
++        from unittest.mock import patch
++        module = 'latka_jazn.tools.memory_rebuild_app.pdf_preview'
++        with patch(module+'.sha256_file', side_effect=['original', 'modified']):
++            with self.assertRaises(ValueError):
++                preview_pdf(self.pdf)
++        with patch(module+'.MAX_RUNS', 2):
++            with self.assertRaises(ValueError):
++                preview_pdf(self.pdf)
++
++    def test_cli_no_reference_without_confirmation(self):
++        out = io.StringIO()
++        with contextlib.redirect_stdout(out):
++            self.assertEqual(main(['preview-pdf', str(self.pdf), '--reference', str(self.ref)]), 2)
++        self.assertNotIn(str(self.pdf), out.getvalue())
++        self.assertEqual(json.loads(out.getvalue())['status'], 'BLOCKED')

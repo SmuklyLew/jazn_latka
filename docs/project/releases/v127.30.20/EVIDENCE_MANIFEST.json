@@ -475,4 +475,90 @@
     ],
     "next": "Reconcile local .90 and original artifacts with authorized DEV; resolve CI and remaining CP10; review NLG proposals in existing T00 plan."
   }
+,
+  "mrs_parallel_versioning_20261212": {
+    "date": "2026-12-12",
+    "scope": "Operator-approved parallel SYSTEM/MEM versioning and documentation-only branch preparation",
+    "base_system_branch": "update/127.30.10-to-127.30.20-wzmocnienie-ciaglosci",
+    "base_system_sha": "09426375c3a8005193bfa910990134fa7c7f65e9",
+    "base_system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "master_reference_sha": "5adef1d6e3c911f9ccd0bf884b32c0364c866481",
+    "target_mem_branch": "upgrade/MEM-0.1-memory-rebuild-studio",
+    "source_docs_pr": 489,
+    "source_docs_sha": "03849efab1d8d0aac45d588bb11860ff4acd1983",
+    "source_docs_blobs": [
+      {
+        "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+        "sha": "c5671ce218f4507e121f7dcc16472b6713bc9f01"
+      },
+      {
+        "path": "docs/memory/MEMORY_STUDIO_VERSIONING_CONTRACT.md",
+        "sha": "9cc1551931ca052c57cbdbb4e04d816a43ae9984"
+      },
+      {
+        "path": "docs/memory/README.md",
+        "sha": "de22d2d12e6739b302465ffbbf9389648c0036aa"
+      }
+    ],
+    "planned_mem_version": "MEM-0.1",
+    "implemented_mem_version": null,
+    "final_target": "MEM-F-1.0",
+    "mrs_p00": "PARTIAL",
+    "versioning_implementation": "BLOCKED",
+    "execution_status": "NOT_RUN",
+    "full_gate_status": "BLOCKED",
+    "private_acceptance_status": "NOT_RUN",
+    "tested_system_sha": null,
+    "local_worktree": "UNKNOWN",
+    "account_usage": "UNKNOWN",
+    "ci": "NOT_RUN_AT_CHECKPOINT",
+    "formal_cp10_status": "PENDING",
+    "release_status": "RELEASE_BLOCKED",
+    "tests_mrs": "NOT_RUN",
+    "tests_versioning": "NOT_RUN",
+    "runtime_or_memory_modified": false,
+    "limits": [
+      "Local .88-.90 and original artifacts not reconciled; DEVELOPMENT_CONTINUITY section 6 requires reconciliation before subsequent implementation.",
+      "Terminal ClientError before execution; canonical metadata sync and tests not executed.",
+      "No changes to package identity, code, runtime policy, workflow, MEMORY, manifests or release gates."
+    ],
+    "next": "Reconcile local .90 and original evidence with authorized DEV, verify checkpoint and CI, audit version consumers and implement first atomic MEM patch on synchronized branch with tests and canonical metadata sync."
+  },
+  "mrs_pdf_01_20261220": {
+    "date": "2026-12-20",
+    "branch": "upgrade/MEM-0.1-memory-rebuild-studio",
+    "base_sha": "f2c6cc3a1bea2a3dc30524b40f4221f76bb36e24",
+    "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
+    "planned_mem_version": "MEM-0.1",
+    "implemented_mem_version": null,
+    "tested_system_sha": null,
+    "tested_state": "isolated TEST, uncommitted patch on base_sha",
+    "artifacts": [
+      {
+        "path": "docs/memory/MEMORY_REBUILD_STUDIO_UPDATE_PLAN.md",
+        "sha256": "a52ed0dba7bb312a8a5af8470dc010fec6db5409cc8968bbf6c244e180dcc0aa"
+      },
+      {
+        "path": "docs/project/releases/v127.30.20/patch_candidates/MRS-PDF-01.patch",
+        "sha256": "57917796eabfb880f4f1ff1384e3504387247dc2151602ab537e913c440d5741"
+      }
+    ],
+    "execution_status": "PASS_TARGETED_TEST_ONLY",
+    "platform": "Linux CPython 3.12.16 pypdf 6.21.4",
+    "unittest": {
+      "passed": 17,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "direct_existing_test_functions_passed": 9,
+    "rollback_clean": true,
+    "full_gate_status": "BLOCKED",
+    "private_acceptance_status": "NOT_RUN",
+    "mrs_p00": "PARTIAL",
+    "ci": "NOT_RUN_AT_CHECKPOINT",
+    "runtime_or_memory_modified": false,
+    "release_status": "RELEASE_BLOCKED",
+    "next": "Reconcile .88-.90 and evidence per DEVELOPMENT_CONTINUITY section 6. Validate build identity before integration and repeat on the authorized base. See plan section 22.4."
+  }
 }
