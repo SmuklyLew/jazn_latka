@@ -1,0 +1,138 @@
+diff --git a/latka_jazn/core/reasoning_controller.py b/latka_jazn/core/reasoning_controller.py
+index 7a9f8f6bf8364d6498923d837252fad49149ece9..16a3500979aa3483d6b342f2b21ada22683e50fb 100644
+--- a/latka_jazn/core/reasoning_controller.py
++++ b/latka_jazn/core/reasoning_controller.py
+@@ -77,6 +77,7 @@ class ReasoningController:
+         policy: dict[str, Any] | None = None,
+         logic_audit: dict[str, Any] | None = None,
+         validation: dict[str, Any] | None = None,
++        report_synthesis: Any = None,
+     ) -> ReasoningDecision:
+         policy = policy or {}
+         logic_audit = logic_audit or {}
+@@ -129,7 +130,21 @@ class ReasoningController:
+             and handler_name == "ModelGuidedResponseSynthesizer"
+             and body in {CONFLICT, GAP, "Nie wiem.", "Nie mogę tego potwierdzić."}
+         )
+-        if policy.get("source_boundary_required") and not explicit_gap and not any(x in (body or "").lower() for x in ("runtime", "chatgpt", "aktywn", "model", "granica")):
++        # A verified attribution or explicit gap supplies the boundary without
++        # requiring a technical aside. Never infer it from adapter metadata.
++        from latka_jazn.core.recall_evidence import report_signal
++
++        ledger = validation.get("component_coverage_ledger") or {}
++        signal = report_signal(report_synthesis, user_text, body)
++        required = "grounded:verified_record_report" if signal == "report" else "explicit_evidence_gap"
++        attributed = (
++            signal in {"report", "gap"} and route == "compound_dialogue"
++            and handler_name == "ModelGuidedResponseSynthesizer"
++            and validation.get("accepted") is True and validation.get("recall_bound") is True
++            and ledger.get("complete") is True
++            and any(required in row.get("evidence", []) for row in ledger.get("records", []))
++        )
++        if policy.get("source_boundary_required") and not (explicit_gap or attributed) and not any(x in (body or "").lower() for x in ("runtime", "chatgpt", "aktywn", "model", "granica")):
+             return ReasoningDecision(
+                 "regenerate", "source_boundary_required_but_missing", "Add runtime/model/source boundary.", True,
+                 details=base_details,
+diff --git a/latka_jazn/core/recovery_policy.py b/latka_jazn/core/recovery_policy.py
+index 2e8e811c2ccbf94e0b62f3145ab64417fdc06009..847671b9c36f5de540b369c3695b3abdab9a843d 100644
+--- a/latka_jazn/core/recovery_policy.py
++++ b/latka_jazn/core/recovery_policy.py
+@@ -205,13 +205,15 @@ class RecoveryPolicy:
+         engine = self.engine
+         _project_verified_session_quote(state, engine)
+         state.speech_truth_gate_required = _speech_truth_gate_required(state.detected_dialogue_intent, state.handler_result)
+-        from latka_jazn.core.recall_evidence import verified_synthesis
++        from latka_jazn.core.recall_evidence import report_signal, verified_synthesis
+
+         # A validated model citation or gap carries its own source boundary. Do
+         # not force it back through the memory handler's internal draft.
+         if (state.model_synthesis.used and state.first_validation.accepted
+                 and verified_synthesis(state.model_synthesis, state.body) and not state.template_origin.get("template_id")
+-                and state.decision_dict.get("route") == "memory_experience_recall"
++                and (state.decision_dict.get("route") == "memory_experience_recall"
++                     or (state.decision_dict.get("route") == "compound_dialogue"
++                         and report_signal(state.model_synthesis, state.request.text, state.body)))
+                 and state.body == state.model_synthesis.body):
+             state.speech_truth_gate_required = True
+         if state.speech_truth_gate_required:
+diff --git a/latka_jazn/core/validation_pipeline.py b/latka_jazn/core/validation_pipeline.py
+index f93827e57a4da4592ab79c608bf350b113bc0028..d938066106211b8a41e06625554e48a782b0ae81 100644
+--- a/latka_jazn/core/validation_pipeline.py
++++ b/latka_jazn/core/validation_pipeline.py
+@@ -76,6 +76,7 @@ class ValidationPipeline:
+             policy=state.turn_response_policy.to_dict() if state.turn_response_policy is not None else {},
+             logic_audit=state.logic_audit.to_dict(),
+             validation=validation,
++            **({"report_synthesis": state.model_synthesis} if validation["recall_bound"] else {}),
+         )
+         state.decision_dict["turn_logic_audit"] = state.logic_audit.to_dict()
+         state.decision_dict["reasoning_controller"] = state.reasoning_decision.to_dict()
+diff --git a/tests/test_cp5_report_reasoning.py b/tests/test_cp5_report_reasoning.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c2879deb45ba164a36f210e78ca72a40b95b3999
+--- /dev/null
++++ b/tests/test_cp5_report_reasoning.py
+@@ -0,0 +1,63 @@
++"""Continuity of component evidence across recovery and reasoning."""
++from types import SimpleNamespace as NS
++from typing import Any
++import pytest
++from latka_jazn.core.runtime_response_synthesizer import RuntimeResponseSynthesizer
++from latka_jazn.core.reasoning_controller import ReasoningController
++from latka_jazn.core.turn_response_policy import TurnResponsePolicy
++from latka_jazn.core.recovery_policy import RecoveryPolicy
++from latka_jazn.core.runtime_answer_validator import RuntimeAnswerValidator
++from latka_jazn.core.validation_pipeline import ValidationPipeline
++from test_cp5_natural_binding import (record, good, plan, ResponseCandidate, evaluate_response_candidate,
++                                      build_full_canon_model_context)
++
++question = "Przypomnij sobie z pamięci, co Iga wybrała na wystawę? Zaznacz, skąd to wiesz."
++intent = "compound_dialogue_question"
++route = "compound_dialogue"
++handler = "ModelGuidedResponseSynthesizer"
++
++
++def make_case(body, rows):
++    candidate = ResponseCandidate("c", body, "model_adapter", "local", "test", "completed", [], "completed")
++    result = evaluate_response_candidate(candidate=candidate, model_context={
++        "allowed_memory_items": rows, "full_canon_model_context": build_full_canon_model_context()},
++        nlg_plan=dict(plan, user_text=question, route=route), response_policy={})
++    assert result.accepted
++    synthesis = NS(used=True, body=body, candidate_validation=result.to_dict(),
++                   sources=[{"item_id": i} for i in candidate.used_memory_item_ids],
++                   adapter_response={"status": "completed"})
++    state: Any = NS(body=body, request=NS(text=question, client_context={}), model_synthesis=synthesis,
++                    decision_dict={"route": route, "handler_name": handler}, detected_dialogue_intent=intent,
++                    frame={}, preserve_handler_body=False, handler_result=NS(body="", data={}), turn_context=None)
++    engine: Any = NS(template_registry=NS(classify_body=lambda *a, **k: {}),
++                     runtime_response_synthesizer=RuntimeResponseSynthesizer(),
++                     guard=NS(enforce=lambda value: value),
++                     runtime_answer_validator=RuntimeAnswerValidator(),
++                     continuity_badge_policy=NS(apply=lambda text, decision: (text, {})),
++                     _record_validation_diagnostic=lambda *a, **k: None)
++    ValidationPipeline(engine).validate_candidate(state)
++    assert state.first_validation.accepted
++    return state, engine
++
++
++@pytest.mark.parametrize("body,rows", [(good, [record]), ("Nie mam w pamięci informacji na ten temat.", [])])
++def test_reasoning(body, rows):
++    state, _ = make_case(body, rows)
++    policy = TurnResponsePolicy.build(intent=intent, route=route, context={
++        "dialogue_intent_report": {"response_plan": {"memory_required": True}}}).to_dict()
++    assert policy["source_boundary_required"]
++    validation = dict(state.first_validation.to_dict(), recall_bound=True)
++    def assess(**extra):
++        return ReasoningController().assess_turn(user_text=question, intent=intent, route=route,
++            handler_name=handler, body=body, policy=policy, validation=validation, **extra)
++    assert assess().blocks_final
++    assert not assess(report_synthesis=state.model_synthesis).blocks_final
++    state.model_synthesis.body += " Zmiana."
++    assert assess(report_synthesis=state.model_synthesis).blocks_final
++
++
++def test_recovery_keeps_verified_report():
++    state, engine = make_case(good, [record])
++    RecoveryPolicy(engine).resolve(state)
++    assert state.answer_validation.accepted and state.body == good
++    assert state.decision_dict["route"] == route and not state.repair_used

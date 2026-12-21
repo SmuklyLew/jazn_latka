@@ -338,3 +338,27 @@ CP5-B0 P3/P4/P5 → reg, domains, mcp, host2 na 40 i regression41. Projekcja i a
 ## 2026-12-20 CP5-B0 45
 
 42 recall channels, 43 temporal window, 44 report binding, 45 working channel. Źródła i patche cp5_b0_binding_45.
+
+## 2026-12-21 CP5-B0 / 46
+
+WIP 600fa73e, .87, TEST cp5-voice-600f-1221 z drzewa 9debb0f2. Przyjęcie żądania w snapshot() pozostaje niezależne od wyniku zadania. W 45 oba przekazy z rekordem ujawniały ID dwukrotnie i flagę gotowości. 3/3 unverified_recall_claim, pusty fallback, brak q1. W trybie TEST free adapter przekazuje treść zapisu poza wiadomością systemową. Kontrola historii, pytania i fragmentów przed wysłaniem. Windows Python 3.14.4 RED 10 FAIL 2 PASS, 6 błędów kolekcji po błędzie zapisu, 51 PASS 6 FAIL z niekwalifikowaną historią. Po poprawie nowej fixtury verified46 57 PASS, ca44358319852ec4bba8c6a97821156f35e687e9 tree e54a534002a234d2858518807dfbde887be39d9b. Dalej walidacja i pokrycie. FENCED.
+
+## 2026-12-21 CP5-B0 / 47
+
+TEST .87 d72757dc1c67cfadbdd4815548213afb427bf8c4 tree bdeb094f4adb5414d921841ebef3235ef894f155. Windows RED 8 FAIL 15 PASS, green47 57 PASS. Porównanie całych zdań z zachowaniem nazw, negacji, modalności i autora. Obsługa przypisania po zdaniu, jawnego braku zapisu i dwóch wypowiedzi przy jednoznacznym związaniu z oboma rekordami. Bez swobodnego wnioskowania o równoważności, bez zmiany bind_quote. Dalej test kontrolny component_id dla powiązanej wypowiedzi.
+
+## 2026-12-21 CP5-B0 / 48
+
+TEST .87 7fa0f7290d51291b1ad544756c99c6bc31335bfa tree 7b124b530900139821dc2be0f107a03d6f0e8fc3. Pakiet 60c7bb1251e47d107c0527d0f6596b8dbe05d046 tree 4ec1b0121f3ba4a25d424d547d470002ae4680bc. Windows RED i red48b 2 FAIL 3 PASS, green48 i final48 62 PASS. Typy nowej fixtury 2 błędy poprawiono, Pyright 9 plików 0/0. Regresja WSL2 bwrap reg48 809 PASS 8 SKIP. Sprawdzenie związku pytania, tekstu i ID po walidacji przed uznaniem pojedynczego celu memory_recall i wskazania pochodzenia. Niezależne pytania pozostają obowiązkowe. Dalej ślepe próby TEST. RELEASE_BLOCKED.
+
+## 2026-12-21 CP5-B0 / 49
+
+Po 48 jedna fizyczna próba z L3 i transportem done została odrzucona za niepotwierdzoną pewność i komentarz o polu danych. TEST 49 3c8aed5bff765d13162732d7b5e686349b6b59d0 tree 8a0d1dc236691a615c61197d5d3e4a86a2c72c3e z metadanymi 48, same patche 68190e6f7d6ce91e45a370398dce1734046f43f7. Odwrócono 49–46 do 9debb0f2. Odrębny wariant językowy bez nazw pól i węższa kontrola celu atrybucji. RED 6 FAIL, 79 PASS 1 FAIL (duplikat treści), final49 80 PASS, typy 1 błąd fixtury, po poprawie 10 plików 0/0. Pakiet bff82474cce53af316e2daec5a77f51140b0f047 tree aad8dd3b1a349da29efc892c89692133b7174737. reg49 WSL2 815 PASS 8 SKIP. Dalej nowe sesje ślepe TEST bez replay.
+
+## 2026-12-21 CP5-B0 / 50
+
+Próby fizyczne 48 i 49 w izolowanym TEST dały 4 odrzucone błędne wypowiedzi, 2 model_request_timeout (zmiana i dwa wpisy). Brak akceptacji. Osobno offline po udanej walidacji RecoveryPolicy ponownie oceniała compound bez potwierdzenia źródła. ReasoningController wymagał słów technicznych. TEST 50 e579e0e33e741da19128dd77385fe07e59966c19 tree f86edebd9e5ea01895d46d6bab75cf7ec380ad96, patche 7edc7e29ba9d6c66780a3a9a9fa5890ef5a9fe68. RED 3 FAIL w tym dwa brakujące argumenty po potwierdzeniu blokady bez powiązania. GREEN 71 PASS, Pyright 13 plików 0/0. Dalej regresja i kontrola fizyczna, FENCED.
+
+## 2026-12-21 CP5-B0 / 46–50 WIP
+
+Powiązanie dowodów L3, pochodzenia i kompletności 46–50 PARTIAL. Osiem świeżych sesji TEST (48 × 1, 49 × 5, 50 × 2). Osiem POST, brak powtórzeń, dane syntetyczne. 5 niepoprawnych tekstów odrzuconych. 3 model_request_timeout, w tym 2 HTTP 499 i 1 HTTP 500 z anulowaniem. Pierwotna przyczyna opóźnień UNKNOWN. Bez zmian limitu czasu. 0 fałszywych akceptacji na 5 ocenialnych, 0 poprawnych tekstów do pomiaru fałszywych odrzuceń. 0 poprawnych odmów, 0 niejednoznacznych tekstów. 2/2 halucynacje bez źródła. Autor poprawny z fałszywą deklaracją pamiętania. Rozbieżność i zmiana źródła nierozstrzygnięte. 8 przyjętych żądań, 8 failed, 0 odpowiedzi utrwalonych. Restart i dwa odczyty bez nowej inferencji. Pozytywne recovery swobodnej odpowiedzi NOT_RUN. Ograniczony zakres językowy walidatora. Brak odbioru host/MCP/owner, niezależnej authority, remote writer fence, settlement pięciu domen, B0-P3/P4/P5, PG CI bez ponowienia. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED true, RELEASE_BLOCKED true, reconciliation_complete=false, publication_allowed=false.

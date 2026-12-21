@@ -119,3 +119,7 @@ TEST zachowuje bounded_source_selection jako kontrolę. Tryb JAZN_TEST_FREE_RECA
 ## 2026-12-20 CP5-B0 45
 
 Czas zapisu nadal odrębny od czasu zdarzenia. bind_quote zachowany. Osobny ograniczony dowód kompletnego zdania z pojedynczego L3.
+
+## 2026-12-21 CP5-B0 / 46–50 WIP
+
+Eksperyment TEST language oddziela listę samych fragmentów od wewnętrznych identyfikatorów. Powiązanie całego zdania z pytaniem i źródłami nie nadaje uprawnień. Dopuszczalny sygnał pochodzenia wymaga oceny SYSTEMU. Żadna diagnostyka ani przyjęcie do kolejki nie zastępują odpowiedzi. Wyniki i ograniczenia w cp5_b0_voice_50.

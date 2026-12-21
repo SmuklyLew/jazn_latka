@@ -7482,5 +7482,146 @@
   },
   "publication_allowed": false,
   "reconciliation_complete": false
+},
+  "cp5_b0_voice_50": {
+  "report": "CP5-B0 / 46–50. DEV .87 WIP od 600fa73ecacca6e62b86b6e30db8584fcfd3ae84 po CHECKS_OK online 45, 35 sum, cztery bloby i upstream zgodne, MASTER 5adef1d6 przodek. TEST cp5-voice-600f-1221 od 1364117d (odtworzone drzewo patchy 45). Windows Python 3.14.4, lokalna Gemma 3 3.9B, digest i siedem warstw sprawdzone, loopback, chmura wyłączona. Dowody lokalne CP5-B0-VOICE-600f-1221, review.zip, wpis cp5_b0_voice_50. Patche wyłącznie kandydackie. Kolejność i odwracalność w chain.json. TEST 50 e579e0e33e741da19128dd77385fe07e59966c19 tree f86edebd9e5ea01895d46d6bab75cf7ec380ad96 obejmuje metadane 49. Drzewo samych patchy 7edc7e29ba9d6c66780a3a9a9fa5890ef5a9fe68. Package 94217c08f88dfdb57e9b8a58b40017eb4769c9ee tree 73657afa989c02068007b2c43d256e7d4a555458. reg50 WSL2 bwrap pytest 818 PASS 0 FAIL 8 SKIP, Pyright 13 plików 0/0. Brak pełnego gate.\n\nOsiem świeżych sesji TEST (48 × 1, 49 × 5, 50 × 2). Osiem POST, brak powtórzeń, dane syntetyczne. 5 niepoprawnych tekstów odrzuconych. 3 model_request_timeout, w tym 2 HTTP 499 i 1 HTTP 500 z anulowaniem. Pierwotna przyczyna opóźnień UNKNOWN. Bez zmian limitu czasu. 0 fałszywych akceptacji na 5 ocenialnych, 0 poprawnych tekstów do pomiaru fałszywych odrzuceń. 0 poprawnych odmów, 0 niejednoznacznych tekstów. 2/2 halucynacje bez źródła. Autor poprawny z fałszywą deklaracją pamiętania. Rozbieżność i zmiana źródła nierozstrzygnięte. 8 przyjętych żądań, 8 failed, 0 odpowiedzi utrwalonych. Restart i dwa odczyty bez nowej inferencji. Pozytywne recovery swobodnej odpowiedzi NOT_RUN. Ograniczony zakres językowy walidatora. Brak odbioru host/MCP/owner, niezależnej authority, remote writer fence, settlement pięciu domen, B0-P3/P4/P5, PG CI bez ponowienia. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED true, RELEASE_BLOCKED true, reconciliation_complete=false, publication_allowed=false.\n\n51 od analizy offline opóźnień i warstwy generacji. Porównać transport, zasoby i anulowania bez replay. Zweryfikować pozytywną kontrolę i niewiedzę dla nowego materiału, dopiero po odblokowaniu sprawdzić finalizację i dwa odczyty. Zachować bind_quote i bounded_source_selection.",
+  "patches": [
+    {
+      "batch": 46,
+      "file": "CP5-B0-free-language.patch",
+      "source": "9debb0f23c84eaa25fd3f5ceecdc4600d78d0d1f",
+      "tree": "e54a534002a234d2858518807dfbde887be39d9b",
+      "tested_commit": "ca44358319852ec4bba8c6a97821156f35e687e9",
+      "tested_tree": "e54a534002a234d2858518807dfbde887be39d9b",
+      "blob": "fca8115303372e3d38e36bbd23f127d4ff542676",
+      "sha256": "a7326ad438472c599aa5b532244f563aba954040917c1fce5a9df76e59bc6ce0",
+      "blobs": {
+        "latka_jazn/model_adapters/local_llm_adapter.py": [
+          "9a1a48fc13f5832f9bc3d610b48a1370e710335a",
+          "7774b9e02925371f889904af84565ab91944af6f"
+        ],
+        "tests/test_cp5_language_boundary.py": [
+          null,
+          "81e580b871b97cfd24330de93566266fa9a32ce0"
+        ]
+      }
+    },
+    {
+      "batch": 47,
+      "file": "CP5-B0-whole-report.patch",
+      "source": "e54a534002a234d2858518807dfbde887be39d9b",
+      "tree": "bdeb094f4adb5414d921841ebef3235ef894f155",
+      "tested_commit": "d72757dc1c67cfadbdd4815548213afb427bf8c4",
+      "tested_tree": "bdeb094f4adb5414d921841ebef3235ef894f155",
+      "blob": "e38850226377de400229f4f276de7b7eb8971b8d",
+      "sha256": "29a8f153b359051eae9f65e11002b7877e508c03fd674c458dd44e5223929a03",
+      "blobs": {
+        "latka_jazn/core/recall_evidence.py": [
+          "ca8374cd17173bd1a978edbd1986cc4941aa7dfd",
+          "39641a352a6fceb95636e23f9a24b9e38e81ae50"
+        ],
+        "tests/test_cp5_report_scope.py": [
+          null,
+          "2fd81aa1a339a4049fc3ce16d5dd855dae4e9197"
+        ]
+      }
+    },
+    {
+      "batch": 48,
+      "file": "CP5-B0-report-coverage.patch",
+      "source": "bdeb094f4adb5414d921841ebef3235ef894f155",
+      "tree": "7b124b530900139821dc2be0f107a03d6f0e8fc3",
+      "tested_commit": "7fa0f7290d51291b1ad544756c99c6bc31335bfa",
+      "tested_tree": "7b124b530900139821dc2be0f107a03d6f0e8fc3",
+      "blob": "294b6c7dc785ee2c4e38b31f05b5d1c719517647",
+      "sha256": "9838d67b820bb5e73c95a2fae6aa717971199b71fbce7886808aa55b1248a52d",
+      "blobs": {
+        "latka_jazn/core/component_coverage_ledger.py": [
+          "ec4cc90752b4e3852534e867faa30eace2cfeaab",
+          "7d996b0ec493b8bc419a757e5d026d39b087d881"
+        ],
+        "latka_jazn/core/recall_evidence.py": [
+          "39641a352a6fceb95636e23f9a24b9e38e81ae50",
+          "d2b5e2e578c1a122f3ceaed9caf7923bb54346e8"
+        ],
+        "latka_jazn/core/response_candidate_evaluator.py": [
+          "614cbc96f67c335895672c7cacd69ececb307c59",
+          "42455e045d7b8b8cb32aec2b263c278305b3c703"
+        ],
+        "latka_jazn/core/runtime_answer_validator.py": [
+          "8565f7b6150f2542b1d8fa40ed425ca79c33e953",
+          "d7fb6e5e22e5c5845484df83bdc91c708e9e4427"
+        ],
+        "latka_jazn/core/validation_pipeline.py": [
+          "f84beefc0b95c08819105d1a946174c80425287d",
+          "f93827e57a4da4592ab79c608bf350b113bc0028"
+        ],
+        "tests/test_cp5_report_coverage.py": [
+          null,
+          "0405727569d01b91bb555a6ccb63c5dd49776d20"
+        ]
+      }
+    },
+    {
+      "batch": 49,
+      "file": "CP5-B0-plain-language.patch",
+      "source": "7b124b530900139821dc2be0f107a03d6f0e8fc3",
+      "tree": "68190e6f7d6ce91e45a370398dce1734046f43f7",
+      "tested_commit": "3c8aed5bff765d13162732d7b5e686349b6b59d0",
+      "tested_tree": "8a0d1dc236691a615c61197d5d3e4a86a2c72c3e",
+      "blob": "db658d0d3e476fac708b9778c75a7ff064bb7049",
+      "sha256": "77fa1f30b221c5c74bb629be9e609326b8ca61784c4c2268d0a1017c8ee826c3",
+      "blobs": {
+        "latka_jazn/core/component_coverage_ledger.py": [
+          "7d996b0ec493b8bc419a757e5d026d39b087d881",
+          "33238348fa7ea89d2f6b9f550828f2ec88b99513"
+        ],
+        "latka_jazn/model_adapters/local_llm_adapter.py": [
+          "7774b9e02925371f889904af84565ab91944af6f",
+          "a5fc1f9ab22daafca5e38a3e7e4723460437a22b"
+        ],
+        "tests/test_cp5_plain_recall.py": [
+          null,
+          "92a2eab06ed26354ef2d74d1958fa9193ce265a4"
+        ]
+      }
+    },
+    {
+      "batch": 50,
+      "file": "CP5-B0-report-reasoning.patch",
+      "source": "68190e6f7d6ce91e45a370398dce1734046f43f7",
+      "tree": "7edc7e29ba9d6c66780a3a9a9fa5890ef5a9fe68",
+      "tested_commit": "e579e0e33e741da19128dd77385fe07e59966c19",
+      "tested_tree": "f86edebd9e5ea01895d46d6bab75cf7ec380ad96",
+      "blob": "636664efe0b8b8b756dc6a0e2a3959634a2cc5d4",
+      "sha256": "8d82ff085bfbc8c692184ecd59bc1b580befdf992d33f17478f3111ecd20a7e2",
+      "blobs": {
+        "latka_jazn/core/reasoning_controller.py": [
+          "7a9f8f6bf8364d6498923d837252fad49149ece9",
+          "16a3500979aa3483d6b342f2b21ada22683e50fb"
+        ],
+        "latka_jazn/core/recovery_policy.py": [
+          "2e8e811c2ccbf94e0b62f3145ab64417fdc06009",
+          "847671b9c36f5de540b369c3695b3abdab9a843d"
+        ],
+        "latka_jazn/core/validation_pipeline.py": [
+          "f93827e57a4da4592ab79c608bf350b113bc0028",
+          "d938066106211b8a41e06625554e48a782b0ae81"
+        ],
+        "tests/test_cp5_report_reasoning.py": [
+          null,
+          "c2879deb45ba164a36f210e78ca72a40b95b3999"
+        ]
+      }
+    }
+  ],
+  "sha256": {
+    "chain.json": "0fe2c9a64baeccf46199bd8c7a8665bb2b780f0e721088e7d4450418703df19d",
+    "experiment.json": "8c847f6bdd9bede6571e7d292e05544d4fa1cad87cba74eae739c9162bfac502",
+    "oracle.json": "6099e97ce2bf0dbe797a99d2f3bc8bbe8d2ad714575f51417cc6f03563a59416",
+    "review.zip": "bf6af0dc4ea4ff4d1ef44ca01a150ef48d38d74baa5f49361d93d306b67e39f6"
+  },
+  "reconciliation_complete": false,
+  "publication_allowed": false
 }
 }

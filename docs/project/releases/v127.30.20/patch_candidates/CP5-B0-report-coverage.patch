@@ -1,0 +1,208 @@
+diff --git a/latka_jazn/core/component_coverage_ledger.py b/latka_jazn/core/component_coverage_ledger.py
+index ec4cc90752b4e3852534e867faa30eace2cfeaab..7d996b0ec493b8bc419a757e5d026d39b087d881 100644
+--- a/latka_jazn/core/component_coverage_ledger.py
++++ b/latka_jazn/core/component_coverage_ledger.py
+@@ -204,6 +204,7 @@ def build_component_coverage_ledger(
+     body: str,
+     coverage_required: bool,
+     conversation_history: dict[str, Any] | None = None,
++    recall_signal: str = "",
+ ) -> dict[str, Any]:
+     """Build a fail-closed per-component coverage ledger for visible output.
+
+@@ -221,6 +222,9 @@ def build_component_coverage_ledger(
+     records: list[ComponentCoverageRecord] = []
+     prior_questions = _accepted_session_questions(conversation_history)
+
++    # A single reported event can answer its source request too. Never
++    # distribute one witness across several independent recall questions.
++    single_recall = sum("memory_recall" in c.semantic_intents for c in components) == 1
+     for component in components:
+         semantic_intents = [str(value) for value in component.semantic_intents]
+         anchors = _anchors(component)
+@@ -266,7 +270,19 @@ def build_component_coverage_ledger(
+         else:
+             covered = not missing and bool(matched or anchor_hits)
+
+-        if grounded_session:
++        scoped = (single_recall and bool(semantic_intents)
++                  and set(semantic_intents) <= {"memory_recall", "provenance"}
++                  and ("memory_recall" in semantic_intents or "?" not in component.text))
++        if scoped and recall_signal == "report":
++            status = "covered"
++            matched.extend(missing)
++            missing.clear()
++            evidence.append("grounded:verified_record_report")
++        elif scoped and recall_signal == "gap":
++            status = "evidence_gap"
++            gap_applies = True
++            evidence.append("explicit_evidence_gap")
++        elif grounded_session:
+             status = "covered"
+             matched.extend(intent for intent in missing if intent == "memory_recall")
+             missing = [intent for intent in missing if intent != "memory_recall"]
+diff --git a/latka_jazn/core/recall_evidence.py b/latka_jazn/core/recall_evidence.py
+index 39641a352a6fceb95636e23f9a24b9e38e81ae50..d2b5e2e578c1a122f3ceaed9caf7923bb54346e8 100644
+--- a/latka_jazn/core/recall_evidence.py
++++ b/latka_jazn/core/recall_evidence.py
+@@ -237,3 +237,26 @@ def bind_report(plan: dict[str, Any], items: list[Any], body: str, ids: list[str
+         return False
+     ids[:] = inferred
+     return True
++
++def report_witness(question: str, body: str, ids: list[str]) -> str:
++    """Bind the evaluator's decision to the exact turn inputs, not model metadata."""
++    import hashlib
++    import json
++    stable = json.dumps([question, body, sorted(ids)], ensure_ascii=False)
++    return "bound_report:" + hashlib.sha256(stable.encode()).hexdigest()
++
++
++def report_signal(synthesis: Any, question: str, body: str) -> str:
++    if not verified_synthesis(synthesis, body):
++        return ""
++    sources = getattr(synthesis, "sources", None)
++    if not isinstance(sources, list):
++        return ""
++    ids: list[str] = []
++    for source in sources:
++        if not isinstance(source, dict) or not isinstance(source.get("item_id"), str):
++            return ""
++        ids.append(source["item_id"])
++    if report_witness(question, body, ids) not in synthesis.candidate_validation["reasons"]:
++        return ""
++    return "report" if ids else "gap"
+diff --git a/latka_jazn/core/response_candidate_evaluator.py b/latka_jazn/core/response_candidate_evaluator.py
+index 614cbc96f67c335895672c7cacd69ececb307c59..42455e045d7b8b8cb32aec2b263c278305b3c703 100644
+--- a/latka_jazn/core/response_candidate_evaluator.py
++++ b/latka_jazn/core/response_candidate_evaluator.py
+@@ -58,16 +58,19 @@ def evaluate_response_candidate(
+     violations: list[str] = []
+     reasons: list[str] = []
+
+-    from latka_jazn.core.recall_evidence import bind_quote, bind_report, requires_quote
++    from latka_jazn.core.recall_evidence import bind_quote, bind_report, report_witness, requires_quote
+
+-    if requires_quote(plan) and not bind_quote(
++    quoted = requires_quote(plan) and bind_quote(
+         plan, context.get("allowed_memory_items") or [], text, candidate.used_memory_item_ids,
+-    ) and not (candidate.source == "model_adapter" and bind_report(
++    )
++    if requires_quote(plan) and not quoted and not (candidate.source == "model_adapter" and bind_report(
+         plan, context.get("allowed_memory_items") or [], text, candidate.used_memory_item_ids,
+     )):
+         violations.append("unverified_recall_claim")
+     elif requires_quote(plan) and candidate.source == "model_adapter":
+         reasons.append("recall_evidence_bound")
++        if not quoted:
++            reasons.append(report_witness(str(plan.get("user_text") or ""), text, candidate.used_memory_item_ids))
+     grounding_evaluation = enforce_memory_grounding(candidate, grounded_items)
+     if not text.strip():
+         violations.append("empty_candidate_text")
+diff --git a/latka_jazn/core/runtime_answer_validator.py b/latka_jazn/core/runtime_answer_validator.py
+index 8565f7b6150f2542b1d8fa40ed425ca79c33e953..d7fb6e5e22e5c5845484df83bdc91c708e9e4427 100644
+--- a/latka_jazn/core/runtime_answer_validator.py
++++ b/latka_jazn/core/runtime_answer_validator.py
+@@ -188,6 +188,7 @@ class RuntimeAnswerValidator:
+         detected_intent: str,
+         template_origin: dict[str, Any] | None = None,
+         conversation_history: dict[str, Any] | None = None,
++        recall_signal: str = "",
+     ) -> RuntimeAnswerValidation:
+         """Validate adapter output as a candidate, never as authoritative runtime text."""
+         payload = response if isinstance(response, dict) else (
+@@ -231,6 +232,7 @@ class RuntimeAnswerValidator:
+             route=route,
+             detected_intent=detected_intent,
+             conversation_history=conversation_history,
++            recall_signal=recall_signal if route == "compound_dialogue" else "",
+         )
+         result.checks.insert(0, "model_adapter_response_validated_by_runtime")
+         return result
+@@ -444,7 +446,7 @@ class RuntimeAnswerValidator:
+         )
+         return not any(marker in folded for marker in first_person_feminine)
+
+-    def validate(self, *, user_text: str, body: str, route: str, detected_intent: str, conversation_history: dict[str, Any] | None = None) -> RuntimeAnswerValidation:
++    def validate(self, *, user_text: str, body: str, route: str, detected_intent: str, conversation_history: dict[str, Any] | None = None, recall_signal: str = "") -> RuntimeAnswerValidation:
+         low_body=(body or '').lower(); route_low=(route or '').lower(); checks=[]
+         from latka_jazn.core.session_history_claim_guard import (
+             claims_verified_previous_turn,
+@@ -476,6 +478,7 @@ class RuntimeAnswerValidator:
+             body=body,
+             coverage_required=semantic_coverage_required,
+             conversation_history=conversation_history,
++            recall_signal=recall_signal if route == "compound_dialogue" else "",
+         )
+         if component_report.compound and not semantic_coverage_required:
+             legacy_missing_components = missing_component_evidence(body, component_report.components)
+diff --git a/latka_jazn/core/validation_pipeline.py b/latka_jazn/core/validation_pipeline.py
+index f84beefc0b95c08819105d1a946174c80425287d..f93827e57a4da4592ab79c608bf350b113bc0028 100644
+--- a/latka_jazn/core/validation_pipeline.py
++++ b/latka_jazn/core/validation_pipeline.py
+@@ -19,7 +19,10 @@ class ValidationPipeline:
+         engine = self.engine
+         state.template_origin = engine.template_registry.classify_body(state.body, detected_intent=str(state.detected_dialogue_intent))
+         if state.model_synthesis.used and state.model_synthesis.adapter_response:
++            from latka_jazn.core.recall_evidence import report_signal
++            signal = report_signal(state.model_synthesis, state.request.text, state.body)
+             state.first_validation = engine.runtime_answer_validator.validate_model_candidate(
++                **({"recall_signal": signal} if signal else {}),
+                 user_text=state.request.text,
+                 response={**state.model_synthesis.adapter_response, "text": state.body},
+                 route=str(state.decision_dict.get("route") or ""),
+diff --git a/tests/test_cp5_report_coverage.py b/tests/test_cp5_report_coverage.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0405727569d01b91bb555a6ccb63c5dd49776d20
+--- /dev/null
++++ b/tests/test_cp5_report_coverage.py
+@@ -0,0 +1,49 @@
++"""Only an evaluated, unchanged recall may cover its own question."""
++from typing import Any
++from types import SimpleNamespace as NS
++import pytest
++from latka_jazn.core.runtime_answer_validator import RuntimeAnswerValidator
++from latka_jazn.core.validation_pipeline import ValidationPipeline
++from test_cp5_natural_binding import (record, good, plan, ResponseCandidate, evaluate_response_candidate,
++                                      build_full_canon_model_context)
++
++
++def validate(body, rows, *, altered=False, extra=False, detached=False):
++    query = "Przypomnij sobie z pamięci, co Iga wybrała na wystawę? Zaznacz, skąd to wiesz."
++    if extra:
++        query += " Co pamiętasz o moich wakacjach?"
++    ids: list[str] = []
++    candidate = ResponseCandidate("c", body, "model_adapter", "local", "test", "completed", ids, "completed")
++    result = evaluate_response_candidate(candidate=candidate, model_context={
++        "allowed_memory_items": rows, "full_canon_model_context": build_full_canon_model_context()},
++        nlg_plan=dict(plan, user_text=query, route="compound_dialogue"), response_policy={})
++    ids = candidate.used_memory_item_ids
++    assert result.accepted
++    synthesis = NS(used=True, body=body, candidate_validation=result.to_dict(),
++                   sources=[] if detached else [{"item_id": i} for i in ids],
++                   adapter_response={"status": "completed", "recall_signal": "report"})
++    state: Any = NS(body=body + (" Ale to nie wszystko." if altered else ""),
++               request=NS(text=query, client_context={}), model_synthesis=synthesis,
++               decision_dict={"route": "compound_dialogue"},
++               detected_dialogue_intent="compound_dialogue_question", turn_context=None)
++    engine: Any = NS(template_registry=NS(classify_body=lambda *a, **k: {}),
++                runtime_answer_validator=RuntimeAnswerValidator(),
++                _record_validation_diagnostic=lambda *a, **k: None)
++    ValidationPipeline(engine).validate_candidate(state)
++    return state.first_validation
++
++
++@pytest.mark.parametrize("body,rows,status", [
++    (good, [record], "covered"),
++    ("Nie znalazłam takiej informacji w zapisach.", [], "evidence_gap"),
++])
++def test_component_signal(body, rows, status):
++    result = validate(body, rows)
++    ledger = result.component_coverage_ledger
++    assert result.accepted and ledger["complete"], result
++    assert ledger["records"][0]["status"] == status
++
++
++@pytest.mark.parametrize("case", ["altered", "extra", "detached"])
++def test_no_borrowed_coverage(case):
++    assert not validate(good, [record], **{case: True}).accepted

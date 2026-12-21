@@ -99,3 +99,11 @@ cp5_b0_measure_41 PARTIAL. Kontrola 37 świeże A/B 2/2 z ponownym odczytem. Swo
 ## 2026-12-20 CP5-B0 45
 
 reg45 769/0/8, naturalna 0/3. BLOCKED_BY_PLAN.
+
+## 2026-12-21 CP5-B0 / 46–50 WIP
+
+CP5-B0 / 46–50. DEV .87 WIP od 600fa73ecacca6e62b86b6e30db8584fcfd3ae84 po CHECKS_OK online 45, 35 sum, cztery bloby i upstream zgodne, MASTER 5adef1d6 przodek. TEST cp5-voice-600f-1221 od 1364117d (odtworzone drzewo patchy 45). Windows Python 3.14.4, lokalna Gemma 3 3.9B, digest i siedem warstw sprawdzone, loopback, chmura wyłączona. Dowody lokalne CP5-B0-VOICE-600f-1221, review.zip, wpis cp5_b0_voice_50. Patche wyłącznie kandydackie. Kolejność i odwracalność w chain.json. TEST 50 e579e0e33e741da19128dd77385fe07e59966c19 tree f86edebd9e5ea01895d46d6bab75cf7ec380ad96 obejmuje metadane 49. Drzewo samych patchy 7edc7e29ba9d6c66780a3a9a9fa5890ef5a9fe68. Package 94217c08f88dfdb57e9b8a58b40017eb4769c9ee tree 73657afa989c02068007b2c43d256e7d4a555458. reg50 WSL2 bwrap pytest 818 PASS 0 FAIL 8 SKIP, Pyright 13 plików 0/0. Brak pełnego gate.
+
+Osiem świeżych sesji TEST (48 × 1, 49 × 5, 50 × 2). Osiem POST, brak powtórzeń, dane syntetyczne. 5 niepoprawnych tekstów odrzuconych. 3 model_request_timeout, w tym 2 HTTP 499 i 1 HTTP 500 z anulowaniem. Pierwotna przyczyna opóźnień UNKNOWN. Bez zmian limitu czasu. 0 fałszywych akceptacji na 5 ocenialnych, 0 poprawnych tekstów do pomiaru fałszywych odrzuceń. 0 poprawnych odmów, 0 niejednoznacznych tekstów. 2/2 halucynacje bez źródła. Autor poprawny z fałszywą deklaracją pamiętania. Rozbieżność i zmiana źródła nierozstrzygnięte. 8 przyjętych żądań, 8 failed, 0 odpowiedzi utrwalonych. Restart i dwa odczyty bez nowej inferencji. Pozytywne recovery swobodnej odpowiedzi NOT_RUN. Ograniczony zakres językowy walidatora. Brak odbioru host/MCP/owner, niezależnej authority, remote writer fence, settlement pięciu domen, B0-P3/P4/P5, PG CI bez ponowienia. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED true, RELEASE_BLOCKED true, reconciliation_complete=false, publication_allowed=false.
+
+51 od analizy offline opóźnień i warstwy generacji. Porównać transport, zasoby i anulowania bez replay. Zweryfikować pozytywną kontrolę i niewiedzę dla nowego materiału, dopiero po odblokowaniu sprawdzić finalizację i dwa odczyty. Zachować bind_quote i bounded_source_selection.

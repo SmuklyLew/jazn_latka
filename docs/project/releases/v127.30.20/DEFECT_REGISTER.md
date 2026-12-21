@@ -260,3 +260,7 @@ Korekta cp5_b0_truth_37. Zliczano klucze gateway i zaliczano odpowiedzi na podst
 ## 2026-12-20 CP5-B0 45
 
 Otwarte techniczne dopiski i fałszywe przypisanie do kanonu przy 0 trafień. 45 naprawia regresję hosta 42.
+
+## 2026-12-21 CP5-B0 / 46–50 WIP
+
+Kandydackie poprawki ujawniania ID w dwóch wiadomościach, utraty związku z zapisem po walidacji oraz nadmiernego uznawania źródła za wyjaśnienie historii sesji. Nadal RED dla generacji i transportu. 51 od analizy offline opóźnień i warstwy generacji. Porównać transport, zasoby i anulowania bez replay. Zweryfikować pozytywną kontrolę i niewiedzę dla nowego materiału, dopiero po odblokowaniu sprawdzić finalizację i dwa odczyty. Zachować bind_quote i bounded_source_selection.
