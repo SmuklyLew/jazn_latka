@@ -123,3 +123,9 @@ Czas zapisu nadal odrębny od czasu zdarzenia. bind_quote zachowany. Osobny ogra
 ## 2026-12-21 CP5-B0 / 46–50 WIP
 
 Eksperyment TEST language oddziela listę samych fragmentów od wewnętrznych identyfikatorów. Powiązanie całego zdania z pytaniem i źródłami nie nadaje uprawnień. Dopuszczalny sygnał pochodzenia wymaga oceny SYSTEMU. Żadna diagnostyka ani przyjęcie do kolejki nie zastępują odpowiedzi. Wyniki i ograniczenia w cp5_b0_voice_50.
+
+## 2026-12-21 CP5-B0 / 51 — diagnostyka TEST
+
+Rozliczamy oddzielnie przyjęcie żądania, liczbę wywołań modelu w obrębie tury, realizację poprawki, decyzję o odpowiedzi, zapis i późniejsze odczyty. Dwa wywołania tego samego modelu z identycznym payloadem przed restartem nie dowodzą replay po restarcie. Liczba trafień wyszukiwania kontrolnego nie przesądza o przekazaniu treści przez wybraną trasę. Wymagamy potwierdzenia w kontekście i na wejściu adaptera.
+
+Obserwacje 499 i 500 zachowujemy oddzielnie. Brak końcowych liczników API oznaczamy null. Czasu niepełnego przetwarzania wejścia nie przypisujemy całemu promptowi. Bez zmian limitu 120 s, konfiguracji produkcji, swobodnego wariantu language, bind_quote, bounded_source_selection i DAG. Test dotyczy pakietu 50 bez nowego patcha SYSTEM. Dane pomiarowe w EVIDENCE_MANIFEST.json → cp5_b0_diagnostic_51.

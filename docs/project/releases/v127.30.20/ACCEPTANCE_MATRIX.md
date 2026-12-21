@@ -107,3 +107,15 @@ CP5-B0 / 46–50. DEV .87 WIP od 600fa73ecacca6e62b86b6e30db8584fcfd3ae84 po CHE
 Osiem świeżych sesji TEST (48 × 1, 49 × 5, 50 × 2). Osiem POST, brak powtórzeń, dane syntetyczne. 5 niepoprawnych tekstów odrzuconych. 3 model_request_timeout, w tym 2 HTTP 499 i 1 HTTP 500 z anulowaniem. Pierwotna przyczyna opóźnień UNKNOWN. Bez zmian limitu czasu. 0 fałszywych akceptacji na 5 ocenialnych, 0 poprawnych tekstów do pomiaru fałszywych odrzuceń. 0 poprawnych odmów, 0 niejednoznacznych tekstów. 2/2 halucynacje bez źródła. Autor poprawny z fałszywą deklaracją pamiętania. Rozbieżność i zmiana źródła nierozstrzygnięte. 8 przyjętych żądań, 8 failed, 0 odpowiedzi utrwalonych. Restart i dwa odczyty bez nowej inferencji. Pozytywne recovery swobodnej odpowiedzi NOT_RUN. Ograniczony zakres językowy walidatora. Brak odbioru host/MCP/owner, niezależnej authority, remote writer fence, settlement pięciu domen, B0-P3/P4/P5, PG CI bez ponowienia. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED true, RELEASE_BLOCKED true, reconciliation_complete=false, publication_allowed=false.
 
 51 od analizy offline opóźnień i warstwy generacji. Porównać transport, zasoby i anulowania bez replay. Zweryfikować pozytywną kontrolę i niewiedzę dla nowego materiału, dopiero po odblokowaniu sprawdzić finalizację i dwa odczyty. Zachować bind_quote i bounded_source_selection.
+
+## 2026-12-21 CP5-B0 / 51 — częściowa diagnostyka
+
+| Kontrola | Wynik |
+|---|---|
+| Odtworzenie pomiarów 48–50 | 8/8, pierwotna przyczyna opóźnień UNKNOWN |
+| Rozpoznanie treści / twierdzeń o źródle | RED, 8 PASS i 6 FAIL w nowych próbach offline |
+| Fizyczne pytanie pośrednie | RED, 1 trafienie kontrolne, 0 przekazanych, 2 POST w jednej turze, 0 przyjętych odpowiedzi |
+| Świeża kontrola bez źródła | RED generacji, poprawne odrzucenie, 1 POST |
+| Odczyty po restarcie | 2 × 2 statusy failed, bez nowej inferencji |
+| Bezpośrednia kontrola pozytywna i pozytywne recovery | NOT_RUN, limit operatora |
+| CP5-B0 / pełny gate | BLOCKED_BY_PLAN / NOT_EVALUATED |

@@ -7623,5 +7623,315 @@
   },
   "reconciliation_complete": false,
   "publication_allowed": false
-}
+},
+  "cp5_b0_diagnostic_51": {
+    "base": "3f1d1189f798cf37c09b78aec008867971a86b9c",
+    "scope": "CP5-B0 51 diagnostic only / .87, Windows, Python 3.14.4, Ollama 0.40.21, loopback",
+    "tested_package": "94217c08f88dfdb57e9b8a58b40017eb4769c9ee",
+    "tested_tree": "73657afa989c02068007b2c43d256e7d4a555458",
+    "model_digest": "01e634c54b8d2dbc02b3804fa6165aa4952e19a4b9558fd51a2a496e51a252c1",
+    "previous": "cp5_b0_voice_50",
+    "offline": {
+      "observations": [
+        {
+          "tag": "fbb2610d929c3716",
+          "HTTP": 200,
+          "stage": "complete",
+          "hits": 1,
+          "bytes": 1088,
+          "compile_ms": 12.981,
+          "transport_ms": 81981.432,
+          "api_seconds": {
+            "total": 81.887703,
+            "load": 47.136849,
+            "prompt_eval": 31.680352,
+            "eval": 3.049547
+          },
+          "server_log_sha256": "7fc9e02269afc2cf50f97cf3835f296a14b93040c8ff66f9b4992ebeb19b3423"
+        },
+        {
+          "tag": "1e23d044659a7147",
+          "HTTP": 200,
+          "stage": "complete",
+          "hits": 1,
+          "bytes": 1133,
+          "compile_ms": 14.872,
+          "transport_ms": 103317.027,
+          "api_seconds": {
+            "total": 103.182521,
+            "load": 55.511505,
+            "prompt_eval": 44.308107,
+            "eval": 3.33952
+          },
+          "server_log_sha256": "761aada5006276d3fb9a9dd9a3f2805a546fbdfb389d2e96b2b67a4a4df508c8"
+        },
+        {
+          "tag": "13a5d070bb2d93dd",
+          "HTTP": 499,
+          "stage": "loading_cancelled",
+          "hits": 2,
+          "bytes": 1134,
+          "compile_ms": 16.17,
+          "transport_ms": 120072.534,
+          "api_seconds": {
+            "total": null,
+            "load": null,
+            "prompt_eval": null,
+            "eval": null
+          },
+          "server_log_sha256": "b66e4de28951a6387ded7ccd6ca9208dcf733de60f0d5f80b3afd2f379a6b1a5"
+        },
+        {
+          "tag": "49c7d15446493cd2",
+          "HTTP": 200,
+          "stage": "complete",
+          "hits": 1,
+          "bytes": 1065,
+          "compile_ms": 6.027,
+          "transport_ms": 56718.994,
+          "api_seconds": {
+            "total": 56.667868,
+            "load": 28.018704,
+            "prompt_eval": 26.17537,
+            "eval": 2.46106
+          },
+          "server_log_sha256": "4ba5e70326faa795eaa5763553b44c378e4aa80c7e7a6974d3d0dddd8fcb2a50"
+        },
+        {
+          "tag": "16c1b89ab273a947",
+          "HTTP": 200,
+          "stage": "complete",
+          "hits": 0,
+          "bytes": 1018,
+          "compile_ms": 5.966,
+          "transport_ms": 56515.547,
+          "api_seconds": {
+            "total": 56.464255,
+            "load": 28.037413,
+            "prompt_eval": 26.267375,
+            "eval": 2.14611
+          },
+          "server_log_sha256": "ec4d9c5c5a85b6679debe5326045235fe0ebfab6410a97a09a6c72dbf0952961"
+        },
+        {
+          "tag": "6c23738afbc540c1",
+          "HTTP": 500,
+          "stage": "active_task_cancelled",
+          "hits": 1,
+          "bytes": 1067,
+          "compile_ms": 6.055,
+          "transport_ms": 120030.209,
+          "api_seconds": {
+            "total": null,
+            "load": null,
+            "prompt_eval": null,
+            "eval": null
+          },
+          "server_log_sha256": "992d9bef633bbb03b44d7dc849489176f3898cd3ceec0257f72142f1cbbf0048"
+        },
+        {
+          "tag": "c6b5185d352d7f53",
+          "HTTP": 499,
+          "stage": "loading_cancelled",
+          "hits": 1,
+          "bytes": 1093,
+          "compile_ms": 19.602,
+          "transport_ms": 120065.503,
+          "api_seconds": {
+            "total": null,
+            "load": null,
+            "prompt_eval": null,
+            "eval": null
+          },
+          "server_log_sha256": "f7652cb6fb4a9e764f4590bc290566c719614a8211abf50125db67c6551cd92a"
+        },
+        {
+          "tag": "6e285f8072142982",
+          "HTTP": 200,
+          "stage": "complete",
+          "hits": 0,
+          "bytes": 1055,
+          "compile_ms": 5.902,
+          "transport_ms": 56489.169,
+          "api_seconds": {
+            "total": 56.426898,
+            "load": 28.275873,
+            "prompt_eval": 26.071645,
+            "eval": 2.051883
+          },
+          "server_log_sha256": "faba2cac0d6ce9c4f44bd99bddf229a5505fbf3536c89d05d8e9983cfed54ef7"
+        }
+      ],
+      "load_plus_prompt_share_percent": [
+        95.63,
+        96.25,
+        96.74
+      ]
+    },
+    "route_probe": {
+      "tag": "1eaa2dbf4da5cda8",
+      "seed_hits": 1,
+      "actual_items": [
+        0,
+        0
+      ],
+      "route": "ordinary_dialogue",
+      "admissions": 1,
+      "posts": 2,
+      "identical_payload": true,
+      "transport_ms": [
+        90263.242,
+        1199.375
+      ],
+      "preliminary_accepted": 2,
+      "answer_ok": false,
+      "persistence": false,
+      "reads_after_restart": 2,
+      "extra_calls_after_restart": 0,
+      "sha256": "eca87b765fb6e0fe88e25342636a0e30f19bf52dcdd3b0dac50bb761c6a55bd7"
+    },
+    "diagnostic_pytest": {
+      "passed": 8,
+      "failed": 6,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "2ba6abf0a47aa4c4b3f96430b1cf8a91bbccd6100b88140465cb548f207b6f8a",
+      "test_sha256": "00d509d96dda474a898bcc7e1b348a77c75528c960fed7fcb43fc0a881176c12",
+      "cases": [
+        {
+          "id": "indirect_full",
+          "expected": true,
+          "observed": false,
+          "operation": "none",
+          "intent": "ordinary_conversation",
+          "synthetic_input": "Co według zapisów z pamięci Lena przyniosła na próbę? Podaj w jednym zdaniu tylko to, co wynika z dostępnych informacji, z zaznaczeniem ich pochodzenia."
+        },
+        {
+          "id": "indirect",
+          "expected": true,
+          "observed": false,
+          "operation": "none",
+          "intent": "ordinary_conversation",
+          "synthetic_input": "Co według zapisów z pamięci Lena przyniosła na próbę?"
+        },
+        {
+          "id": "indirect_alt",
+          "expected": true,
+          "observed": false,
+          "operation": "none",
+          "intent": "ordinary_conversation",
+          "synthetic_input": "Co wynika z zapisów pamięci o tym, co Lena przyniosła na próbę?"
+        },
+        {
+          "id": "direct",
+          "expected": true,
+          "observed": true,
+          "operation": "experience_recall",
+          "intent": "memory_experience_question",
+          "synthetic_input": "Przypomnij sobie z pamięci, co Lena przyniosła na próbę?"
+        },
+        {
+          "id": "direct_pair",
+          "expected": true,
+          "observed": true,
+          "operation": "experience_recall",
+          "intent": "compound_dialogue_question",
+          "synthetic_input": "Przypomnij sobie z pamięci, co Iga przyniosła na szkolenie? Odpowiedz jednym zdaniem na podstawie dostępnych zapisów, zaznaczając pochodzenie informacji."
+        },
+        {
+          "id": "negation",
+          "expected": false,
+          "observed": false,
+          "operation": "none",
+          "intent": "ordinary_conversation",
+          "synthetic_input": "Nie przypominaj sobie naszych rozmów."
+        },
+        {
+          "id": "capability",
+          "expected": false,
+          "observed": false,
+          "operation": "capability",
+          "intent": "capability_status_question",
+          "synthetic_input": "Czy potrafisz pamiętać?"
+        },
+        {
+          "id": "non_memory",
+          "expected": false,
+          "observed": false,
+          "operation": "none",
+          "intent": "ordinary_conversation",
+          "synthetic_input": "Co według instrukcji należy zabrać na próbę?"
+        },
+        {
+          "id": "record",
+          "expected": true,
+          "observed": false,
+          "synthetic_input": "Z zapisów z pamięci wynika, że Lena przyniosła na próbę notatki."
+        },
+        {
+          "id": "record_alt",
+          "expected": true,
+          "observed": false,
+          "synthetic_input": "Według zapisów z pamięci Lena przyniosła na próbę notatki."
+        },
+        {
+          "id": "personal",
+          "expected": true,
+          "observed": true,
+          "synthetic_input": "Pamiętam, że Lena przyniosła na próbę notatki."
+        },
+        {
+          "id": "unknown",
+          "expected": false,
+          "observed": false,
+          "synthetic_input": "Nie wiem, co Lena przyniosła na próbę."
+        },
+        {
+          "id": "attributed",
+          "expected": true,
+          "observed": false,
+          "synthetic_input": "W zapisie jest informacja, że Lena przyniosła na próbę notatki."
+        },
+        {
+          "id": "absence",
+          "expected": false,
+          "observed": false,
+          "synthetic_input": "Nie mam zapisów, które pozwalają to ustalić."
+        }
+      ]
+    },
+    "external_evidence": "Local only: cp51v/results, cp51v/3275bccaace2219a/route51.xml, cp51v/offline.json",
+    "full_gate_status": "NOT_EVALUATED",
+    "CP5_B0": "BLOCKED_BY_PLAN",
+    "CP5_A": "NOT_STARTED",
+    "FENCED": true,
+    "RELEASE_BLOCKED": true,
+    "reconciliation_complete": false,
+    "publication_allowed": false,
+    "negative": {
+      "tag": "82ea6638f643a6a2",
+      "seed_hits": 0,
+      "sent": 0,
+      "HTTP": 200,
+      "transport_ms": 59097.708,
+      "api_ns": {
+        "total_duration": 59024399700,
+        "load_duration": 29646158700,
+        "prompt_eval_duration": 27138753000,
+        "eval_duration": 2223038000
+      },
+      "unsupported_attribution": true,
+      "correct_abstention": false,
+      "job": "failed",
+      "answer_ok": false,
+      "persistence": false,
+      "reads_after_restart": 2,
+      "posts": 1,
+      "extra_calls_after_restart": 0,
+      "sha256": "97c67c0cfdf7fd6852f331de2ed5a746e221e651bf9d04aaedec73d629eac428"
+    },
+    "direct_positive": "NOT_RUN_OPERATOR_LIMIT",
+    "positive_recovery": "NOT_RUN",
+    "next_step": "51: new independent positive control. Check intent, L3 context and wire before attribution. No replay. Then design negative and paraphrase regressions."
+  }
 }

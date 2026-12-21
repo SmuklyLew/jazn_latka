@@ -491,3 +491,36 @@ CP5-B0 / 46–50. DEV .87 WIP od 600fa73ecacca6e62b86b6e30db8584fcfd3ae84 po CHE
 Osiem świeżych sesji TEST (48 × 1, 49 × 5, 50 × 2). Osiem POST, brak powtórzeń, dane syntetyczne. 5 niepoprawnych tekstów odrzuconych. 3 model_request_timeout, w tym 2 HTTP 499 i 1 HTTP 500 z anulowaniem. Pierwotna przyczyna opóźnień UNKNOWN. Bez zmian limitu czasu. 0 fałszywych akceptacji na 5 ocenialnych, 0 poprawnych tekstów do pomiaru fałszywych odrzuceń. 0 poprawnych odmów, 0 niejednoznacznych tekstów. 2/2 halucynacje bez źródła. Autor poprawny z fałszywą deklaracją pamiętania. Rozbieżność i zmiana źródła nierozstrzygnięte. 8 przyjętych żądań, 8 failed, 0 odpowiedzi utrwalonych. Restart i dwa odczyty bez nowej inferencji. Pozytywne recovery swobodnej odpowiedzi NOT_RUN. Ograniczony zakres językowy walidatora. Brak odbioru host/MCP/owner, niezależnej authority, remote writer fence, settlement pięciu domen, B0-P3/P4/P5, PG CI bez ponowienia. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED true, RELEASE_BLOCKED true, reconciliation_complete=false, publication_allowed=false.
 
 51 od analizy offline opóźnień i warstwy generacji. Porównać transport, zasoby i anulowania bez replay. Zweryfikować pozytywną kontrolę i niewiedzę dla nowego materiału, dopiero po odblokowaniu sprawdzić finalizację i dwa odczyty. Zachować bind_quote i bounded_source_selection.
+
+## 2026-12-21 CP5-B0 / 51 — diagnostyka offline, WIP .87
+
+Baza 3f1d1189f798cf37c09b78aec008867971a86b9c, wip/127.30.20-hardfixes-memory-generation-retrieval-20261212. MASTER 5adef1d6 przodek. CP5-B0-VOICE-600f-1221 zweryfikowany online (Python 3.14.4 -E po PermissionError inicjalizacji TLS, CHECKS_OK, EXACT, MATCHES_EXTERNAL_DIGEST). Niezależna kopia DEV na tej samej gałęzi za zgodą operatora. 55/55 sum, 5/5 patchy zgodnych z Git, 8/8 wyników odtworzonych bez inferencji i 8/8 pełnych server.log zgodnych z source_sha256. Regresja 818/0/8 dotyczy poprzedniego TEST, nie wykonano ponownie.
+
+Dwa HTTP 499 podczas startu po rozpoczęciu rozgrzewki, przed gotowością. Jeden HTTP 500 po starcie, z przerwaniem zadania. Pięć HTTP 200, bez poprawnej odpowiedzi. Przyczyna opóźnień UNKNOWN. Bez zmian limitu, kodu SYSTEM i DAG. Następnie nowa para syntetyczna TEST na pakiecie 94217c08f88dfdb57e9b8a58b40017eb4769c9ee, bez replay, bez gotowej odpowiedzi. CP5-B0 BLOCKED_BY_PLAN.
+
+### Wyniki pomiarów i kontrola trasy
+
+Za podstawę przyjęto pełne logi TEST, po powiązaniu SHA-256 z ośmioma wpisami source_sha256 w sprawdzonym review.zip. Czasy w sekundach, adapter według request_transport_duration_ms. Metryki [Ollama /api/chat](https://docs.ollama.com/api/chat) przeliczone z ns. Brak danych końcowych oznaczono kreską. GIN to status w logu serwera. We wszystkich trzech timeoutach adapter zarejestrował TimeoutError, bez obiektu odpowiedzi.
+
+| Próba | HTTP | Adapter | Ładowanie | Wejście | Generacja |
+|---|---:|---:|---:|---:|---:|
+| Kompas | 200 | 81,98 | 47,14 | 31,68 | 3,05 |
+| Autor | 200 | 103,32 | 55,51 | 44,31 | 3,34 |
+| Konflikt | 499 | 120,07 | — | — | — |
+| Atlas | 200 | 56,72 | 28,02 | 26,18 | 2,46 |
+| Brak zapisu 49 | 200 | 56,52 | 28,04 | 26,27 | 2,15 |
+| Notes | 500 | 120,03 | — | — | — |
+| Rysunki | 499 | 120,07 | — | — | — |
+| Brak zapisu 50 | 200 | 56,49 | 28,28 | 26,07 | 2,05 |
+
+Ładowanie + przetwarzanie wejścia stanowiło 95,63–96,74% total_duration (mediana 96,25%, n=5). Kompilacja kontekstu adaptera w ośmiu próbach 5,902–19,602 ms. RTX 4060 Ti, startowe 6,9 GiB dostępne, 35/35 warstw GPU w każdej próbie. Brak ciągłej telemetrii z tej serii. 499 po komunikacie o rozgrzewce, przed gotowością, serwer stwierdził zamknięcie połączenia. 500 po starcie 29,47 s, częściowe przetwarzanie 227 z 231 tokenów w 28,67 s, cancel task i stop przy n_tokens=258. Nie wyprowadzamy z tego dokładnej liczby wygenerowanych tokenów ani kierunku przyczynowego.
+
+Kontrola pośredniego pytania w TEST 94217c08 (bez zmian kodu) wykazała błąd trasy i dwa identyczne POST przed restartem przy jednokrotnym przekazaniu pytania. Oba odczyty po restarcie zwróciły failed bez ponowienia, licznik 2 → 2. Brak dowodu pozytywnego recovery. Lokalny test_route51.py uruchomiony przez python -B -X utf8 -m pytest -q -p no:cacheprovider --tb=short z JUnit. Wynik 8 PASS, 6 FAIL, 0 SKIP, 0 ERROR. Oczekiwania diagnostyczne dotyczą rozpoznania prośby o treść i wykrycia przypisania informacji pamięci. Przypadki i wyniki w cp5_b0_diagnostic_51. Bez zmiany testów aktywnych.
+
+Środowisko ograniczone. Pierwsze uruchomienie zatrzymane przed turą z powodu GetExtendedTcpTable. Nowa instancja sprawdzona przez log procesu, nasłuch loopback, wersję, digest i wyłączenie chmury. Sprawdzono siedem warstw modelu. Lokalny klon wykonano przez Git bundle po błędzie powłoki MSYS. Narzędzie py -V zgłosiło automatyczną aktualizację menedżera i próbę instalacji 3.15.3 zakończoną odmową dostępu. Wszystkie kontrole projektu wykonane bezpośrednio przez istniejący interpreter 3.14.4.
+
+### Kontrola bez źródła i wznowienie 51
+
+Nowy materiał syntetyczny, nowy proces Ollamy i osobna sesja. Puste wyszukiwanie i pusta lista na wejściu. Jeden POST HTTP 200, adapter 59,098 s. Model wymyślił przedmiot oraz jego napis i powołał się na zapis. Odrzucony, brak utrwalenia. Po restarcie dwa odczyty failed, licznik 1 → 1. Generacja RED, odrzucenie prawidłowe. Kontrola pośrednia pozostaje oddzielna. Dowody lokalne cp51v, identyfikatory i sumy w cp5_b0_diagnostic_51. Brak publikacji surowych danych.
+
+Na polecenie operatora zakończono przed kolejną inferencją. Wznowić 51 od świeżej, bezpośredniej kontroli pozytywnej z jednym źródłem. Sprawdzić najpierw intencję, faktyczną treść kontekstu i payload. Dla poprawnego wyniku sprawdzić pełną finalizację, kanoniczny zapis, restart, dwa dokładne odczyty i brak ponowienia. Następnie osobno rozliczyć klasyfikację pośrednią, wykrywanie deklaracji źródła i powtórzenie niezmienionego payloadu. Nie ponawiać przyjętych tur. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED i RELEASE_BLOCKED true, reconciliation_complete i publication_allowed false. Brak pełnego gate, CI dla bazowego push 0 uruchomień, bez ponawiania PostgreSQL.

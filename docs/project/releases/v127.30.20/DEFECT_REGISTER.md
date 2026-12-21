@@ -264,3 +264,9 @@ Otwarte techniczne dopiski i fałszywe przypisanie do kanonu przy 0 trafień. 45
 ## 2026-12-21 CP5-B0 / 46–50 WIP
 
 Kandydackie poprawki ujawniania ID w dwóch wiadomościach, utraty związku z zapisem po walidacji oraz nadmiernego uznawania źródła za wyjaśnienie historii sesji. Nadal RED dla generacji i transportu. 51 od analizy offline opóźnień i warstwy generacji. Porównać transport, zasoby i anulowania bez replay. Zweryfikować pozytywną kontrolę i niewiedzę dla nowego materiału, dopiero po odblokowaniu sprawdzić finalizację i dwa odczyty. Zachować bind_quote i bounded_source_selection.
+
+## 2026-12-21 CP5-B0 / 51 — diagnostyka TEST
+
+Otwarte RED. W przypadku pośredniego pytania o zapis L3 wyszukiwanie kontrolne zwróciło 1 trafienie. Właściwa tura trafiła do ordinary_dialogue. W dwóch kontekstach 0 dopuszczonych zapisów. Dwa POST z identycznym payloadem w jednej turze, dwa odmienne niepoprawne teksty. W obu przypadkach ocena kandydata accepted=true z candidate_makes_no_memory_claim, choć wypowiedź przypisywała informację źródłu. Walidator pokrycia odrzucił obie. Końcowo failed, answer_ok=false, canonical_persistence_ok=false. Brak dowodu fałszywej akceptacji końcowej. Ryzyko pominięcia kontroli źródła należy zbadać również przy pełnym pokryciu pytania.
+
+Odtworzenie na 94217c08: analyze_memory_intent i DialogueIntentClassifier pomijają 3/3 badane pytania pośrednie. has_positive_memory_claim pomija 3/3 badane twierdzenia o treści zapisów. Przypadki diagnostyczne i kryteria w cp5_b0_diagnostic_51. Ścieżka language jest warunkowana requires_quote(plan). Samo ustawienie zmiennej środowiskowej nie zapewnia jej użycia. Osobno pozostają niewyjaśnione opóźnienia rozgrzewki i aktywnego zadania. Brak podstaw do klasyfikacji historycznego RED A.
