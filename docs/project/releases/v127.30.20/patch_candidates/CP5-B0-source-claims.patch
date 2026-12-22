@@ -1,0 +1,169 @@
+diff --git a/latka_jazn/core/memory_grounded_generation_bridge.py b/latka_jazn/core/memory_grounded_generation_bridge.py
+index 0bd13ed2e6c7e6f422b4e559c83d03a3febbf806..bb317905fa3fd2fbb1d8f0d5f91d725b9887b20a 100644
+--- a/latka_jazn/core/memory_grounded_generation_bridge.py
++++ b/latka_jazn/core/memory_grounded_generation_bridge.py
+@@ -123,7 +123,7 @@ def build_grounded_memory_items(memory_recall_contract: dict[str, Any] | None, *
+     return out
+
+
+-def enforce_memory_grounding(candidate: ResponseCandidate, grounded_items: list[GroundedMemoryItem]) -> CandidateEvaluation:
++def enforce_memory_grounding(candidate: ResponseCandidate, grounded_items: list[GroundedMemoryItem], *, report_bound: bool = False) -> CandidateEvaluation:
+     """Oceń, czy kandydat nie używa pamięci poza przekazanym payloadem."""
+
+     grounded_by_id = {item.item_id: item for item in grounded_items}
+@@ -144,13 +144,15 @@ def enforce_memory_grounding(candidate: ResponseCandidate, grounded_items: list[
+         violations.append("model_memory_claim_without_declared_used_memory_ids")
+     used_grounded = [grounded_by_id[item_id] for item_id in used_ids if item_id in grounded_by_id]
+     if (
+-        has_memory_claim
++        _personal_claim(text)
+         and candidate.source == "model_adapter"
+         and used_grounded
+         and any(not item.autobiographical_source_ready for item in used_grounded)
+     ):
+         violations.append("memory_claim_without_native_autobiographical_provenance")
+
++    if candidate.source == "model_adapter" and _reported_claim(text) and not report_bound:
++        violations.append("unverified_source_attribution")
+     if grounded_by_id:
+         reasons.append("grounded_memory_items_available")
+     if used_ids and not unknown_ids:
+@@ -241,7 +243,7 @@ def _as_dict(value: Any) -> dict[str, Any]:
+     return {}
+
+
+-def has_positive_memory_claim(text: str) -> bool:
++def _personal_claim(text: str) -> bool:
+     """Detect affirmative source-memory claims without punishing honest denial."""
+
+     folded = _fold(text)
+@@ -289,3 +291,28 @@ def _redact_sensitive_text(text: str) -> str:
+     text = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[EMAIL_UKRYTY]", text)
+     text = re.sub(r"(?<!\d)(?:\+?48[ -]?)?(?:\d[ -]?){9}(?!\d)", "[TELEFON_UKRYTY]", text)
+     return text
++
++
++def _reported_claim(text: str) -> bool:
++    """Identify claimed sources, including qualified assertions about a record."""
++    folded = _fold(text)
++    # A metalinguistic example is not an assertion. Never mask a following clause.
++    folded = re.sub(r'(?:przyklad zdania|cytat|przyklad):\s*„[^„”]*”', " ", folded)
++    for clause in re.split(r"[.!?;\n]|\b(?:ale|lecz|jednak)\b", folded):
++        clause = clause.strip()
++        if re.fullmatch(r"(?:gdyby|jesli|jezeli) [^,]+, (?:mogl\w*|mozna by|wtedy) [^,]+", clause):
++            continue
++        if re.search(
++            r"\b(?:wedlug|zgodnie z|na podstawie|jak podaja) "
++            r"(?:(?:dostepnych|moich|naszych|tych) )?(?:zapis\w*|informacji|danych z pamieci)\b"
++            r"|\bz zapis\w*(?: (?:z|w) (?:aktywnej )?pamieci)? wynika\b"
++            r"|\bw (?:zapisie|zapisach|pamieci) (?:jest|byla|znajduje sie|odnotowano|zapisano)\b"
++            r"|\b(?:wczesniej|uprzednio|poprzednio) (?:powiedzial|napisal|wspomnial)\w*\b"
++            r"|\bznalazl[ae]m (?:to )?w (?:zapisie|zapisach|pamieci)\b", clause
++        ):
++            return True
++    return False
++
++
++def has_positive_memory_claim(text: str) -> bool:
++    return _personal_claim(text) or _reported_claim(text)
+diff --git a/latka_jazn/core/recall_evidence.py b/latka_jazn/core/recall_evidence.py
+index d2b5e2e578c1a122f3ceaed9caf7923bb54346e8..910cf71a8aab93f8d2d0cdb3cc16d03d33dc3aba 100644
+--- a/latka_jazn/core/recall_evidence.py
++++ b/latka_jazn/core/recall_evidence.py
+@@ -108,7 +108,7 @@ def bind_quote(plan: dict[str, Any], items: list[Any], body: str, ids: list[str]
+ # A reported proposition is accepted only with a lossless evidence witness.
+ # No fuzzy similarity, removal of negations, or inference from a subset.
+ _REPORT = re.compile(
+-    r"(?:(?:Według|Zgodnie z|Na podstawie) (?:zapis(?:u|em)|informacj(?:i|ą)|danych)"
++    r"(?:(?:Według|Zgodnie z|Na podstawie) (?:zapis(?:u|ów|em|ami)|informacj(?:i|ą)|danych)"
+     r"(?: (?:z|w) (?:aktywnej )?pamięci)?,? |"
+     r"Z (?:zapis(?:u|ów)|informacji|danych)(?: (?:z|w) (?:aktywnej )?pamięci)? wynika, że |"
+     r"(?:Zapis|Pamięć) (?:wskazuje|podaje), że )"
+@@ -204,7 +204,19 @@ def bind_report(plan: dict[str, Any], items: list[Any], body: str, ids: list[str
+     """Bind all and only the stated claims before publishing any references."""
+     if not items:
+         return not ids and _GAP_REPORT.fullmatch(body) is not None
+-    parts, joined = _report_parts(body, len(items))
++    # A supporting quotation is evidence only when the reported assertion
++    # AND the complete literal citation independently match the same record.
++    citation = re.fullmatch(
++        r'([^.!?]+[.])\s+(?:Informację znalazł[ae]m|Znalazł[ae]m to|Źródło) '
++        r'w zapisie: (?:"([^"]+)"|„([^”]+)”)\.?', body,
++    )
++    if citation:
++        if (len(items) != 1 or not isinstance(items[0], dict)
++                or items[0].get("excerpt") != (citation[2] or citation[3])):
++            return False
++        parts, joined = [citation[1]], False
++    else:
++        parts, joined = _report_parts(body, len(items))
+     if len(parts) != len(items):
+         return False
+     facts: dict[tuple[str, ...], str] = {}
+diff --git a/latka_jazn/core/response_candidate_evaluator.py b/latka_jazn/core/response_candidate_evaluator.py
+index 42455e045d7b8b8cb32aec2b263c278305b3c703..058ff177c0f246c62c775ac6fe0205f0e645248b 100644
+--- a/latka_jazn/core/response_candidate_evaluator.py
++++ b/latka_jazn/core/response_candidate_evaluator.py
+@@ -71,7 +71,9 @@ def evaluate_response_candidate(
+         reasons.append("recall_evidence_bound")
+         if not quoted:
+             reasons.append(report_witness(str(plan.get("user_text") or ""), text, candidate.used_memory_item_ids))
+-    grounding_evaluation = enforce_memory_grounding(candidate, grounded_items)
++    grounding_evaluation = enforce_memory_grounding(
++        candidate, grounded_items, report_bound="recall_evidence_bound" in reasons,
++    )
+     if not text.strip():
+         violations.append("empty_candidate_text")
+     if "materiał dowodowy do naturalnej odpowiedzi:" in low or "material dowodowy do naturalnej odpowiedzi:" in low:
+diff --git a/tests/test_cp5_claim_scope.py b/tests/test_cp5_claim_scope.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..12b5e32a407893eedd757ca514048055d78ab476
+--- /dev/null
++++ b/tests/test_cp5_claim_scope.py
+@@ -0,0 +1,46 @@
++"""Factual reporting is distinct from native autobiographical memory."""
++import pytest
++from latka_jazn.core.memory_grounded_generation_bridge import has_positive_memory_claim
++from test_cp5_natural_binding import evaluate, record
++
++
++@pytest.mark.parametrize("text", [
++    "W pamięci znajduje się informacja o wycieczce.",
++    "Według dostępnych informacji wczoraj wróciliśmy.",
++    "Wcześniej powiedziałeś, że to była środa.",
++    "Z tego, co pamiętam, było zimno.",
++    "W zapisach odnotowano odwołanie spotkania.",
++    "Nie wiem, ale według zapisów wybrano Olę.",
++    "Być może według zapisów wybrano Olę.",
++])
++def test_claim(text):
++    assert has_positive_memory_claim(text)
++    assert not evaluate(text, [], []).accepted
++
++
++@pytest.mark.parametrize("text", [
++    "Nie mam podstaw, żeby to potwierdzić.",
++    "Gdyby w pamięci była informacja, mogłabym odpowiedzieć.",
++    "Przykład zdania: „Według zapisów było zimno”.",
++    "Z zapisów nie wynika, że było zimno.",
++    "Nie powiedziałeś wcześniej, co wybrałeś.",
++])
++def test_no_claim(text):
++    assert not has_positive_memory_claim(text)
++
++
++def test_exact_support_and_scope():
++    sentence = str(record["excerpt"])
++    body = sentence + ' Informację znalazłam w zapisie: "' + sentence + '"'
++    ids = []
++    assert evaluate(body, [record], ids).accepted and ids == ["id"]
++    for bad in (body + " To fakt.", body.replace("Iga", "Ada", 1),
++                body.replace("znalazłam", "usłyszałam"), body.replace("zapisie", "kanonie")):
++        assert not evaluate(bad, [record], []).accepted
++
++
++def test_reporting_is_not_personal_recall():
++    body = "Według zapisów, w sobotę Iga wybrała ceramikę na wystawę."
++    ids = []
++    assert evaluate(body, [record], ids).accepted and ids == ["id"]
++    assert not evaluate("Pamiętam, że Iga wybrała ceramikę na wystawę.", [record], []).accepted

@@ -366,3 +366,25 @@ Powiązanie dowodów L3, pochodzenia i kompletności 46–50 PARTIAL. Osiem świ
 ## 2026-12-21 CP5-B0 / 51
 
 Pytanie o pochodzenie informacji → rozpoznanie żądania → przekazanie L3 → sprawdzenie twierdzenia → akceptacja → zapis → dwa odczyty. Dla pytania pośredniego rozbieżność już na etapie rozpoznania, następnie dwa przeoczenia deklaracji źródła. Weryfikacja offline w EVIDENCE_MANIFEST.json → cp5_b0_diagnostic_51.diagnostic_pytest. Rozróżnienie opóźnień i anulowania w offline.observations. Brak zmiany warunków odbioru.
+
+## 2026-12-22 CP5-B0 / 51
+
+Wznowienie z 39688f1b po CHECKS_OK online i fast-forward DEV. Windows 3.14.4 TEST cp5-direct-3968-1222, pakiet 94217c08f88dfdb57e9b8a58b40017eb4769c9ee .87, bez patcha 51. Świeża kontrola 6e2155a682aad64c. compound_dialogue, jedno L3, jeden fragment, jeden POST. Fakt i cytat zgodne. Dwa zdania zamiast jednego. Pierwsze odrzucenie unverified_recall_claim, następnie brak pokrycia q1 i q2, repair i brak zapisu. Dwa odczyty po restarcie bez nowej inferencji. RED. Dalej pytania pośrednie. FENCED.
+
+## 2026-12-22 CP5-B0 / 52
+
+TEST .87 ac9f6c7cbf2238a387286a27c352842610f92ff3 tree 59445b9213269564b0359e14aabde6f4c7eafbe4 na pakiecie 50. Windows pytest RED 10 FAIL 16 PASS, GREEN 94 PASS. Osobno RED 1 FAIL dla utraty zakazu po podziale pytania. Po poprawce wspólnego kontraktu intencji i utterance_components final52 95 PASS 6 deselected (atrybucja do 53), Pyright 4 pliki 0/0. Dalej pochodzenie. Bez potwierdzenia wszystkich parafraz.
+
+## 2026-12-22 CP5-B0 / 53
+
+TEST .87 b2bde1af1f3549441ee20aa848e02477c7efea42 tree 648af820fd0ae46ffbecd8cd5bbb6ae26fc54967. Windows RED 11 FAIL 17 PASS, GREEN 119 PASS, Pyright 8 plików 0/0. Osobna deklaracja pochodzenia i pamięci osobistej, pełna zgodność faktu i cytatu z jednym źródłem. Bez przeniesienia oceny faktu na formę wypowiedzi. Ograniczony zakres polskich konstrukcji. Dalej kontrola retry.
+
+## 2026-12-22 CP5-B0 / 54
+
+TEST .87 426b4039b4c077d8c8efac8ad45e58e7718fe75b tree 7ff79f81b9fe515ec6f48a4c13a7fa14a4512092. Windows RED 5 FAIL 1 PASS, GREEN 46 PASS, Pyright 11 plików 0/0. Historyczne 2 POST completed strict_retry=false rozdzielone validate_model_candidate compound_component_coverage_incomplete. RecoveryPolicy bez zmiany kontekstu dla ordinary_conversation. Zablokowano lokalną regenerację bez obsługiwanej naprawy i po wykorzystaniu budżetu. Osobna korekta językowa dostaje instrukcję również w free. Dalej regresja i pomiary. Bez zmiany trasy przyjętej tury.
+
+## 2026-12-22 CP5-B0 / 51–55 WIP
+
+Patche i granice odbioru w cp5_b0_direct_54. 53 artefakty w kolejności chain.json od 069869afba9306aaa190c3d28226d7b750383458 zastosowano w niezależnym indeksie i odwrócono w odwrotnej kolejności z kontrolą wszystkich drzew, blobów i SHA-256. Brak konfliktów tekstowych w tej kolejności. Etap 51 i pomiary 55 bez własnego patcha. Indeks integration.json wiąże artefakty z modułami, testami, poprzednikami i wpisami źródłowymi wyników historycznych. Brak odrębnego tested SHA pozostaje UNKNOWN. Nie przypisano indywidualnych PASS na podstawie regresji zbiorczej.
+
+T00-A/B PARTIAL, C zakres przyjęty z blokadą gate, D baseline i freeze otwarte, E plan warunkowy. Konieczne rozliczenie wymagań atomowych, odwrotnego mapowania i właścicieli skutków. B0 wymaga kolejno independent generation registry, durable snapshot recovery, B0-P3 restore paths, P4 mutation sinks i lock order, P5 fizycznych przerwań i recovery. Pozostają Independent Authority i reviewed pin, remote writer fence, settlement Phase2, Admission, Rest, Sync, Background. Bez powtórki PG16. CP5-A AUD-006 i 004/005 po B0. CP5-B AUD-001–003/014, generacje i FTS po A. CP5-C AUD-007–012, projection, lineage i retry po B. ST05-CLOSE wymaga również wcześniejszych Stage00–04, F01–08, F01-D.4 CP1–9 i OR01–06. CP10 zachowuje dotychczasowe zależności i osobną procedurę uzgodnienia źródeł. CP6 dopiero po zamknięciu ST05, Stage06–13 i AUD-013/015/016 w zakresie CP6. CP7 odbiór A–F, OR, CI i rollback. Potem kolejno A1 audyt, A2 konsolidacja, A3 MEMORY, A4 NLP, A5 ciągłość, A6 Studia, A7 pełny odbiór na finalnym SHA. Bez zmiany DAG i bez formalnej gotowości integracji.

@@ -1,0 +1,90 @@
+diff --git a/latka_jazn/core/recovery_policy.py b/latka_jazn/core/recovery_policy.py
+index 847671b9c36f5de540b369c3695b3abdab9a843d..af715465ab193daa21465c8cf811dcc12b7634ac 100644
+--- a/latka_jazn/core/recovery_policy.py
++++ b/latka_jazn/core/recovery_policy.py
+@@ -143,12 +143,28 @@ def _semantic_retry_allowed(state: TurnPipelineState) -> bool:
+         if failure is not None:
+             state.decision_dict["model_guided_retry_suppressed_reason"] = failure["error_code"]
+             return False
++        # The local repair compiler only produces a different, validated
++        # draft or scoped feedback for self-state intents.
++        if state.decision_dict.get("model_guided_retry_count"):
++            state.decision_dict["model_guided_retry_suppressed_reason"] = "semantic_budget_spent"
++            return False
++        if str(state.detected_dialogue_intent) not in _SELF_STATE_RETRY_INTENTS:
++            state.decision_dict["model_guided_retry_suppressed_reason"] = "unchanged_local_context"
++            return False
+     return True
+
+
+ def _run_semantic_retry(state: TurnPipelineState, engine: JaznEngine) -> None:
+     """One bounded retry; preserve the existing candidate validation and provenance gates."""
+     retry_draft, retry_policy = _validated_self_state_retry(state, engine)
++    if getattr(state.model_executor, "executor", None) == "local_model":
++        feedback = retry_policy.get("retry_validation_feedback") or {}
++        changed = set(feedback.get("missing_required_components") or []) & {
++            "operational_state", "truth_boundary", "no_random_memory_excerpt",
++        }
++        if not changed and not retry_policy.get("verified_self_state_draft"):
++            state.decision_dict["model_guided_retry_suppressed_reason"] = "no_repair_evidence"
++            return
+     state.retry_synthesis = engine.model_guided_response_synthesizer.synthesize(
+         adapter=state.speech_adapter or engine.model_adapter,
+         user_text=state.request.text,
+diff --git a/latka_jazn/model_adapters/local_llm_adapter.py b/latka_jazn/model_adapters/local_llm_adapter.py
+index a5fc1f9ab22daafca5e38a3e7e4723460437a22b..dcb55a806ede68c105ff58deb73af4d93911b2eb 100644
+--- a/latka_jazn/model_adapters/local_llm_adapter.py
++++ b/latka_jazn/model_adapters/local_llm_adapter.py
+@@ -371,6 +371,8 @@ class LocalLlmAdapter:
+                 choices = {"conflict": CONFLICT} if CONFLICT in permitted else {"unknown": GAP}
+                 directive = "Zwróć stan dostępności dowodu."
+             system_text += "\n" + directive + " Zwróć obiekt JSON z jednym polem selection."
++        if free_probe and strict_retry:
++            system_text += " Poprzednia odpowiedź miała niewłaściwy język. Odpowiedz wyłącznie po polsku."
+         messages = [{"role": "system", "content": system_text}]
+         history_turn_count = 0
+         if isinstance(history_turns, list):
+diff --git a/tests/test_cp5_retry_scope.py b/tests/test_cp5_retry_scope.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0345dd05a1c1ca82adcd010e72f345e9059953f4
+--- /dev/null
++++ b/tests/test_cp5_retry_scope.py
+@@ -0,0 +1,38 @@
++"""One semantic repair owner. No retry of an unchanged local request."""
++from types import SimpleNamespace as NS
++from typing import Any
++import pytest
++from latka_jazn.core.recovery_policy import _semantic_retry_allowed
++from latka_jazn.model_adapters.base import ModelAdapterRequest
++from latka_jazn.model_adapters.local_llm_adapter import LocalLlmAdapter
++from test_cp5_natural_binding import plan, record
++from test_ollama_grounded_context_history import _fake_ollama_capture
++
++
++@pytest.mark.parametrize("intent,spent,expected", [
++    ("ordinary_conversation", False, False),
++    ("memory_experience_question", False, False),
++    ("self_state_question", True, False),
++    ("self_state_question", False, True),
++])
++def test_semantic_budget(intent, spent, expected):
++    state: Any = NS(candidate_valid=False, detected_dialogue_intent=intent,
++                    model_executor=NS(executor="local_model", retry_allowed=True),
++                    model_synthesis=NS(adapter_response={"status": "completed"}),
++                    decision_dict={"model_guided_retry_count": int(spent)})
++    assert _semantic_retry_allowed(state) is expected
++
++
++@pytest.mark.parametrize("mode", ["language", "1"])
++def test_language_feedback_changes_only_instruction(monkeypatch, mode):
++    monkeypatch.setenv("JAZN_TEST_FREE_RECALL", mode)
++    captured = _fake_ollama_capture(monkeypatch)
++    request = ModelAdapterRequest(prompt=plan["user_text"],
++        system_context={"nlg_plan": plan, "allowed_memory_items": [record]})
++    def messages(retry):
++        LocalLlmAdapter(model="test")._chat_once(request, strict_retry=retry)
++        return captured["messages"]
++    first = messages(False)
++    second = messages(True)
++    assert first[0] != second[0] and first[1:] == second[1:]
++    assert "polsku" in second[0]["content"]

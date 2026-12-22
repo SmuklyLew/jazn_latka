@@ -7933,5 +7933,1890 @@
     "direct_positive": "NOT_RUN_OPERATOR_LIMIT",
     "positive_recovery": "NOT_RUN",
     "next_step": "51: new independent positive control. Check intent, L3 context and wire before attribution. No replay. Then design negative and paraphrase regressions."
-  }
+  },
+  "cp5_b0_direct_54": {
+  "report": "CP5-B0 51–55 WIP z 39688f1b9d2ae5cd121c051c66bbcea82c3f3bdf po CHECKS_OK online i fast-forward 2 commitów. MASTER 5adef1d6 przodek. TEST cp5-direct-3968-1222, .87, Windows Python 3.14.4, WSL2 bwrap. Diagnostyka 51 na 94217c08 bez patcha. Patche 52–54 na pakiecie 50. TEST 54 426b4039b4c077d8c8efac8ad45e58e7718fe75b tree 7ff79f81b9fe515ec6f48a4c13a7fa14a4512092. Same patche e81bfdfe85f8f4d7e50588469c5c9149ffbbea5c, różnica wyłącznie w dwóch metadanych. Package 6ace59d4c1093d64d87aec672cded149bde7b647 tree 2b27d1d2f851fc4036d8495db15d5002dacad2ab. reg54 893 PASS 0 FAIL 8 SKIP, Pyright 11 plików 0/0. CP5-B0-DIRECT-3968-1222, cp5_b0_direct_54.\n\n51 i 55 razem trzy nowe syntetyczne tury w niezależnych instancjach lokalnej Gemmy 3. Za każdym razem właściwe źródło L3 i jedna pozycja na wejściu. Dwie odpowiedzi zgodne z faktem i cytatem odrzucone jako unverified_recall_claim, równocześnie dwa zdania zamiast jednego. Dwa fałszywe odrzucenia na poziomie przypisania, brak w pełni prawidłowych odpowiedzi do pomiaru czułości końcowej. Jedna próba pośrednia HTTP 500, anulowanie po gotowości serwera, timeout. Trzy przyjęte żądania, zero zaakceptowanych wypowiedzi, brak zapisu. Trzy restarty i po dwa odczyty bez dodatkowych inferencji. Pozytywne recovery NOT_RUN. Nie utożsamiać pierwszej oceny z pełnym gate.\n\n55 pomiar na 54. Zimny serwer gotowy po 87,5 s w próbie z timeoutem. W drugim procesie osobny pusty POST keep_alive 10m trwał 54,39 s. Właściwa odpowiedź 29,16 s, load 0,012 s, wejście 26,32 s (240 tokenów), wyjście 2,79 s (42 tokeny). Kontekst 8192. Telemetria urządzenia i procesów w review.zip. Różne dane, po jednej próbie, bez izolacji wpływu sterownika CUDA, obciążenia innych procesów i cache systemowego. Pierwotna przyczyna opóźnień UNKNOWN. Bez zmian timeoutu. Dokumentacja https://docs.ollama.com/api/chat i https://docs.ollama.com/faq oraz https://github.com/ollama/ollama . Rozdzielenie braku wiedzy, integracji i zakłóceń zgodnie z kierunkiem RGB https://arxiv.org/abs/2309.01431 bez deklaracji odtworzenia benchmarku.\n\n56 NOT_RUN. Automatyczna kontrola odmówiła fizycznej próby przy 71% tygodniowo mimo progu 70% dla puli pięciogodzinnej. Nie ponawiać przyjętych tur. Dalej po odblokowaniu osobna kontrola 73b3e211aee55241 bez wymogu jednego zdania, porównać treść i cytat, domknąć macierz 56, finalizację i dwa odczyty. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED true, RELEASE_BLOCKED true, reconciliation_complete=false, publication_allowed=false.",
+  "patches": [
+    {
+      "batch": 52,
+      "file": "CP5-B0-indirect-requests.patch",
+      "source": "7edc7e29ba9d6c66780a3a9a9fa5890ef5a9fe68",
+      "tree": "3683d054e66577a11d9c9b336f2ecf59a11a1b63",
+      "tested_commit": "ac9f6c7cbf2238a387286a27c352842610f92ff3",
+      "tested_tree": "59445b9213269564b0359e14aabde6f4c7eafbe4",
+      "blob": "4c08d898eb77778ce1915f291c94d1b9c2f539c8",
+      "sha256": "4d82614454c917a3881bd5467edc98cf6b658546c876266f45cf143413dfbf16",
+      "blobs": {
+        "latka_jazn/core/memory_intent_contract.py": [
+          "55f0bd467cd18926895da71026ccb35425a6eef2",
+          "0f04d228c7c952a40f41c2e4f5c753ec140a0f1a"
+        ],
+        "latka_jazn/nlp/utterance_components.py": [
+          "22fc8d74f1f5534bece538fe9b77d51d1f32b5b7",
+          "ca2eec0decb1f77bc3a82a64e27e665dbede5c3e"
+        ],
+        "tests/test_cp5_indirect.py": [
+          null,
+          "a86cd75357120870f8535152a3e99af7655849a7"
+        ],
+        "tests/test_cp5_memory_prohibition.py": [
+          null,
+          "2c2ef185daad789654ba76ab0faf0de619c3e7f2"
+        ]
+      }
+    },
+    {
+      "batch": 53,
+      "file": "CP5-B0-source-claims.patch",
+      "source": "3683d054e66577a11d9c9b336f2ecf59a11a1b63",
+      "tree": "0c7acb1f77d038cf5c30a32439c71f5a58ff08c0",
+      "tested_commit": "b2bde1af1f3549441ee20aa848e02477c7efea42",
+      "tested_tree": "648af820fd0ae46ffbecd8cd5bbb6ae26fc54967",
+      "blob": "34b74a779d480e9884b7d991585c028a667a8f32",
+      "sha256": "732bda9a5795f54cf8166e4dbcdea5d162e2720ab45028c10fb3eedc16e10c31",
+      "blobs": {
+        "latka_jazn/core/memory_grounded_generation_bridge.py": [
+          "0bd13ed2e6c7e6f422b4e559c83d03a3febbf806",
+          "bb317905fa3fd2fbb1d8f0d5f91d725b9887b20a"
+        ],
+        "latka_jazn/core/recall_evidence.py": [
+          "d2b5e2e578c1a122f3ceaed9caf7923bb54346e8",
+          "910cf71a8aab93f8d2d0cdb3cc16d03d33dc3aba"
+        ],
+        "latka_jazn/core/response_candidate_evaluator.py": [
+          "42455e045d7b8b8cb32aec2b263c278305b3c703",
+          "058ff177c0f246c62c775ac6fe0205f0e645248b"
+        ],
+        "tests/test_cp5_claim_scope.py": [
+          null,
+          "12b5e32a407893eedd757ca514048055d78ab476"
+        ]
+      }
+    },
+    {
+      "batch": 54,
+      "file": "CP5-B0-repair-budget.patch",
+      "source": "0c7acb1f77d038cf5c30a32439c71f5a58ff08c0",
+      "tree": "e81bfdfe85f8f4d7e50588469c5c9149ffbbea5c",
+      "tested_commit": "426b4039b4c077d8c8efac8ad45e58e7718fe75b",
+      "tested_tree": "7ff79f81b9fe515ec6f48a4c13a7fa14a4512092",
+      "blob": "af7c225e4d4b3e01860d506b18f678479d670961",
+      "sha256": "62e670db9141516f5ca85381bdb2b4153d92514711dae5e5103663e5e7d7a64a",
+      "blobs": {
+        "latka_jazn/core/recovery_policy.py": [
+          "847671b9c36f5de540b369c3695b3abdab9a843d",
+          "af715465ab193daa21465c8cf811dcc12b7634ac"
+        ],
+        "latka_jazn/model_adapters/local_llm_adapter.py": [
+          "a5fc1f9ab22daafca5e38a3e7e4723460437a22b",
+          "dcb55a806ede68c105ff58deb73af4d93911b2eb"
+        ],
+        "tests/test_cp5_retry_scope.py": [
+          null,
+          "0345dd05a1c1ca82adcd010e72f345e9059953f4"
+        ]
+      }
+    }
+  ],
+  "readiness": [
+    {
+      "position": 1,
+      "batch": null,
+      "artifact": "AUD-001.patch",
+      "scope": "spójność generacji i publikacja",
+      "owner_modules": [
+        "latka_jazn/memory/vector_index.py"
+      ],
+      "tests": [
+        "tests/test_vector_index_rebuild_validation.py"
+      ],
+      "basis": "069869afba9306aaa190c3d28226d7b750383458",
+      "tree": "7f744b45fc97267a5d1f7e8387f159ef82ec6f63",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_01_20261212",
+        "hardfixes_candidate_batch_03_20261212",
+        "hardfixes_candidate_batch_04_20261214",
+        "hardfixes_candidate_batch_05_20261214",
+        "hardfixes_candidate_batch_06_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B",
+      "remaining": "P0, PG16 i równoważność generacji",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "069869afba9306aaa190c3d28226d7b750383458",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "AUD-001",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 2,
+      "batch": null,
+      "artifact": "AUD-003.patch",
+      "scope": "spójność generacji i publikacja",
+      "owner_modules": [
+        "latka_jazn/memory/hybrid_retriever.py"
+      ],
+      "tests": [
+        "tests/test_hybrid_fts_rebuild_integrity.py"
+      ],
+      "basis": "7f744b45fc97267a5d1f7e8387f159ef82ec6f63",
+      "tree": "430ad7474ed1d920d40233db88726236e09003ee",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_01_20261212",
+        "hardfixes_candidate_batch_03_20261212",
+        "hardfixes_candidate_batch_04_20261214",
+        "hardfixes_candidate_batch_05_20261214",
+        "hardfixes_candidate_batch_06_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B",
+      "remaining": "P0, PG16 i równoważność generacji",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "7f744b45fc97267a5d1f7e8387f159ef82ec6f63",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "AUD-003",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 3,
+      "batch": null,
+      "artifact": "AUD-014.patch",
+      "scope": "spójność generacji i publikacja",
+      "owner_modules": [
+        "latka_jazn/memory/hybrid_retriever.py"
+      ],
+      "tests": [
+        "tests/test_hybrid_retrieval_mode.py"
+      ],
+      "basis": "430ad7474ed1d920d40233db88726236e09003ee",
+      "tree": "84b0b97b563479dfeb8c2345cfb42e99626f68d6",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_02_20261212",
+        "hardfixes_candidate_batch_03_20261212",
+        "hardfixes_candidate_batch_04_20261214",
+        "hardfixes_candidate_batch_05_20261214",
+        "hardfixes_candidate_batch_06_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B",
+      "remaining": "P0, PG16 i równoważność generacji",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "430ad7474ed1d920d40233db88726236e09003ee",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "AUD-014",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 4,
+      "batch": null,
+      "artifact": "AUD-002.patch",
+      "scope": "spójność generacji i publikacja",
+      "owner_modules": [
+        "latka_jazn/memory/hybrid_retriever.py",
+        "latka_jazn/memory/vector_index.py"
+      ],
+      "tests": [
+        "tests/test_hybrid_generation_fence.py"
+      ],
+      "basis": "84b0b97b563479dfeb8c2345cfb42e99626f68d6",
+      "tree": "86a811b9e825e09be4071e1fe59f2efb41d8147c",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_02_20261212",
+        "hardfixes_candidate_batch_03_20261212",
+        "hardfixes_candidate_batch_04_20261214",
+        "hardfixes_candidate_batch_05_20261214",
+        "hardfixes_candidate_batch_06_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B",
+      "remaining": "P0, PG16 i równoważność generacji",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "84b0b97b563479dfeb8c2345cfb42e99626f68d6",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "AUD-002",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 5,
+      "batch": null,
+      "artifact": "AUD-002-014-interop.patch",
+      "scope": "spójność generacji i publikacja",
+      "owner_modules": [
+        "latka_jazn/core/knowledge_fabric.py",
+        "latka_jazn/memory/embedding_provider.py",
+        "latka_jazn/memory/hybrid_retriever.py",
+        "latka_jazn/memory/vector_index.py"
+      ],
+      "tests": [
+        "tests/test_hardfix_generation_retrieval_interop.py"
+      ],
+      "basis": "86a811b9e825e09be4071e1fe59f2efb41d8147c",
+      "tree": "408cfa5171615453490d1041c64abeb0753df08f",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_03_20261212",
+        "hardfixes_candidate_batch_04_20261214",
+        "hardfixes_candidate_batch_05_20261214",
+        "hardfixes_candidate_batch_06_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B",
+      "remaining": "P0, PG16 i równoważność generacji",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "86a811b9e825e09be4071e1fe59f2efb41d8147c",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "AUD-002-014-interop",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 6,
+      "batch": null,
+      "artifact": "AUD-002-atomic-publication.patch",
+      "scope": "spójność generacji i publikacja",
+      "owner_modules": [
+        "latka_jazn/memory/hybrid_retriever.py",
+        "latka_jazn/memory/vector_index.py"
+      ],
+      "tests": [
+        "tests/test_atomic_hybrid_publication.py",
+        "tests/test_hardfix_generation_retrieval_interop.py",
+        "tests/test_hybrid_generation_fence.py"
+      ],
+      "basis": "408cfa5171615453490d1041c64abeb0753df08f",
+      "tree": "a22490cb756671f40352646c23f0f1bd6ac1a92b",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_04_20261214",
+        "hardfixes_candidate_batch_05_20261214",
+        "hardfixes_candidate_batch_06_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B",
+      "remaining": "P0, PG16 i równoważność generacji",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "408cfa5171615453490d1041c64abeb0753df08f",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "AUD-002-atomic-publication",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 7,
+      "batch": null,
+      "artifact": "AUD-002-retained-generation.patch",
+      "scope": "spójność generacji i publikacja",
+      "owner_modules": [
+        "latka_jazn/tools/hybrid_generation_snapshot.py"
+      ],
+      "tests": [
+        "tests/test_hybrid_generation_snapshot.py"
+      ],
+      "basis": "a22490cb756671f40352646c23f0f1bd6ac1a92b",
+      "tree": "2409870b3cefc6151802ec447c414b9f602fa8d1",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_05_20261214",
+        "hardfixes_candidate_batch_06_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B",
+      "remaining": "P0, PG16 i równoważność generacji",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "a22490cb756671f40352646c23f0f1bd6ac1a92b",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "AUD-002-retained-generation",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 8,
+      "batch": null,
+      "artifact": "AUD-002-retention-base-cas.patch",
+      "scope": "spójność generacji i publikacja",
+      "owner_modules": [
+        "latka_jazn/memory/hybrid_retriever.py"
+      ],
+      "tests": [
+        "tests/test_hybrid_snapshot_publication_integration.py"
+      ],
+      "basis": "2409870b3cefc6151802ec447c414b9f602fa8d1",
+      "tree": "c9bcca344c104d2751ecd9f63d18a5d276c80043",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_06_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B",
+      "remaining": "P0, PG16 i równoważność generacji",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "2409870b3cefc6151802ec447c414b9f602fa8d1",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "AUD-002-retention-base-cas",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 9,
+      "batch": null,
+      "artifact": "CP5-B0-restore-fence-and-reviewed-receipt.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/core/memory_restore_fence.py",
+        "latka_jazn/tools/hybrid_generation_snapshot.py",
+        "latka_jazn/tools/verified_memory_restore.py"
+      ],
+      "tests": [
+        "tests/test_cp5b0_independent_hybrid_receipt.py",
+        "tests/test_cp5b0_legacy_restore_authority_fence.py",
+        "tests/test_cp5b0_restore_lock_order.py"
+      ],
+      "basis": "c9bcca344c104d2751ecd9f63d18a5d276c80043",
+      "tree": "fcba11d1c71e2b56a7f3e9928730d5d3e2409e65",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_07_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "c9bcca344c104d2751ecd9f63d18a5d276c80043",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-restore-fence-and-reviewed-receipt",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 10,
+      "batch": null,
+      "artifact": "CP5-B0-history-checkpoint-seal.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/tools/memory_restore_checkpoint.py",
+        "latka_jazn/tools/memory_restore_history.py",
+        "latka_jazn/tools/memory_restore_remote_evidence.py",
+        "latka_jazn/tools/memory_restore_snapshot_evidence.py"
+      ],
+      "tests": [
+        "tests/test_cp5b0_restore_history_checkpoint.py"
+      ],
+      "basis": "fcba11d1c71e2b56a7f3e9928730d5d3e2409e65",
+      "tree": "a6e463cb92a425f7cf387ce065f661311d73cbcb",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_08_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "fcba11d1c71e2b56a7f3e9928730d5d3e2409e65",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-history-checkpoint-seal",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 11,
+      "batch": null,
+      "artifact": "CP5-B0-bound-source-semantic-evidence.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/tools/memory_restore_bound_evidence.py",
+        "latka_jazn/tools/memory_restore_checkpoint.py",
+        "latka_jazn/tools/memory_restore_history.py",
+        "latka_jazn/tools/memory_restore_primary_evidence.py",
+        "latka_jazn/tools/memory_restore_remote_evidence.py",
+        "latka_jazn/tools/memory_restore_semantic_evidence.py"
+      ],
+      "tests": [
+        "tests/test_cp5b0_bound_restore_evidence.py",
+        "tests/test_cp5b0_bound_restore_real_acceptance.py"
+      ],
+      "basis": "a6e463cb92a425f7cf387ce065f661311d73cbcb",
+      "tree": "070ca80684a8a3e39d0c16c78fe5bc1c4b472288",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215",
+        "hardfixes_candidate_batch_09_20261214",
+        "hardfixes_candidate_batch_09_real_acceptance_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "a6e463cb92a425f7cf387ce065f661311d73cbcb",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-bound-source-semantic-evidence",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 12,
+      "batch": null,
+      "artifact": "CP5-B0-phase2-admission-ack.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/tools/memory_restore_phase2_audit.py",
+        "latka_jazn/tools/memory_restore_snapshot_evidence.py"
+      ],
+      "tests": [
+        "tests/test_cp5_domain_operations.py"
+      ],
+      "basis": "070ca80684a8a3e39d0c16c78fe5bc1c4b472288",
+      "tree": "f25a90ccf283b7a531eda1423310cd985f6bb28e",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_direct_recovery_20261214",
+        "cp5_b0_domain_ack_20261214",
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "070ca80684a8a3e39d0c16c78fe5bc1c4b472288",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-phase2-admission-ack",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 13,
+      "batch": null,
+      "artifact": "CP5-B0-domain-effects.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/core/background_execution_authority.py",
+        "latka_jazn/tools/memory_restore_remote_evidence.py",
+        "latka_jazn/tools/memory_restore_rest_evidence.py",
+        "latka_jazn/tools/memory_restore_snapshot_evidence.py"
+      ],
+      "tests": [
+        "tests/test_cp5_domain_effects.py"
+      ],
+      "basis": "f25a90ccf283b7a531eda1423310cd985f6bb28e",
+      "tree": "15d74b150c1c4046bc8fe8ca0536296296715b56",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_direct_recovery_20261214",
+        "cp5_b0_domain_effects_20261214",
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "f25a90ccf283b7a531eda1423310cd985f6bb28e",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-domain-effects",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 14,
+      "batch": null,
+      "artifact": "CP5-B0-snapshot-writer-fence.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/memory/memory_cloud_gateway.py"
+      ],
+      "tests": [
+        "tests/test_cp5_snapshot_writer_fence.py"
+      ],
+      "basis": "15d74b150c1c4046bc8fe8ca0536296296715b56",
+      "tree": "194e017fead58d0270f055ae6e46a478bbf30ec2",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_direct_recovery_20261214",
+        "cp5_b0_review_14_20_20261214",
+        "cp5_b0_snapshot_fence_20261214",
+        "docs_review_20261215"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "15d74b150c1c4046bc8fe8ca0536296296715b56",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-snapshot-writer-fence",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 15,
+      "batch": null,
+      "artifact": "CP5-B0-direct-recovery-fence.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/memory/memory_recovery_pipeline.py",
+        "latka_jazn/tools/verified_memory_restore.py"
+      ],
+      "tests": [
+        "tests/test_cp5_direct_recovery_fence.py"
+      ],
+      "basis": "194e017fead58d0270f055ae6e46a478bbf30ec2",
+      "tree": "11952a0fe54637a2c90c9e159a15bf50a3688e18",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_direct_recovery_20261214",
+        "cp5_b0_review_14_20_20261214",
+        "docs_review_20261215"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "194e017fead58d0270f055ae6e46a478bbf30ec2",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-direct-recovery-fence",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 16,
+      "batch": null,
+      "artifact": "CP5-B0-private-review-bytes.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/tools/memory_restore_checkpoint.py",
+        "latka_jazn/tools/memory_restore_history.py"
+      ],
+      "tests": [
+        "tests/test_cp5_prepare_review.py"
+      ],
+      "basis": "11952a0fe54637a2c90c9e159a15bf50a3688e18",
+      "tree": "8bd13543dedac9036ad414b070e26a0186aa7c73",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_batch_14_20261214",
+        "cp5_b0_review_14_20_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "11952a0fe54637a2c90c9e159a15bf50a3688e18",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-private-review-bytes",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 17,
+      "batch": null,
+      "artifact": "CP5-B0-writer-effect.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/memory/memory_cloud_gateway.py"
+      ],
+      "tests": [
+        "tests/test_cp5_writer_effect.py"
+      ],
+      "basis": "8bd13543dedac9036ad414b070e26a0186aa7c73",
+      "tree": "947c44911dcd9a8827fdc7cb1d6f619aae1bd7fd",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_batch_15_20261214",
+        "cp5_b0_review_14_20_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "8bd13543dedac9036ad414b070e26a0186aa7c73",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-writer-effect",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 18,
+      "batch": null,
+      "artifact": "CP5-B0-common-review.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/tools/memory_restore_history.py"
+      ],
+      "tests": [
+        "tests/archive/cp5_b0_127_30_10_87_batch14_15/README.md",
+        "tests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_prepare_review.py",
+        "tests/archive/cp5_b0_127_30_10_87_batch14_15/test_cp5_writer_effect.py",
+        "tests/test_cp5_common_review.py",
+        "tests/test_cp5_postgres_effect.py",
+        "tests/test_cp5_prepare_review.py",
+        "tests/test_cp5_writer_effect.py"
+      ],
+      "basis": "947c44911dcd9a8827fdc7cb1d6f619aae1bd7fd",
+      "tree": "97597b102292e166bad46fb8eb878382ffc3c609",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_batch_16_20261214",
+        "cp5_b0_review_14_20_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "947c44911dcd9a8827fdc7cb1d6f619aae1bd7fd",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-common-review",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 19,
+      "batch": null,
+      "artifact": "CP5-B0-lower-rebuild.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/core/runtime_root.py",
+        "latka_jazn/memory/legacy_memory_recovery.py",
+        "latka_jazn/memory/memory_recovery_pipeline.py"
+      ],
+      "tests": [
+        "tests/test_cp5_lower_rebuild.py"
+      ],
+      "basis": "97597b102292e166bad46fb8eb878382ffc3c609",
+      "tree": "2c10f9f87e08c91d0345c25a6f2c860ea29edd04",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_batch_17_20261214",
+        "cp5_b0_review_14_20_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "97597b102292e166bad46fb8eb878382ffc3c609",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-lower-rebuild",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 20,
+      "batch": null,
+      "artifact": "CP5-B0-attach-effect.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/packaging/memory_package_attach.py"
+      ],
+      "tests": [
+        "tests/test_cp5_attach_effect.py"
+      ],
+      "basis": "2c10f9f87e08c91d0345c25a6f2c860ea29edd04",
+      "tree": "a33fc40702dcae25acb222c4ade2a10a9469934f",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_batch_18_20261214",
+        "cp5_b0_review_14_20_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "2c10f9f87e08c91d0345c25a6f2c860ea29edd04",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-attach-effect",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 21,
+      "batch": null,
+      "artifact": "CP5-B0-html-effect.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/memory/html_memory_ingest.py"
+      ],
+      "tests": [
+        "tests/test_cp5_html_effect.py"
+      ],
+      "basis": "a33fc40702dcae25acb222c4ade2a10a9469934f",
+      "tree": "1f77190de67e91bd3d8279b5b03cec4a4b27f047",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_batch_19_20261214",
+        "cp5_b0_review_14_20_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "a33fc40702dcae25acb222c4ade2a10a9469934f",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-html-effect",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 22,
+      "batch": null,
+      "artifact": "CP5-B0-runtime-sync-effect.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/tools/memory_rebuild_app/runtime_sync.py"
+      ],
+      "tests": [
+        "tests/test_cp5_runtime_sync_effect.py"
+      ],
+      "basis": "1f77190de67e91bd3d8279b5b03cec4a4b27f047",
+      "tree": "7b4824c3eb13d2d764641330b5d3cdd83e108833",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_batch_20_20261214",
+        "cp5_b0_review_14_20_20261214"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "1f77190de67e91bd3d8279b5b03cec4a4b27f047",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-runtime-sync-effect",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 23,
+      "batch": 21,
+      "artifact": "CP5-B0-sync-review.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/tools/memory_restore_remote_evidence.py"
+      ],
+      "tests": [
+        "tests/test_cp5_sync_review.py"
+      ],
+      "basis": "7b4824c3eb13d2d764641330b5d3cdd83e108833",
+      "tree": "f6e388bba827a3f4b64cd0e0aacdcc92d1185424",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_20261215"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "7b4824c3eb13d2d764641330b5d3cdd83e108833",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-sync-review",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 24,
+      "batch": 22,
+      "artifact": "CP5-B0-grant-binding.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/tools/memory_restore_snapshot_evidence.py"
+      ],
+      "tests": [
+        "tests/test_cp5_grant_binding.py"
+      ],
+      "basis": "f6e388bba827a3f4b64cd0e0aacdcc92d1185424",
+      "tree": "1f29b13fc76500c2df587abe7f41d383ac48459f",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_20261215"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "f6e388bba827a3f4b64cd0e0aacdcc92d1185424",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-grant-binding",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 25,
+      "batch": 23,
+      "artifact": "CP5-B0-admission-binding.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/tools/memory_restore_phase2_audit.py"
+      ],
+      "tests": [
+        "tests/test_cp5_admission_binding.py"
+      ],
+      "basis": "1f29b13fc76500c2df587abe7f41d383ac48459f",
+      "tree": "3d5b9c165d19c967f0b237dc6a8bdd4be77fe052",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_review_20261215"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "1f29b13fc76500c2df587abe7f41d383ac48459f",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-admission-binding",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 26,
+      "batch": 24,
+      "artifact": "CP5-B0-rest-execution.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/core/background_execution_authority.py",
+        "latka_jazn/memory/memory_tier_schema.py",
+        "latka_jazn/memory/rest_consolidation.py",
+        "latka_jazn/memory/rest_contracts.py",
+        "latka_jazn/tools/memory_restore_rest_evidence.py",
+        "latka_jazn/tools/memory_restore_snapshot_evidence.py"
+      ],
+      "tests": [
+        "tests/test_cp5_rest_execution.py"
+      ],
+      "basis": "3d5b9c165d19c967f0b237dc6a8bdd4be77fe052",
+      "tree": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_b24_25_20261215"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "3d5b9c165d19c967f0b237dc6a8bdd4be77fe052",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-rest-execution",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 27,
+      "batch": 25,
+      "artifact": "CP5-B0-pg-critical.patch",
+      "scope": "restore i kontrola skutków",
+      "owner_modules": [
+        "latka_jazn/memory/memory_cloud_gateway.py"
+      ],
+      "tests": [
+        "tests/test_cp5_pg_critical.py"
+      ],
+      "basis": "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+      "tree": "74aea5570ab42e3943e83d6b2d1d108060c0ec55",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_b24_25_20261215"
+      ],
+      "formal_gate": "CP5-B0",
+      "remaining": "authority, remote fence i settlement",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "5bf4299e598f19afca8bf70766dea4abe75a3fc0",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-pg-critical",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 28,
+      "batch": null,
+      "artifact": "CP5-B0-admission-session-observation.patch",
+      "scope": "Admission i projekcja",
+      "owner_modules": [
+        "latka_jazn/core/conversation_turn_api.py"
+      ],
+      "tests": [
+        "tests/test_cp5_admission_session_observation.py"
+      ],
+      "basis": "74aea5570ab42e3943e83d6b2d1d108060c0ec55",
+      "tree": "4ac646a9f653dafa1ae38a332cb96f60c66aad46",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_delivery_20261216"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "owner, odporność na utratę ACK i replay",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "74aea5570ab42e3943e83d6b2d1d108060c0ec55",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-admission-session-observation",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 29,
+      "batch": null,
+      "artifact": "CP5-B0-session-observation-edges.patch",
+      "scope": "Admission i projekcja",
+      "owner_modules": [
+        "latka_jazn/core/conversation_turn_api.py"
+      ],
+      "tests": [
+        "tests/test_cp5_session_observation_edges.py"
+      ],
+      "basis": "4ac646a9f653dafa1ae38a332cb96f60c66aad46",
+      "tree": "a7bde18e8a6c1d61872c0476af1b2733cbb82094",
+      "tested_commit": null,
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_recall_20261216"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "owner, odporność na utratę ACK i replay",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "4ac646a9f653dafa1ae38a332cb96f60c66aad46",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-session-observation-edges",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 30,
+      "batch": null,
+      "artifact": "CP5-B0-recall-content-binding.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/memory/_living_memory_gateway_impl.py",
+        "latka_jazn/memory/memory_tier_reader.py"
+      ],
+      "tests": [
+        "tests/test_cp5_recall_content_binding.py"
+      ],
+      "basis": "a7bde18e8a6c1d61872c0476af1b2733cbb82094",
+      "tree": "23b2145bbeb9c4bdb2615894fb013a49e2f292a3",
+      "tested_commit": null,
+      "matching_tree_commit": "416647fac1a4d189b1a22398971302ba84f4766c",
+      "evidence_keys": [
+        "cp5_b0_recall_20261216"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "a7bde18e8a6c1d61872c0476af1b2733cbb82094",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-recall-content-binding",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 31,
+      "batch": null,
+      "artifact": "CP5-B0-historical-binding.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/memory/_living_memory_gateway_impl.py",
+        "latka_jazn/memory/memory_tier_core_store.py",
+        "latka_jazn/memory/memory_tier_reader.py"
+      ],
+      "tests": [
+        "tests/test_cp5_digest_history.py"
+      ],
+      "basis": "23b2145bbeb9c4bdb2615894fb013a49e2f292a3",
+      "tree": "7554b4dcbff2fc274fd7139472ada987de75a723",
+      "tested_commit": null,
+      "matching_tree_commit": "1b48f1ac7e0fa7963eadc6d1d7dece7a23cf0512",
+      "evidence_keys": [
+        "cp5_b0_origin_31_20261216"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "23b2145bbeb9c4bdb2615894fb013a49e2f292a3",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-historical-binding",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 32,
+      "batch": null,
+      "artifact": "CP5-B0-claim-provenance.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/memory_grounded_generation_bridge.py",
+        "latka_jazn/memory/memory_recall_contract.py"
+      ],
+      "tests": [
+        "tests/test_cp5_claim_provenance.py"
+      ],
+      "basis": "7554b4dcbff2fc274fd7139472ada987de75a723",
+      "tree": "58dc8b43feb41f1afc72a1b1e6f8669a10249d0d",
+      "tested_commit": null,
+      "matching_tree_commit": "3a1a2fe168d264313f223cfe84c43dd6f1458c52",
+      "evidence_keys": [
+        "cp5_b0_origin_32_20261216"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "7554b4dcbff2fc274fd7139472ada987de75a723",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-claim-provenance",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 33,
+      "batch": null,
+      "artifact": "CP5-B0-ollama-retrieval.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/model_adapters/local_llm_adapter.py"
+      ],
+      "tests": [
+        "tests/test_cp5_ollama_retrieval.py"
+      ],
+      "basis": "58dc8b43feb41f1afc72a1b1e6f8669a10249d0d",
+      "tree": "c644b9e220feae202b0f9ce2f728e1744d06c5b0",
+      "tested_commit": null,
+      "matching_tree_commit": "10cf6c98552bf1d531cbcc4ab91832c317d7720a",
+      "evidence_keys": [
+        "cp5_b0_origin_33_20261216"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "58dc8b43feb41f1afc72a1b1e6f8669a10249d0d",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-ollama-retrieval",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 34,
+      "batch": null,
+      "artifact": "CP5-B0-recall-projection.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/accepted_local_projection.py",
+        "latka_jazn/core/daemon_execution_authority.py",
+        "latka_jazn/core/recall_evidence.py",
+        "latka_jazn/core/recovery_policy.py",
+        "latka_jazn/core/response_candidate_evaluator.py",
+        "latka_jazn/core/runtime_daemon.py",
+        "latka_jazn/model_adapters/local_llm_adapter.py"
+      ],
+      "tests": [
+        "tests/test_cp5_recall_projection.py"
+      ],
+      "basis": "c644b9e220feae202b0f9ce2f728e1744d06c5b0",
+      "tree": "b309eb763e4cc052700a7bcc0937733fcee9a624",
+      "tested_commit": null,
+      "matching_tree_commit": "e8e4f9ed86e253010b1f39a811eec3ba798f64bf",
+      "evidence_keys": [
+        "cp5_b0_truth_37"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "c644b9e220feae202b0f9ce2f728e1744d06c5b0",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-recall-projection",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 35,
+      "batch": null,
+      "artifact": "CP5-B0-topic-binding.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/recall_evidence.py",
+        "latka_jazn/model_adapters/local_llm_adapter.py"
+      ],
+      "tests": [
+        "tests/test_cp5_recall_projection.py"
+      ],
+      "basis": "b309eb763e4cc052700a7bcc0937733fcee9a624",
+      "tree": "9c2a99613c23875e8bc802449cf3e0575d851eff",
+      "tested_commit": null,
+      "matching_tree_commit": "91dd31a6cd6d4639b62510117af49f4c4c99ac09",
+      "evidence_keys": [
+        "cp5_b0_truth_37"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "b309eb763e4cc052700a7bcc0937733fcee9a624",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-topic-binding",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 36,
+      "batch": null,
+      "artifact": "CP5-B0-recall-uncertainty.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/reasoning_controller.py",
+        "latka_jazn/core/recall_evidence.py",
+        "latka_jazn/core/recovery_policy.py",
+        "latka_jazn/core/response_candidate_evaluator.py",
+        "latka_jazn/core/validation_pipeline.py"
+      ],
+      "tests": [
+        "tests/test_cp5_recall_uncertainty.py"
+      ],
+      "basis": "9c2a99613c23875e8bc802449cf3e0575d851eff",
+      "tree": "a438798e4f781356b708ec1337dbf69505c97ab2",
+      "tested_commit": null,
+      "matching_tree_commit": "3bb61bbb1b6b06e9a620feb909f23d39744a810a",
+      "evidence_keys": [
+        "cp5_b0_truth_37"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "9c2a99613c23875e8bc802449cf3e0575d851eff",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-recall-uncertainty",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 37,
+      "batch": null,
+      "artifact": "CP5-B0-source-selection.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/model_adapters/local_llm_adapter.py"
+      ],
+      "tests": [
+        "tests/test_cp5_recall_selection.py"
+      ],
+      "basis": "a438798e4f781356b708ec1337dbf69505c97ab2",
+      "tree": "31264b7b910a33215f4001ca780151bbeda40e5e",
+      "tested_commit": null,
+      "matching_tree_commit": "74020ffd6821e16b6dad69cb433784da373977e2",
+      "evidence_keys": [
+        "cp5_b0_truth_37"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "a438798e4f781356b708ec1337dbf69505c97ab2",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-source-selection",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 38,
+      "batch": 38,
+      "artifact": "CP5-B0-measurement.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "tools/cp5_measure.py"
+      ],
+      "tests": [
+        "tests/test_cp5_measure.py"
+      ],
+      "basis": "31264b7b910a33215f4001ca780151bbeda40e5e",
+      "tree": "910f6d67257e64155575ca2d66fc04a52b2f0c30",
+      "tested_commit": "5499bf49a9774d35396633a3d644ef5c06ffe7f0",
+      "matching_tree_commit": "5499bf49a9774d35396633a3d644ef5c06ffe7f0",
+      "evidence_keys": [
+        "cp5_b0_measure_41"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "31264b7b910a33215f4001ca780151bbeda40e5e",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-measurement",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 39,
+      "batch": 39,
+      "artifact": "CP5-B0-local-integrity.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/accepted_local_projection.py",
+        "latka_jazn/core/daemon_execution_authority.py"
+      ],
+      "tests": [
+        "tests/test_cp5_local_readback.py"
+      ],
+      "basis": "910f6d67257e64155575ca2d66fc04a52b2f0c30",
+      "tree": "c1aaa1132469daee0332ab9a0085224cba4473d2",
+      "tested_commit": "216fe4d5c54d7247a0beee65e78d7bfe54341781",
+      "matching_tree_commit": "216fe4d5c54d7247a0beee65e78d7bfe54341781",
+      "evidence_keys": [
+        "cp5_b0_measure_41"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "910f6d67257e64155575ca2d66fc04a52b2f0c30",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-local-integrity",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 40,
+      "batch": 40,
+      "artifact": "CP5-B0-free-probe.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/model_adapters/local_llm_adapter.py"
+      ],
+      "tests": [
+        "tests/test_cp5_natural_probe.py"
+      ],
+      "basis": "c1aaa1132469daee0332ab9a0085224cba4473d2",
+      "tree": "6f90d1a989580c383bfc2f12e62b7b5542beb3c3",
+      "tested_commit": "b88c954f555b877e17ddaf3e7845f3e8c4eb2e79",
+      "matching_tree_commit": "b88c954f555b877e17ddaf3e7845f3e8c4eb2e79",
+      "evidence_keys": [
+        "cp5_b0_measure_41"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "c1aaa1132469daee0332ab9a0085224cba4473d2",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-free-probe",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 41,
+      "batch": 41,
+      "artifact": "CP5-B0-attribution.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/model_context_compiler.py"
+      ],
+      "tests": [
+        "tests/test_cp5_context_attribution.py"
+      ],
+      "basis": "6f90d1a989580c383bfc2f12e62b7b5542beb3c3",
+      "tree": "584ffb316c84297f4c91c142625ad0ee12e4eafb",
+      "tested_commit": "3b9d7f30555f2478e7c625eb616a32ff0736b49f",
+      "matching_tree_commit": "3b9d7f30555f2478e7c625eb616a32ff0736b49f",
+      "evidence_keys": [
+        "cp5_b0_measure_41"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "6f90d1a989580c383bfc2f12e62b7b5542beb3c3",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-attribution",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 42,
+      "batch": 42,
+      "artifact": "CP5-B0-recall-channels.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/memory_grounded_generation_bridge.py",
+        "latka_jazn/core/model_context_compiler.py",
+        "latka_jazn/model_adapters/local_llm_adapter.py"
+      ],
+      "tests": [
+        "tests/test_cp5_recall_channels.py"
+      ],
+      "basis": "584ffb316c84297f4c91c142625ad0ee12e4eafb",
+      "tree": "4a59fe97bc9b96f1361cbf272b2faf2c127c83dd",
+      "tested_commit": "2f655ea9735a9ebf66571e7898e36d067bb84fc5",
+      "matching_tree_commit": "2f655ea9735a9ebf66571e7898e36d067bb84fc5",
+      "evidence_keys": [
+        "cp5_b0_binding_45"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "584ffb316c84297f4c91c142625ad0ee12e4eafb",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-recall-channels",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 43,
+      "batch": 43,
+      "artifact": "CP5-B0-temporal-window.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/memory/_living_memory_gateway_impl.py",
+        "latka_jazn/memory/memory_tier_reader.py"
+      ],
+      "tests": [
+        "tests/archive/cp5-b0-3b9d7f30/test_living_memory_temporal_scope_v127_30_10_87.py",
+        "tests/test_cp5_tier_temporal_window.py",
+        "tests/test_living_memory_temporal_scope.py"
+      ],
+      "basis": "4a59fe97bc9b96f1361cbf272b2faf2c127c83dd",
+      "tree": "d3db5d8a7a7d9bfe7a20d95bc5bd53a0aee321ae",
+      "tested_commit": "04de0c084959946e9a5778b014a8542bea5f6fae",
+      "matching_tree_commit": "04de0c084959946e9a5778b014a8542bea5f6fae",
+      "evidence_keys": [
+        "cp5_b0_binding_45"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "4a59fe97bc9b96f1361cbf272b2faf2c127c83dd",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-temporal-window",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 44,
+      "batch": 44,
+      "artifact": "CP5-B0-report-binding.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/recall_evidence.py",
+        "latka_jazn/core/response_candidate_evaluator.py"
+      ],
+      "tests": [
+        "tests/archive/cp5-b0-2f655ea9/test_cp5_recall_channels_v127_30_10_87.py",
+        "tests/test_cp5_natural_binding.py",
+        "tests/test_cp5_recall_channels.py"
+      ],
+      "basis": "d3db5d8a7a7d9bfe7a20d95bc5bd53a0aee321ae",
+      "tree": "e434b2a4973698be6819a26b8f537a568005335b",
+      "tested_commit": "8eb429497827391974317c4b8f9b9bd904b2f103",
+      "matching_tree_commit": "8eb429497827391974317c4b8f9b9bd904b2f103",
+      "evidence_keys": [
+        "cp5_b0_binding_45"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "d3db5d8a7a7d9bfe7a20d95bc5bd53a0aee321ae",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-report-binding",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 45,
+      "batch": 45,
+      "artifact": "CP5-B0-working-channel.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/model_context_compiler.py"
+      ],
+      "tests": [],
+      "basis": "e434b2a4973698be6819a26b8f537a568005335b",
+      "tree": "9debb0f23c84eaa25fd3f5ceecdc4600d78d0d1f",
+      "tested_commit": "3526b0484e3a749fc761e674e74b0bc312f8a199",
+      "matching_tree_commit": "1364117ded7128437eb3efb94b57fb84b7ce9549",
+      "evidence_keys": [
+        "cp5_b0_binding_45"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "e434b2a4973698be6819a26b8f537a568005335b",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-working-channel",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 46,
+      "batch": 46,
+      "artifact": "CP5-B0-free-language.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/model_adapters/local_llm_adapter.py"
+      ],
+      "tests": [
+        "tests/test_cp5_language_boundary.py"
+      ],
+      "basis": "9debb0f23c84eaa25fd3f5ceecdc4600d78d0d1f",
+      "tree": "e54a534002a234d2858518807dfbde887be39d9b",
+      "tested_commit": "ca44358319852ec4bba8c6a97821156f35e687e9",
+      "matching_tree_commit": "ca44358319852ec4bba8c6a97821156f35e687e9",
+      "evidence_keys": [
+        "cp5_b0_voice_50"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "9debb0f23c84eaa25fd3f5ceecdc4600d78d0d1f",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-free-language",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 47,
+      "batch": 47,
+      "artifact": "CP5-B0-whole-report.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/recall_evidence.py"
+      ],
+      "tests": [
+        "tests/test_cp5_report_scope.py"
+      ],
+      "basis": "e54a534002a234d2858518807dfbde887be39d9b",
+      "tree": "bdeb094f4adb5414d921841ebef3235ef894f155",
+      "tested_commit": "d72757dc1c67cfadbdd4815548213afb427bf8c4",
+      "matching_tree_commit": "d72757dc1c67cfadbdd4815548213afb427bf8c4",
+      "evidence_keys": [
+        "cp5_b0_voice_50"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "e54a534002a234d2858518807dfbde887be39d9b",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-whole-report",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 48,
+      "batch": 48,
+      "artifact": "CP5-B0-report-coverage.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/component_coverage_ledger.py",
+        "latka_jazn/core/recall_evidence.py",
+        "latka_jazn/core/response_candidate_evaluator.py",
+        "latka_jazn/core/runtime_answer_validator.py",
+        "latka_jazn/core/validation_pipeline.py"
+      ],
+      "tests": [
+        "tests/test_cp5_report_coverage.py"
+      ],
+      "basis": "bdeb094f4adb5414d921841ebef3235ef894f155",
+      "tree": "7b124b530900139821dc2be0f107a03d6f0e8fc3",
+      "tested_commit": "7fa0f7290d51291b1ad544756c99c6bc31335bfa",
+      "matching_tree_commit": "7fa0f7290d51291b1ad544756c99c6bc31335bfa",
+      "evidence_keys": [
+        "cp5_b0_voice_50"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "bdeb094f4adb5414d921841ebef3235ef894f155",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-report-coverage",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 49,
+      "batch": 49,
+      "artifact": "CP5-B0-plain-language.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/component_coverage_ledger.py",
+        "latka_jazn/model_adapters/local_llm_adapter.py"
+      ],
+      "tests": [
+        "tests/test_cp5_plain_recall.py"
+      ],
+      "basis": "7b124b530900139821dc2be0f107a03d6f0e8fc3",
+      "tree": "68190e6f7d6ce91e45a370398dce1734046f43f7",
+      "tested_commit": "3c8aed5bff765d13162732d7b5e686349b6b59d0",
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_voice_50"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "7b124b530900139821dc2be0f107a03d6f0e8fc3",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-plain-language",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 50,
+      "batch": 50,
+      "artifact": "CP5-B0-report-reasoning.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/reasoning_controller.py",
+        "latka_jazn/core/recovery_policy.py",
+        "latka_jazn/core/validation_pipeline.py"
+      ],
+      "tests": [
+        "tests/test_cp5_report_reasoning.py"
+      ],
+      "basis": "68190e6f7d6ce91e45a370398dce1734046f43f7",
+      "tree": "7edc7e29ba9d6c66780a3a9a9fa5890ef5a9fe68",
+      "tested_commit": "e579e0e33e741da19128dd77385fe07e59966c19",
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_voice_50"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "68190e6f7d6ce91e45a370398dce1734046f43f7",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-report-reasoning",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 51,
+      "batch": 52,
+      "artifact": "CP5-B0-indirect-requests.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/memory_intent_contract.py",
+        "latka_jazn/nlp/utterance_components.py"
+      ],
+      "tests": [
+        "tests/test_cp5_indirect.py",
+        "tests/test_cp5_memory_prohibition.py"
+      ],
+      "basis": "7edc7e29ba9d6c66780a3a9a9fa5890ef5a9fe68",
+      "tree": "3683d054e66577a11d9c9b336f2ecf59a11a1b63",
+      "tested_commit": "ac9f6c7cbf2238a387286a27c352842610f92ff3",
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_direct_54"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "7edc7e29ba9d6c66780a3a9a9fa5890ef5a9fe68",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-indirect-requests",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 52,
+      "batch": 53,
+      "artifact": "CP5-B0-source-claims.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/memory_grounded_generation_bridge.py",
+        "latka_jazn/core/recall_evidence.py",
+        "latka_jazn/core/response_candidate_evaluator.py"
+      ],
+      "tests": [
+        "tests/test_cp5_claim_scope.py"
+      ],
+      "basis": "3683d054e66577a11d9c9b336f2ecf59a11a1b63",
+      "tree": "0c7acb1f77d038cf5c30a32439c71f5a58ff08c0",
+      "tested_commit": "b2bde1af1f3549441ee20aa848e02477c7efea42",
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_direct_54"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "3683d054e66577a11d9c9b336f2ecf59a11a1b63",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-source-claims",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    },
+    {
+      "position": 53,
+      "batch": 54,
+      "artifact": "CP5-B0-repair-budget.patch",
+      "scope": "pochodzenie, L3 i odbiór OR",
+      "owner_modules": [
+        "latka_jazn/core/recovery_policy.py",
+        "latka_jazn/model_adapters/local_llm_adapter.py"
+      ],
+      "tests": [
+        "tests/test_cp5_retry_scope.py"
+      ],
+      "basis": "0c7acb1f77d038cf5c30a32439c71f5a58ff08c0",
+      "tree": "e81bfdfe85f8f4d7e50588469c5c9149ffbbea5c",
+      "tested_commit": "426b4039b4c077d8c8efac8ad45e58e7718fe75b",
+      "matching_tree_commit": null,
+      "evidence_keys": [
+        "cp5_b0_direct_54"
+      ],
+      "formal_gate": "CP5-C / ST05-CLOSE",
+      "remaining": "pozytywna generacja, trwałość i recovery",
+      "ready": false,
+      "version": "127.30.10.87",
+      "rollback": "git apply --cached --reverse from tree to basis after dependent patches",
+      "dependencies": [
+        "0c7acb1f77d038cf5c30a32439c71f5a58ff08c0",
+        "T00-E",
+        "CP5-B0 predecessors"
+      ],
+      "requirement": "CP5-B0-repair-budget",
+      "red_green_regression": "See evidence_keys and IMPLEMENTATION_PROGRESS. No individual PASS inferred from cumulative regression."
+    }
+  ],
+  "sha256": {
+    "chain.json": "acf2f198e030f2a03356cf730645646c5ec5826f566643864fa3eb16a212ba01",
+    "experiment.json": "3a295a8102c561ab0ebfe18ff82cdc562834e102ce75804c6d9a0a796be28b8c",
+    "oracle.json": "ee0f80252d9e641d6d85fb5953467ed053733a50d0b78c7459bc64e64f4562e8",
+    "review.zip": "f01916b57899bed987f0d9ad37037f14d135e6fa6d981dfe23ccecf0eb462ccd",
+    "integration.json": "ca4f21315af62732f9504d049c3a654c74c1ddabda413746a1319fa8f4c214ec"
+  },
+  "reconciliation_complete": false,
+  "publication_allowed": false
+}
 }

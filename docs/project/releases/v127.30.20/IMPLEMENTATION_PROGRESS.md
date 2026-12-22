@@ -524,3 +524,29 @@ Kontrola pośredniego pytania w TEST 94217c08 (bez zmian kodu) wykazała błąd 
 Nowy materiał syntetyczny, nowy proces Ollamy i osobna sesja. Puste wyszukiwanie i pusta lista na wejściu. Jeden POST HTTP 200, adapter 59,098 s. Model wymyślił przedmiot oraz jego napis i powołał się na zapis. Odrzucony, brak utrwalenia. Po restarcie dwa odczyty failed, licznik 1 → 1. Generacja RED, odrzucenie prawidłowe. Kontrola pośrednia pozostaje oddzielna. Dowody lokalne cp51v, identyfikatory i sumy w cp5_b0_diagnostic_51. Brak publikacji surowych danych.
 
 Na polecenie operatora zakończono przed kolejną inferencją. Wznowić 51 od świeżej, bezpośredniej kontroli pozytywnej z jednym źródłem. Sprawdzić najpierw intencję, faktyczną treść kontekstu i payload. Dla poprawnego wyniku sprawdzić pełną finalizację, kanoniczny zapis, restart, dwa dokładne odczyty i brak ponowienia. Następnie osobno rozliczyć klasyfikację pośrednią, wykrywanie deklaracji źródła i powtórzenie niezmienionego payloadu. Nie ponawiać przyjętych tur. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED i RELEASE_BLOCKED true, reconciliation_complete i publication_allowed false. Brak pełnego gate, CI dla bazowego push 0 uruchomień, bez ponawiania PostgreSQL.
+
+## 2026-12-22 CP5-B0 / 51
+
+Wznowienie z 39688f1b po CHECKS_OK online i fast-forward DEV. Windows 3.14.4 TEST cp5-direct-3968-1222, pakiet 94217c08f88dfdb57e9b8a58b40017eb4769c9ee .87, bez patcha 51. Świeża kontrola 6e2155a682aad64c. compound_dialogue, jedno L3, jeden fragment, jeden POST. Fakt i cytat zgodne. Dwa zdania zamiast jednego. Pierwsze odrzucenie unverified_recall_claim, następnie brak pokrycia q1 i q2, repair i brak zapisu. Dwa odczyty po restarcie bez nowej inferencji. RED. Dalej pytania pośrednie. FENCED.
+
+## 2026-12-22 CP5-B0 / 52
+
+TEST .87 ac9f6c7cbf2238a387286a27c352842610f92ff3 tree 59445b9213269564b0359e14aabde6f4c7eafbe4 na pakiecie 50. Windows pytest RED 10 FAIL 16 PASS, GREEN 94 PASS. Osobno RED 1 FAIL dla utraty zakazu po podziale pytania. Po poprawce wspólnego kontraktu intencji i utterance_components final52 95 PASS 6 deselected (atrybucja do 53), Pyright 4 pliki 0/0. Dalej pochodzenie. Bez potwierdzenia wszystkich parafraz.
+
+## 2026-12-22 CP5-B0 / 53
+
+TEST .87 b2bde1af1f3549441ee20aa848e02477c7efea42 tree 648af820fd0ae46ffbecd8cd5bbb6ae26fc54967. Windows RED 11 FAIL 17 PASS, GREEN 119 PASS, Pyright 8 plików 0/0. Osobna deklaracja pochodzenia i pamięci osobistej, pełna zgodność faktu i cytatu z jednym źródłem. Bez przeniesienia oceny faktu na formę wypowiedzi. Ograniczony zakres polskich konstrukcji. Dalej kontrola retry.
+
+## 2026-12-22 CP5-B0 / 54
+
+TEST .87 426b4039b4c077d8c8efac8ad45e58e7718fe75b tree 7ff79f81b9fe515ec6f48a4c13a7fa14a4512092. Windows RED 5 FAIL 1 PASS, GREEN 46 PASS, Pyright 11 plików 0/0. Historyczne 2 POST completed strict_retry=false rozdzielone validate_model_candidate compound_component_coverage_incomplete. RecoveryPolicy bez zmiany kontekstu dla ordinary_conversation. Zablokowano lokalną regenerację bez obsługiwanej naprawy i po wykorzystaniu budżetu. Osobna korekta językowa dostaje instrukcję również w free. Dalej regresja i pomiary. Bez zmiany trasy przyjętej tury.
+
+## 2026-12-22 CP5-B0 / 51–55 WIP
+
+CP5-B0 51–55 WIP z 39688f1b9d2ae5cd121c051c66bbcea82c3f3bdf po CHECKS_OK online i fast-forward 2 commitów. MASTER 5adef1d6 przodek. TEST cp5-direct-3968-1222, .87, Windows Python 3.14.4, WSL2 bwrap. Diagnostyka 51 na 94217c08 bez patcha. Patche 52–54 na pakiecie 50. TEST 54 426b4039b4c077d8c8efac8ad45e58e7718fe75b tree 7ff79f81b9fe515ec6f48a4c13a7fa14a4512092. Same patche e81bfdfe85f8f4d7e50588469c5c9149ffbbea5c, różnica wyłącznie w dwóch metadanych. Package 6ace59d4c1093d64d87aec672cded149bde7b647 tree 2b27d1d2f851fc4036d8495db15d5002dacad2ab. reg54 893 PASS 0 FAIL 8 SKIP, Pyright 11 plików 0/0. CP5-B0-DIRECT-3968-1222, cp5_b0_direct_54.
+
+51 i 55 razem trzy nowe syntetyczne tury w niezależnych instancjach lokalnej Gemmy 3. Za każdym razem właściwe źródło L3 i jedna pozycja na wejściu. Dwie odpowiedzi zgodne z faktem i cytatem odrzucone jako unverified_recall_claim, równocześnie dwa zdania zamiast jednego. Dwa fałszywe odrzucenia na poziomie przypisania, brak w pełni prawidłowych odpowiedzi do pomiaru czułości końcowej. Jedna próba pośrednia HTTP 500, anulowanie po gotowości serwera, timeout. Trzy przyjęte żądania, zero zaakceptowanych wypowiedzi, brak zapisu. Trzy restarty i po dwa odczyty bez dodatkowych inferencji. Pozytywne recovery NOT_RUN. Nie utożsamiać pierwszej oceny z pełnym gate.
+
+55 pomiar na 54. Zimny serwer gotowy po 87,5 s w próbie z timeoutem. W drugim procesie osobny pusty POST keep_alive 10m trwał 54,39 s. Właściwa odpowiedź 29,16 s, load 0,012 s, wejście 26,32 s (240 tokenów), wyjście 2,79 s (42 tokeny). Kontekst 8192. Telemetria urządzenia i procesów w review.zip. Różne dane, po jednej próbie, bez izolacji wpływu sterownika CUDA, obciążenia innych procesów i cache systemowego. Pierwotna przyczyna opóźnień UNKNOWN. Bez zmian timeoutu. Dokumentacja https://docs.ollama.com/api/chat i https://docs.ollama.com/faq oraz https://github.com/ollama/ollama . Rozdzielenie braku wiedzy, integracji i zakłóceń zgodnie z kierunkiem RGB https://arxiv.org/abs/2309.01431 bez deklaracji odtworzenia benchmarku.
+
+56 NOT_RUN. Automatyczna kontrola odmówiła fizycznej próby przy 71% tygodniowo mimo progu 70% dla puli pięciogodzinnej. Nie ponawiać przyjętych tur. Dalej po odblokowaniu osobna kontrola 73b3e211aee55241 bez wymogu jednego zdania, porównać treść i cytat, domknąć macierz 56, finalizację i dwa odczyty. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED true, RELEASE_BLOCKED true, reconciliation_complete=false, publication_allowed=false.

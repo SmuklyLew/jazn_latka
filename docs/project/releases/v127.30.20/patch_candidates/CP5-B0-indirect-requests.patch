@@ -1,0 +1,159 @@
+diff --git a/latka_jazn/core/memory_intent_contract.py b/latka_jazn/core/memory_intent_contract.py
+index 55f0bd467cd18926895da71026ccb35425a6eef2..0f04d228c7c952a40f41c2e4f5c753ec140a0f1a 100644
+--- a/latka_jazn/core/memory_intent_contract.py
++++ b/latka_jazn/core/memory_intent_contract.py
+@@ -332,6 +332,27 @@ def parse_session_turn_reference(text: str) -> dict[str, Any] | None:
+         return {"selector": "last"}
+     return None
+
++def _indirect_record_request(normalized: str) -> bool:
++    """Combine a question or request with a scoped reference to stored content."""
++    if re.search(r"\bpamieci (?:ram|rom|podrecznej|operacyjnej|komputera|procesora)\b", normalized):
++        return False
++    source = (r"(?:zapis(?:y|ow|ami|ach|u|em)? (?:[zw] )?(?:twojej |naszej )?pamieci"
++              r"|(?:twoich |naszych )?wspomnien(?:ia|iach|iami)?\b)")
++    for clause in re.split(r"\b(?:natomiast|ale|jednak)\b", normalized):
++        question = re.search(
++            r"\b(?:co|kto|komu|kogo|gdzie|kiedy|ile|jaki\w*|ktor\w*|czy|"
++            r"podaj|powiedz|opisz|ustal|przedstaw|wymien)\b", clause)
++        if not question:
++            continue
++        if re.search(r"\b(?:wedlug|zgodnie z|na podstawie|w oparciu o) " + source + r"\b", clause):
++            return True
++        if re.search(r"\b(?:wynika|wiadomo|mozna ustalic|wiemy) z " + source + r"\b", clause):
++            return True
++        if re.search(r"\b(?:zapisano|zapisane|zapisana|zapisany|odnotowano) w (?:twojej )?pamieci\b", clause):
++            return True
++    return False
++
++
+ def analyze_memory_intent(
+     text: str,
+     *,
+@@ -369,6 +390,11 @@ def analyze_memory_intent(
+             referential, correction, _subject(normalized), temporal, 0.96, tuple(evidence),
+         )
+
++    memory_prohibited = bool(re.search(
++        r"\b(?:nie (?:uzywaj|korzystaj z|siegaj do|odwoluj sie do)|"
++        r"bez (?:uzywania|korzystania z|odwolywania sie do)) (?:twojej |wlasnej )?pamieci\b",
++        normalized,
++    ))
+     negated = session_history_forbidden(raw) or bool(
+         re.search(
+             r"\bnie(?: chce| chcial\w*| prosze)? "
+@@ -382,7 +408,7 @@ def analyze_memory_intent(
+             normalized,
+         )
+     )
+-    if negated and not positive_after_negation:
++    if memory_prohibited or (negated and not positive_after_negation):
+         evidence.append("recall_negated")
+         return MemoryIntentSemantics(
+             "memory_intent/v1", "none", False, False, False, True,
+@@ -435,6 +461,7 @@ def analyze_memory_intent(
+         or content_question
+         or past_or_present_recall
+         or search_recall
++        or _indirect_record_request(normalized)
+     )
+     if actual_recall:
+         evidence.append("explicit_content_recall")
+diff --git a/latka_jazn/nlp/utterance_components.py b/latka_jazn/nlp/utterance_components.py
+index 22fc8d74f1f5534bece538fe9b77d51d1f32b5b7..ca2eec0decb1f77bc3a82a64e27e665dbede5c3e 100644
+--- a/latka_jazn/nlp/utterance_components.py
++++ b/latka_jazn/nlp/utterance_components.py
+@@ -148,7 +148,7 @@ def _is_generic_leadin_directive(
+     return bool(_GENERIC_LEADIN_DIRECTIVE.fullmatch(normalized))
+
+
+-def _component_semantics(text: str, index: int) -> QuestionComponent:
++def _component_semantics(text: str, index: int, *, prohibit_recall: bool = False) -> QuestionComponent:
+     folded = _fold(text)
+     intents: list[str] = []
+     sources: list[str] = []
+@@ -197,7 +197,7 @@ def _component_semantics(text: str, index: int) -> QuestionComponent:
+     )
+     recall_context = _contains_any(folded, ("dawne rozmowy", "naszych rozmow", "z naszych rozmow", "pobyt", "wyjazd", "ksiazce", "muzyce"))
+     memory_semantics = analyze_memory_intent(text)
+-    recall = (
++    recall = not prohibit_recall and (
+         recall_directive
+         or historical_dialogue_reference
+         or (recall_context and _contains_any(folded, ("pamiet", "wspomin", "odzyskuj")))
+@@ -380,7 +380,10 @@ def analyse_utterance(text: str) -> UtteranceComponentReport:
+     diagnostic_only = diagnostic and not explicit_execution
+
+     raw_questions = _split_meaningful_components(text)
+-    detailed = tuple(_component_semantics(part, idx + 1) for idx, part in enumerate(raw_questions))
++    # A prohibition in one clause must survive splitting into subquestions.
++    prohibit = analyze_memory_intent(text).negated_recall
++    detailed = tuple(_component_semantics(part, idx + 1, prohibit_recall=prohibit)
++                     for idx, part in enumerate(raw_questions))
+     meaningful_list: list[QuestionComponent] = []
+     for position, component in enumerate(detailed):
+         has_following_goal = any(
+diff --git a/tests/test_cp5_indirect.py b/tests/test_cp5_indirect.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a86cd75357120870f8535152a3e99af7655849a7
+--- /dev/null
++++ b/tests/test_cp5_indirect.py
+@@ -0,0 +1,42 @@
++"""Source requests enter through the shared contract, with explicit exclusions."""
++import pytest
++from latka_jazn.core.memory_intent_contract import analyze_memory_intent
++from latka_jazn.nlp.dialogue_intent_classifier import DialogueIntentClassifier
++from latka_jazn.nlp.utterance_components import analyse_utterance
++
++
++@pytest.mark.parametrize("text", [
++    "Kto według zapisów w pamięci otworzył pracownię?",
++    "Co wynika z zapisów pamięci o koncercie?",
++    "Gdzie zgodnie z zapisami z pamięci była wystawa?",
++    "Na podstawie wspomnień powiedz, kiedy zaczęła się wycieczka.",
++    "Jakie plany zostały zapisane w pamięci?",
++    "Przypomnij sobie z pamięci, kto otworzył wystawę?",
++    "Który pociąg według zapisów z pamięci wybrała Ola? Podaj źródło.",
++])
++def test_request(text):
++    assert analyze_memory_intent(text).content_requested
++    assert DialogueIntentClassifier().classify(text).primary_intent in {
++        "compound_dialogue_question", "memory_experience_question"}
++    assert "memory_recall" in analyse_utterance(text).semantic_intents
++
++
++@pytest.mark.parametrize("text", [
++    "Nie korzystaj z pamięci. Co wynika z zapisów pamięci o turnieju?",
++    "Bez używania pamięci powiedz, co zapisała Ola.",
++    "Jak działa indeks zapisów pamięci?",
++    "Czy potrafisz pamiętać?",
++    "Co według zapisów kanonu zrobiła Ola?",
++    "Jakie są zewnętrzne źródła wiedzy o pamięci?",
++    "Jakie dane są zapisane w pamięci RAM?",
++    "Co według instrukcji należy zrobić?",
++    "Wspomnienia są podstawą powieści.",
++    "Co powiedziałem w poprzedniej wiadomości?",
++])
++def test_other_sources(text):
++    assert not analyze_memory_intent(text).content_requested
++
++
++def test_prohibition_overrides_imperative():
++    result = analyze_memory_intent("Nie używaj pamięci, przypomnij sobie tylko instrukcję.")
++    assert result.negated_recall and not result.content_requested
+diff --git a/tests/test_cp5_memory_prohibition.py b/tests/test_cp5_memory_prohibition.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c2ef185daad789654ba76ab0faf0de619c3e7f2
+--- /dev/null
++++ b/tests/test_cp5_memory_prohibition.py
+@@ -0,0 +1,10 @@
++from latka_jazn.nlp.dialogue_intent_classifier import DialogueIntentClassifier
++from latka_jazn.nlp.utterance_components import analyse_utterance
++
++
++def test_prohibition_is_turn_wide():
++    text = "Nie korzystaj z pamięci. Co wynika z zapisów pamięci o turnieju?"
++    components = analyse_utterance(text)
++    assert "memory_recall" not in components.semantic_intents
++    assert not any(c.memory_required for c in components.question_components)
++    assert DialogueIntentClassifier().classify(text).primary_intent == "ordinary_conversation"
