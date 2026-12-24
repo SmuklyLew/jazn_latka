@@ -17,7 +17,7 @@ def visual_state(service: str, evidence: dict[str, Any]) -> str:
     if service == "runtime":
         if evidence.get("root_matches") is False or evidence.get("version_matches") is False:
             return "error"
-        if evidence.get("active_state") in {"dead", "stopped", "inactive"}:
+        if evidence.get("active_state") in ("dead", "stopped", "inactive"):
             return "stopped"
         if evidence.get("root_matches") is not True or evidence.get("version_matches") is not True:
             return "unknown"
@@ -30,7 +30,7 @@ def visual_state(service: str, evidence: dict[str, Any]) -> str:
             return "ready"
         return "unknown"
 
-    if evidence.get("status") in {"error", "failed"} or evidence.get("error") or evidence.get("failure_reason"):
+    if evidence.get("status") in ("error", "failed") or evidence.get("error") or evidence.get("failure_reason"):
         return "error"
 
     if service == "ollama":

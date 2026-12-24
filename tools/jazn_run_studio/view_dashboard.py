@@ -64,6 +64,7 @@ class DashboardViewMixin:
         self.quick_memory_status = QLabel(
             "MEMORY: sprawdź status runtime; obecność bazy nie potwierdza ciągłości."
         )
+        self.quick_memory_status.setTextFormat(Qt.TextFormat.PlainText)
         self.quick_memory_status.setWordWrap(True)
         layout.addWidget(self.quick_memory_status)
         summary = QFormLayout()
@@ -89,6 +90,7 @@ class DashboardViewMixin:
         for service, title in (("runtime", "Jaźń"), ("ollama", "Ollama"),
                                ("gateway", "Brama MCP"), ("cloudflare", "Cloudflare Tunnel")):
             label = QLabel(title + ": Nie sprawdzono")
+            label.setTextFormat(Qt.TextFormat.PlainText)
             label.setWordWrap(True)
             label.setAccessibleName("Pulpit: " + title)
             self.dashboard_statuses[service] = label

@@ -212,14 +212,17 @@ class ChatViewMixin:
             try:
                 if checkpoint.is_file() and checkpoint.stat().st_size <= 4096:
                     saved = json.loads(checkpoint.read_text(encoding="utf-8"))
+                    if not isinstance(saved, dict):
+                        raise StudioError("Nieprawidłowy checkpoint rozmowy")
                     value = saved.get("session_id")
                     if (isinstance(value, str)
-                            and saved.get("daemon_url") == self.core.settings.daemon_url):
+                            and saved.get("daemon_url") in (self.core.settings.daemon_url,
+                                                           self.core.settings.daemon_url + "/")):
                         from .chat_session_catalog import SESSION_ID
                         if SESSION_ID.fullmatch(value):
                             current = value
-            except (OSError, ValueError, UnicodeError):
-                pass
+            except (OSError, ValueError, RecursionError):
+                self.statusBar().showMessage("Nie odczytano checkpointu rozmowy. Zachowano plik.")
         known = {entry["session_id"] for entry in sessions}
         if current and current not in known:
             sessions.insert(0, {"session_id": current, "created_at_utc": "",
@@ -337,6 +340,8 @@ class ChatViewMixin:
         if chat is not None and (chat.pending or
                 (chat.job is not None and not chat.job.done.is_set())):
             raise StudioError("Zakończ lub rozłącz obecną rozmowę przed zmianą modelu; nie porzucaj request_id")
+        if self.settings_draft() != self.settings_baseline:
+            raise StudioError("Najpierw zapisz lub odrzuć niezapisane ustawienia.")
         self.apply_settings(replace(self.core.settings, model=chosen))
         self._record_chat_diagnostic(
             "Wybrano model " + chosen + ". Połącz czat, aby sprawdzić rzeczywistą generację.")
@@ -345,7 +350,7 @@ class ChatViewMixin:
     def connect_local_chat(self: Any) -> None:
         """Never bypass the first-run model and matching daemon evidence via sidebar."""
         if not (self.quick_runtime_ready and self.quick_generation_ready
-                and self.core.settings.model):
+                and self.core.settings.model and self.core.generation_is_current()):
             raise StudioError(
                 "Najpierw w Pulpicie sprawdź zgodność runtime oraz uruchom "
                 "test generacji wybranego modelu Ollama."
@@ -364,6 +369,8 @@ class ChatViewMixin:
             raise StudioError("Najpierw połącz czat")
         text = self.message.toPlainText()
         request = self.core.chat.send(text)
+        # A history read started before this send must never clear newer bubbles.
+        self._chat_history_generation += 1
         self.conversation.append_message(
             "user", text, timestamp=datetime.now(timezone.utc),
             timestamp_kind="wysłano")

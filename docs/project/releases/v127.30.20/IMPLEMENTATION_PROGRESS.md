@@ -550,3 +550,19 @@ CP5-B0 51–55 WIP z 39688f1b9d2ae5cd121c051c66bbcea82c3f3bdf po CHECKS_OK onlin
 55 pomiar na 54. Zimny serwer gotowy po 87,5 s w próbie z timeoutem. W drugim procesie osobny pusty POST keep_alive 10m trwał 54,39 s. Właściwa odpowiedź 29,16 s, load 0,012 s, wejście 26,32 s (240 tokenów), wyjście 2,79 s (42 tokeny). Kontekst 8192. Telemetria urządzenia i procesów w review.zip. Różne dane, po jednej próbie, bez izolacji wpływu sterownika CUDA, obciążenia innych procesów i cache systemowego. Pierwotna przyczyna opóźnień UNKNOWN. Bez zmian timeoutu. Dokumentacja https://docs.ollama.com/api/chat i https://docs.ollama.com/faq oraz https://github.com/ollama/ollama . Rozdzielenie braku wiedzy, integracji i zakłóceń zgodnie z kierunkiem RGB https://arxiv.org/abs/2309.01431 bez deklaracji odtworzenia benchmarku.
 
 56 NOT_RUN. Automatyczna kontrola odmówiła fizycznej próby przy 71% tygodniowo mimo progu 70% dla puli pięciogodzinnej. Nie ponawiać przyjętych tur. Dalej po odblokowaniu osobna kontrola 73b3e211aee55241 bez wymogu jednego zdania, porównać treść i cytat, domknąć macierz 56, finalizację i dwa odczyty. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED true, RELEASE_BLOCKED true, reconciliation_complete=false, publication_allowed=false.
+
+### 2026-12-25 — audyt JSS, gałąź fix/jss-audit-127-30-20-20261225
+
+Zlecenie operatora obejmuje wszystkie obszary JSS. WIP 88e2949e39edbaecf90ff78d8f1377ba8c203806,
+następnie automatyczny katalog i metadane do c03fb8458b20b3ef51aebf7b56847981b69995df.
+Przegląd przed naprawą (SYSTEM .87) wykazał niespójny klucz versions, różne
+kryteria gotowości w widokach, nieaktualne dowody po zmianie ustawień, niejednoznaczną
+tożsamość ścieżek i okresowe nadpisywanie dokumentów. Sześć fabryk parserów
+zwróciło kolejno 35/35/11/5/8/6 formularzy. Bez wykonania operacji dziedzinowych.
+Zakres historycznych testów JSS zamrożono przed zmianą (87 plików). Odbiór
+ręczny i gate wydania NOT_EVALUATED. CP5-B0 bez zmiany. Następnie regresje i naprawy.
+
+
+### 2026-12-25 — [Audyt JSS](JSS_AUDIT_20261225.md)
+
+Naprawy na izolowanej linii .87.1 i 24 nowe regresje. Python 3.12.16 bez Qt 6 PASS i 18 SKIP. Eksperymentalna kontrola Qt 5 offscreen 24/24, osobno 8 istniejących kontroli. Testy Windows z PySide6 NOT_RUN. Następny krok JSS to docelowe testy w izolowanym TEST. CP5-B0 i 56 bez zmian.

@@ -241,10 +241,16 @@ class StudioViewMixin:
         spec = self.operation_payload()
         if not self.preview_approved or preview_fingerprint(spec) != self.preview_approved:
             raise StudioError("Brak aktualnego zatwierdzonego planu. Sprawdź go ponownie.")
+        key = self.schema_key
         if QMessageBox.question(self, "Uruchom operację",
                 "Wykonać zatwierdzony plan " + " / ".join(spec["path"]) +
                 "? Operacja może zapisać dane. To nie jest symulacja."
                 ) != QMessageBox.StandardButton.Yes:
             return
+        # Modal dialogs process queued signals. Validate the actual selection again.
+        if (key != self.schema_key or not self.preview_approved
+                or self.preview_approved != preview_fingerprint(spec)
+                or self.operation_payload() != spec):
+            raise StudioError("Plan zmienił się podczas potwierdzania. Sprawdź go ponownie.")
         self.invalidate_operation_preview()
-        self.core.studio_helper("execute", self.schema_key, spec)
+        self.core.studio_helper("execute", key, spec)

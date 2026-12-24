@@ -144,7 +144,7 @@ class NavigationViewMixin:
     def select_search_result(self: Any) -> None:
         for row in range(self.nav.count()):
             if not self.nav.item(row).isHidden():
-                self.nav.setCurrentRow(row)
+                self.navigate(self.nav.item(row).text())
                 return
 
 
@@ -238,6 +238,7 @@ class NavigationViewMixin:
     def _models(self: Any) -> None:
         layout = self.page("Modele AI", "Adapter generacyjny i daemon są osobnymi składnikami. null_model_adapter nie generuje odpowiedzi modelu.")
         self.models_summary = QLabel("Nie sprawdzono listy modeli ani zdolności generowania.")
+        self.models_summary.setTextFormat(Qt.TextFormat.PlainText)
         self.models_summary.setWordWrap(True)
         layout.addWidget(self.models_summary)
         self.button("Wykryj modele Ollama", lambda: self.core.probe("ollama"), layout)
@@ -260,6 +261,7 @@ class NavigationViewMixin:
             ("toolset", "Narzędzia w ChatGPT"), ("turn", "Zaakceptowana tura ChatGPT"),
         ):
             label = QLabel(title + ": wymaga potwierdzenia")
+            label.setTextFormat(Qt.TextFormat.PlainText)
             label.setAccessibleName("Stan połączenia: " + title)
             label.setWordWrap(True)
             self.connection_checks[key] = label

@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87",
-  "active_definition_count": 4291,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.1",
+  "active_definition_count": 4315,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -34591,6 +34591,416 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 29
+    },
+    "tests/test_jss_audit_regressions.py::TestDiagnostics::test_different_case_distinct_roots": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_different_case_distinct_roots",
+      "purpose": "Different case distinct roots",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 35
+    },
+    "tests/test_jss_audit_regressions.py::TestDiagnostics::test_relative_root_is_not_installation_identity": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_relative_root_is_not_installation_identity",
+      "purpose": "Relative root is not installation identity",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 43
+    },
+    "tests/test_jss_audit_regressions.py::TestDiagnostics::test_invalid_root_does_not_abort_status_worker": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_invalid_root_does_not_abort_status_worker",
+      "purpose": "Invalid root does not abort status worker",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 47
+    },
+    "tests/test_jss_audit_regressions.py::TestDiagnostics::test_explicit_chat_denial_wins_over_legacy_fallback": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_explicit_chat_denial_wins_over_legacy_fallback",
+      "purpose": "Explicit chat denial wins over legacy fallback",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 50
+    },
+    "tests/test_jss_audit_regressions.py::TestDiagnostics::test_bad_checkpoint_is_controlled_and_preserved": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_bad_checkpoint_is_controlled_and_preserved",
+      "purpose": "Bad checkpoint is controlled and preserved",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 58
+    },
+    "tests/test_jss_audit_regressions.py::TestDiagnostics::test_settings_endpoint_works_in_session_catalog": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_settings_endpoint_works_in_session_catalog",
+      "purpose": "Settings endpoint works in session catalog",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 70
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_versions_menu_reaches_native_page": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_versions_menu_reaches_native_page",
+      "purpose": "Versions menu reaches native page",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "contract",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 95
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_inactive_never_green": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_inactive_never_green",
+      "purpose": "Inactive never green",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 100
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_model_change_rejects_delayed_probe": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_model_change_rejects_delayed_probe",
+      "purpose": "Model change rejects delayed probe",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 111
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_monitor_change_drops_old_port": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_monitor_change_drops_old_port",
+      "purpose": "Monitor change drops old port",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 119
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_idle_poll_preserves_text_selection": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_idle_poll_preserves_text_selection",
+      "purpose": "Idle poll preserves text selection",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 127
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_bad_checkpoint_does_not_break_sidebar": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_bad_checkpoint_does_not_break_sidebar",
+      "purpose": "Bad checkpoint does not break sidebar",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 134
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_preview_error_ends_pending_state": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_preview_error_ends_pending_state",
+      "purpose": "Preview error ends pending state",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 141
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_recheck_plan_after_confirmation": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_recheck_plan_after_confirmation",
+      "purpose": "Recheck plan after confirmation",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 150
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_chat_search_shows_matching_pages": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_chat_search_shows_matching_pages",
+      "purpose": "Chat search shows matching pages",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 167
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_menu_cannot_bypass_runtime_stop_control": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_menu_cannot_bypass_runtime_stop_control",
+      "purpose": "Menu cannot bypass runtime stop control",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 174
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_monitor_shutdown_never_waits_on_ui_thread": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_monitor_shutdown_never_waits_on_ui_thread",
+      "purpose": "Monitor shutdown never waits on ui thread",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 182
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_expired_generation_is_not_a_chat_permit": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_expired_generation_is_not_a_chat_permit",
+      "purpose": "Expired generation is not a chat permit",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 195
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_queued_old_endpoint_cannot_restore_ready": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_queued_old_endpoint_cannot_restore_ready",
+      "purpose": "Queued old endpoint cannot restore ready",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 211
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_preserve_unsaved_draft_on_chat_model_selection": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_preserve_unsaved_draft_on_chat_model_selection",
+      "purpose": "Preserve unsaved draft on chat model selection",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 219
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_history_result_cannot_overwrite_newer_send": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_history_result_cannot_overwrite_newer_send",
+      "purpose": "History result cannot overwrite newer send",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 228
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_inflight_probe_cannot_restore_previous_port": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_inflight_probe_cannot_restore_previous_port",
+      "purpose": "Inflight probe cannot restore previous port",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 241
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_route_change_during_pending_chat_is_rejected_before_save": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_route_change_during_pending_chat_is_rejected_before_save",
+      "purpose": "Route change during pending chat is rejected before save",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 266
+    },
+    "tests/test_jss_audit_regressions.py::TestWindow::test_status_fields_display_literal_text": {
+      "path": "tests/test_jss_audit_regressions.py",
+      "name": "test_status_fields_display_literal_text",
+      "purpose": "Status fields display literal text",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.ollama_endpoint"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 276
     },
     "tests/test_jss_batch_pytest_qt.py::test_batch_evidence_uses_operator_state_and_exact_interpreter": {
       "path": "tests/test_jss_batch_pytest_qt.py",

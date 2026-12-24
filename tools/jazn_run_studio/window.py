@@ -348,7 +348,10 @@ class Window(DashboardViewMixin, ServiceViewMixin, ChatViewMixin, StudioViewMixi
                 self.statusBar().showMessage("Nie zapisano układu: " + type(exc).__name__)
         self.timer.stop()
         if self.monitor_window is not None:
-            self.monitor_window.shutdown()
+            if not self.monitor_window.shutdown():
+                event.ignore()
+                QTimer.singleShot(100, self.close)
+                return
             self.monitor_window.close()
         if hasattr(self, "visual_system"):
             self.visual_system.shutdown()

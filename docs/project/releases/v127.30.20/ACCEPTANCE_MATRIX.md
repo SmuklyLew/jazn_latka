@@ -129,3 +129,8 @@ CP5-B0 51–55 WIP z 39688f1b9d2ae5cd121c051c66bbcea82c3f3bdf po CHECKS_OK onlin
 55 pomiar na 54. Zimny serwer gotowy po 87,5 s w próbie z timeoutem. W drugim procesie osobny pusty POST keep_alive 10m trwał 54,39 s. Właściwa odpowiedź 29,16 s, load 0,012 s, wejście 26,32 s (240 tokenów), wyjście 2,79 s (42 tokeny). Kontekst 8192. Telemetria urządzenia i procesów w review.zip. Różne dane, po jednej próbie, bez izolacji wpływu sterownika CUDA, obciążenia innych procesów i cache systemowego. Pierwotna przyczyna opóźnień UNKNOWN. Bez zmian timeoutu. Dokumentacja https://docs.ollama.com/api/chat i https://docs.ollama.com/faq oraz https://github.com/ollama/ollama . Rozdzielenie braku wiedzy, integracji i zakłóceń zgodnie z kierunkiem RGB https://arxiv.org/abs/2309.01431 bez deklaracji odtworzenia benchmarku.
 
 56 NOT_RUN. Automatyczna kontrola odmówiła fizycznej próby przy 71% tygodniowo mimo progu 70% dla puli pięciogodzinnej. Nie ponawiać przyjętych tur. Dalej po odblokowaniu osobna kontrola 73b3e211aee55241 bez wymogu jednego zdania, porównać treść i cytat, domknąć macierz 56, finalizację i dwa odczyty. CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, FENCED true, RELEASE_BLOCKED true, reconciliation_complete=false, publication_allowed=false.
+
+
+### 2026-12-25 — [Audyt JSS](JSS_AUDIT_20261225.md)
+
+JSS-AUD-20261225 — PARTIAL. Nowe regresje na danych syntetycznych. Odbiory 12 studiów, TPA, P4 i pełny gate niezaliczone. Wymagana rewalidacja na docelowym SHA.

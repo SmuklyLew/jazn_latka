@@ -48,7 +48,7 @@ class CommandPalette(QDialog):
         self.results.setCurrentRow(0)
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        if watched is self.query and event.type() == QEvent.Type.KeyPress:
+        if event.type() == QEvent.Type.KeyPress and watched is getattr(self, "query", None):
             from PySide6.QtGui import QKeyEvent
             if isinstance(event, QKeyEvent) and event.key() in (Qt.Key.Key_Down, Qt.Key.Key_Up):
                 delta = 1 if event.key() == Qt.Key.Key_Down else -1
@@ -129,7 +129,7 @@ class WorkbenchShell(QObject):
         self.command("Jaźń", "Połączenie z ChatGPT", lambda: host.navigate("Połączenie z ChatGPT"))
         self.command("Jaźń", "Dowody MEMORY", lambda: host.navigate("Dowody MEMORY"))
         targets = {"operator": "Developer", "start": "Usługi i procesy", "configuration": "Konfiguracja Qt",
-                   "version": "Wersje Qt", "memory": "Dowody MEMORY", "tests": "Katalog testów"}
+                   "versions": "Wersje Qt", "memory": "Dowody MEMORY", "tests": "Katalog testów"}
         for studio in STUDIOS:
             self.command("Studia", studio.label, lambda key=studio.key: self.studio(key, targets))
         for label in ("Import/Export rozmów — formularze MEMORY", "Restore MEMORY — dostępność"):
@@ -218,10 +218,12 @@ class WorkbenchShell(QObject):
         for row in range(self.host.nav.count()):
             item = self.host.nav.item(row)
             item.setHidden(text not in item.text().casefold() if text else item.text() not in visible)
-        is_chat = self.active_group == "Czat"
+        # Section search is global, including while the chat sidebar is active.
+        page_matches = any(not self.host.nav.item(i).isHidden() for i in range(self.host.nav.count()))
+        is_chat = self.active_group == "Czat" and (not text or not page_matches)
         self.host.nav.setVisible(not is_chat)
         self.host.chat_sidebar.setVisible(is_chat)
-        self.host.sidebar_heading.setText("ROZMOWY" if is_chat else self.active_group.upper())
+        self.host.sidebar_heading.setText("WYNIKI" if text else "ROZMOWY" if is_chat else self.active_group.upper())
         for index in range(self.host.chat_session_list.count()):
             item = self.host.chat_session_list.item(index)
             item.setHidden(bool(text and text not in item.text().casefold()))
@@ -276,7 +278,7 @@ class WorkbenchShell(QObject):
             )
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        if watched is self.host and event.type() == QEvent.Type.Resize:
+        if event.type() == QEvent.Type.Resize and watched is getattr(self, "host", None):
             compact = self.host.width() < 1050
             if compact and self.compact_sidebar is None:
                 self.compact_sidebar = not self.host.sidebar.isHidden()

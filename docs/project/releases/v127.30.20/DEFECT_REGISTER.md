@@ -276,3 +276,8 @@ Odtworzenie na 94217c08: analyze_memory_intent i DialogueIntentClassifier pomija
 51 i 55 razem trzy nowe syntetyczne tury w niezależnych instancjach lokalnej Gemmy 3. Za każdym razem właściwe źródło L3 i jedna pozycja na wejściu. Dwie odpowiedzi zgodne z faktem i cytatem odrzucone jako unverified_recall_claim, równocześnie dwa zdania zamiast jednego. Dwa fałszywe odrzucenia na poziomie przypisania, brak w pełni prawidłowych odpowiedzi do pomiaru czułości końcowej. Jedna próba pośrednia HTTP 500, anulowanie po gotowości serwera, timeout. Trzy przyjęte żądania, zero zaakceptowanych wypowiedzi, brak zapisu. Trzy restarty i po dwa odczyty bez dodatkowych inferencji. Pozytywne recovery NOT_RUN. Nie utożsamiać pierwszej oceny z pełnym gate.
 
 Ograniczenia nadal dotyczą składni polskiej, mowy zależnej, zakazu wieloczęściowego i sprawdzenia rzeczywistej zmiany kontekstu dla wszystkich pozostałych retry.
+
+
+### 2026-12-25 — [Audyt JSS](JSS_AUDIT_20261225.md)
+
+JSS-AUD-20261225 — potwierdzone błędy wejścia do Wersji, stanu procesu, zmiany adresu i modelu, ręcznych operacji, selekcji i historii. Poprawki kandydackie w .87.1. Otwarte potwierdzenie na Windows z PySide6 oraz natywny import i restore.

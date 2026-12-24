@@ -252,20 +252,47 @@ class SettingsViewMixin:
 
 
     def apply_settings(self: Any, settings: Settings, *, appearance_only: bool = False) -> None:
-        previous_model = self.core.settings.model
+        previous = self.core.settings
+        route_changed = previous.daemon_url != settings.daemon_url
+        chat = self.core.chat
+        if route_changed and chat is not None and (chat.pending or
+                (chat.job is not None and not chat.job.done.is_set())):
+            raise StudioError("Rozstrzygnij oczekującą turę i rozłącz czat przed zmianą adresu daemona.")
         self.digest = save_settings(self.core.root, settings, self.digest)
         self.core.settings = settings
-        if previous_model != settings.model:
+        if route_changed:
+            from urllib.parse import urlsplit
+            self.monitor_report = None
+            self.monitor_observed_at = None
+            self.core.chat = None
+            self._chat_history_generation += 1
+            self._selected_chat_session_id = None
+            self.conversation.clear()
+            self.workspace.observations.pop("memory", None)
+            self.memory_observed = False
+            for field in self.dashboard_summary.values():
+                field.setText("Wymaga odczytu dla nowego adresu.")
+            self.quick_memory_status.setText("MEMORY: wymaga odczytu dla nowego adresu")
+            for service in self.statuses:
+                self.update_service_summary(service, "Wymaga ponownego odczytu")
+            if self.monitor_window is not None:
+                self.monitor_window.set_daemon_port(urlsplit(settings.daemon_url).port or 8787)
+            self.refresh_local_conversations()
+        if previous.model != settings.model:
             # A success for a different Ollama model cannot certify this one.
             with self.core.lock:
                 self.core.ollama_generation_proof = None
             self.workspace.observations.pop("ollama", None)
+            self.update_service_summary("ollama", "Model zmieniony. Wymaga nowego testu generacji.")
+            if self.monitor_report is None:
+                self.models_summary.setText("Model zmieniony. Wymaga nowego testu generacji.")
             if self.service_status_dialog is not None:
                 self.service_status_dialog.invalidate_ollama_model()
         if not appearance_only:
-            self.quick_runtime_ready = False
-            self.quick_generation_ready = False
-            self.refresh_quick_start()
+            from .view_events import invalidate_runtime
+            invalidate_runtime(self)
+            self.refresh_service_table()
+            self.refresh_connection_checks()
         for key, field in self.fields.items():
             field.setText(str(getattr(settings, key)))
         self.theme.setCurrentIndex(self.theme.findData(settings.theme))

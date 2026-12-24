@@ -30,6 +30,29 @@ from .workbench_theme import THEME_CHOICES, workbench_stylesheet
 
 from typing import Any
 
+from .service_visual_state import visual_state
+
+
+def _show_document(view: QPlainTextEdit, text: str) -> None:
+    # setPlainText resets the selection, cursor and scroll position.
+    if view.toPlainText() != text:
+        scroll = view.verticalScrollBar()
+        position = scroll.value()
+        view.setPlainText(text)
+        scroll.setValue(position)
+
+
+def invalidate_runtime(host: Any) -> None:
+    host.quick_runtime_ready = False
+    host.quick_generation_ready = False
+    host.workspace.observations.pop("runtime", None)
+    host.update_service_summary("runtime", "Wymaga ponownego sprawdzenia")
+    host.evidence.setText("Runtime: wymaga ponownego sprawdzenia")
+    host.workbench_status.setText("Lokalne Studio • status niezweryfikowany")
+    host.sidebar_footnote.setText("Runtime • gotowość niezweryfikowana")
+    host.refresh_quick_start()
+
+
 class EventViewMixin:
     def poll(self: Any) -> None:
         for _ in range(150):
@@ -42,6 +65,14 @@ class EventViewMixin:
                     key, kind, value = self.core.events.get_nowait()
                 except queue.Empty:
                     break
+            if kind in {"evidence", "status_summary", "memory_evidence"}:
+                if value.get("observed_daemon_url", self.core.settings.daemon_url) != self.core.settings.daemon_url:
+                    continue
+            if kind == "probe" and value.get("service") == "ollama":
+                if value.get("selected_model", self.core.settings.model) != self.core.settings.model:
+                    continue
+                if value.get("generation_verified") is True and not self.core.generation_is_current():
+                    value = {**value, "generation_verified": False}
             self.workspace.observe(key, kind, value)
             # The canonical MonitorWindow owns the one read-only snapshot.
             # Controller events remain technical diagnostics, never a second
@@ -59,20 +90,16 @@ class EventViewMixin:
                 self.memory_observed = True
                 self.update_service_summary("memory", str(value.get("memory", "niezweryfikowane")))
             elif kind == "evidence":
-                yes = lambda flag: "tak" if flag else "niepotwierdzone"
-                ready = all(value.get(flag) is True for flag in (
-                    "endpoint_reachable", "process_identity_confirmed",
-                    "endpoint_identity_matches", "heartbeat_fresh",
-                    "conversation_ready", "root_matches", "version_matches",
-                ))
-                state = str(value.get("active_state") or "niepotwierdzony")
+                yes = lambda flag: "tak" if flag is True else "niepotwierdzone"
+                state = visual_state("runtime", value)
+                ready = state == "ready"
                 heading = ("Pracuje — zweryfikowany runtime" if ready else
-                           "Zatrzymane — runtime nieaktywny" if state in {"dead", "stopped", "inactive"} else
+                           "Zatrzymane — runtime nieaktywny" if state == "stopped" else
                            "Gotowość niezweryfikowana")
                 detail = (heading + " • endpoint: " + yes(value.get("endpoint_reachable")) +
                     " • tożsamość procesu: " + yes(value.get("process_identity_confirmed")) +
                     " • gotowość rozmowy: " + yes(value.get("conversation_ready")))
-                self.quick_runtime_ready = ready and state == "active_trusted"
+                self.quick_runtime_ready = ready
                 if not self.quick_runtime_ready:
                     self.quick_generation_ready = False
                 self.refresh_quick_start()
@@ -100,13 +127,13 @@ class EventViewMixin:
             elif kind == "probe":
                 if key == "probe:ollama_generate":
                     self.quick_generation_ready = (
-                        value.get("generation_verified") is True
-                        and value.get("selected_model_present") is True
+                        value.get("selected_model") == self.core.settings.model
+                        and visual_state("ollama", value) == "ready"
+                        and self.core.generation_is_current()
                     )
                     self.refresh_quick_start()
                 service = value.get("service")
                 if service in self.statuses:
-                    from .service_visual_state import visual_state
                     visual = visual_state(str(service), value)
                     if visual == "error":
                         detail = "BŁĄD • potwierdzona awaria usługi"
@@ -128,21 +155,24 @@ class EventViewMixin:
                     continue
                 if service == "ollama":
                     names = value.get("models", [])
-                    if isinstance(names, list):
-                        self.chat_model_selector.blockSignals(True)
-                        self.chat_model_selector.clear()
-                        self.chat_model_selector.addItem("Wybierz dostępny model…", "")
+                    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+                        self._record_chat_diagnostic("Nieprawidłowa lista modeli Ollama.")
+                        continue
+                    selector = self.chat_model_selector
+                    previous = selector.blockSignals(True)
+                    try:
+                        selector.clear()
+                        selector.addItem("Wybierz dostępny model…", "")
                         for name in names:
-                            if isinstance(name, str):
-                                self.chat_model_selector.addItem(name, name)
-                        index = self.chat_model_selector.findData(self.core.settings.model)
-                        self.chat_model_selector.setCurrentIndex(index if index >= 0 else 0)
-                        self.chat_model_selector.blockSignals(False)
-                    if isinstance(names, list):
-                        self.local_acceptance_panel.set_installed_models(names, self.core.settings.model)
-                        self.set_settings_installed_models(names)
-                        if self.setup_wizard is not None:
-                            self.setup_wizard.set_installed_models(names)
+                            selector.addItem(name, name)
+                        index = selector.findData(self.core.settings.model)
+                        selector.setCurrentIndex(max(0, index))
+                    finally:
+                        selector.blockSignals(previous)
+                    self.local_acceptance_panel.set_installed_models(names, self.core.settings.model)
+                    self.set_settings_installed_models(names)
+                    if self.setup_wizard is not None:
+                        self.setup_wizard.set_installed_models(names)
                     if not names:
                         self._record_chat_diagnostic(
                             "Ollama odpowiada, lecz nie widzi żadnego modelu. Sprawdź OLLAMA_MODELS i użytkownika usługi; niczego automatycznie nie pobierano.")
@@ -176,6 +206,7 @@ class EventViewMixin:
                         self._end_chat_activity(
                             "Wynik nierozstrzygnięty — sprawdź Historię operacji.")
             elif kind == "chat_final":
+                self._chat_history_generation += 1
                 self.conversation.append_message(
                     "assistant", value["text"],
                     timestamp=datetime.now(timezone.utc),
@@ -214,14 +245,17 @@ class EventViewMixin:
                     if key.removeprefix("helper:preview:") != self.schema_key:
                         continue
                     try:
-                        current = preview_fingerprint(self.operation_payload())
-                    except StudioError:
+                        current = self.operation_payload()
+                        fingerprint = preview_fingerprint(current)
+                    except ValueError:
                         continue
-                    if (value.get("schema") == "jazn_studio_command_preview/v1"
-                            and value.get("fingerprint") == current
+                    if (isinstance(value, dict) and value.get("schema") == "jazn_studio_command_preview/v1"
+                            and value.get("fingerprint") == fingerprint
+                            and value.get("path") == current["path"]
+                            and type(value.get("argument_count")) is int
                             and value.get("execution_performed") is False
                             and value.get("requires_confirmation") is True):
-                        self.preview_approved = current
+                        self.preview_approved = fingerprint
                         self.preview_note.setText("Plan sprawdzony: " + " / ".join(value["path"]) +
                             " • argumentów: " + str(value["argument_count"]) +
                             ". Przed wykonaniem zostaniesz poproszony o potwierdzenie.")
@@ -253,6 +287,9 @@ class EventViewMixin:
                         self.profile_widgets[field["key"]] = widget
                         self.profile_form.addRow(field["title"], widget)
             elif kind == "state":
+                if key == "helper:preview:" + self.schema_key and value.get("state") in {"failed", "stopped"}:
+                    self.invalidate_operation_preview()
+                    self.preview_note.setText("Nie zatwierdzono planu. Sprawdź argumenty i panel problemów.")
                 if key == "helper:version-inspect:":
                     self.version_panel.receive_state(value)
                 if key.startswith("helper:profile-"):
@@ -276,9 +313,7 @@ class EventViewMixin:
                     self.refresh_quick_start()
                 if key in {"start", "stop", "restart"}:
                     # A lifecycle transition invalidates previously observed readiness.
-                    self.quick_runtime_ready = False
-                    self.quick_generation_ready = False
-                    self.refresh_quick_start()
+                    invalidate_runtime(self)
                 if key.startswith("probe:ollama_generate") and value.get("state") == "failed":
                     self.quick_generation_ready = False
                     self.refresh_quick_start()
@@ -310,7 +345,15 @@ class EventViewMixin:
                     self.update_service_summary(service, "BŁĄD testu • " + str(value.get("error") or "niepowodzenie"))
         with self.core.lock:
             snapshots = [j.snapshot() for j in self.core.jobs.values()]
-        self.processes.setPlainText(json.dumps(snapshots, ensure_ascii=False, indent=2))
+        if not self.unified_operator_mode:
+            _show_document(self.processes, json.dumps(snapshots, ensure_ascii=False, indent=2))
+        models = self.workspace.observations.get("ollama", {})
+        if (self.quick_generation_ready or models.get("generation_verified") is True) and not self.core.generation_is_current():
+            self.quick_generation_ready = False
+            if models.get("generation_verified") is True:
+                models["generation_verified"] = False
+                self.update_service_summary("ollama", "Test generacji nieaktualny")
+            self.refresh_quick_start()
         self.workspace.refresh()
         self.refresh_service_table()
         self.refresh_service_controls()
@@ -318,4 +361,4 @@ class EventViewMixin:
         if self.pages.currentWidget() is self.developer_page:
             public = {"jobs": snapshots, "services": self.workspace.observations,
                       "accepted_visible_turn": True if self.core.accepted_turn_proof else None}
-            self.developer_details.setPlainText(self.core.redactor.text(json.dumps(public, ensure_ascii=False, indent=2)))
+            _show_document(self.developer_details, self.core.redactor.text(json.dumps(public, ensure_ascii=False, indent=2)))

@@ -123,6 +123,11 @@ class ServiceViewMixin:
         if operation == "inspect":
             self.inspect_service(service)
         elif service in {"runtime", "ollama", "gateway"}:
+            self.refresh_service_controls()
+            button = {"start": self.service_start_button, "stop": self.service_stop_button,
+                      "restart": self.service_restart_button}.get(operation)
+            if button is None or not button.isEnabled():
+                raise StudioError("Operacja niedostępna. Sprawdź stan i właściciela usługi.")
             self.service(service, operation)
         else:
             raise StudioError("Ten moduł ma tylko diagnostykę; nie przejmuj obcego procesu")
@@ -158,8 +163,7 @@ class ServiceViewMixin:
 
     def service(self: Any, service: str, op: str) -> None:
         if service == "runtime":
-            if op in {"stop", "restart"} and QMessageBox.question(self, "Runtime Jaźni", "Potwierdzić kanoniczny " + op + " runtime Jaźni?") != QMessageBox.StandardButton.Yes:
-                return
+            # Window.action owns the confirmation for every mutating lifecycle verb.
             self.action(op)
             return
         if op in {"stop", "restart"} or service == "cloudflare":
@@ -201,7 +205,8 @@ class ServiceViewMixin:
             observed = self.supervisor_observation if service == "supervisor" else self.workspace.observations.get(service, {})
             status = visual_state(service, observed if isinstance(observed, dict) else {})
             indicator = self.services_table.item(row, 0)
-            if indicator is not None:
+            if indicator is not None and indicator.data(Qt.ItemDataRole.UserRole) != status:
+                indicator.setData(Qt.ItemDataRole.UserRole, status)
                 pix = QPixmap(16, 16)
                 pix.fill(Qt.GlobalColor.transparent)
                 painter = QPainter(pix)
@@ -217,10 +222,7 @@ class ServiceViewMixin:
                 job = self.core.jobs.get("service:" + service)
                 if job is not None and job.proc is not None and job.proc.poll() is None:
                     pid = job.pid
-            if service == "runtime":
-                ready = all(observed.get(flag) is True for flag in ("endpoint_reachable", "process_identity_confirmed", "endpoint_identity_matches", "heartbeat_fresh", "conversation_ready"))
-            else:
-                ready = observed.get("ready") is True
+            ready = status == "ready"
             readiness = "potwierdzona" if ready else "niezweryfikowana"
             if service == "memory":
                 if status == "ready":
@@ -235,8 +237,8 @@ class ServiceViewMixin:
                     readiness = "niezweryfikowana"
             if service in {"gateway", "cloudflare"} and status == "reachable":
                 readiness = "endpoint/transport; pełna autoryzacja niepotwierdzona"
-            if service == "ollama" and observed.get("endpoint_reachable"):
-                readiness = ("API; generacja potwierdzona" if observed.get("generation_verified") is True
+            if service == "ollama" and observed.get("endpoint_reachable") is True:
+                readiness = ("API; generacja potwierdzona" if ready
                              else "API; brak testu generacji")
             for column, value in ((2, str(pid or "—")), (3, ports[service]), (4, readiness)):
                 item = self.services_table.item(row, column)
@@ -248,9 +250,9 @@ class ServiceViewMixin:
         if models:
             available = models.get("models", [])
             loaded = models.get("loaded_models", [])
-            installed_text = ", ".join(name[:80] for name in available[:8]) if isinstance(available, list) else "niezweryfikowane"
+            installed_text = ", ".join(name[:80] for name in available[:8] if isinstance(name, str)) if isinstance(available, list) else "niezweryfikowane"
             if models.get("loaded_models_state") == "verified" and isinstance(loaded, list):
-                loaded_text = ", ".join(name[:80] for name in loaded[:8]) or "brak załadowanych"
+                loaded_text = ", ".join(name[:80] for name in loaded[:8] if isinstance(name, str)) or "brak załadowanych"
             else:
                 loaded_text = "brak potwierdzenia /api/ps"
             ownership = ("CLI uruchomione przez JSS" if models.get("jss_owned_process") is True
@@ -259,7 +261,7 @@ class ServiceViewMixin:
                 "Modele zainstalowane: " + installed_text
                 + "\nModele załadowane: " + loaded_text
                 + "\nProces: " + ownership
-                + "\nGeneracja: " + ("potwierdzona" if models.get("generation_verified") else "niezweryfikowana")
+                + "\nGeneracja: " + ("potwierdzona" if visual_state("ollama", models) == "ready" else "niezweryfikowana")
             )
 
 
@@ -315,7 +317,8 @@ class ServiceViewMixin:
             if service in self.dashboard_statuses:
                 self.dashboard_statuses[service].setText(service.upper() + ": " + label)
             icon = self.services_table.item(row, 0)
-            if icon is not None:
+            if icon is not None and icon.data(Qt.ItemDataRole.UserRole) != label:
+                icon.setData(Qt.ItemDataRole.UserRole, label)
                 pix = QPixmap(16, 16)
                 pix.fill(Qt.GlobalColor.transparent)
                 painter = QPainter(pix)
@@ -332,8 +335,10 @@ class ServiceViewMixin:
                                (3, str(ports[service])), (4, LABELS[state])):
                 item = self.services_table.item(row, col)
                 if item is not None:
-                    item.setText(value)
-                    item.setToolTip(detail)
+                    if item.text() != value:
+                        item.setText(value)
+                    if item.toolTip() != detail:
+                        item.setToolTip(detail)
         state, detail = monitor_service(report, "ollama", age_seconds=age)
         self.models_summary.setText(
             "Ollama: " + LABELS[state] + " — " + detail

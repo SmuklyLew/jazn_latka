@@ -75,7 +75,7 @@ def _http_json(port: int, endpoint: str, timeout: float = 1.5) -> dict[str, Any]
 
 
 def _path_matches(value: Any, root: Path) -> bool:
-    if not isinstance(value, str) or not value:
+    if not isinstance(value, str) or not Path(value).is_absolute():
         return False
     try:
         return os.path.normcase(os.path.normpath(str(Path(value).resolve()))) == os.path.normcase(

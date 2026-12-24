@@ -9818,5 +9818,29 @@
   },
   "reconciliation_complete": false,
   "publication_allowed": false
+},
+"jss_audit_20261225": {
+  "date": "2026-12-25",
+  "branch": "fix/jss-audit-127-30-20-20261225",
+  "wip": "88e2949e39edbaecf90ff78d8f1377ba8c203806",
+  "parent": "c03fb8458b20b3ef51aebf7b56847981b69995df",
+  "version": "127.30.10.87.1",
+  "source_tree_before_documentation_and_metadata": "d139fd107381582728e28732a9876f170a05fb3e",
+  "audit": "JSS_AUDIT_20261225.md",
+  "regression": "tests/test_jss_audit_regressions.py",
+  "test_sha256": "6220e6078391cbc7429aa673f418b8b5d8e9a7d47330a2e52946ea3d819a3b7b",
+  "linux_unittest_no_qt": {
+    "pass": 6,
+    "skip": 18
+  },
+  "linux_qt5_compatibility_only": {
+    "pass": 24,
+    "viewport_checks": 45
+  },
+  "existing_direct_checks": 8,
+  "windows_pyside6": "NOT_RUN",
+  "full_gate_status": "NOT_EVALUATED",
+  "publication_allowed": false,
+  "reconciliation_complete": false
 }
 }

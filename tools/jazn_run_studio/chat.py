@@ -47,11 +47,19 @@ class ChatClient:
         if self.checkpoint.is_file():
             if self.checkpoint.stat().st_size > 4096:
                 raise StudioError("Nieprawidłowy checkpoint rozmowy")
-            saved = json.loads(self.checkpoint.read_bytes())
+            try:
+                saved = json.loads(self.checkpoint.read_bytes())
+            except (ValueError, RecursionError) as exc:
+                raise StudioError("Nieprawidłowy checkpoint rozmowy") from exc
+            if not isinstance(saved, dict):
+                raise StudioError("Nieprawidłowy checkpoint rozmowy")
             for key in ("session_id", "request_id"):
-                if saved.get(key) is not None and not fullmatch(r"[A-Za-z0-9_-]{1,128}", saved[key]):
+                value = saved.get(key)
+                if key == "request_id" and value is None:
+                    continue
+                if not isinstance(value, str) or not fullmatch(r"[A-Za-z0-9_-]{1,128}", value):
                     raise StudioError("Nieprawidłowy identyfikator checkpointu")
-            if saved.get("daemon_url") != self.daemon_url:
+            if saved.get("daemon_url") not in (self.daemon_url, self.daemon_url + "/"):
                 if saved.get("request_id"):
                     raise StudioError("Checkpoint pochodzi z innego albo niezweryfikowanego endpointu; nie wznawiaj na obcym daemonie")
                 # A completed conversation from a different endpoint must not

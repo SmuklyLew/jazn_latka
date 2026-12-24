@@ -6,7 +6,7 @@ is a live Popen handle created here, never a PID imported from a settings file.
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from hashlib import sha256
 from importlib.util import find_spec
@@ -220,7 +220,8 @@ class Settings:
             StudioSettings.validate({"cloudflare_url": obj.cloudflare_url})
         if obj.runtime_profile not in {"off", "operator"}:
             raise StudioError("Profil runtime: off albo operator")
-        return obj
+        # Session catalog and checkpoint identities use the explicit loopback port.
+        return replace(obj, daemon_url=f"http://127.0.0.1:{daemon_port}")
 
 
 def daemon_cli_options(settings: Settings) -> list[str]:
@@ -477,10 +478,13 @@ def daemon_evidence(data: dict[str, Any], *, expected_root: Path | None = None) 
     matrix = data.get("capability_matrix")
     matrix = matrix if isinstance(matrix, dict) else {}
     root = data.get("resolved_active_root") or data.get("root")
-    root_matches = (
-        isinstance(root, str) and bool(root)
-        and Path(root).resolve() == expected_root.resolve()
-    ) if expected_root is not None else None
+    root_matches = None
+    if expected_root is not None:
+        try:
+            root_matches = (isinstance(root, str) and Path(root).is_absolute()
+                            and Path(root).resolve() == expected_root.resolve())
+        except (OSError, ValueError, RuntimeError):
+            root_matches = False
     # Compare live endpoint identity with the installed SYSTEM, not a historical
     # marker.runtime_version_full. Old markers can survive a verified lifecycle
     # transition, while an explicit mismatching live ping must still fail closed.
@@ -497,7 +501,8 @@ def daemon_evidence(data: dict[str, Any], *, expected_root: Path | None = None) 
     # A canonical active_ready + ready core is positive *service readiness*,
     # never proof of model-generated speech or accepted finalization.
     conversation_ready = matrix.get("conversation_ready") is True or (
-        data.get("operational_state") == "active_ready"
+        "conversation_ready" not in matrix
+        and data.get("operational_state") == "active_ready"
         and data.get("runtime_core_ready") is True
         and daemon.get("readiness_state") == "ready"
     )
@@ -585,6 +590,7 @@ class Job:
     output: bytearray = field(default_factory=bytearray, repr=False)
     input_data: bytes | None = field(default=None, repr=False)
     request_fingerprint: str = field(default="", repr=False)
+    daemon_url: str | None = field(default=None, repr=False)
 
     def snapshot(self) -> dict[str, Any]:
         return {k: getattr(self, k) for k in ("key", "state", "pid", "returncode", "error", "started", "finished")}
@@ -627,8 +633,8 @@ def retain_ollama_generation(
             or evidence.get("selected_model_present") is not True
             or evidence.get("selected_model") != proof[0]):
         return evidence
-    age = max(0.0, now - proof[1])
-    if age > OLLAMA_GENERATION_PROOF_SECONDS:
+    age = now - proof[1]
+    if not 0 <= age <= OLLAMA_GENERATION_PROOF_SECONDS:
         return evidence
     return {**evidence, "generation_verified": True,
             "generation_evidence_age_seconds": age,
@@ -721,7 +727,7 @@ class Controller:
                 j.key in {"start", "stop", "restart"} and not j.done.is_set() for j in self.jobs.values()
             ):
                 raise StudioError("Inna operacja lifecycle już trwa")
-            job = Job(key)
+            job = Job(key, daemon_url=self.settings.daemon_url)
             self.jobs[key] = job
             return job
 
@@ -900,12 +906,17 @@ class Controller:
             try:
                 job.state = "running"
                 evidence = calls[key]()
+                if key in {"ollama_generate", "ollama"} and settings.model != self.settings.model:
+                    job.state, job.error = "failed", "model_selection_changed"
+                    return
                 if key == "ollama_generate":
                     with self.lock:
                         self.ollama_generation_endpoint = str(port)
                         self.ollama_generation_proof = (
                             (settings.model, time.monotonic())
                             if evidence.get("generation_verified") is True
+                            and evidence.get("endpoint_reachable") is True
+                            and evidence.get("selected_model") == settings.model == self.settings.model
                             and evidence.get("selected_model_present") is True else None
                         )
                     if self.ollama_generation_proof:
@@ -961,7 +972,7 @@ class Controller:
                     else:
                         job.state, job.error = ("failed", "ollama_models_empty" if not evidence.get("models")
                                                  else "selected_model_missing")
-                elif key == "ollama_generate" and evidence.get("generation_verified") is not True:
+                elif key == "ollama_generate" and not self.generation_is_current():
                     job.state, job.error = "failed", "ollama_generation_unverified"
                 else:
                     job.state = "succeeded"
@@ -993,6 +1004,16 @@ class Controller:
                 self.emit(job.key, "state", job.snapshot())
         threading.Thread(target=worker, daemon=True).start()
         return job
+
+    def generation_is_current(self) -> bool:
+        """Check the very same explicit probe used by the passive status projection."""
+        from latka_jazn.core.ollama_endpoint import configured_ollama_port
+        with self.lock:
+            proof = self.ollama_generation_proof
+            return (proof is not None and bool(self.settings.model)
+                    and self.settings.model == proof[0]
+                    and 0 <= time.monotonic() - proof[1] <= OLLAMA_GENERATION_PROOF_SECONDS
+                    and self.ollama_generation_endpoint == str(configured_ollama_port()))
 
     def connect_chat(self) -> None:
         if self.chat is None:
@@ -1269,9 +1290,14 @@ class Controller:
                     job.state = "failed"
                     if job.error is None or job.error.startswith("process_exit:"):
                         job.error = "invalid_status_json"
-                self.emit(job.key, "evidence", daemon_evidence(value, expected_root=self.root))
-                self.emit(job.key, "status_summary", status_summary(value))
-                self.emit(job.key, "memory_evidence", memory_evidence(value))
+                for kind, projection in (
+                    ("evidence", daemon_evidence(value, expected_root=self.root)),
+                    ("status_summary", status_summary(value)),
+                    ("memory_evidence", memory_evidence(value)),
+                ):
+                    if job.daemon_url:
+                        projection["observed_daemon_url"] = job.daemon_url
+                    self.emit(job.key, kind, projection)
             if (job.state == "failed" and job.key.startswith(("helper:schema:", "helper:preview:", "helper:profile-"))
                     and job.error == "process_exit:1"):
                 job.error = "process_exit:1:" + helper_failure_code(raw)

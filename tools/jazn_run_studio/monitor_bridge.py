@@ -27,7 +27,7 @@ VALID_STATES = frozenset({
 })
 
 def _root_identity(path: str | Path) -> str:
-    return os.path.normcase(str(Path(path).expanduser().resolve())).casefold()
+    return os.path.normcase(str(Path(path).resolve()))
 
 
 def validated_snapshot(value: object, expected_root: Path) -> dict[str, Any] | None:
@@ -44,7 +44,7 @@ def validated_snapshot(value: object, expected_root: Path) -> dict[str, Any] | N
             or not isinstance(value.get("services"), dict)):
         return None
     root = value.get("selected_root")
-    if not isinstance(root, str) or not root:
+    if not isinstance(root, str) or not Path(root).is_absolute():
         return None
     try:
         if _root_identity(root) != _root_identity(expected_root):

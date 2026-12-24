@@ -107,6 +107,7 @@ class MonitorWindow(QMainWindow):
         self.ollama_port = ollama_port
         self._worker: ProbeThread | None = None
         self._closing = False
+        self._retired_worker: ProbeThread | None = None
         self._tray_icon: QSystemTrayIcon | None = None
         self._tray_menu: QMenu | None = None
         area = QWidget(self)
@@ -188,6 +189,8 @@ class MonitorWindow(QMainWindow):
             "Tylko obserwacja. Zamknięcie monitora nie zatrzyma daemona. "
             "/live ≠ /ready ≠ zaakceptowana odpowiedź.")
         self.footer.setWordWrap(True)
+        for label in (self.final_label, self.generation_label, self.job_counts, self.footer):
+            label.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.footer)
         self.timer = QTimer(self)
         self.timer.setInterval((interval_seconds or 5) * 1000)
@@ -271,8 +274,18 @@ class MonitorWindow(QMainWindow):
             self.root_field.setText(path)
             self.refresh()
 
+    def set_daemon_port(self, port: int) -> None:
+        """Invalidate the old target, including in-flight results, without starting services."""
+        if self.daemon_port == port:
+            return
+        self.daemon_port = port
+        self._retired_worker = self._worker
+        self.apply_snapshot({})
+        if self.isVisible() and not self._smoke:
+            self.refresh()
+
     def refresh(self) -> None:
-        if self._closing or (self._worker is not None and self._worker.isRunning()):
+        if self._closing or self._worker is not None:
             return
         raw = self.root_field.text().strip()
         selected = self._fixed_root if self.integrated else (Path(raw) if raw else None)
@@ -280,15 +293,26 @@ class MonitorWindow(QMainWindow):
                                    self.daemon_port, self.ollama_port)
         worker = self._worker
         worker.observed.connect(self.apply_snapshot)
-        worker.finished.connect(lambda: self._worker_finished(worker))
+        worker.finished.connect(self._worker_finished)
         worker.start()
 
-    def _worker_finished(self, worker: ProbeThread) -> None:
+    def _worker_finished(self) -> None:
+        worker = self.sender()
+        if not isinstance(worker, ProbeThread):
+            return
         if self._worker is worker:
             self._worker = None
+        if self._retired_worker is worker:
+            self._retired_worker = None
+            if self.isVisible() and not self._smoke:
+                self.refresh()
         worker.deleteLater()
 
     def apply_snapshot(self, report: dict[str, Any]) -> None:
+        source = self.sender()
+        if self._closing or (isinstance(source, ProbeThread) and (
+                source is not self._worker or source is self._retired_worker)):
+            return
         services = report.get("services") or {}
         for i, name in enumerate(SERVICES):
             data = services.get(name) or {}
@@ -378,15 +402,16 @@ class MonitorWindow(QMainWindow):
             self.timer.stop()
         super().hideEvent(event)
 
-    def shutdown(self) -> None:
-        """Drain observer-only workers and release singleton when JSS closes."""
+    def shutdown(self) -> bool:
+        """Keep the singleton and QThread alive while the read-only probe drains."""
         self._closing = True
         self.timer.stop()
         if self._worker is not None and self._worker.isRunning():
-            self._worker.wait(6000)
+            return False
         if self._monitor_lock is not None:
             self._monitor_lock.unlock()
             self._monitor_lock = None
+        return True
 
     def closeEvent(self, event: Any) -> None:
         if self.integrated:
@@ -394,7 +419,10 @@ class MonitorWindow(QMainWindow):
             self.timer.stop()
             event.accept()
             return
-        self.shutdown()
+        if not self.shutdown():
+            event.ignore()
+            QTimer.singleShot(100, self.close)
+            return
         if self._tray_icon is not None:
             self._tray_icon.hide()
             app = QApplication.instance()
