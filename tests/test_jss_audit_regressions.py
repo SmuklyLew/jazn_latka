@@ -101,12 +101,14 @@ class TestWindow(LocalRoot):
         data = dict.fromkeys(("endpoint_reachable", "process_identity_confirmed", "endpoint_identity_matches",
                               "heartbeat_fresh", "conversation_ready", "root_matches", "version_matches"), True)
         for state, ready in (("active_trusted", True), ("inactive", False)):
-            self.core.emit("status", "evidence", dict(data, active_state=state))
+            self.core.emit("status", "evidence", {"active_state": state, **data})
             self.w.poll()
             self.assertEqual(self.w.quick_runtime_ready, ready)
             self.assertEqual("runtime zweryfikowany" in self.w.workbench_status.text(), ready)
             row = self.w.service_rows["runtime"]
-            self.assertEqual(self.w.services_table.item(row, 4).text() == "potwierdzona", ready)
+            cell = self.w.services_table.item(row, 4)
+            assert cell is not None
+            self.assertEqual(cell.text() == "potwierdzona", ready)
 
     def test_model_change_rejects_delayed_probe(self):
         self.core.emit("probe:ollama_generate", "probe", {
@@ -211,8 +213,8 @@ class TestWindow(LocalRoot):
     def test_queued_old_endpoint_cannot_restore_ready(self):
         data = dict.fromkeys(("endpoint_reachable", "process_identity_confirmed", "endpoint_identity_matches",
                               "heartbeat_fresh", "conversation_ready", "root_matches", "version_matches"), True)
-        self.core.emit("status", "evidence", dict(data, active_state="active_trusted",
-                                                 observed_daemon_url="http://127.0.0.1:9999"))
+        self.core.emit("status", "evidence", {**data, "active_state": "active_trusted",
+                                                 "observed_daemon_url": "http://127.0.0.1:9999"})
         self.w.poll()
         self.assertFalse(self.w.quick_runtime_ready)
 

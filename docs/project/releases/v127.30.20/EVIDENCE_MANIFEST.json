@@ -9842,5 +9842,23 @@
   "full_gate_status": "NOT_EVALUATED",
   "publication_allowed": false,
   "reconciliation_complete": false
+},
+"jss_audit_types_20261225": {
+  "parent": "3c41cc6bbdd6b870b040d51cf4323323f52b8bfa",
+  "version": "127.30.10.87.2",
+  "source_tree_before_documentation_and_metadata": "2d8b82f616e0b4c3a00a11aba810b119551a3a55",
+  "previous_pyright_errors": 6,
+  "previous_pyright_run": 51684786194,
+  "previous_monitor_run": 51684786165,
+  "regression_sha256": "6ff457a5855629e72daf0b1c375ff74b3e5671b70eb77ff7bb9ff8b72593e525",
+  "audit": "JSS_AUDIT_20261225.md",
+  "linux_unittest_no_qt": {
+    "pass": 6,
+    "skip": 18
+  },
+  "linux_qt5_compatibility_only": 24,
+  "existing_direct_checks": 8,
+  "full_gate_status": "NOT_EVALUATED",
+  "publication_allowed": false
 }
 }

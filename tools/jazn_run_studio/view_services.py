@@ -26,6 +26,7 @@ from latka_jazn.core.ollama_endpoint import configured_ollama_port
 from . import STUDIO_VERSION
 from .core import ACTIONS, STUDIOS, Controller, Settings, StudioError, discovery, save_settings
 from .service_status_dialog import ServiceStatusDialog
+from .service_visual_state import COLORS, TITLES, visual_state
 from .studio_worker import preview_fingerprint
 from .workbench_theme import THEME_CHOICES, workbench_stylesheet
 
@@ -201,7 +202,6 @@ class ServiceViewMixin:
         ports = {"runtime": str(urlsplit(self.core.settings.daemon_url).port), "ollama": str(configured_ollama_port() or "—"),
                  "gateway": self.core.settings.mcp_port, "cloudflare": "HTTPS", "supervisor": "—", "memory": "—"}
         for service, row in self.service_rows.items():
-            from .service_visual_state import visual_state, COLORS, TITLES
             observed = self.supervisor_observation if service == "supervisor" else self.workspace.observations.get(service, {})
             status = visual_state(service, observed if isinstance(observed, dict) else {})
             indicator = self.services_table.item(row, 0)

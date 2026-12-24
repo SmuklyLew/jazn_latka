@@ -374,7 +374,7 @@ from typing import Any
 # v127.30.10.83 candidate: retain degraded shutdown on uncertain durable authority.
 # v127.30.10.84 candidate: require no-spawn rollback evidence and live handoff identity.
 # Isolated JSS maintenance branch. No CP5 candidate or runtime activation.
-PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.87.1"
+PACKAGE_VERSION = "16.3.25.5.116.0.34.94.6.127.30.10.87.2"
 DISTRIBUTION_VERSION = PACKAGE_VERSION
 PACKAGE_RELEASE_NAME = "jss-v104-v80-convergence"
 PACKAGE_VERSION_FULL = (

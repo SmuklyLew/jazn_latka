@@ -566,3 +566,11 @@ ręczny i gate wydania NOT_EVALUATED. CP5-B0 bez zmiany. Następnie regresje i n
 ### 2026-12-25 — [Audyt JSS](JSS_AUDIT_20261225.md)
 
 Naprawy na izolowanej linii .87.1 i 24 nowe regresje. Python 3.12.16 bez Qt 6 PASS i 18 SKIP. Eksperymentalna kontrola Qt 5 offscreen 24/24, osobno 8 istniejących kontroli. Testy Windows z PySide6 NOT_RUN. Następny krok JSS to docelowe testy w izolowanym TEST. CP5-B0 i 56 bez zmian.
+
+### 2026-12-25 — korekta audytu JSS .87.2
+
+Na 3c41cc6b Monitor przeszedł na obu platformach, Pyright zgłosił 6 błędów.
+Skorygowano zakres importu i typy w regresjach. Archiwum oryginału, wyniki
+lokalne, identyfikatory źródeł i linki do CI zawiera [raport](JSS_AUDIT_20261225.md).
+Dalszy krok to sprawdzenie CI na nowym SHA i pełne testy JSS z PySide6 w TEST.
+Bez zmiany statusu CP5-B0 i wydania.

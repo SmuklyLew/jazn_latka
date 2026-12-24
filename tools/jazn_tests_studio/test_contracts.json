@@ -1,6 +1,6 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.1",
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.2",
   "active_definition_count": 4315,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
@@ -34715,11 +34715,11 @@
       "path": "tests/test_jss_audit_regressions.py",
       "name": "test_inactive_never_green",
       "purpose": "Inactive never green",
-      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [],
       "markers": [],
-      "assertion_count": 0,
+      "assertion_count": 1,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.core.ollama_endpoint"
@@ -34743,7 +34743,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 111
+      "line": 113
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_monitor_change_drops_old_port": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34760,7 +34760,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 119
+      "line": 121
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_idle_poll_preserves_text_selection": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34777,7 +34777,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 127
+      "line": 129
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_bad_checkpoint_does_not_break_sidebar": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34794,7 +34794,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 134
+      "line": 136
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_preview_error_ends_pending_state": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34811,7 +34811,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 141
+      "line": 143
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_recheck_plan_after_confirmation": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34828,7 +34828,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 150
+      "line": 152
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_chat_search_shows_matching_pages": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34845,7 +34845,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 167
+      "line": 169
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_menu_cannot_bypass_runtime_stop_control": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34864,7 +34864,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 174
+      "line": 176
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_monitor_shutdown_never_waits_on_ui_thread": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34881,7 +34881,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 182
+      "line": 184
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_expired_generation_is_not_a_chat_permit": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34898,7 +34898,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 195
+      "line": 197
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_queued_old_endpoint_cannot_restore_ready": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34915,7 +34915,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 211
+      "line": 213
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_preserve_unsaved_draft_on_chat_model_selection": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34932,7 +34932,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 219
+      "line": 221
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_history_result_cannot_overwrite_newer_send": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34949,7 +34949,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 228
+      "line": 230
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_inflight_probe_cannot_restore_previous_port": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34966,7 +34966,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 241
+      "line": 243
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_route_change_during_pending_chat_is_rejected_before_save": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -34983,7 +34983,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 266
+      "line": 268
     },
     "tests/test_jss_audit_regressions.py::TestWindow::test_status_fields_display_literal_text": {
       "path": "tests/test_jss_audit_regressions.py",
@@ -35000,7 +35000,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 276
+      "line": 278
     },
     "tests/test_jss_batch_pytest_qt.py::test_batch_evidence_uses_operator_state_and_exact_interpreter": {
       "path": "tests/test_jss_batch_pytest_qt.py",
