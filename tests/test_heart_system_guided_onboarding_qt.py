@@ -64,7 +64,23 @@ def test_first_run_missing_private_python_is_nonblocking_and_denied(window) -> N
     assert "ROOT/.venv" in wizard.notice.text()
 
 
-def test_chat_step_requires_trusted_runtime_and_explicit_generation(window) -> None:
+def _probe_selected_model(window, monkeypatch) -> None:
+    from tools.jazn_run_studio import probes
+
+    def generation(model):
+        assert model == "gemma3:latest"
+        return {"service": "ollama", "endpoint_reachable": True, "models": [model],
+                "selected_model": model, "selected_model_present": True,
+                "generation_verified": True, "accepted_visible_turn": False}
+
+    monkeypatch.setattr(probes, "ollama_generation", generation)
+    job = window.core.probe("ollama_generate")
+    assert job.done.wait(5)
+    assert job.state == "succeeded"
+    window.poll()
+
+
+def test_chat_step_requires_trusted_runtime_and_explicit_generation(window, monkeypatch) -> None:
     window.core.settings = replace(window.core.settings, model="gemma3:latest")
     assert not (window.quick_runtime_ready and window.quick_generation_ready)
     window.core.emit("status", "evidence", {
@@ -89,12 +105,7 @@ def test_chat_step_requires_trusted_runtime_and_explicit_generation(window) -> N
     })
     window.poll()
     assert not (window.quick_runtime_ready and window.quick_generation_ready)
-    window.core.emit("probe:ollama_generate", "probe", {
-        "service": "ollama", "endpoint_reachable": True, "models": ["gemma3:latest"],
-        "selected_model_present": True, "generation_verified": True,
-        "accepted_visible_turn": False,
-    })
-    window.poll()
+    _probe_selected_model(window, monkeypatch)
     assert window.quick_runtime_ready and window.quick_generation_ready
     assert "możesz połączyć" in window.quick_start_status.text()
     window.core.emit("status", "evidence", {})
@@ -118,6 +129,9 @@ def test_sidebar_chat_connect_cannot_bypass_guided_readiness(window, monkeypatch
     window.core.settings = replace(window.core.settings, model="gemma3:latest")
     window.quick_runtime_ready = True
     window.quick_generation_ready = True
+    with pytest.raises(StudioError, match="test generacji"):
+        window.connect_local_chat()
+    _probe_selected_model(window, monkeypatch)
     calls: list[bool] = []
     monkeypatch.setattr(window.core, "connect_chat", lambda: calls.append(True))
     window.connect_local_chat()

@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+from latka_jazn.tools.package_reference_context import metadata_number
 from latka_jazn.version import DISTRIBUTION_VERSION, PACKAGE_VERSION, PACKAGE_VERSION_FULL, version_number
 from latka_jazn.version_contract import (
     LEGACY_CURRENT_LINE_VERSION,
@@ -179,7 +180,7 @@ def scan_active_old_references(root: Path) -> tuple[list[dict[str, Any]], int]:
         for lineno, line in enumerate(text.splitlines(), 1):
             for match in _VERSION_RE.finditer(line):
                 raw = match.group("version")
-                if not _is_old_package_version(raw):
+                if not _is_old_package_version(raw) or metadata_number(rel, line, match):
                     continue
                 if (
                     "DISTRIBUTION_VERSION" in line

@@ -574,3 +574,33 @@ Skorygowano zakres importu i typy w regresjach. Archiwum oryginału, wyniki
 lokalne, identyfikatory źródeł i linki do CI zawiera [raport](JSS_AUDIT_20261225.md).
 Dalszy krok to sprawdzenie CI na nowym SHA i pełne testy JSS z PySide6 w TEST.
 Bez zmiany statusu CP5-B0 i wydania.
+
+### 2026-12-26 — JSS i release-hardening, RED
+
+Na 52f031683851614d8bbdcafa519eaf832d95ca8c GitHub Actions 51685270691
+wykazało 9 FAIL na Ubuntu i 4 z tych samych przypadków na Windows.
+Izolowany TEST Windows, Python 3.14.4, PySide6 Essentials 6.12.0, pytest 9.0.2
+odtworzył 9 FAIL / 61 PASS / 1 SKIP. Zakres obejmuje sześć modułów testowych.
+Źródła problemów to dwie błędne klasyfikacje tokenów, stan poprzednika w atrapie
+daemona i niepełny dowód generacji w testach JSS. Zachowano oryginały trzech
+testów przed edycją. Bez zmian mechanizmów autoryzacji i finalizacji.
+
+Dodatkowy RED Windows: dwa testy skrótów porównują etykiety po zawinięciu w Qt bez uwzględnienia znaku nowej linii. Ponadto 23 awarie inicjalizacji TLS w środowisku testowym oraz BLOCKED dla syntetycznego Memory Rebuild (brak prompt_toolkit w venv).
+
+### JSS | 2026-12-26 | Windows, GitHub Actions 51685270691
+
+Źródło i oryginały czterech testów w tests/archive pochodzą z 52f031683851614d8bbdcafa519eaf832d95ca8c.
+Testowane drzewo przed dopisaniem wyników i synchronizacją metadanych
+46e84366d9abfa2112fddae9d306574470bfafc1. Wersja robocza z końcówką 87.3.
+Dwa skanery rozpoznają zakres w ID przeglądu i numer Unicode w manifeście.
+Regresje sprawdzają też wykrycie starej wersji na tej samej linii (2 RED, potem GREEN).
+Atrapa znacznika daemona sygnalizuje aktywność po zapisie. Testy JSS wymagają
+dowodu generacji zgodnego z wybranym modelem i adresem. Same flagi nie wystarczą.
+Nie zmieniono produkcyjnego mechanizmu gotowości ani zamykania daemona.
+
+Po poprawkach 83 PASS w siedmiu modułach, w tym wszystkie niepowodzenia z obu
+zadań CI. Kontrole wersji, kontraktów i katalogu testów zgodne.
+Seria 112 modułów (drzewo 46e84366d9abfa2112fddae9d306574470bfafc1): 630 PASS, 26 FAIL, 6 SKIP. W procesie TEST pominięto niedostępną ścieżkę SSLKEYLOGFILE (23 przypadki monitora), w venv dodano prompt_toolkit 3.0.53 (1 TPA), a testy dwóch etykiet Qt porównują pełny tekst po zamianie końców linii na spacje. Powtórka celowana na drzewie 783c82d58a845fd910f0c8411656c19c927d505a: 110 PASS, 1 SKIP, 8 subtestów PASS. Zestawienie JUnit potwierdza ponowne zaliczenie wszystkich 26 przypadków. Pełnej serii 112 modułów po tych korektach nie powtarzano.
+Dowody lokalne opisuje jss_ci_windows_20261226 w EVIDENCE_MANIFEST.json.
+Następny krok to weryfikacja nowego CI i odrębny odbiór interfejsu na Windows.
+CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, 56 NOT_RUN, pełny gate NOT_EVALUATED.

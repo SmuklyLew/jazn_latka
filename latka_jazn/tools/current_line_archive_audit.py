@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+from latka_jazn.tools.package_reference_context import metadata_number
 from latka_jazn.version import DISTRIBUTION_VERSION, PACKAGE_VERSION, PACKAGE_VERSION_FULL, schema_version
 
 SCHEMA_VERSION = schema_version("current_line_archive_audit")
@@ -157,7 +158,7 @@ def scan_active_old_references(root: Path) -> list[dict[str, Any]]:
         for lineno, line in enumerate(text.splitlines(), 1):
             for match in _VERSION_RE.finditer(line):
                 raw = match.group("version")
-                if not _is_old_package_version(raw):
+                if not _is_old_package_version(raw) or metadata_number(rel, line, match):
                     continue
                 if _line_is_canonical_distribution(rel, line, raw):
                     continue

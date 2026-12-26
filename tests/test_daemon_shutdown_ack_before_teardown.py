@@ -99,6 +99,7 @@ def test_shutdown_marker_reuses_last_evidence_without_full_reverification(
     from latka_jazn.config import JaznConfig
 
     started: list[str] = []
+    marker: dict[str, object] = {}
 
     class FakeServer:
         def __init__(self) -> None:
@@ -118,7 +119,9 @@ def test_shutdown_marker_reuses_last_evidence_without_full_reverification(
             return None
 
         def write_marker(self) -> None:
-            return None
+            # The predecessor check runs before this instance becomes active.
+            marker.update(active_root=str(tmp_path), sentinel="retain",
+                          runtime_daemon={"status": "active", "unrelated": "preserved"})
 
         def start_heartbeat(self) -> None:
             return None
@@ -160,11 +163,7 @@ def test_shutdown_marker_reuses_last_evidence_without_full_reverification(
     monkeypatch.setattr(runtime_daemon, "_emit_visible_daemon_event", lambda *_a, **_k: None)
     monkeypatch.setattr(
         runtime_daemon, "read_json_file",
-        lambda _path: {
-            "active_root": str(tmp_path),
-            "runtime_daemon": {"status": "active", "unrelated": "preserved"},
-            "sentinel": "retain",
-        },
+        lambda _path: dict(marker),
     )
     monkeypatch.setattr(
         runtime_daemon, "write_json_atomic",

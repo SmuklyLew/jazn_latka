@@ -169,7 +169,11 @@ def test_ollama_transport_failure_reports_safe_codes(core, monkeypatch, tmp_path
 ])
 def test_ollama_observations_keep_generation_and_model_gates(core, monkeypatch, probe_name, evidence, state, error):
     from tools.jazn_run_studio import probes
-    monkeypatch.setattr(probes, "ollama" if probe_name == "ollama" else "ollama_generation", lambda *args: evidence)
+    core.settings = Settings(model="model")
+    def observed(model):
+        assert model == "model"
+        return {"endpoint_reachable": True, "service": "ollama", "selected_model": model, **evidence}
+    monkeypatch.setattr(probes, "ollama" if probe_name == "ollama" else "ollama_generation", observed)
     job = core.probe(probe_name)
     assert job.done.wait(3)
     assert (job.state, job.error) == (state, error)
