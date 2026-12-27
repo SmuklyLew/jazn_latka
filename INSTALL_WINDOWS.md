@@ -1,18 +1,54 @@
 # Jaźń na Windows x64
 
-**Wydanie testowe 87.5. Odbiór Windows wstrzymany.** W wersji 87.4 Avast zgłosił
+**Wydanie testowe 87.6. Odbiór Windows wstrzymany.** W wersji 87.4 Avast zgłosił
 IDP.Generic. Zablokowany plik Instaluj.cmd wycofano. Nie przywracaj go, nie wyłączaj
 ochrony i nie wprowadzaj wyjątków. Nie kontynuuj instalacji po alercie.
 Potrzebna jest analiza dostawcy i odbiór w izolowanym środowisku Windows.
 Podpis wydawcy nie jest potwierdzony. Zgodność z manifestem nie zastępuje analizy.
 
+## Jak rozpoznać etap błędu
+
+Brak `Instaluj.cmd` od wersji 87.5 jest zamierzony. Nie kopiuj tego pliku z poprzedniego wydania.
+Jeśli PowerShell nie rozpoznaje tej nazwy, instalator jeszcze się nie uruchomił.
+
+Do sprawdzenia samego hosta użyj w katalogu klonu poniższych poleceń odczytu.
+Wykonaj je w tej samej powłoce, która zwróciła błąd. Windows PowerShell i PowerShell 7
+mogą działać w różnych warunkach. Nie wysyłaj pełnych logów zawierających dane prywatne.
+
+```powershell
+$PSVersionTable.PSVersion
+Get-ExecutionPolicy -List
+Get-AuthenticodeSignature -LiteralPath .\setup.ps1 | Select-Object Status
+git status --short --branch
+git rev-parse HEAD
+```
+
+Odmowa odczytu zasad, brak zaufania do wydawcy lub alert ochrony zatrzymują odbiór.
+Skontaktuj się z administratorem lub dostawcą ochrony. Nie obniżaj ustawień zabezpieczeń.
+Sam status podpisu nie dowodzi przyczyny odmowy.
+
 ## Zasady odbioru po wyjaśnieniu alertu
+
+Wyłącznie w zaufanej, dopuszczonej do testów kopii na odizolowanym Windows:
+etap diagnostyczny to `setup.ps1` z parametrami `-Mode doctor -Json`.
+Po udanym sprawdzeniu hosta tryb kreatora to `-Mode gui` tego samego skryptu.
+Nie uruchamiaj go w razie blokady. `ok` w raporcie oznacza ukończenie diagnostyki.
+Na czystej kopii oczekiwane są `requires_setup` i `environment_ready=false`.
+Przycisk **Sprawdź źródło** pokazuje wykryte moduły i stan znaczników bez pobierania.
+Pełna kontrola wymaga trybu **Test** po instalacji.
+
+Dokumentacja producentów:
+[zasady PowerShell](https://learn.microsoft.com/powershell/module/microsoft.powershell.security/get-executionpolicy),
+[podpisy](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_signing),
+[rejestr Pythona](https://peps.python.org/pep-0514/),
+[bezpieczne instalacje pip](https://pip.pypa.io/en/stable/topics/secure-installs/).
+
 
 Kreator wymaga zaufanego wydania w krótkiej ścieżce z prawem zapisu.
 Nie uruchamiaj kodu bezpośrednio w ZIP. Przed rozpakowaniem sprawdź sumę wydania
 u wydawcy. Wewnętrzny manifest wykrywa różnice względem paczki, sam nie uwierzytelnia autora.
 
-1. Kreator szuka CPythona 3.14, 3.13 lub 3.12 x64 z Tk. Możesz wskazać konkretny python.exe
+1. Kreator szuka CPythona 3.14, 3.13 lub 3.12 x64 z Tk, venv, ensurepip i pip. Możesz wskazać konkretny python.exe
    przez PYTHON. Bez interpretera pojawi się pytanie o instalację 3.14 przez WinGet.
    Jeżeli PowerShell odmówi wykonania skryptu, przerwij operację. Nie zmieniaj polityki PowerShell.
 2. Przy pierwszej instalacji pozostaw pole poprzedniego SYSTEMU puste.

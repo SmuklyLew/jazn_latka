@@ -9977,5 +9977,32 @@
       "private MEMORY",
       "Windows acceptance"
     ]
+  },
+  "jss_windows_preflight_876": {
+    "base": "f322cabae2d7db24c47321d156b39cfbc92aa5d0",
+    "branch": "fix/jss-windows-preflight-20261227",
+    "tested_tree_before_log": "c6fd49de84a7ec0ca1e4613e241e1a345b952e1b",
+    "host": "Linux x64 / CPython 3.12.16",
+    "command": "python -m unittest tests.test_setup_preflight tests.test_windows_installer",
+    "red": "7 new methods failed, 9 assertion failures including subtests and 1 error",
+    "green": "20 PASS 1 SKIP Windows",
+    "offline": "temporary synthetic wheel demo==1.0, doctor requires_setup -> install environment_ready -> verify exit 0 -> doctor ready",
+    "download_dry_run": [
+      "core+run-studio",
+      "+test-evidence",
+      "+mcp-http",
+      "+polish-nlp"
+    ],
+    "contracts": "version + catalog OK",
+    "full_gate_status": "BLOCKED",
+    "not_run": [
+      "local pytest unavailable",
+      "Windows GUI",
+      "live PyPI download",
+      "Ollama",
+      "MEMORY",
+      "Avast review"
+    ],
+    "sources": "INSTALL_WINDOWS.md"
   }
 }

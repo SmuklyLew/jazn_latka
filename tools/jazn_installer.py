@@ -467,6 +467,24 @@ def main() -> None:
         threading.Thread(target=worker, args=(plan,), daemon=False).start()
         window.after(100, poll)
 
+    def inspect_source() -> None:
+        if busy:
+            return
+        target = setup._target()
+        append("Python: " + target["base_executable"])
+        append("Zgodna platforma: " + ("tak" if target["release_wheelhouse_target_supported"] else "nie"))
+        for key in ("pip", "ensurepip", "tkinter"):
+            append(key + (": dostępny" if target[key + "_available"] else ": brak modułu"))
+        folder = setup.ROOT / ".venv"
+        if folder.is_symlink() or folder.is_junction():
+            append("Przekierowane .venv. Przerwij instalację.")
+        elif not folder.exists():
+            append("Brak .venv w źródle. To oczekiwany stan czystej kopii.")
+        elif not setup._project_markers_valid(setup.ROOT):
+            append("Niepotwierdzone .venv. Zachowaj katalog i użyj naprawy z czystego wydania.")
+        else:
+            append("Zgodne znaczniki .venv. Tryb Test sprawdzi środowisko i SYSTEM.")
+
     def open_jss() -> None:
         if ready is not None:
             subprocess.Popen([str(setup._venv_python(ready)), "-X", "utf8", "run_studio.py"],
@@ -478,6 +496,7 @@ def main() -> None:
         else:
             window.destroy()
 
+    ttk.Button(actions, text="Sprawdź źródło", command=inspect_source).pack(side="left")
     start = ttk.Button(actions, text="Przejrzyj i wykonaj…", command=begin)
     start.pack(side="right")
     launch = ttk.Button(actions, text="Uruchom JSS", command=open_jss, state="disabled")

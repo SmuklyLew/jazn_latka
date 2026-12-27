@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import argparse
 import importlib.metadata
+import importlib.util
+import struct
 import json
 import os
 from pathlib import Path
@@ -44,7 +46,7 @@ def _venv_python(root: Path) -> Path:
 
 def _run(command: Sequence[str], root: Path, *, timeout: int = 120) -> subprocess.CompletedProcess[str]:
     env = dict(os.environ)
-    for key in ("PYTHONPATH", "PYTHONHOME", "SSLKEYLOGFILE", "PIP_TARGET", "PIP_PREFIX", "PIP_USER"):
+    for key in ("PYTHONPATH", "PYTHONHOME", "SSLKEYLOGFILE", "PIP_TARGET", "PIP_PREFIX", "PIP_USER", "PIP_TRUSTED_HOST", "VIRTUAL_ENV"):
         env.pop(key, None)
     env["PYTHONUTF8"] = "1"
     env["JAZN_ROOT"] = str(root)
@@ -53,7 +55,9 @@ def _run(command: Sequence[str], root: Path, *, timeout: int = 120) -> subproces
             list(command), cwd=root, env=env, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=timeout, check=False,
         )
-    except (OSError, subprocess.TimeoutExpired) as exc:
+    except subprocess.TimeoutExpired as exc:
+        raise SetupError(f"Przekroczono limit czasu kroku instalatora ({timeout} s). Sprawdź stan przed ponowieniem.") from exc
+    except OSError as exc:
         raise SetupError(f"Cannot execute installer step: {type(exc).__name__}") from exc
 
 
@@ -69,7 +73,8 @@ def _target() -> dict[str, Any]:
     import platform
     version = sys.version_info[:2]
     platform_name = sys.platform
-    supported = (version in SUPPORTED_PYTHONS
+    supported = (sys.implementation.name == "cpython" and struct.calcsize("P") == 8
+                 and version in SUPPORTED_PYTHONS
                  and platform.machine().lower() in {"amd64", "x86_64"}
                  and (platform_name == "win32" or
                       (platform_name.startswith("linux") and platform.libc_ver()[0] == "glibc")))
@@ -78,6 +83,9 @@ def _target() -> dict[str, Any]:
         "base_executable": str(_base_python()),
         "platform": platform_name,
         "architecture": platform.machine(),
+        "pip_available": importlib.util.find_spec("pip") is not None,
+        "ensurepip_available": importlib.util.find_spec("ensurepip") is not None,
+        "tkinter_available": importlib.util.find_spec("tkinter") is not None,
         "release_wheelhouse_target_supported": supported,
     }
 
@@ -103,25 +111,56 @@ def _requested_profiles(root: Path, raw: Sequence[str]) -> list[str]:
     return profiles
 
 
-def _probe_venv(root: Path) -> dict[str, Any]:
+def _project_markers_valid(root: Path) -> bool:
+    """Check ownership from the base process before executing any local interpreter."""
+    from latka_jazn.dependencies.common import (
+        ENVIRONMENT_MARKER_NAME, ENVIRONMENT_SCHEMA, existing_environment_marker_path,
+    )
+    venv = _venv_path(root)
+    try:
+        local = venv / ENVIRONMENT_MARKER_NAME
+        active = existing_environment_marker_path(root)
+        for marker in (local, active):
+            if (not marker.is_file() or marker.is_symlink()
+                    or not marker.resolve().is_relative_to(root.resolve())):
+                return False
+        raw = local.read_bytes()
+        if raw != active.read_bytes():
+            return False
+        data = json.loads(raw)
+        return (isinstance(data, dict) and data.get("schema_version") == ENVIRONMENT_SCHEMA
+                and data.get("ready") is True
+                and data.get("project_root") == str(root.resolve())
+                and data.get("environment_root") == str(venv.resolve())
+                and data.get("python_executable") == str(_venv_python(root).absolute()))
+    except (OSError, ValueError, RuntimeError):
+        return False
+
+
+def _probe_venv(root: Path, *, just_created: bool = False) -> dict[str, Any]:
     venv = _venv_path(root)
     python = _venv_python(root)
     status: dict[str, Any] = {"path": str(venv), "python": str(python), "ready": False}
-    if not venv.exists() and not venv.is_symlink():
+    if not venv.exists() and not venv.is_symlink() and not venv.is_junction():
         status["state"] = "missing"
         return status
-    if venv.is_symlink():
+    if venv.is_symlink() or venv.is_junction():
         status["state"] = "unsafe_symlink"
         return status
     if not (venv / "pyvenv.cfg").is_file() or not python.is_file():
         status["state"] = "incomplete"
+        return status
+    if (python.parent.resolve() != python.parent.absolute()
+            or (os.name == "nt" and python.is_symlink()) or (venv / "pyvenv.cfg").is_symlink()
+            or (not just_created and not _project_markers_valid(root))):
+        status["state"] = "unverified_environment"
         return status
     code = (
         "import json,sys;"
         "print(json.dumps({'prefix':sys.prefix,'base':sys.base_prefix,"
         "'executable':sys.executable}))"
     )
-    run = _run([str(python), "-X", "utf8", "-c", code], root, timeout=15)
+    run = _run([str(python), "-I", "-X", "utf8", "-c", code], root, timeout=15)
     if run.returncode:
         status["state"] = "interpreter_failed"
         return status
@@ -164,19 +203,23 @@ def dependency_reason(detail: str) -> str:
          "Ochrona systemu zablokowała operację. Przerwij instalację i sprawdź alert."),
         (("certificate_verify_failed", "sslerror", "certificate verify failed"),
          "Błąd certyfikatu TLS. Sprawdź datę i konfigurację sieci."),
-        (("connection broken", "incompleteread", "invalidchunklength", "protocolerror",
-          "read timed out", "connection reset", "readtimeout", "connectionerror", "proxyerror"),
-         "[transport] Przerwana transmisja pip. Sprawdź połączenie. Po wyjaśnieniu alertów można wznowić pobieranie."),
+        (("no module named pip", "no module named 'pip'"),
+         "Brak pip w Pythonie instalatora. Sprawdź instalację Pythona."),
         (("packaging is required", "no module named 'packaging'"),
          "Brak biblioteki packaging w Pythonie instalatora. Wybierz zweryfikowany zestaw offline."),
         (("hashes", "hash mismatch", "sha256", "record verification", "verification failed", "crc failed"),
          "Weryfikacja integralności odrzucona. Sprawdź źródło i zgodność zestawu."),
-        (("no matching distribution", "could not find a version", "resolutionimpossible"),
-         "[resolution] Brak zgodnej wersji biblioteki lub konflikt zależności."),
         (("wheelhouse_profile_or_contract_mismatch",), "Pakiet offline ma inny profil lub nieaktualny kontrakt."),
         (("no space left", "winerror 112"), "Brak miejsca na dysku."),
-        (("permission denied", "winerror 5", "access denied"),
+        (("permissionerror", "permission denied", "winerror 5", "access denied"),
          "Odmowa dostępu. Sprawdź uprawnienia katalogu i historię ochrony."),
+        (("pip download deadline exceeded",),
+         "Przekroczono limit pobierania. Sprawdź połączenie lub wybierz kompletny zestaw offline."),
+        (("incomplete-download", "incomplete download", "connection broken", "incompleteread", "invalidchunklength", "protocolerror",
+          "read timed out", "connection reset", "readtimeout", "connectionerror", "proxyerror"),
+         "[transport] Przerwana transmisja pip. Sprawdź połączenie. Po wyjaśnieniu alertów można wznowić pobieranie."),
+        (("no matching distribution", "could not find a version", "resolutionimpossible"),
+         "[resolution] Brak zgodnej wersji biblioteki lub konflikt zależności."),
         (("private_extension", "extension_", "already installed", "version conflict"),
          "Nie można bezpiecznie rozszerzyć środowiska. Sprawdź zgodność wersji i tryb Naprawa."),
         (("active_runtime_marker",), "Wykryto znacznik runtime. Przerwano konserwację."),
@@ -221,10 +264,12 @@ def _dependency_studio(root: Path, operation: str, *options: str, timeout: int =
     try:
         payload = json.loads(done.stdout)
     except (ValueError, TypeError):
+        detail = dependency_reason(done.stderr or "")
         raise SetupError(
-            f"Dependency Studio {operation} returned no valid JSON (exit {done.returncode}). "
-            "Inspect its diagnostics; the installer will not bypass hash checks."
+            f"Dependency Studio · {operation} (kod {done.returncode}) · brak raportu JSON. {detail}"
         ) from None
+    if not isinstance(payload, dict) or payload.get("pending"):
+        raise SetupError(f"Dependency Studio {operation}: invalid or incomplete report")
     if done.returncode or payload.get("ok") is not True:
         reason = str(payload.get("error_type") or payload.get("state") or "not_ready")
         if not re.fullmatch(r"[a-zA-Z0-9_]{1,60}", reason):
@@ -244,7 +289,8 @@ def _managed_status(root: Path) -> dict[str, Any]:
     if completed.returncode:
         return {"ready": False, "status": "managed_probe_unavailable"}
     try:
-        return json.loads(completed.stdout)
+        payload = json.loads(completed.stdout)
+        return payload if isinstance(payload, dict) else {"ready": False, "status": "invalid_managed_probe"}
     except (ValueError, TypeError):
         return {"ready": False, "status": "invalid_managed_probe"}
 
@@ -281,7 +327,7 @@ def _create_venv(root: Path) -> dict[str, Any]:
     created = _run([str(python), "-m", "venv", str(_venv_path(root))], root, timeout=180)
     if created.returncode:
         raise SetupError(f"venv creation failed (exit {created.returncode})")
-    verified = _probe_venv(root)
+    verified = _probe_venv(root, just_created=True)
     if not verified["ready"]:
         raise SetupError("venv created but interpreter ownership check failed")
     return {"created": True, "venv": verified}
@@ -342,32 +388,36 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         return _wizard(args)
     profiles = _requested_profiles(root, args.profile)
     target = _target()
-    if args.mode in {"doctor", "preflight"}:
+    if args.mode in {"doctor", "preflight", "verify"}:
+        local = _probe_venv(root)
+        managed = _managed_status(root)
+        ready = _managed_matches(managed, profiles, root=root) and (
+            local["ready"] or (local["state"] == "missing" and not (root / "local_resources").is_dir()))
+        if args.mode == "verify":
+            return {
+                "ok": ready, "mode": "verify", "profiles": profiles,
+                "managed_environment": managed, "local_venv": local,
+                "note": "Managed dependency readiness only; daemon and MCP are separate.",
+            }
         return {
             "ok": True, "mode": "doctor", "root": str(root), "target": target,
-            "local_venv": _probe_venv(root), "core_declarations": _read_declarations(root),
-            "managed_environment": (managed := _managed_status(root)),
-            "environment_ready": bool(_managed_matches(managed, ["core"], root=root)),
-            "status": "ready" if _managed_matches(managed, ["core"], root=root) else "requires_setup",
+            "local_venv": local, "core_declarations": _read_declarations(root),
+            "managed_environment": managed,
+            "environment_ready": ready,
+            "status": "ready" if ready else "requires_setup",
             "note": "Inspection succeeded; environment_ready is independent of daemon/Ollama/MCP.",
         }
     if args.mode == "venv":
         _confirm(args.yes, False)
         return {"ok": True, "mode": "venv", **_create_venv(root)}
-    if args.mode == "verify":
-        status = _managed_status(root)
-        ready = _managed_matches(status, profiles, root=root)
-        return {
-            "ok": ready, "mode": "verify", "profiles": profiles,
-            "managed_environment": status, "local_venv": _probe_venv(root),
-            "note": "Managed dependency readiness only; daemon and MCP are separate.",
-        }
     if args.mode not in {"install", "repair", "online", "extend"}:
         raise SetupError("Unsupported setup mode")
     if not target["release_wheelhouse_target_supported"]:
         raise SetupError("Unsupported release wheelhouse target; use supported Windows/Linux x64 and Python 3.12–3.14")
     managed = _managed_status(root)
     venv_state = _probe_venv(root)
+    if args.layout == "project" and not venv_state["ready"] and venv_state.get("state") != "missing":
+        raise SetupError("Niezweryfikowane .venv. Zachowaj katalog i użyj naprawy z czystej kopii.")
     if args.mode == "extend":
         if args.layout != "project" or venv_state["ready"] is not True:
             raise SetupError("Extend requires a verified ROOT/.venv and project layout")
@@ -391,6 +441,8 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
     if cached is not None:
         bundle = cached
     elif online:
+        if target.get("pip_available") is False:
+            raise SetupError(dependency_reason("No module named pip"))
         result = _dependency_studio(
             root, "download", "--profile", ",".join(profiles),
             "--platform", "current", "--python-version", target["python"],
@@ -434,13 +486,10 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
     if not python_path or not Path(python_path).is_file():
         raise SetupError("Dependency Studio did not return a real managed interpreter")
     status = _managed_status(root)
-    if set(profiles).issubset(set(status.get("resolved_profiles") or [])):
-        ready = bool(status.get("ready"))
-        if operation == "extend":
-            ready = ready and Path(str(status.get("environment_root") or "")).resolve() == _venv_path(root).resolve()
-    else:
-        # An optional-only environment cannot replace an active core environment.
-        ready = bool(installation.get("ok")) and bool(python_path)
+    # Every setup request includes core. Never accept a missing activation
+    # marker or a different interpreter as proof of the requested installation.
+    ready = (_managed_matches(status, profiles, root=root if args.layout == "project" else None)
+             and Path(status["python_executable"]).absolute() == Path(python_path).absolute())
     if not ready:
         raise SetupError("Post-install managed environment verification failed")
     return {

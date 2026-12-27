@@ -547,8 +547,17 @@ def _download_once(command: list[str], root: Path, timeout: int) -> subprocess.C
     # Only pip retries transient HTTP failures. Never replay a failed installation,
     # signature check or access denial. Never weaken TLS or enable source builds.
     args = [*command, "--retries", "3", "--timeout", "45"]
-    return subprocess.run(args, cwd=root, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=max(30, int(timeout)), check=False)
+    try:
+        return subprocess.run(args, cwd=root, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=max(30, int(timeout)), check=False)
+    except subprocess.TimeoutExpired as exc:
+        # The global deadline is different from pip's HTTP read timeout.
+        raise DependencyStudioError("pip download deadline exceeded") from exc
+    except OSError as exc:
+        code = getattr(exc, "winerror", None)
+        reason = f"WinError {code}" if code else type(exc).__name__
+        raise DependencyStudioError("pip download failed: " + reason) from exc
+
 
 
 def download_bundle(

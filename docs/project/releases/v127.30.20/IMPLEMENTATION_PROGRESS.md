@@ -638,3 +638,18 @@ parser składni bez błędów. W powtórce 87 PASS, 11 subtestów PASS, 2 SKIP P
 1 kontrola nadal BLOCKED, wyłączona z powtórki. Potwierdzono odmowę uruchomienia
 niepełnego środowiska. Wymagane wyjaśnienie alertu, zaufany podpis wydania i oddzielny
 odbiór na czystym Windows. Pełny przebieg z GUI, Ollamą i MEMORY pozostaje NOT_RUN.
+
+### 2026-12-27 · 127.30.10.87.6 · diagnostyka instalatora Windows · BLOCKED
+
+Zlecenie naprawy uruchamiania, potwierdzania profili i diagnostyki po alertach 87.4–87.5.
+Gałąź fix/jss-windows-preflight-20261227 od f322caba. MASTER 5adef1d6 nie zawiera nowszych wpisów DEV.
+W 87.5 brak CMD zamierzony. Odmowa odczytu zasad Windows PowerShell w poprzednim
+środowisku nie rozstrzyga stanu komputera operatora ani decyzji Avast.
+Dodano obsługę domyślnej ścieżki PEP 514, kontrole modułów GUI, diagnostykę źródła,
+zgodności znaczników przed próbą interpretera i weryfikację profili po instalacji.
+Błąd ochrony lub sumy ma pierwszeństwo przed transportem. Limit całego pobrania jest osobny.
+Drzewo przed wpisem c6fd49de84a7ec0ca1e4613e241e1a345b952e1b. Linux CPython 3.12.16, RED 7 metod,
+GREEN 20 PASS, 1 SKIP Windows. Instalacja offline syntetycznego demo==1.0 w tymczasowej
+kopii ze spacją w ścieżce i 4 plany pobierania bez sieci przeszły. Szczegóły w EVIDENCE_MANIFEST.json.
+Następny krok: CI dla źródła, analiza dostawcy i osobny odbiór Windows z zaufanym wydaniem.
+Bez zmian polityk, kwarantanny, workflow ani uruchamiania produkcji.
