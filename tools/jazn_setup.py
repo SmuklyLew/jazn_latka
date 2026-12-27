@@ -44,7 +44,8 @@ def _venv_python(root: Path) -> Path:
 
 def _run(command: Sequence[str], root: Path, *, timeout: int = 120) -> subprocess.CompletedProcess[str]:
     env = dict(os.environ)
-    env.pop("PYTHONPATH", None)
+    for key in ("PYTHONPATH", "PYTHONHOME", "SSLKEYLOGFILE", "PIP_TARGET", "PIP_PREFIX", "PIP_USER"):
+        env.pop(key, None)
     env["PYTHONUTF8"] = "1"
     env["JAZN_ROOT"] = str(root)
     try:
@@ -155,9 +156,64 @@ def _read_declarations(root: Path) -> dict[str, Any]:
     return result
 
 
+def dependency_reason(detail: str) -> str:
+    """Map untrusted subprocess output to bounded messages. No raw tracebacks or URLs."""
+    value = detail.lower()
+    for tokens, reason in (
+        (("winerror 225", "winerror 226", "virus", "antivirus"),
+         "Ochrona systemu zablokowała operację. Przerwij instalację i sprawdź alert."),
+        (("certificate_verify_failed", "sslerror", "certificate verify failed"),
+         "Błąd certyfikatu TLS. Sprawdź datę i konfigurację sieci."),
+        (("connection broken", "incompleteread", "invalidchunklength", "protocolerror",
+          "read timed out", "connection reset", "readtimeout", "connectionerror", "proxyerror"),
+         "[transport] Przerwana transmisja pip. Sprawdź połączenie. Po wyjaśnieniu alertów można wznowić pobieranie."),
+        (("packaging is required", "no module named 'packaging'"),
+         "Brak biblioteki packaging w Pythonie instalatora. Wybierz zweryfikowany zestaw offline."),
+        (("hashes", "hash mismatch", "sha256", "record verification", "verification failed", "crc failed"),
+         "Weryfikacja integralności odrzucona. Sprawdź źródło i zgodność zestawu."),
+        (("no matching distribution", "could not find a version", "resolutionimpossible"),
+         "[resolution] Brak zgodnej wersji biblioteki lub konflikt zależności."),
+        (("wheelhouse_profile_or_contract_mismatch",), "Pakiet offline ma inny profil lub nieaktualny kontrakt."),
+        (("no space left", "winerror 112"), "Brak miejsca na dysku."),
+        (("permission denied", "winerror 5", "access denied"),
+         "Odmowa dostępu. Sprawdź uprawnienia katalogu i historię ochrony."),
+        (("private_extension", "extension_", "already installed", "version conflict"),
+         "Nie można bezpiecznie rozszerzyć środowiska. Sprawdź zgodność wersji i tryb Naprawa."),
+        (("active_runtime_marker",), "Wykryto znacznik runtime. Przerwano konserwację."),
+    ):
+        if any(token in value for token in tokens):
+            return reason
+    if detail in {"external_environment_mutation_forbidden", "unsafe_root_venv_link",
+                  "private_venv_missing_or_invalid", "root_venv_incomplete_manual_recovery_required"}:
+        return detail
+    if "pip download failed" in value:
+        return "pip nie pobrał bibliotek. Sprawdź sieć i dostępność pakietów."
+    return "Nie potwierdzono poprawności operacji Dependency Studio."
+
+
+def _cached_bundle(root: Path, profiles: list[str], version: str) -> Path | None:
+    from latka_jazn.dependencies.common import dependency_contract_fingerprint, default_wheelhouse_root
+    from latka_jazn.dependencies.wheelhouse import discover_bundles
+    store = default_wheelhouse_root(root)
+    if not store.is_dir() or store.is_symlink() or store.is_junction():
+        return None
+    expected = dependency_contract_fingerprint(root, profiles)
+    for item in discover_bundles(root, required_profiles=profiles, python_version=version,
+                                 platform_alias="current", verify=False):
+        folder = Path(item["bundle_dir"])
+        if folder.name.startswith(".") or folder.is_symlink() or folder.is_junction():
+            continue
+        if folder.resolve().parent != store.resolve():
+            continue
+        if item["manifest"].get("dependency_contract_fingerprint") == expected:
+            # Caller always runs canonical verification again, including on reuse.
+            return folder
+    return None
+
+
 def _dependency_studio(root: Path, operation: str, *options: str, timeout: int = 1800) -> dict[str, Any]:
     command = [
-        str(_operator_python(root)), "-X", "utf8", "-m",
+        str(_base_python() if operation == "download" else _operator_python(root)), "-X", "utf8", "-m",
         "latka_jazn.tools.dependency_studio",
         "--root", str(root), "--json", operation, *options,
     ]
@@ -171,7 +227,10 @@ def _dependency_studio(root: Path, operation: str, *options: str, timeout: int =
         ) from None
     if done.returncode or payload.get("ok") is not True:
         reason = str(payload.get("error_type") or payload.get("state") or "not_ready")
-        raise SetupError(f"Dependency Studio {operation} failed ({reason}, exit {done.returncode})")
+        if not re.fullmatch(r"[a-zA-Z0-9_]{1,60}", reason):
+            reason = "unknown"
+        detail = dependency_reason(str(payload.get("error") or payload.get("errors") or ""))
+        raise SetupError(f"Dependency Studio · {operation} ({reason}, kod {done.returncode}) · {detail}")
     return payload
 
 
@@ -328,7 +387,10 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
     if online and args.bundle:
         raise SetupError("Choose --bundle OR --online, not both")
     _confirm(args.yes, online)
-    if online:
+    cached = _cached_bundle(root, profiles, target["python"]) if online else None
+    if cached is not None:
+        bundle = cached
+    elif online:
         result = _dependency_studio(
             root, "download", "--profile", ",".join(profiles),
             "--platform", "current", "--python-version", target["python"],
@@ -356,7 +418,8 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
                 )
     if not bundle.is_absolute() or not bundle.is_dir():
         raise SetupError("No wheelhouse bundle available after the download step")
-    verification = _dependency_studio(root, "verify", "--bundle", str(bundle))
+    verification = _dependency_studio(root, "verify", "--bundle", str(bundle),
+                                      "--profile", ",".join(profiles))
     operation = "extend" if args.mode == "extend" else "install"
     extension_options = (
         ["--python-executable", str(_venv_python(root))]

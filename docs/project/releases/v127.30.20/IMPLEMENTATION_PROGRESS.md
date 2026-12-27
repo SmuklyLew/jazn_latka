@@ -620,3 +620,21 @@ z manifestu i integralność eksportu bez Git. Pełny odbiór NOT_EVALUATED.
 Następny krok to czysty Windows x64, macierz Python 3.12–3.14, instalacja online/offline,
 model, syntetyczna MEMORY, kontrola stanu po awarii i powrót do poprzedniego JSS.
 Nie zmienia to stanu CP5 ani zgody na uruchomienie produkcji.
+
+### 2026-12-27 · 127.30.10.87.5 · odbiór Windows BLOCKED
+
+Zlecenie naprawy instalatora po przerwanym pobieraniu i alercie Avast IDP.Generic.
+Gałąź feature/jss-windows-installer-20261227 od a40ca292, master 5adef1d6 bez tego etapu.
+Wycofano Instaluj.cmd. Nie przywracano kwarantanny, nie zmieniano polityki ochrony.
+Dziewięć lokalnych wheel zgodnych z SHA-256 PyPI i kontrolą v3. To nie rozstrzyga
+przyczyny alertu. Błąd transmisji z osobnej próby nie ustala przyczyny pierwszej awarii.
+Dodano ograniczone komunikaty, kontrolę niegotowego .venv przed startem, etapy profili,
+ponowną weryfikację cache, przypięty walidator packaging i kontrolę profili offline.
+Kreator pokazuje zajętość, miejsce i lokalne modele na żądanie.
+Dowody dla drzewa bez wpisów dokumentacyjnych w EVIDENCE_MANIFEST.json
+pod jss_windows_installer_recovery_20261227. RED 53 PASS, 2 FAIL, 2 SKIP.
+Test tworzenia środowiska przeszedł przy krótszym TEMP. PowerShell odmówił wykonania,
+parser składni bez błędów. W powtórce 87 PASS, 11 subtestów PASS, 2 SKIP POSIX,
+1 kontrola nadal BLOCKED, wyłączona z powtórki. Potwierdzono odmowę uruchomienia
+niepełnego środowiska. Wymagane wyjaśnienie alertu, zaufany podpis wydania i oddzielny
+odbiór na czystym Windows. Pełny przebieg z GUI, Ollamą i MEMORY pozostaje NOT_RUN.

@@ -473,6 +473,32 @@ def _tool_version(executable: str, module: str) -> str | None:
         return None
 
 
+# Independently checked against https://pypi.org/pypi/packaging/26.4/json.
+# Only this exact validator can execute before a v3 manifest exists.
+_VALIDATOR = {
+    "filename": "packaging-26.4-py3-none-any.whl", "name": "packaging", "version": "26.4",
+    "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "size_bytes": 140049,
+    "metadata": {"name": "packaging", "version": "26.4",
+                 "filename": {"distribution": "packaging", "version": "26.4"}},
+}
+
+
+def _validated_rows(wheels: Sequence[Path]) -> list[dict[str, Any]]:
+    from .wheelhouse_bootstrap import packaging_runtime_available, unpacked_packaging_bootstrap
+    ordered = sorted(wheels, key=lambda path: path.name.lower())
+    if packaging_runtime_available():
+        return [_wheel_row(path) for path in ordered]
+    validator = next((p for p in ordered if p.name == _VALIDATOR["filename"]), None)
+    if validator is None:
+        raise DependencyStudioError("packaging is required for Wheelhouse Contract v3 validation")
+    with unpacked_packaging_bootstrap(
+        validator.parent, {"resolved_distributions": [_VALIDATOR], "files": [_VALIDATOR]},
+        sha256_file=sha256_file, record_verification=_record_verification,
+    ):
+        return [_wheel_row(path) for path in ordered]
+
+
 def _manifest(
     root: Path,
     profiles: Sequence[str],
@@ -485,7 +511,7 @@ def _manifest(
     input_lock_path: Path | None = None,
     materialization_mode: str,
 ) -> dict[str, Any]:
-    rows = [_wheel_row(path) for path in sorted(wheels, key=lambda path: path.name.lower())]
+    rows = _validated_rows(wheels)
     resolved = _resolved_distributions(rows)
     request = {"profiles": sorted(profiles), "requirements": sorted(requirements), "target": target.to_dict()}
     resolution = [{"name": row["name"], "version": row["version"], "filename": row["filename"], "sha256": row["sha256"]} for row in resolved]
@@ -515,6 +541,14 @@ def _manifest(
         "network_used_for_download": True,
         "install_policy": "offline_no_index_only_binary_require_hashes",
     }
+
+
+def _download_once(command: list[str], root: Path, timeout: int) -> subprocess.CompletedProcess[str]:
+    # Only pip retries transient HTTP failures. Never replay a failed installation,
+    # signature check or access denial. Never weaken TLS or enable source builds.
+    args = [*command, "--retries", "3", "--timeout", "45"]
+    return subprocess.run(args, cwd=root, capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", timeout=max(30, int(timeout)), check=False)
 
 
 def download_bundle(
@@ -566,6 +600,11 @@ def download_bundle(
         command = build_download_command(
             python_executable=executable, destination=stage, requirements=requirements, target=target
         )
+    if input_lock is None:
+        from .wheelhouse_bootstrap import packaging_runtime_available
+        if not packaging_runtime_available():
+            # Add a constraint alongside the project's requirement, never replace it.
+            command.append("packaging==" + str(_VALIDATOR["version"]))
     if dry_run:
         return {
             "ok": True,
@@ -582,8 +621,7 @@ def download_bundle(
     wheelhouse.mkdir(parents=True, exist_ok=True)
     stage.mkdir(parents=True, exist_ok=False)
     try:
-        cp = subprocess.run(command, cwd=project_root, capture_output=True, text=True, encoding="utf-8",
-                            errors="replace", timeout=max(30, int(timeout_seconds)), check=False)
+        cp = _download_once(command, project_root, timeout_seconds)
         if cp.returncode:
             raise DependencyStudioError("pip download failed: " + (cp.stderr.strip() or cp.stdout.strip() or f"exit={cp.returncode}"))
         wheels = sorted(stage.glob("*.whl"))

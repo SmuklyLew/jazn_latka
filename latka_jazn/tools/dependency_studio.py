@@ -141,7 +141,17 @@ def execute(ns: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         return (0 if payload.get("ok") else 4), payload
     if ns.command == "verify":
         if ns.bundle:
-            payload = verify_bundle(ns.bundle); payload["command"] = "verify"; return (0 if payload.get("ok") else 5), payload
+            payload = verify_bundle(ns.bundle)
+            payload["command"] = "verify"
+            if payload.get("ok") and ns.profile:
+                from latka_jazn.dependencies.common import MANIFEST_NAME, dependency_contract_fingerprint
+                manifest = json.loads((ns.bundle / MANIFEST_NAME).read_bytes())
+                supplied = manifest.get("profiles") or []
+                wanted = _profile_list(ns.profile, default=[])
+                if (not set(wanted).issubset(set(manifest.get("resolved_profiles") or supplied))
+                        or dependency_contract_fingerprint(root, supplied) != manifest.get("dependency_contract_fingerprint")):
+                    raise DependencyStudioError("wheelhouse_profile_or_contract_mismatch")
+            return (0 if payload.get("ok") else 5), payload
         profiles = _profile_list(ns.profile, default=[])
         bundles = discover_bundles(root, wheelhouse_root=wheelhouse, required_profiles=profiles, python_version=ns.python_version, platform_alias=ns.platform, verify=True)
         ok = bool(bundles) and all((item.get("verification") or {}).get("ok") is True for item in bundles)

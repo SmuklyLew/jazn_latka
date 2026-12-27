@@ -34,7 +34,7 @@ function Find-JaznPython {
         $paths += (Get-Command python.exe -CommandType Application -All -ErrorAction SilentlyContinue).Source
     }
     foreach ($candidate in ($paths | Select-Object -Unique)) {
-        if (!$candidate -or $candidate -match '\\(WindowsApps|PyManager)\\' -or
+        if (!$candidate -or $candidate.StartsWith($Root + '\', [StringComparison]::OrdinalIgnoreCase) -or $candidate -match '\\(WindowsApps|PyManager)\\' -or
             !(Test-Path -LiteralPath $candidate -PathType Leaf)) { continue }
         $probe = 'import sys,platform,struct;sys.exit(0 if sys.implementation.name=="cpython" and (3,12)<=sys.version_info[:2]<=(3,14) and struct.calcsize("P")==8 and platform.machine().lower() in ("amd64","x86_64") else 1)'
         if ($Mode -eq 'gui') { $probe = 'import tkinter;' + $probe }
@@ -47,9 +47,9 @@ if (!$Python -and $Mode -eq 'gui' -and !$env:PYTHON) {
     Add-Type -AssemblyName System.Windows.Forms
     $answer = [System.Windows.Forms.MessageBox]::Show('Brak Python x64 z Tk. Pobrac i zainstalowac Python 3.14 przez WinGet?', 'Jazn', 'YesNo')
     if ($answer -eq 'Yes') {
-        $winget = Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue
-        if (!$winget) { throw 'Brak WinGet. Zainstaluj Python 3.14 x64 z Tk z https://www.python.org/downloads/windows/' }
-        & $winget.Source install --id Python.Python.3.14 --exact --source winget --scope user --architecture x64
+        $winget = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
+        if (!(Test-Path -LiteralPath $winget -PathType Leaf)) { throw 'Brak WinGet. Zainstaluj Python 3.14 x64 z Tk z https://www.python.org/downloads/windows/' }
+        & $winget install --id Python.Python.3.14 --exact --source winget --scope user --architecture x64
         if ($LASTEXITCODE -ne 0) { throw 'WinGet: instalacja Python nie powiodla sie.' }
         $Python = Find-JaznPython
     }

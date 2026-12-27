@@ -9959,5 +9959,23 @@
       "tests/test_windows_installer.py": "cb821f0dd3b420836c07e61c0b6a6adf85fb2ebe55b2157dc4b86f0caf93c2cf",
       "tools/jazn_run_studio/workbench_shell.py": "7d8f85d7a693889b2895cd71331ecfa80d3796ad42037e617065aa397db268fc"
     }
+  },
+  "jss_windows_installer_recovery_20261227": {
+    "base": "a40ca29228f385f7c0a6b64f87b2db0ac3c3cca9",
+    "branch": "feature/jss-windows-installer-20261227",
+    "tested_tree_before_log": "c9cfaeb63d7ade8952e5b9d2737209918acfbcee",
+    "host": "Windows x64, CPython 3.14.4",
+    "initial": "53 PASS 2 FAIL 2 SKIP 11 subtests PASS",
+    "blocked": "test_windows_launcher: PowerShell AuthorizationManager UnauthorizedAccess; no policy changes",
+    "repeat": "87 PASS 2 POSIX SKIP 11 subtests PASS, 1 blocked launcher deselected, short isolated TEMP",
+    "command": "python -B -X utf8 -m pytest -p no:cacheprovider -q tests/test_installer_recovery.py tests/test_windows_installer.py tests/test_jazn_setup_installer.py tests/test_dependency_studio.py tests/test_dependency_private_extension.py tests/test_dependency_studio_layout_contract.py tests/test_dependency_studio_repeated_profiles.py tests/test_dependency_wheelhouse_override.py tests/test_external_python_mutation_guards.py tests/test_jss_ollama_prerequisite_retirement.py --deselect=tests/test_windows_installer.py::InstallerTests::test_windows_launcher --tb=short -r s",
+    "security_review": "IDP.Generic open, blocked launcher retired, nine wheel hashes match PyPI, no malware verdict",
+    "full_gate_status": "BLOCKED",
+    "not_run": [
+      "live installer",
+      "live Ollama",
+      "private MEMORY",
+      "Windows acceptance"
+    ]
   }
 }

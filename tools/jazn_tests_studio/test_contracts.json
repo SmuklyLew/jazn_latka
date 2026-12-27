@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.4",
-  "active_definition_count": 4316,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.5",
+  "active_definition_count": 4324,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -27811,6 +27811,167 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 221
+    },
+    "tests/test_installer_recovery.py::test_output_redacts_transport_data": {
+      "path": "tests/test_installer_recovery.py",
+      "name": "test_output_redacts_transport_data",
+      "purpose": "Output redacts transport data",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.dependencies"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 13
+    },
+    "tests/test_installer_recovery.py::test_detail_reaches_operator": {
+      "path": "tests/test_installer_recovery.py",
+      "name": "test_detail_reaches_operator",
+      "purpose": "Detail reaches operator",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "Error"
+      ],
+      "targets": [
+        "latka_jazn.dependencies"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 21
+    },
+    "tests/test_installer_recovery.py::test_partial_environment_not_executed_as_ready": {
+      "path": "tests/test_installer_recovery.py",
+      "name": "test_partial_environment_not_executed_as_ready",
+      "purpose": "Partial environment not executed as ready",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "Error"
+      ],
+      "targets": [
+        "latka_jazn.dependencies"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 28
+    },
+    "tests/test_installer_recovery.py::test_optional_network_problem_isolated": {
+      "path": "tests/test_installer_recovery.py",
+      "name": "test_optional_network_problem_isolated",
+      "purpose": "Optional network problem isolated",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "network",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.dependencies"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 37
+    },
+    "tests/test_installer_recovery.py::test_security_failure_never_retried": {
+      "path": "tests/test_installer_recovery.py",
+      "name": "test_security_failure_never_retried",
+      "purpose": "Security failure never retried",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "security",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "Error"
+      ],
+      "targets": [
+        "latka_jazn.dependencies"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 47
+    },
+    "tests/test_installer_recovery.py::test_resume_preserves_verified_profiles": {
+      "path": "tests/test_installer_recovery.py",
+      "name": "test_resume_preserves_verified_profiles",
+      "purpose": "Resume preserves verified profiles",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.dependencies"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 55
+    },
+    "tests/test_installer_recovery.py::test_tampered_bootstrap_fails_before_import": {
+      "path": "tests/test_installer_recovery.py",
+      "name": "test_tampered_bootstrap_fails_before_import",
+      "purpose": "Tampered bootstrap fails before import",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "e2e",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "DependencyStudioError"
+      ],
+      "targets": [
+        "latka_jazn.dependencies"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 66
+    },
+    "tests/test_installer_recovery.py::test_no_shell_launcher": {
+      "path": "tests/test_installer_recovery.py",
+      "name": "test_no_shell_launcher",
+      "purpose": "No shell launcher",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.dependencies"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 74
     },
     "tests/test_isolated_daemon_operator_recovery.py::test_resume_refusal_identifies_dead_process_and_preserves_marker": {
       "path": "tests/test_isolated_daemon_operator_recovery.py",

@@ -109,13 +109,16 @@ def deploy(source: Path, previous: Path) -> Path:
 def invoke(root: Path, command: list[str], timeout: int = 180, *,
            expect_json: bool = False, env: dict[str, str] | None = None) -> dict:
     clean = dict(os.environ if env is None else env)
-    for key in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "JAZN_DEPENDENCY_BOOTSTRAP_ACTIVE"):
+    for key in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "JAZN_DEPENDENCY_BOOTSTRAP_ACTIVE",
+                "SSLKEYLOGFILE", "PIP_TARGET", "PIP_PREFIX", "PIP_USER", "PIP_TRUSTED_HOST"):
         clean.pop(key, None)
     clean.update(JAZN_ROOT=str(root), PYTHONUTF8="1")
     result = subprocess.run(command, cwd=root, env=clean, stdin=subprocess.DEVNULL,
                             capture_output=True, encoding="utf-8", errors="replace",
                             timeout=timeout, check=False)
     label = " ".join(command[1:6]) if expect_json else Path(command[0]).name
+    if result.returncode and not result.stdout.strip():
+        raise Error(f"{label} (kod {result.returncode}) · {setup.dependency_reason(result.stderr)}")
     if not expect_json:
         if result.returncode:
             raise Error(f"{label}: kod {result.returncode}")
@@ -141,15 +144,18 @@ def configure_model(root: Path, model: str, download: bool) -> None:
     def locate() -> str:
         if local.is_absolute() and local.is_file():
             return str(local)
-        return shutil.which("ollama", path=os.environ.get("PATH", "")) or ""
+        found = shutil.which("ollama", path=os.environ.get("PATH", ""))
+        if not found or not Path(found).is_absolute() or Path(found).resolve().is_relative_to(root):
+            return ""
+        return found
     exe = locate()
     if not exe and download and sys.platform == "win32":
         if "--from-jss" in sys.argv:
-            raise Error("Zainstaluj Ollamę przez Instaluj.cmd lub https://ollama.com/download/windows.")
-        winget = shutil.which("winget.exe", path=os.environ.get("PATH", ""))
-        if not winget:
+            raise Error("Skorzystaj z oficjalnego instalatora https://ollama.com/download/windows.")
+        winget = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft/WindowsApps/winget.exe"
+        if not winget.is_absolute() or not winget.is_file() or winget.is_relative_to(root):
             raise Error("Brak WinGet. Zainstaluj Ollamę z https://ollama.com/download/windows.")
-        invoke(root, [winget, "install", "--id", "Ollama.Ollama", "--exact",
+        invoke(root, [str(winget), "install", "--id", "Ollama.Ollama", "--exact",
                       "--source", "winget", "--disable-interactivity"], 1800)
         exe = locate()
     if not exe:
@@ -198,19 +204,69 @@ def perform(plan: Plan, log: Callable[[str], None]) -> Path:
         return verify_or_install(root, plan, log)
 
 
+def install_profiles(root: Path, plan: Plan, profiles: list[str],
+                     log: Callable[[str], None]) -> tuple[list[str], list[str]]:
+    """One verified checkpoint per profile. Never drop previously installed coverage."""
+    exists = (root / ".venv").exists()
+    applied: list[str] = []
+    if exists:
+        if not setup._probe_venv(root)["ready"]:
+            raise Error("Niepełne .venv. Zachowaj je do diagnostyki i użyj naprawy z czystego wydania.")
+        state = setup._managed_status(root)
+        if state.get("ready") is not True:
+            raise Error("Przerwana instalacja lub niezarządzane .venv. Nie będzie modyfikowane. "
+                        "Po wyjaśnieniu alertów użyj czystej kopii i naprawy obok.")
+        if Path(str(state.get("environment_root") or "")).resolve() != (root / ".venv").resolve():
+            raise Error("Aktywny profil wskazuje inne środowisko. Wymagana diagnostyka.")
+        applied = list(state.get("resolved_profiles") or state.get("profiles") or [])
+    options = ["--online"] if plan.online else (["--bundle", plan.bundle] if plan.bundle else [])
+    failures: list[str] = []
+    # An offline bundle is already a single verified unit.
+    stages = ([["core", "run-studio"]] + [[p] for p in profiles if p not in {"core", "run-studio"}]
+              if plan.online else [profiles])
+    for index, stage in enumerate(stages, 1):
+        wanted = list(dict.fromkeys([*applied, *stage]))
+        if set(stage).issubset(applied):
+            log(f"{index}/{len(stages)} · już gotowe: {', '.join(stage)}")
+            continue
+        action = "extend" if exists else "install"
+        log(f"{index}/{len(stages)} · {action} · {', '.join(stage)}")
+        try:
+            invoke(root, [str(setup._base_python()), "-X", "utf8", "-m", "tools.jazn_setup",
+                          action, "--profile", ",".join(wanted), "--json", *options, "--yes"],
+                   10800, expect_json=True)
+        except Error as exc:
+            # Only transport and resolver failures BEFORE mutation may be isolated.
+            if index == 1 or "· download " not in str(exc) or not any(
+                code in str(exc) for code in ("[transport]", "[resolution]")
+            ):
+                raise
+            failures.append(f"{stage[0]} · {exc}")
+            log(failures[-1])
+            continue
+        exists = True
+        applied = wanted
+        log(f"Zakończono: {', '.join(stage)}")
+    return applied, failures
+
+
 def verify_or_install(root: Path, plan: Plan, log: Callable[[str], None]) -> Path:
+    from latka_jazn.dependencies.common import ENVIRONMENT_MARKER_NAME, existing_environment_marker_path
+    venv = root / ".venv"
+    if venv.is_symlink() or venv.is_junction():
+        raise Error("Środowisko .venv jest przekierowane.")
+    if venv.exists():
+        for marker in (venv / ENVIRONMENT_MARKER_NAME, existing_environment_marker_path(root)):
+            if not marker.is_file() or marker.is_symlink() or not marker.resolve().is_relative_to(root):
+                raise Error("Przerwana instalacja lub brak potwierdzenia pochodzenia .venv. "
+                            "Nie uruchomiono tego Pythona. Zachowaj katalog do diagnostyki.")
     interpreter = setup._venv_python(root)
     profiles = setup._requested_profiles(root, plan.profiles)
     args = ["--profile", ",".join(profiles), "--json"]
+    failures: list[str] = []
     if plan.mode != "Test":
-        venv = root / ".venv"
-        if venv.is_symlink() or venv.is_junction():
-            raise Error("Środowisko .venv jest przekierowane.")
-        action = "extend" if (root / ".venv").exists() else "install"
-        options = ["--online"] if plan.online else (["--bundle", plan.bundle] if plan.bundle else [])
-        log(f"Dependency Studio · {action} · {', '.join(profiles)}")
-        invoke(root, [str(setup._base_python()), "-X", "utf8", "-m", "tools.jazn_setup",
-                      action, *args, *options, "--yes"], 10800, expect_json=True)
+        profiles, failures = install_profiles(root, plan, profiles, log)
+        args = ["--profile", ",".join(profiles), "--json"]
     if not setup._probe_venv(root)["ready"]:
         raise Error("Brak sprawnego .venv. Wybierz naprawę z czystego wydania.")
     py = [str(interpreter), "-X", "utf8"]
@@ -224,6 +280,8 @@ def verify_or_install(root: Path, plan: Plan, log: Callable[[str], None]) -> Pat
     report = invoke(root, [*run, "host-preflight", "--json"], expect_json=True)
     if report.get("bootstrap_allowed") is not True:
         raise Error("Host nie zezwala na uruchomienie.")
+    if failures:
+        raise Error("Podstawowa instalacja przeszła testy zależności. Nie ukończono: " + "; ".join(failures))
     if plan.model:
         log("Ollama · próba generacji")
         if plan.mode == "Test":
@@ -268,22 +326,40 @@ def main() -> None:
                  values=("Instalacja", "Naprawa", "Aktualizacja", "Test")).grid(
                      row=2, column=1, sticky="ew")
 
+    fields: dict[int, list[ttk.Widget]] = {}
     def field(row: int, title: str, folder: bool = True) -> tk.StringVar:
         value = tk.StringVar()
         ttk.Label(box, text=title).grid(row=row, column=0, sticky="w", padx=(0, 12))
-        ttk.Entry(box, textvariable=value).grid(row=row, column=1, sticky="ew", pady=5)
+        entry = ttk.Entry(box, textvariable=value)
+        entry.grid(row=row, column=1, sticky="ew", pady=5)
+        fields[row] = [entry]
         def browse() -> None:
             selection = filedialog.askdirectory(mustexist=True)
             if selection:
                 value.set(selection)
         if folder:
-            ttk.Button(box, text="Wybierz…", command=browse).grid(row=row, column=2, padx=4)
+            button = ttk.Button(box, text="Wybierz…", command=browse)
+            button.grid(row=row, column=2, padx=4)
+            fields[row].append(button)
         return value
 
     previous = field(3, "Poprzedni SYSTEM")
     bundle = field(4, "Biblioteki offline")
     memory = field(5, "Paczka MEMORY (folder)")
-    model = field(6, "Model Ollamy z tagiem", False)
+    model = tk.StringVar()
+    models = ttk.Combobox(box, textvariable=model)
+    ttk.Label(box, text="Model Ollamy z tagiem").grid(row=6, column=0, sticky="w")
+    models.grid(row=6, column=1, sticky="ew")
+    def inventory() -> None:
+        from tools.jazn_run_studio.probes import ollama
+        try:
+            names = ollama()["models"]
+        except (OSError, ValueError, RuntimeError):
+            messagebox.showwarning("Ollama", "Lokalny serwer nie odpowiada lub zwrócił błędną listę.")
+            return
+        models.configure(values=names)
+        append(f"Lokalne modele: {len(names)}. Wybierz model z listy albo pozostaw pole puste.")
+    ttk.Button(box, text="Wykryj", command=inventory).grid(row=6, column=2, padx=4)
     options = ttk.Frame(box)
     options.grid(row=7, columnspan=3, sticky="ew", pady=5)
     ttk.Label(options, text="Core + JSS").pack(side="left")
@@ -293,15 +369,32 @@ def main() -> None:
         flags[key] = flag
         ttk.Checkbutton(options, variable=flag, text=title).pack(side="left", padx=10)
     online = tk.BooleanVar()
-    ttk.Checkbutton(box, variable=online, text="Zezwalam na pobieranie bibliotek oraz wybranej Ollamy i modelu").grid(
-        row=8, columnspan=3, sticky="w")
+    consent = ttk.Checkbutton(box, variable=online, text="Zezwalam na pobieranie bibliotek oraz wybranej Ollamy i modelu")
+    consent.grid(row=8, columnspan=3, sticky="w")
+    def adapt(*_args: str) -> None:
+        testing = mode.get() == "Test"
+        consent.configure(state="disabled" if testing else "normal")
+        if testing and online.get():
+            online.set(False)
+        for row, value, enabled in ((3, previous, mode.get() in ("Naprawa", "Aktualizacja")),
+                                    (4, bundle, not testing and not online.get()),
+                                    (5, memory, not testing)):
+            for widget in fields[row]:
+                widget.configure(state="normal" if enabled else "disabled")
+            if not enabled:
+                value.set("")
+    mode.trace_add("write", adapt)
+    online.trace_add("write", adapt)
+    adapt()
     ttk.Label(box, wraplength=590, text=(
         "Naprawę uruchom z czystej kopii tej samej wersji, aktualizację z nowszej. "
         "Wskaż poprzedni SYSTEM tylko w tych trybach. Puste pola MEMORY i modelu pomijają te kroki."
     )).grid(row=9, columnspan=3, sticky="w", pady=8)
+    progress = ttk.Progressbar(box, mode="indeterminate")
+    progress.grid(row=10, columnspan=3, sticky="new")
     output = tk.Text(box, height=8, wrap="word", bg="#102436", fg="#e1f4ef",
                      padx=10, pady=10, state="disabled")
-    output.grid(row=10, columnspan=3, sticky="nsew")
+    output.grid(row=10, columnspan=3, sticky="nsew", pady=(22, 0))
     actions = ttk.Frame(box)
     actions.grid(row=11, columnspan=3, sticky="ew", pady=(12, 0))
     events: queue.Queue[tuple[str, str]] = queue.Queue()
@@ -318,7 +411,8 @@ def main() -> None:
         try:
             result = perform(plan, lambda s: events.put(("log", s)))
         except Exception as exc:
-            events.put(("error", f"{type(exc).__name__}: {exc}"))
+            message = str(exc) if isinstance(exc, Error) else setup.dependency_reason(str(exc))
+            events.put(("error", f"{type(exc).__name__}: {message}"))
         else:
             events.put(("done", str(result)))
 
@@ -328,6 +422,7 @@ def main() -> None:
             kind, line = events.get_nowait()
             append(line)
             if kind != "log":
+                progress.stop()
                 busy = False
                 start.configure(state="normal")
                 if kind == "done":
@@ -366,6 +461,7 @@ def main() -> None:
         if not messagebox.askyesno("Potwierdź operację", "\n\n".join(details), default="no"):
             return
         busy, ready = True, None
+        progress.start(20)
         start.configure(state="disabled")
         launch.configure(state="disabled")
         threading.Thread(target=worker, args=(plan,), daemon=False).start()
@@ -387,7 +483,9 @@ def main() -> None:
     launch = ttk.Button(actions, text="Uruchom JSS", command=open_jss, state="disabled")
     launch.pack(side="right", padx=8)
     append("Źródło: " + str(setup.ROOT))
-    append("Tryb Test sprawdza istniejącą instalację bez instalowania pakietów.")
+    append(f"Wolne miejsce na dysku SYSTEM: {shutil.disk_usage(setup.ROOT).free / 2**30:.1f} GiB")
+    append("TPA — testy i raporty. MCP — transport. Polski NLP — analiza języka, duże pobieranie.")
+    append("Po alercie antywirusa przerwij pracę. Nie przywracaj zablokowanych plików.")
     window.protocol("WM_DELETE_WINDOW", close)
     window.mainloop()
 

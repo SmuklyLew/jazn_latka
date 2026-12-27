@@ -1,13 +1,20 @@
 # Jaźń na Windows x64
 
-Uruchom **Instaluj.cmd** w rozpakowanym, zaufanym wydaniu w krótkiej ścieżce z prawem zapisu.
+**Wydanie testowe 87.5. Odbiór Windows wstrzymany.** W wersji 87.4 Avast zgłosił
+IDP.Generic. Zablokowany plik Instaluj.cmd wycofano. Nie przywracaj go, nie wyłączaj
+ochrony i nie wprowadzaj wyjątków. Nie kontynuuj instalacji po alercie.
+Potrzebna jest analiza dostawcy i odbiór w izolowanym środowisku Windows.
+Podpis wydawcy nie jest potwierdzony. Zgodność z manifestem nie zastępuje analizy.
+
+## Zasady odbioru po wyjaśnieniu alertu
+
+Kreator wymaga zaufanego wydania w krótkiej ścieżce z prawem zapisu.
 Nie uruchamiaj kodu bezpośrednio w ZIP. Przed rozpakowaniem sprawdź sumę wydania
 u wydawcy. Wewnętrzny manifest wykrywa różnice względem paczki, sam nie uwierzytelnia autora.
 
 1. Kreator szuka CPythona 3.14, 3.13 lub 3.12 x64 z Tk. Możesz wskazać konkretny python.exe
    przez PYTHON. Bez interpretera pojawi się pytanie o instalację 3.14 przez WinGet.
-   Jeśli skrypty PowerShell są zablokowane, zainstaluj [Python x64 z Tk](https://www.python.org/downloads/windows/)
-   i z katalogu SYSTEM uruchom polecenie poniżej z właściwą ścieżką. Nie zmieniaj polityki PowerShell.
+   Jeżeli PowerShell odmówi wykonania skryptu, przerwij operację. Nie zmieniaj polityki PowerShell.
 2. Przy pierwszej instalacji pozostaw pole poprzedniego SYSTEMU puste.
    Wybierz internet albo folder zweryfikowanego zestawu wheelhouse dla wybranych profili,
    systemu i wersji Pythona. Core i JSS są wymagane. TPA, MCP i polski NLP są opcjonalne.
@@ -24,9 +31,21 @@ u wydawcy. Wewnętrzny manifest wykrywa różnice względem paczki, sam nie uwie
    i run.py doctor wybierz **Uruchom JSS**. Daemon nie startuje automatycznie.
    Po ręcznym uruchomieniu w Usługach ponów tryb Test, aby sprawdzić także stan live.
 
-```powershell
-& 'C:\ścieżka\do\python.exe' -E -s -X utf8 -m tools.jazn_installer
-```
+### Wznowienie i granice odzyskiwania
+
+W trybie online najpierw powstaje Core z JSS. Każde rozszerzenie wymaga osobnego
+sprawdzonego zestawu obejmującego poprzednie profile. Po błędzie transportu lub
+rozwiązania zależności dodatku kreator może sprawdzić następny dodatek, ale nie
+potwierdzi całej instalacji. Błąd integralności, ochrony lub zapisu przerywa operację.
+Powtórne uruchomienie zachowuje gotowe profile i ponownie weryfikuje zestawy zgodne
+z kontraktem. Nie gwarantuje wznowienia częściowo przesłanego pliku od ostatniego bajtu.
+Tryb offline używa jednego kompletu. Niepełne środowisko bez znaczników pozostaje
+zablokowane. Wymaga przeglądu i osobnego, sprawdzonego wydania.
+Przy braku packaging pobieranie natywne wymaga dokładnie wersji 26.4 z przypiętą
+sumą SHA-256. Zmiana tej wersji wymaga aktualizacji i ponownej weryfikacji.
+Źródła w [PyPI](https://pypi.org/pypi/packaging/26.4/json),
+[pip](https://pip.pypa.io/en/stable/topics/secure-installs/) i
+[Avast](https://support.avast.com/article/use-antivirus-quarantine/).
 
 ## Konserwacja
 
