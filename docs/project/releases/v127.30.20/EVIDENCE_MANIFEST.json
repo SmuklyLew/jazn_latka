@@ -10019,5 +10019,30 @@
       "signed distribution",
       "Windows GUI acceptance"
     ]
+  },
+  "jss_windows_preflight_877_ci": {
+    "tested_source": "8a2f5d481074c56f679a9136e3288c684dfe9d41",
+    "tested_metadata": "12bbe7b1ccf518e702f48c8b5ff4798a9f88434e",
+    "smoke_run": 52099219169,
+    "windows_pwsh": {
+      "3.12.10": 161095945758,
+      "3.13.17": 161095945548,
+      "3.14.11": 161095945581
+    },
+    "ubuntu": [
+      161095945521,
+      161095945046,
+      161095945711
+    ],
+    "result": "6/6 PASS; Windows 37 passed 1 skipped per job; Ubuntu 38 passed per job",
+    "pyright": "52099215212 1830 files, 0 errors 0 warnings",
+    "local": "4512 files verified, clean_checkout_verified and verified_export_without_git_history, 20 PASS 1 SKIP, synthetic demo wheel OK",
+    "full_gate_status": "BLOCKED",
+    "pending": [
+      "vendor alert review and publisher trust",
+      "operator Windows PowerShell",
+      "release-hardening",
+      "online installation with GUI, Ollama and MEMORY"
+    ]
   }
 }

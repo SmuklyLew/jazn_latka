@@ -663,3 +663,15 @@ Po PYTHON respektujemy jawny katalog pythonLocation przed wykrywaniem automatycz
 bez przełączania na inną wersję w razie błędu. Dla ttk.Widget używamy state().
 Linux CPython 3.12.16, 20 PASS, 1 SKIP Windows. Do sprawdzenia ścieżki w logach nowego CI,
 Pyright oraz odbiór opisany w INSTALL_WINDOWS.md. Bez zmian ochrony i workflow.
+
+#### 87.7 · checkpoint 2026-12-27 · testy instalatora GREEN · dystrybucja BLOCKED
+
+Kod 8a2f5d481074c56f679a9136e3288c684dfe9d41, metadane testowane 12bbe7b1ccf518e702f48c8b5ff4798a9f88434e.
+GitHub Actions 52099219169, sześć zadań PASS. W logach setup.ps1 doctor -Json
+przez pwsh potwierdzono kolejno CPython 3.12.10, 3.13.17 i 3.14.11. Każdy Windows
+37 PASS 1 SKIP, każde Ubuntu 38 PASS. Pyright 52099215212, 1830 plików, 0 błędów i ostrzeżeń.
+Lokalnie 4512 plików zgodnych, weryfikacja pochodzenia klonu i kopii bez historii Git PASS.
+Ponowiono izolowany test syntetycznej biblioteki i 20 testów. Wyniki CI dotyczą kodu sprzed
+tego wpisu. Nie potwierdzono Windows PowerShell 5.1 na komputerze operatora, analizy Avast,
+podpisu, pełnego pobierania ani odbioru GUI, Ollamy i MEMORY. Release-hardening dla kodu
+anulowany, osobna kontrola wydania pozostaje wymagana. Nie wdrażano ani nie scalano.
