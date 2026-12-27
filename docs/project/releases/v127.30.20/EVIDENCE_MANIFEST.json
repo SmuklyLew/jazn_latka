@@ -10081,5 +10081,27 @@
       "oraz kompilatora Inno Setup. Alert Avast i pełna instalacja online z modelem pozostają otwarte."
     ],
     "full_gate_status": "BLOCKED"
+  },
+  "jss_desktop_wizard_879_ci": {
+    "source": "3dc7b59e1615e17035ccf4775fcd28a9ad3b0e64",
+    "branch": "fix/jss-installer-wizard-20261227",
+    "tested_tree_before_log": "ae0db12680363448da3bd1c442fa32bf6381879e",
+    "command": "python -m unittest tests.test_desktop_installation tests.test_windows_installer tests.test_setup_preflight",
+    "host": "Linux CPython 3.12.16",
+    "result": [
+      "87.9 kod 5a873c96178ee72b4f9650fcb500b0871c7150c9, metadane testowane 3dc7b59e1615e17035ccf4775fcd28a9ad3b0e64.",
+      "GitHub Actions 52124906857 GREEN 6/6. Każde zadanie 38 PASS 1 SKIP. Windows 3.12.10, 3.13.17,",
+      "3.14.11: potwierdzono wybór Pythona w pwsh i nawigację prawdziwego okna Tk w trybie ukrytym,",
+      "obie ścieżki do podsumowania i odmowę wykonania. Nie jest to ocena wyglądu ani pełna instalacja.",
+      "Ubuntu 3.12–3.14. Pyright 52124906792: 1834 pliki, 0 błędów i ostrzeżeń.",
+      "Lokalnie 29 PASS 1 SKIP. Kontrola 4518 plików i zgodności metadanych, przygotowanie projektu",
+      "Jazn.iss z czystego eksportu, test instalacji do folderu ze spacjami i polskimi znakami,",
+      "odinstalowanie z zachowaniem pliku użytkownika oraz demo offline PASS. Na nowej kopii",
+      "host-preflight dozwolony, doctor wymaga instalacji przed użyciem. Pełny gate wydania BLOCKED.",
+      "Release-hardening kodu anulowany, wymagane dalsze kontrole wersji wydania. Brak oceny",
+      "Avast, podpisu EXE, kompilacji Inno Setup i testu produkcyjnego Ollamy, MEMORY oraz usług.",
+      "Kolejny krok: odbiór wydawcy i izolowana próba czystego Windows po wyjaśnieniu alertu."
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }

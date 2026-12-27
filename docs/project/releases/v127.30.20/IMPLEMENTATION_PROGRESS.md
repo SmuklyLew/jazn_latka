@@ -700,3 +700,19 @@ Pyright 52124506346 RED 1 reportArgumentType dla opcjonalnego callbacku przycisk
 status Ollamy, osobne anulowanie, test inicjalizacji Tcl przed GUI. Linux 29 PASS 1 SKIP Windows.
 Następny krok: ponowienie CI, kontrola metadanych i odrębny odbiór Windows. Brak certyfikatu
 oraz kompilatora Inno Setup. Alert Avast i pełna instalacja online z modelem pozostają otwarte.
+
+### 2026-12-27 · jss_desktop_wizard_879_ci · fix/jss-installer-wizard-20261227
+
+Baza 3dc7b59e1615e17035ccf4775fcd28a9ad3b0e64. Drzewo przed wpisem ae0db12680363448da3bd1c442fa32bf6381879e.
+87.9 kod 5a873c96178ee72b4f9650fcb500b0871c7150c9, metadane testowane 3dc7b59e1615e17035ccf4775fcd28a9ad3b0e64.
+GitHub Actions 52124906857 GREEN 6/6. Każde zadanie 38 PASS 1 SKIP. Windows 3.12.10, 3.13.17,
+3.14.11: potwierdzono wybór Pythona w pwsh i nawigację prawdziwego okna Tk w trybie ukrytym,
+obie ścieżki do podsumowania i odmowę wykonania. Nie jest to ocena wyglądu ani pełna instalacja.
+Ubuntu 3.12–3.14. Pyright 52124906792: 1834 pliki, 0 błędów i ostrzeżeń.
+Lokalnie 29 PASS 1 SKIP. Kontrola 4518 plików i zgodności metadanych, przygotowanie projektu
+Jazn.iss z czystego eksportu, test instalacji do folderu ze spacjami i polskimi znakami,
+odinstalowanie z zachowaniem pliku użytkownika oraz demo offline PASS. Na nowej kopii
+host-preflight dozwolony, doctor wymaga instalacji przed użyciem. Pełny gate wydania BLOCKED.
+Release-hardening kodu anulowany, wymagane dalsze kontrole wersji wydania. Brak oceny
+Avast, podpisu EXE, kompilacji Inno Setup i testu produkcyjnego Ollamy, MEMORY oraz usług.
+Kolejny krok: odbiór wydawcy i izolowana próba czystego Windows po wyjaśnieniu alertu.
