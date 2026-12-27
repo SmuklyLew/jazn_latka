@@ -1,6 +1,6 @@
 # Jaźń — operator installer for SYSTEM / JSS / MCP
 
-The installation entrypoints are `setup.ps1` (PowerShell/Windows) and `setup.sh` (POSIX/Linux).
+The operator CLI entrypoints are `setup.ps1` (PowerShell/Windows) and `setup.sh` (POSIX/Linux).
 Both call the single, stdlib-only `tools/jazn_setup.py` orchestrator. It delegates all
 dependency downloads, SHA-256 verification and package installation to the existing
 `latka_jazn.tools.dependency_studio`, and does not create a competing package manager.
@@ -8,7 +8,7 @@ dependency downloads, SHA-256 verification and package installation to the exist
 ## Windows desktop
 
 Read [Windows release status and wizard guide](../../INSTALL_WINDOWS.md) before any installation.
-The desktop wizard uses the existing setup and Dependency Studio modules. Do not restore retired
+The desktop entry point is `py install.py`. Use `py install.py --check --json` for a local startup probe. JSS opens the same script in test mode. The desktop wizard uses the existing setup and Dependency Studio modules. Do not restore retired
 launchers or change device security policies. The operator CLI below is separate from the desktop flow.
 
 ## Quick start — Linux (glibc x86-64)

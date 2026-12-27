@@ -5,6 +5,12 @@ To checkpoint weryfikacji; pełna gotowość wydania wymaga terminalnych wynikó
 
 Eksperymentalny lokalny system rozmowny budowany wokół **zweryfikowanego runtime, źródłowej pamięci, tożsamości, narzędzi, provenance i mierzalnych bramek prawdy**. Jaźń nie jest samym promptem ani pojedynczym modelem LLM.
 
+## Instalator Windows
+
+Wersja testowa. Najpierw przeczytaj [warunki odbioru](INSTALL_WINDOWS.md).
+Po dopuszczeniu wydania użyj w pełnym folderze SYSTEMU `py install.py --check`,
+a następnie `py install.py`. Wymagany CPython 3.12–3.14 x64 z Tk i pip.
+
 ## Jaźń Studio — zintegrowany panel operatorski
 
 Nowe **Jaźń Studio 1.0** łączy status runtime, lokalne MCP,

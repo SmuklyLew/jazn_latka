@@ -10103,5 +10103,18 @@
       "Kolejny krok: odbiór wydawcy i izolowana próba czystego Windows po wyjaśnieniu alertu."
     ],
     "full_gate_status": "BLOCKED"
+  },
+  "jss_python_entry_8710": {
+    "source": "134edae029fb357cc3077597c2046416d01264fa",
+    "branch": "fix/jss-installer-wizard-20261227",
+    "tested_tree_before_log": "bcc564036cb0266991c2ff20b6e0e011ee58a870",
+    "command": "python -m unittest tests.test_desktop_installation tests.test_windows_installer tests.test_setup_preflight",
+    "host": "Linux CPython 3.12.16",
+    "result": [
+      "87.10 · Główny kreator py install.py i diagnostyka --check, wspólne wejście JSS oraz PowerShell GUI. Wycofano generator Inno. Wymagany bazowy CPython. Bez zmian polityk, MEMORY i runtime.",
+      "RED brak install.py na bazie. GREEN lokalnie 29 PASS 1 SKIP oraz tests.test_install_entry 3 PASS, --check --json ok (bez okna na Linux), import Wizard z -I -S, audyt wersji i próbna instalacja offline demo w izolacji doctor → install → verify → doctor ready.",
+      "NOT_RUN Windows CI, integralność nowego wydania do synchronizacji po commicie. BLOCKED dystrybucja, analiza alertu 87.4 i odbiór na czystym Windows. Pełny SYSTEM i modele bez testu produkcyjnego."
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }

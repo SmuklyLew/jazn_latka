@@ -716,3 +716,10 @@ host-preflight dozwolony, doctor wymaga instalacji przed użyciem. Pełny gate w
 Release-hardening kodu anulowany, wymagane dalsze kontrole wersji wydania. Brak oceny
 Avast, podpisu EXE, kompilacji Inno Setup i testu produkcyjnego Ollamy, MEMORY oraz usług.
 Kolejny krok: odbiór wydawcy i izolowana próba czystego Windows po wyjaśnieniu alertu.
+
+### 2026-12-27 · jss_python_entry_8710 · fix/jss-installer-wizard-20261227
+
+Baza 134edae029fb357cc3077597c2046416d01264fa. Drzewo przed wpisem bcc564036cb0266991c2ff20b6e0e011ee58a870.
+87.10 · Główny kreator py install.py i diagnostyka --check, wspólne wejście JSS oraz PowerShell GUI. Wycofano generator Inno. Wymagany bazowy CPython. Bez zmian polityk, MEMORY i runtime.
+RED brak install.py na bazie. GREEN lokalnie 29 PASS 1 SKIP oraz tests.test_install_entry 3 PASS, --check --json ok (bez okna na Linux), import Wizard z -I -S, audyt wersji i próbna instalacja offline demo w izolacji doctor → install → verify → doctor ready.
+NOT_RUN Windows CI, integralność nowego wydania do synchronizacji po commicie. BLOCKED dystrybucja, analiza alertu 87.4 i odbiór na czystym Windows. Pełny SYSTEM i modele bez testu produkcyjnego.

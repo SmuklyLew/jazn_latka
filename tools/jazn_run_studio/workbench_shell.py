@@ -191,8 +191,11 @@ class WorkbenchShell(QObject):
         import subprocess
         import sys
         try:
-            subprocess.Popen([sys.executable, "-E", "-s", "-X", "utf8", "-m",
-                              "tools.jazn_installer", "--from-jss"], cwd=self.host.core.root)
+            script = self.host.core.root / "install.py"
+            if not script.is_file():
+                raise FileNotFoundError("Brak install.py w folderze SYSTEMU.")
+            subprocess.Popen([sys.executable, "-I", "-B", "-X", "utf8", str(script),
+                              "--from-jss"], cwd=self.host.core.root)
         except OSError as exc:
             QMessageBox.warning(self.host, "Instalator", str(exc))
 

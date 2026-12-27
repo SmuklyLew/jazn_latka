@@ -1,4 +1,4 @@
-# Jaźń na Windows x64 • 87.9
+# Jaźń na Windows x64 • 87.10
 
 **Wersja testowa. Dystrybucja wstrzymana.** Avast zgłosił IDP.Generic dla
 Instaluj.cmd z wydania 87.4. Plik został wycofany. Pozostaw go w kwarantannie.
@@ -6,6 +6,22 @@ Po alercie zatrzymaj instalację. Nie zmieniaj zasad ochrony ani wykonywania skr
 Przed odbiorem potrzebne są analiza dostawcy, zaufany wydawca i izolowany Windows.
 
 ## Pierwsze uruchomienie po dopuszczeniu wydania
+
+Zainstaluj wcześniej [CPython dla Windows](https://www.python.org/downloads/windows/)
+3.12–3.14 x64 z Tcl/Tk, venv, ensurepip i pip. Zachowaj cały katalog SYSTEMU.
+W jego głównym folderze wykonaj w PowerShell kolejno kontrolę i start kreatora.
+
+```powershell
+py install.py --check
+py install.py
+```
+
+Jeżeli używasz polecenia python, możesz zastąpić nim py. Sam plik .py wymaga interpretera.
+Kontrola sprawdza pliki startowe, importy i utworzenie okna na Windows. Opcja
+`--check --json` daje wynik maszynowy. Nie instaluje pakietów, nie bada autentyczności
+wydania i nie zastępuje testu końcowego. Jawne PYTHON musi wskazywać pełną ścieżkę
+do bazowego python.exe. Bez niego kreator sprawdza pythonLocation, bazę uruchamiającego
+interpretera, rejestr PythonCore i typowe katalogi instalacji.
 
 1. Wybierz **Nowa instalacja**. Sprawdź system, procesor, pamięć, grafikę i Pythona.
    Odczyt sprzętu jest orientacyjny. Brak danych o grafice nie wyklucza instalacji.
@@ -58,20 +74,4 @@ skryptów wydawca musi uwzględnić podpis źródła przed tworzeniem manifestu.
 W dopuszczonym środowisku testowym tryb setup.ps1 -Mode doctor -Json wykonuje diagnostykę,
 a -Mode gui otwiera kreator. Na nowym komputerze oczekiwane są requires_setup i environment_ready=false.
 Kreator szuka CPythona 3.12–3.14 x64 z Tk, venv, ensurepip i pip. Jawne wskazanie PYTHON lub
-pythonLocation ma pierwszeństwo. Bez Pythona może za zgodą użyć WinGet.
-
-## Dla wydawcy
-
-Na czystej, sprawdzonej rewizji polecenie `python -m tools.jazn_windows_release <nowy-katalog-bezwzględny>`
-przygotowuje katalog payload i projekt Jazn.iss dla Inno Setup 6. Wybierz krótki, prywatny katalog
-poza repozytorium. Podstawą są wyłącznie statyczne pliki manifestu. Sprawdź katalog przed kompilacją.
-Po dopuszczeniu źródeł skompiluj projekt kompilatorem ISCC z narzędziem podpisującym JaznPublisher
-skonfigurowanym przez wydawcę. Zweryfikuj wynik poleceniem `signtool verify /pa /v <plik.exe>`.
-Projekt wymaga testu na czystym Windows. Tymczasowe źródło służy wyłącznie kreatorowi.
-Za utrzymanie kopii docelowej odpowiada kreator, a nie deinstalator tymczasowego źródła.
-
-Źródła: [Microsoft](https://learn.microsoft.com/windows/win32/uxguide/win-wizards),
-[PowerShell](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_signing),
-[Inno Setup](https://jrsoftware.org/inno-setup/documentation/topic_setup_signtool.htm),
-[PEP 514](https://peps.python.org/pep-0514/), [pip](https://pip.pypa.io/en/stable/topics/secure-installs/),
-[Avast](https://support.avast.com/article/use-antivirus-quarantine/).
+pythonLocation ma pierwszeństwo. Wyłącznie skrypt PowerShell może za zgodą zainstalować Pythona przez WinGet.

@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.9",
-  "active_definition_count": 4325,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.10",
+  "active_definition_count": 4327,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -33038,6 +33038,40 @@
       "status": "current",
       "description_source": "native_docstring",
       "line": 251
+    },
+    "tests/test_jazn_setup_installer.py::test_python_installer_entrypoint": {
+      "path": "tests/test_jazn_setup_installer.py",
+      "name": "test_python_installer_entrypoint",
+      "purpose": "Probe the real root script from an unrelated directory, without installing anything.",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "native_docstring",
+      "line": 296
+    },
+    "tests/test_jazn_setup_installer.py::test_explicit_missing_python_does_not_fall_back": {
+      "path": "tests/test_jazn_setup_installer.py",
+      "name": "test_explicit_missing_python_does_not_fall_back",
+      "purpose": "Explicit missing python does not fall back",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 317
     },
     "tests/test_jazn_start_studio_mcp_2026.py::test_mcp_2026_request_metadata": {
       "path": "tests/test_jazn_start_studio_mcp_2026.py",

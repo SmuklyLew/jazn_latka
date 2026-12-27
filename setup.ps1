@@ -85,7 +85,7 @@ if (-not (Test-Path -LiteralPath $Entry -PathType Leaf)) {
 if ($Mode -eq "gui") {
     Push-Location -LiteralPath $Root
     try {
-        & $Python -E -s -X utf8 -m tools.jazn_installer
+        & $Python -I -B -X utf8 (Join-Path $Root "install.py")
         exit $LASTEXITCODE
     } finally { Pop-Location }
 }

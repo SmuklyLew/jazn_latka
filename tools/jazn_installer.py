@@ -89,7 +89,7 @@ def integrity(root: Path) -> None:
 
 
 def deploy(source: Path, previous: Path | None, destination: Path | None = None,
-           log: Callable[[str], None] | None = None, *, register_copy: bool = True) -> Path:
+           log: Callable[[str], None] | None = None) -> Path:
     """Never move a venv or copy a previous installation's mutable data."""
     from latka_jazn.tools.package_integrity import validate_safe_relative_path
     raw = (source / MANIFEST).read_bytes()
@@ -125,8 +125,7 @@ def deploy(source: Path, previous: Path | None, destination: Path | None = None,
     with (target / MANIFEST).open("xb") as stream:
         stream.write(raw)
     integrity(target)
-    if register_copy:
-        layout.register(target, raw)
+    layout.register(target, raw)
     return target
 
 

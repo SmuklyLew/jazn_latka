@@ -291,3 +291,34 @@ def test_windows_desktop_wizard_navigation(tmp_path, monkeypatch):
                     app.progress.stop()
     finally:
         app.window.destroy()
+
+
+def test_python_installer_entrypoint(tmp_path, monkeypatch):
+    """Probe the real root script from an unrelated directory, without installing anything."""
+    import os
+    import sys
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("PYTHON", str(Path(getattr(sys, "_base_executable", sys.executable))))
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    result = subprocess.run([sys.executable, "-I", "-B", str(root / "install.py"), "--check", "--json"],
+                            cwd=tmp_path, capture_output=True, timeout=60, check=False)
+    report = json.loads(result.stdout)
+    assert not list(tmp_path.iterdir())
+    if os.name == "nt":
+        assert result.returncode == 0, report
+        assert report["gui_checked"] is True
+    if result.returncode == 0:
+        assert report["ok"] is True
+        assert report["version"] == f"{sys.version_info.major}.{sys.version_info.minor}"
+    else:
+        assert report["ok"] is False and "tk" in report["reason"].lower()
+
+
+def test_explicit_missing_python_does_not_fall_back(tmp_path, monkeypatch):
+    import sys
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("PYTHON", str(tmp_path / "missing" / "python.exe"))
+    result = subprocess.run([sys.executable, str(root / "install.py"), "--check", "--json"],
+                            cwd=tmp_path, capture_output=True, timeout=30, check=False)
+    assert result.returncode != 0
+    assert json.loads(result.stdout)["ok"] is False
