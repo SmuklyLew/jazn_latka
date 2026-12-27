@@ -380,7 +380,7 @@ def main() -> None:
                                     (4, bundle, not testing and not online.get()),
                                     (5, memory, not testing)):
             for widget in fields[row]:
-                widget.configure(state="normal" if enabled else "disabled")
+                widget.state(["!disabled" if enabled else "disabled"])
             if not enabled:
                 value.set("")
     mode.trace_add("write", adapt)

@@ -24,6 +24,12 @@ function Find-JaznPython {
             throw 'PYTHON musi wskazywac pelna sciezke do python.exe.'
         }
         $paths += (Get-Item -LiteralPath $env:PYTHON).FullName
+    } elseif ($env:pythonLocation) {
+        # An explicitly selected toolchain must not silently change versions.
+        if (![IO.Path]::IsPathRooted($env:pythonLocation)) {
+            throw 'pythonLocation musi wskazywac pelny katalog Pythona.'
+        }
+        $paths += Join-Path -Path $env:pythonLocation -ChildPath 'python.exe'
     } else {
         foreach ($v in '3.14','3.13','3.12') {
             $digits = $v.Replace('.', '')
@@ -58,7 +64,7 @@ function Find-JaznPython {
     }
 }
 $Python = Find-JaznPython
-if (!$Python -and $Mode -eq 'gui' -and !$env:PYTHON) {
+if (!$Python -and $Mode -eq 'gui' -and !$env:PYTHON -and !$env:pythonLocation) {
     Add-Type -AssemblyName System.Windows.Forms
     $answer = [System.Windows.Forms.MessageBox]::Show('Brak zgodnego Python x64 z Tk, venv i pip. Pobrac i zainstalowac Python 3.14 przez WinGet?', 'Jazn', 'YesNo')
     if ($answer -eq 'Yes') {
@@ -69,7 +75,7 @@ if (!$Python -and $Mode -eq 'gui' -and !$env:PYTHON) {
         $Python = Find-JaznPython
     }
 }
-if (!$Python) { throw 'Wymagany CPython 3.12-3.14 x64 (GUI: Tk, venv, pip). Sprawdz PYTHON.' }
+if (!$Python) { throw 'Wymagany CPython 3.12-3.14 x64 (GUI: Tk, venv, pip). Sprawdz PYTHON i pythonLocation.' }
 $Entry = Join-Path $Root "tools\jazn_setup.py"
 
 if (-not (Test-Path -LiteralPath $Entry -PathType Leaf)) {

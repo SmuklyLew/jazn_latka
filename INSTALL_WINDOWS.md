@@ -1,6 +1,6 @@
 # Jaźń na Windows x64
 
-**Wydanie testowe 87.6. Odbiór Windows wstrzymany.** W wersji 87.4 Avast zgłosił
+**Wydanie testowe 87.7. Odbiór Windows wstrzymany.** W wersji 87.4 Avast zgłosił
 IDP.Generic. Zablokowany plik Instaluj.cmd wycofano. Nie przywracaj go, nie wyłączaj
 ochrony i nie wprowadzaj wyjątków. Nie kontynuuj instalacji po alercie.
 Potrzebna jest analiza dostawcy i odbiór w izolowanym środowisku Windows.
@@ -49,7 +49,7 @@ Nie uruchamiaj kodu bezpośrednio w ZIP. Przed rozpakowaniem sprawdź sumę wyda
 u wydawcy. Wewnętrzny manifest wykrywa różnice względem paczki, sam nie uwierzytelnia autora.
 
 1. Kreator szuka CPythona 3.14, 3.13 lub 3.12 x64 z Tk, venv, ensurepip i pip. Możesz wskazać konkretny python.exe
-   przez PYTHON. Bez interpretera pojawi się pytanie o instalację 3.14 przez WinGet.
+   przez PYTHON. Drugim jawnym wyborem jest katalog `pythonLocation` (np. z actions/setup-python). Błędne wskazanie przerywa operację. Przy automatycznym wyszukiwaniu bez interpretera pojawi się pytanie o instalację 3.14 przez WinGet.
    Jeżeli PowerShell odmówi wykonania skryptu, przerwij operację. Nie zmieniaj polityki PowerShell.
 2. Przy pierwszej instalacji pozostaw pole poprzedniego SYSTEMU puste.
    Wybierz internet albo folder zweryfikowanego zestawu wheelhouse dla wybranych profili,

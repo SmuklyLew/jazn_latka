@@ -10004,5 +10004,20 @@
       "Avast review"
     ],
     "sources": "INSTALL_WINDOWS.md"
+  },
+  "jss_windows_preflight_877": {
+    "source": "2a4b3715986cd168d7b6b4218599d16c36d56fbe",
+    "branch": "fix/jss-windows-preflight-20261227",
+    "tested_tree_before_log": "03495e2aabb47400df448df6e1e543b352522f64",
+    "ci_before_fix": "52098927339 6/6, PowerShell auto-selected 3.14.11 across Windows matrix; 52098927319 Pyright reportCallIssue at 383",
+    "command": "python -m unittest tests.test_setup_preflight tests.test_windows_installer",
+    "result": "20 PASS 1 SKIP Linux CPython 3.12.16",
+    "full_gate_status": "BLOCKED",
+    "pending": [
+      "verify CI interpreter paths and Pyright",
+      "Avast review",
+      "signed distribution",
+      "Windows GUI acceptance"
+    ]
   }
 }

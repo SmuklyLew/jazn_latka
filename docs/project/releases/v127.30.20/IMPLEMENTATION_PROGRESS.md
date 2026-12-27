@@ -653,3 +653,13 @@ GREEN 20 PASS, 1 SKIP Windows. Instalacja offline syntetycznego demo==1.0 w tymc
 kopii ze spacją w ścieżce i 4 plany pobierania bez sieci przeszły. Szczegóły w EVIDENCE_MANIFEST.json.
 Następny krok: CI dla źródła, analiza dostawcy i osobny odbiór Windows z zaufanym wydaniem.
 Bez zmian polityk, kwarantanny, workflow ani uruchamiania produkcji.
+
+### 2026-12-27 · 127.30.10.87.7 · wybór Pythona i stan kontrolek · odbiór Windows BLOCKED
+
+Na 2a4b3715 CI 52098927339 ma 6/6 PASS, lecz w dwóch logach setup.ps1 wybrał
+3.14.11 zamiast 3.12.10 i 3.13.17. Uznajemy je za niewystarczający dowód pokrycia.
+Pyright 52098927319 wykazał jeden błąd w tools/jazn_installer.py (wiersz 383).
+Po PYTHON respektujemy jawny katalog pythonLocation przed wykrywaniem automatycznym,
+bez przełączania na inną wersję w razie błędu. Dla ttk.Widget używamy state().
+Linux CPython 3.12.16, 20 PASS, 1 SKIP Windows. Do sprawdzenia ścieżki w logach nowego CI,
+Pyright oraz odbiór opisany w INSTALL_WINDOWS.md. Bez zmian ochrony i workflow.
