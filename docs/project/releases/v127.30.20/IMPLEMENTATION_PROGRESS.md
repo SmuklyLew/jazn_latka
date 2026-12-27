@@ -604,3 +604,19 @@ Seria 112 modułów (drzewo 46e84366d9abfa2112fddae9d306574470bfafc1): 630 PASS,
 Dowody lokalne opisuje jss_ci_windows_20261226 w EVIDENCE_MANIFEST.json.
 Następny krok to weryfikacja nowego CI i odrębny odbiór interfejsu na Windows.
 CP5-B0 BLOCKED_BY_PLAN, CP5-A NOT_STARTED, 56 NOT_RUN, pełny gate NOT_EVALUATED.
+
+### 2026-12-27 · instalator Windows i JSS · 127.30.10.87.4
+
+Zlecenie operatora na feature/jss-windows-installer-20261227 od 59ab67f98fcef2be9d31bedb84e36135013c3f09.
+MASTER 5adef1d6 nie zawiera bieżącego rejestru. RED na poprzednim Windows przy
+bezpośrednim uruchomieniu tools/jazn_setup.py (brak importu latka_jazn).
+Dodano start modułowy, obsługę ścieżki bezpośredniej, selektor CPython, kreator Tk,
+wejście JSS, instalację profili przez Dependency Studio, obsługę Ollamy i MEMORY,
+naprawę i aktualizację obok źródłowej instalacji oraz diagnostykę końcową.
+Procedura i ograniczenia w INSTALL_WINDOWS.md. Zachowano wyłączone stare polecenia JSS.
+Wyniki dla drzewa roboczego w EVIDENCE_MANIFEST.json pod jss_windows_installer_20261227.
+Linux 3.12.16, 10 PASS, 1 SKIP, 0 FAIL. Sprawdzono także kopię plików wydania bazowego
+z manifestu i integralność eksportu bez Git. Pełny odbiór NOT_EVALUATED.
+Następny krok to czysty Windows x64, macierz Python 3.12–3.14, instalacja online/offline,
+model, syntetyczna MEMORY, kontrola stanu po awarii i powrót do poprzedniego JSS.
+Nie zmienia to stanu CP5 ani zgody na uruchomienie produkcji.

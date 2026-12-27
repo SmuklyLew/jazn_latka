@@ -9,4 +9,4 @@ if ! command -v "$PY" >/dev/null 2>&1; then
 fi
 export PYTHONUTF8=1
 cd "$ROOT"
-exec "$PY" -X utf8 "$ROOT/tools/jazn_setup.py" "$@"
+exec "$PY" -X utf8 -m tools.jazn_setup "$@"

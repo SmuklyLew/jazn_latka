@@ -91,6 +91,7 @@ class WorkbenchShell(QObject):
         self.menus = {name: host.menuBar().addMenu(name) for name in
                       ("Plik", "Edycja", "Widok", "Terminal", "Usługi", "Jaźń", "Studia", "TPA", "Narzędzia", "Pomoc")}
         self.command("Plik", "Kreator konfiguracji…", host.open_setup)
+        self.command("Plik", "Instalacja i aktualizacja Jaźni…", self.open_installer)
         self.command("Plik", "Zapisz ustawienia Studio", host.save, "Ctrl+S")
         self.command("Plik", "Eksportuj raport diagnostyczny…", host.export)
         self.command("Plik", "Zamknij Studio", host.close, "Alt+F4")
@@ -185,6 +186,15 @@ class WorkbenchShell(QObject):
             action.setShortcut(QKeySequence(shortcut))
         action.triggered.connect(lambda _checked=False: self.host.guard(callback))
         self.commands.append(action)
+
+    def open_installer(self) -> None:
+        import subprocess
+        import sys
+        try:
+            subprocess.Popen([sys.executable, "-E", "-s", "-X", "utf8", "-m",
+                              "tools.jazn_installer", "--from-jss"], cwd=self.host.core.root)
+        except OSError as exc:
+            QMessageBox.warning(self.host, "Instalator", str(exc))
 
     def open_palette(self) -> None:
         self.palette_dialog = CommandPalette(self.host, self.commands)

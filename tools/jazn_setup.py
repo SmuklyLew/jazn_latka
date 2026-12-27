@@ -17,6 +17,9 @@ import tomllib
 from typing import Any, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(ROOT))
+
 REQUIRED_FILES = ("run.py", "main.py", "pyproject.toml", "AGENTS.md")
 SUPPORTED_PYTHONS = {(3, 12), (3, 13), (3, 14)}
 MAX_OUTPUT = 1600
