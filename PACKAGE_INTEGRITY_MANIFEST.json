@@ -1,13 +1,13 @@
 {
   "schema_version": "package_integrity_manifest/v2",
-  "version": "16.3.25.5.116.0.34.94.6.127.30.10.87.9-jss-v104-v80-convergence",
-  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.9-jss-v104-v80-convergence",
-  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.9-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-27T14:47:48+00:00",
-  "updated_at_utc": "2026-12-27T14:47:48+00:00",
+  "version": "16.3.25.5.116.0.34.94.6.127.30.10.87.10-jss-v104-v80-convergence",
+  "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.10-jss-v104-v80-convergence",
+  "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.10-jss-v104-v80-convergence",
+  "generated_at_utc": "2026-12-27T15:20:40+00:00",
+  "updated_at_utc": "2026-12-27T15:20:40+00:00",
   "start_file": "run.py",
-  "file_count": 4518,
-  "static_file_count": 4518,
+  "file_count": 4521,
+  "static_file_count": 4521,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -652,8 +652,8 @@
     },
     {
       "path": "INSTALL_WINDOWS.md",
-      "size_bytes": 5263,
-      "sha256": "e5420792599a8902c5e8f492009e18171a67d5de8b5cd59776c6a0c0e6133c1e",
+      "size_bytes": 4936,
+      "sha256": "1369124f8982b236bd94285c88d0934ba38b6346f2485c0184e6fa76cb66a607",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -679,8 +679,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 10812,
-      "sha256": "868ec7e5e9f6d7f438844cac9996f1482bd288aabf90cd27b74bb8290841acf5",
+      "size_bytes": 11068,
+      "sha256": "f872c1424233b19eeea2e4e089ff7d48b9a97520f2453ab584d63551743152bf",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -688,8 +688,8 @@
     },
     {
       "path": "SOURCE_PROVENANCE.json",
-      "size_bytes": 3025,
-      "sha256": "e262b3f4a40c0c04093d67b7ba5282954629a657f624c058a849e51359541a2c",
+      "size_bytes": 3031,
+      "sha256": "b938994ee6816db47acaa851d744e494f32c0d73d75399b483f85d706d1bf29a",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -724,8 +724,8 @@
     },
     {
       "path": "deploy/chatgpt_mcp/deployment.contract.json",
-      "size_bytes": 1956,
-      "sha256": "d005727f4ed7508f096b746eb8bae944388297e85c5c1a59c877669996a7ebc8",
+      "size_bytes": 1957,
+      "sha256": "672d2c49c43eab8ed08ac26a198e835ed22ce6d4c13973e935af2a6a47b19850",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3136,8 +3136,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
-      "size_bytes": 468677,
-      "sha256": "e45f8372b3604a2a2a8258efbf2ff30bcede8b35e7e9a72ac7b4adc0878ddb97",
+      "size_bytes": 469798,
+      "sha256": "976b12fd0db2d013bba33c7caec8ac3797cbf2090c73fb9ad78d24a48b8abbcb",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3190,8 +3190,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 133645,
-      "sha256": "80347c21b8ad0ca971a4dbbd0346115f290a2dcb0fe64829b91fc2bb2bc05edc",
+      "size_bytes": 134492,
+      "sha256": "0536748a6b1aa41aa23651b3e6ef6fcf7594e5058a39f04b004755e32a62073e",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -6682,8 +6682,8 @@
     },
     {
       "path": "docs/tools/JAZN_INSTALLER.md",
-      "size_bytes": 5522,
-      "sha256": "0de8b8e704616ad46658e218262de4b48836ff66f8d9f155490a7de9af56ea29",
+      "size_bytes": 5668,
+      "sha256": "589dadc80dce1cb708f4bbb19df2b0f1d36c91f1f2e6c90711a735da827e3180",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -6837,6 +6837,15 @@
       "path": "docs/update_history/JAZN_V16_3_25_5_102_FAST_BOOTSTRAP_PERSISTENT_RUNTIME_CONVERGENCE.md",
       "size_bytes": 2309,
       "sha256": "2db162b40f947f54425dde19ae7bcb44fed483e3a4569fb41a7a4ec1d9138cdb",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "install.py",
+      "size_bytes": 5975,
+      "sha256": "5179eb749f0623879b4169a8628e3d02264e193a0f96e45ffc442b64931ddef9",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -12577,8 +12586,8 @@
     },
     {
       "path": "latka_jazn/resources/startup_contract.json",
-      "size_bytes": 8707,
-      "sha256": "1fdc6144403cf0d0ba2bf919895481434f96280bc3652d2667b0cb52fa9828be",
+      "size_bytes": 8708,
+      "sha256": "61b72520f6624ce600942956bf543ef97cb7b882cb98dd78f34b5c74b6907eba",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -14215,8 +14224,8 @@
     },
     {
       "path": "latka_jazn/version.py",
-      "size_bytes": 40676,
-      "sha256": "0f436db1d8c01feb0926337710a604b9dd420ecd6d90617bd855dc12488c0a98",
+      "size_bytes": 40677,
+      "sha256": "1984f87c205f123e7df076ab025a78549ad108b83f5295b8458aef0b60ec6d95",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -14449,8 +14458,8 @@
     },
     {
       "path": "setup.ps1",
-      "size_bytes": 5299,
-      "sha256": "c449dc777f196d6ac23916339f754370002104c70865fa4ae5582004468f0e2b",
+      "size_bytes": 5306,
+      "sha256": "d22c615a71be8cff1805dde49280b97d6612b6756ba1fcc2610116fc73f49290",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -23541,6 +23550,24 @@
       "path": "tests/archive/v127.30.10.87.7-installer/test_jazn_setup_installer_v127_30_10_87_7.py",
       "size_bytes": 11294,
       "sha256": "4a01ae744b73ebc0d527026ceca41dc1325ad629c35b31af47f79a5fa53e8292",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v127.30.10.87.9-installer/MANIFEST.json",
+      "size_bytes": 249,
+      "sha256": "a2028e2480a7c472fa64b0712958938c882b51f62ab05ae620c7b253e044ee3c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v127.30.10.87.9-installer/test_jazn_setup_installer_v127_30_10_87_9.py",
+      "size_bytes": 13074,
+      "sha256": "0af9807ae1c55ad581b668541ae624e8ebf786a3f064dd01d905aa5f1d6e59b9",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -33150,6 +33177,15 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/test_install_entry.py",
+      "size_bytes": 1715,
+      "sha256": "016731b46871e02ea3d9e37bca9dd20bf3b8d1f6e75c9b4d3c0542768737836c",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/test_installer_recovery.py",
       "size_bytes": 3697,
       "sha256": "5d42a9ef3c1268c7951265b779fbd6a9db110c36860cbbeded8746028e3947b0",
@@ -33691,8 +33727,8 @@
     },
     {
       "path": "tests/test_jazn_setup_installer.py",
-      "size_bytes": 13074,
-      "sha256": "0af9807ae1c55ad581b668541ae624e8ebf786a3f064dd01d905aa5f1d6e59b9",
+      "size_bytes": 14563,
+      "sha256": "8d4ad7cc25b879f6b7ee81e1054b1f21e0dcd8256b885edc67d97f596353dd29",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -39298,8 +39334,8 @@
     },
     {
       "path": "tools/jazn_installer.py",
-      "size_bytes": 17898,
-      "sha256": "5dd67ebf9c9a9387b27cad217a31900f102cd00483b369795869c5caf567b07c",
+      "size_bytes": 17841,
+      "sha256": "0e79a82318623690d8653bbd1e5c6e10b20b55a0cdb846d6f88aec583c5443e9",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -40252,8 +40288,8 @@
     },
     {
       "path": "tools/jazn_run_studio/workbench_shell.py",
-      "size_bytes": 16622,
-      "sha256": "7d8f85d7a693889b2895cd71331ecfa80d3796ad42037e617065aa397db268fc",
+      "size_bytes": 16777,
+      "sha256": "a041abbfebce3ad8ce7d161abb8708819a7cc32b6bfc0a7fd2183eb5c9f80447",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -40432,8 +40468,8 @@
     },
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
-      "size_bytes": 3837323,
-      "sha256": "e358a89410a46b5167e37375b217057fcdfd12de722a8f80aed6b5702d9c6d7a",
+      "size_bytes": 3838695,
+      "sha256": "6c5a185b6f1d2bbcf8347ceabf5ea89c91a4e41e203e0ff5284408c57222e40f",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -40506,15 +40542,6 @@
       "path": "tools/jazn_version_rebuild_backup_20260805_195040_935_version_v15.1.0.3.92-os_time_nonblocking_to_v15.1.0.3.93-os_time_nonblocking_and_recall.diff",
       "size_bytes": 618,
       "sha256": "0980cf2c9b0be3ef9abd4b64dcff72654631cc10585a2213d05de0d142d345da",
-      "mutable_runtime": false,
-      "classification": "static_project_file",
-      "archive": false,
-      "hash_policy": "sha256_file_bytes"
-    },
-    {
-      "path": "tools/jazn_windows_release.py",
-      "size_bytes": 2253,
-      "sha256": "5bdb0b4f443589109f1c126e9828dc9ed6fae74a7ccdac5020f29da1256666e1",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -41117,11 +41144,11 @@
       "migration_target": "package_integrity_manifest/v2"
     }
   },
-  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.9-jss-v104-v80-convergence",
+  "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.10-jss-v104-v80-convergence",
   "artifact_identity": {
-    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.9-jss-v104-v80-convergence",
-    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.9-jss-v104-v80-convergence",
-    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.9-jss-v104-v80-convergence"
+    "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.10-jss-v104-v80-convergence",
+    "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.10-jss-v104-v80-convergence",
+    "release_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.10-jss-v104-v80-convergence"
   },
   "legacy_aliases": {
     "version": "release_version"
