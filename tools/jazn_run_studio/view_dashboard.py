@@ -39,34 +39,37 @@ INSTALL_LINKS = {
 
 class DashboardViewMixin:
     def _dashboard(self: Any) -> None:
-        layout = self.page("Pulpit", "Stan systemu i bezpieczne przejście do rozmowy. Uruchamianie oraz zatrzymywanie procesów znajdziesz wyłącznie w Usługi i procesy.")
+        layout = self.page("Pulpit", "Pierwsza rozmowa   •   Wykonaj kolejne kroki poniżej.")
         self.dashboard_summary: dict[str, QLabel] = {}
         self.quick_runtime_ready = False
         self.quick_generation_ready = False
-        self.quick_start_status = QLabel(
-            "Krok 1: runtime niezweryfikowany. Krok 2: model niezweryfikowany. "
-            "Krok 3: rozmowa zostanie odblokowana po dwóch testach."
-        )
+        self.quick_start_status = QLabel()
         self.quick_start_status.setWordWrap(True)
         layout.addWidget(self.quick_start_status)
-        steps = QHBoxLayout()
-        self.button("1. Sprawdź runtime (odczyt)", lambda: self.action("status"), steps)
-        self.button("2. Sprawdź generację Ollama", lambda: self.core.probe("ollama_generate"), steps)
-        self.button("Monitor Jaźni", self.open_service_status, steps)
-        layout.addLayout(steps)
+        self.next_step = self.button("1. Sprawdź Jaźń", self.advance_to_chat, layout)
+        self.next_step.setObjectName("jssPrimaryAction")
+        self.step_hint = QLabel()
+        self.step_hint.setWordWrap(True)
+        layout.addWidget(self.step_hint)
+        self.refresh_quick_start()
         self.button("Sterowanie procesami (Start / Stop / Restart) — osobny panel",
                     lambda: self.navigate("Usługi i procesy"), layout)
-        self.button("Sprawdź gotowość lokalną (bez uruchamiania usług)",
-                    self.check_local_readiness, layout)
-        chat_steps = QHBoxLayout()
-        self.button("Status pamięci i ciągłości", lambda: self.navigate("Dowody MEMORY"), chat_steps)
-        layout.addLayout(chat_steps)
+        self.button("Status pamięci i ciągłości", lambda: self.navigate("Dowody MEMORY"), layout)
         self.quick_memory_status = QLabel(
             "MEMORY: sprawdź status runtime; obecność bazy nie potwierdza ciągłości."
         )
         self.quick_memory_status.setTextFormat(Qt.TextFormat.PlainText)
         self.quick_memory_status.setWordWrap(True)
         layout.addWidget(self.quick_memory_status)
+        details = QWidget()
+        toggle = QCheckBox("Pokaż diagnostykę i dodatkowe testy")
+        toggle.toggled.connect(details.setVisible)
+        details.hide()
+        layout.addWidget(toggle)
+        layout.addWidget(details)
+        layout = QVBoxLayout(details)
+        self.button("Sprawdź gotowość lokalną (bez uruchamiania usług)", self.check_local_readiness, layout)
+        self.button("Sprawdź generację Ollama", lambda: self.core.probe("ollama_generate"), layout)
         summary = QFormLayout()
         for key, title in (("version", "Wersja SYSTEM"), ("integrity", "Integralność SYSTEM"),
                            ("provenance", "Pochodzenie źródeł"), ("memory", "MEMORY"),
@@ -106,11 +109,20 @@ class DashboardViewMixin:
         self.setup.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.setup.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(self.setup)
-        links = QHBoxLayout()
-        for name, url in INSTALL_LINKS.items():
-            self.button("Instalacja: " + name, lambda u=url: QDesktopServices.openUrl(QUrl(u)), links)
-        layout.addLayout(links)
         self.button("Odśwież wykrywanie", self.render_discovery, layout)
+
+    def advance_to_chat(self: Any) -> None:
+        if not self.quick_runtime_ready:
+            self.action("status")
+        elif not self.core.settings.model:
+            self.navigate("Czat lokalny")
+            self.chat_controls_toggle.setChecked(True)
+        elif not self.quick_generation_ready or not self.core.generation_is_current():
+            self.core.probe("ollama_generate")
+            self.step_hint.setText("Trwa próba modelu. Pierwsze ładowanie może potrwać kilka minut.")
+        else:
+            self.connect_local_chat()
+            self.navigate("Czat lokalny")
 
 
     def check_local_readiness(self: Any) -> None:
@@ -128,11 +140,19 @@ class DashboardViewMixin:
         ready = (self.quick_runtime_ready and self.quick_generation_ready
                  and bool(self.core.settings.model))
         self.quick_start_status.setText(
-            "1. Runtime: " + ("potwierdzony" if self.quick_runtime_ready else "niezweryfikowany") +
-            "  •  2. Model: " + ("generacja potwierdzona" if self.quick_generation_ready
-                                 else "brak potwierdzonej generacji") +
-            "  •  3. Czat: " + ("możesz połączyć" if ready else "wymaga obu etapów")
-        )
+            "1. Jaźń   ·   " + ("gotowa" if self.quick_runtime_ready else "wymaga sprawdzenia") +
+            "\n2. Model   ·   " + ("generacja potwierdzona" if self.quick_generation_ready else "do sprawdzenia") +
+            "\n3. Czat   ·   " + ("możesz połączyć" if ready else "czeka na oba testy"))
+        if not self.quick_runtime_ready:
+            action, hint = "1. Sprawdź Jaźń", "Jeśli Jaźń jest wyłączona, wybierz Sterowanie procesami → Jaźń → Start. Wróć tutaj i ponów sprawdzenie."
+        elif not self.core.settings.model:
+            action, hint = "2. Wybierz model", "Wybierz Wykryj modele, zapisz wybór i wróć na Pulpit."
+        elif not ready:
+            action, hint = "2. Sprawdź model", "Model wykona krótką próbę. Wiadomość do Jaźni wyślesz w czacie."
+        else:
+            action, hint = "3. Połącz i otwórz czat", "Po połączeniu wpisz wiadomość i wybierz Wyślij."
+        self.next_step.setText(action)
+        self.step_hint.setText(hint)
 
 
     def render_discovery(self: Any) -> None:

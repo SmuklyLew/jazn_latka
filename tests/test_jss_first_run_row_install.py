@@ -46,9 +46,9 @@ def test_missing_dependency_rows_are_read_only_and_still_visible(wizard) -> None
     wizard._render_setup_rows(rows)
     assert wizard.table.columnCount() == 4
     assert wizard.table.rowCount() == len(rows)
-    assert wizard.table.item(0, 1).text() == "OPTIONAL_MISSING"
+    assert wizard.table.item(0, 1).text() == "Opcjonalne"
     assert wizard.table.item(1, 3).text() == "Studio Zależności"
-    assert wizard.table.item(4, 1).text() == "FAIL"
+    assert wizard.table.item(4, 1).text() == "Do poprawy"
     assert all(wizard.table.cellWidget(i, col) is None
                for i in range(len(rows)) for col in range(4))
     assert wizard.provision_process is None

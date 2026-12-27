@@ -1,0 +1,32 @@
+{
+  "tests/test_jss_first_run_provisioning_qt.py": {
+    "source": "951df57b39680c171fb1a2ab878a5a472330583b",
+    "snapshot": "test_jss_first_run_provisioning_qt_v127_30_10_87_11.py",
+    "sha256": "358bff8ee71637cd250a3cb0759bf3ec66eaeb942a2771a2c39b04d3624c6672"
+  },
+  "tests/test_stage05_studio_terminal_failure_async_qt.py": {
+    "source": "951df57b39680c171fb1a2ab878a5a472330583b",
+    "snapshot": "test_stage05_studio_terminal_failure_async_qt_v127_30_10_87_11.py",
+    "sha256": "6cef0cd72b6618662f9e7ae4b43754b71143ef1e345e97456d8bce1a3257feb1"
+  },
+  "tests/test_jss_dependency_row_diagnostics.py": {
+    "source": "951df57b39680c171fb1a2ab878a5a472330583b",
+    "snapshot": "test_jss_dependency_row_diagnostics_v127_30_10_87_11.py",
+    "sha256": "9dfe918fa25de9dea7cea6905a23442082445c8681c77151b2a49386ebf66dd0"
+  },
+  "tests/test_jss_first_run_row_install.py": {
+    "source": "951df57b39680c171fb1a2ab878a5a472330583b",
+    "snapshot": "test_jss_first_run_row_install_v127_30_10_87_11.py",
+    "sha256": "75fc896fac653fd4ce5ecccb543e5feba5601cee2f582aaf5e9c8adfd028d183"
+  },
+  "tests/test_jazn_setup_installer.py": {
+    "source": "951df57b39680c171fb1a2ab878a5a472330583b",
+    "snapshot": "test_jazn_setup_installer_v127_30_10_87_11.py",
+    "sha256": "9cb9110d9d9102cc19f1b5776e4d87dc508bba8b49c5326201efa40a6f80242f"
+  },
+  "tests/test_jss_modular_view_boundaries.py": {
+    "source": "951df57b39680c171fb1a2ab878a5a472330583b",
+    "snapshot": "test_jss_modular_view_boundaries_v127_30_10_87_11.py",
+    "sha256": "2f7f3a2cfba718be41494651c5b49dab87edb72adf62894fb07c05198f2b3d38"
+  }
+}

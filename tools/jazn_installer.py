@@ -30,8 +30,19 @@ class Plan:
     model: str = ""
     memory: str = ""
     destination: str = ""
+    daemon_port: str = ""
+    mcp_port: str = ""
+    memory_root: str = ""
 
     def validate(self, root: Path) -> None:
+        if self.daemon_port or self.mcp_port:
+            if self.mode not in ("Instalacja", "Naprawa", "Aktualizacja"):
+                raise Error("Zmiana portów istniejącej instalacji jest dostępna w ustawieniach JSS.")
+            check_ports(self.daemon_port, self.mcp_port)
+        if self.memory_root:
+            if not self.memory or not self.destination or self.mode not in ("Instalacja", "Naprawa", "Aktualizacja"):
+                raise Error("Nowa lokalizacja wymaga instalacji z paczką MEMORY.")
+            check_memory_destination(self, root)
         if self.mode not in ("Instalacja", "Naprawa", "Aktualizacja", "Test", "Wznów", "Odinstaluj"):
             raise Error("Nieznany tryb.")
         if self.mode in ("Odinstaluj", "Wznów") and not self.destination:
@@ -68,6 +79,54 @@ class Plan:
                 raise Error("Uruchom instalator z nowszego wydania SYSTEM.")
         elif self.previous:
             raise Error("Poprzedni katalog dotyczy tylko naprawy i aktualizacji.")
+
+
+def check_ports(daemon: str, mcp: str) -> None:
+    import socket
+    used = set()
+    for title, value in (("Jaźń", daemon), ("MCP", mcp)):
+        if not re.fullmatch("[1-9][0-9]{3,4}", value) or not 1024 <= int(value) <= 65535:
+            raise Error(f"{title} wymaga portu od 1024 do 65535.")
+        if value in used:
+            raise Error("Jaźń i MCP wymagają różnych portów.")
+        used.add(value)
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                if os.name == "nt":
+                    probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                probe.bind(("127.0.0.1", int(value)))
+        except OSError as exc:
+            raise Error(f"{title} • port {value} zajęty lub niedostępny. Zmień go w kroku Folder.") from exc
+
+
+def check_memory_destination(plan: Plan, root: Path) -> None:
+    target = Path(plan.memory_root)
+    layout._local(target)
+    if os.environ.get("JAZN_MEMORY_ROOT") or os.environ.get("JAZN_RUNTIME_WORKSPACE_DIR"):
+        raise Error("Wykryto zewnętrzną konfigurację pamięci lub katalogu roboczego. Sprawdź ustawienia przed dołączeniem.")
+    if target.drive.casefold() != Path(plan.destination).drive.casefold():
+        raise Error("Wybierz folder MEMORY na dysku programu, aby umożliwić przeniesienie atomowe.")
+    if target.exists() and (not target.is_dir() or any(target.iterdir())):
+        raise Error("Wybierz nowy lub pusty folder docelowy MEMORY.")
+    for item in (root, plan.destination, plan.previous, plan.memory):
+        if item and (target.is_relative_to(Path(item).resolve()) or Path(item).resolve().is_relative_to(target)):
+            raise Error("Folder MEMORY musi być osobny względem programu i paczki.")
+
+
+def configure_installation(root: Path, plan: Plan) -> None:
+    from tools.jazn_run_studio.core import load_settings, save_settings
+    from latka_jazn.core.system_config import read_system_config, write_system_config
+    if plan.daemon_port:
+        check_ports(plan.daemon_port, plan.mcp_port)
+        settings, digest = load_settings(root)
+        save_settings(root, replace(settings, daemon_url="http://127.0.0.1:" + plan.daemon_port,
+                                    mcp_port=plan.mcp_port), digest)
+    if plan.memory_root:
+        check_memory_destination(plan, setup.ROOT)
+        current = read_system_config(root)
+        write_system_config(root, {**current.values, "JAZN_MEMORY_ROOT": plan.memory_root},
+                            current.studio, expected_digest=current.digest)
+
 
 
 def version(root: Path) -> tuple[int, ...]:
@@ -339,6 +398,8 @@ def verify_or_install(root: Path, plan: Plan, log: Callable[[str], None]) -> Pat
         raise Error("Host nie zezwala na uruchomienie.")
     if failures:
         raise Error("Podstawowa instalacja przeszła testy zależności. Nie ukończono: " + "; ".join(failures))
+    if plan.daemon_port or plan.memory_root:
+        configure_installation(root, plan)
     if plan.model:
         log("Ollama · konfiguracja i próba generacji")
         if plan.mode == "Test":

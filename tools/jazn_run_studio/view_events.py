@@ -100,8 +100,9 @@ class EventViewMixin:
                     " • tożsamość procesu: " + yes(value.get("process_identity_confirmed")) +
                     " • gotowość rozmowy: " + yes(value.get("conversation_ready")))
                 self.quick_runtime_ready = ready
-                if not self.quick_runtime_ready:
-                    self.quick_generation_ready = False
+                self.quick_generation_ready = ready and self.core.generation_is_current()
+                if not ready:
+                    self.step_hint.setToolTip(detail)
                 self.refresh_quick_start()
                 if value.get("root_matches") is False:
                     detail += " • BŁĄD: daemon należy do innego katalogu (np. aktywnego master)"
@@ -186,6 +187,8 @@ class EventViewMixin:
                 message = str(value)
                 self._record_chat_diagnostic(message)
                 chat = self.core.chat
+                self.close_failed_chat_button.setEnabled(bool(
+                    chat and self._terminal_failure_inflight is None and chat.can_resolve_terminal_failure()))
                 if (chat is not None and self._chat_activity_request is not None
                         and message == "Nie wysłano wiadomości — brak dowodu przyjęcia: " + self._chat_activity_request):
                     self._end_chat_activity("Nie wysłano wiadomości — sprawdź Historię operacji.")
@@ -195,8 +198,10 @@ class EventViewMixin:
                     # Keep the original request and checkpoint for manual
                     # settlement; never present unaccepted text as Łatka.
                     if chat.can_resolve_terminal_failure():
-                        self._end_chat_activity(
-                            "Nieudana tura — szczegóły w Historii operacji.")
+                        self.chat_controls_toggle.setChecked(True)
+                        self.chat_history_toggle.setChecked(True)
+                        reason = "Model nie odpowiedział na czas." if "model_request_timeout" in message else "Rozmowa przerwana."
+                        self._end_chat_activity(reason + " Wybierz Zamknij nieudaną turę, aby zapisać raport. Szczegóły w Historii operacji.")
                     elif message.startswith((
                         "Błąd transportu", "Runtime zgłosił błąd",
                         "Brak zaakceptowanej", "Transport zamknięty",

@@ -134,18 +134,27 @@ def ollama_generation(model: str, *, installation: bool = False) -> dict[str, An
         return {**evidence, "generation_verified": False, "reason": "model_not_visible"}
     # Qwen3 can spend the entire short probe on thinking. Keep normal chat settings intact.
     direct = model.rsplit("/", 1)[-1].lower().startswith("qwen3")
+    options = {"num_predict": 64 if direct else 12}
+    if direct:
+        try:
+            options["num_ctx"] = max(4096, int(os.environ.get("JAZN_OLLAMA_NUM_CTX", "8192")))
+        except ValueError:
+            options["num_ctx"] = 8192
     request = Request(
         ollama_api_base() + "/api/chat",
         data=json.dumps({
             "model": model, "messages": [{"role": "user", "content": "Odpowiedz: OK"}],
-            "stream": False, "options": {"num_predict": 64 if direct else 12},
-            **({"think": False} if direct else {}),
+            "stream": False, "options": options,
+            **({"think": False, "keep_alive": "10m"} if direct else {}),
         }).encode("utf-8"),
         headers={"Content-Type": "application/json", "Accept": "application/json"},
         method="POST",
     )
     # A local fixed endpoint, no proxies, no redirects and no raw prompt/response logs.
-    with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=180 if installation else 60) as response:
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_default_certs()
+    opener = build_opener(ProxyHandler({}), NoRedirect(), HTTPSHandler(context=context))
+    with opener.open(request, timeout=180 if installation or direct else 60) as response:
         if response.status != 200:
             raise ValueError("Ollama generation HTTP status was not 200")
         raw = response.read(262145)

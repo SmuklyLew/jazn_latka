@@ -83,6 +83,11 @@ class SettingsViewMixin:
                 field.setAccessibleName(labels[key])
                 self.fields[key] = field
                 form.addRow(labels[key], field)
+                if key in {"daemon_url", "mcp_port"}:
+                    default = "http://127.0.0.1:38787" if key == "daemon_url" else "38788"
+                    restore = QPushButton("Wstaw wartość dla nowej instalacji • " + default)
+                    restore.clicked.connect(lambda _checked=False, f=field, v=default: f.setText(v))
+                    form.addRow("", restore)
                 if key == "daemon_url":
                     self.profile_mode = QComboBox()
                     self.profile_mode.addItem("Bez dodatkowego profilu", "off")

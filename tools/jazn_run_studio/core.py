@@ -215,6 +215,8 @@ class Settings:
                 or daemon.password is not None or daemon.path not in {"", "/"}
                 or daemon.query or daemon.fragment):
             raise StudioError("Adres daemona musi wskazywać wyłącznie http://127.0.0.1:PORT")
+        if daemon_port == int(obj.mcp_port):
+            raise StudioError("Jaźń i MCP wymagają różnych portów.")
         if obj.cloudflare_url:
             from latka_jazn.tools.jazn_studio.core import StudioSettings
             StudioSettings.validate({"cloudflare_url": obj.cloudflare_url})
@@ -1048,6 +1050,10 @@ class Controller:
             env.update(values)
             with self.lock:
                 self.redactor.values = sorted(set(self.redactor.values) | set(values.values()), key=len, reverse=True)
+        if profile and self.settings.model.rsplit("/", 1)[-1].lower().startswith("qwen3"):
+            # Reserve time for finalization within the default 180 s daemon budget.
+            if not any(k in env for k in ("JAZN_MODEL_TIMEOUT", "JAZN_RUNTIME_TURN_TIMEOUT_SECONDS", "JAZN_TURN_TIMEOUT")):
+                env.update(JAZN_MODEL_TIMEOUT="135", JAZN_RUNTIME_TURN_TIMEOUT_SECONDS="165")
         return env
 
     def studio_helper(self, mode: str, key: str = "", data: dict[str, Any] | None = None) -> Job:

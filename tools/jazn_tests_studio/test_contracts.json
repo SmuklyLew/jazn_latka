@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.11",
-  "active_definition_count": 4329,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.12",
+  "active_definition_count": 4331,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -32801,7 +32801,9 @@
       "markers": [],
       "assertion_count": 5,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 32
@@ -32820,7 +32822,9 @@
       "expected_exceptions": [
         "SetupError"
       ],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 43
@@ -32840,7 +32844,9 @@
       "expected_exceptions": [
         "SetupError"
       ],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 50
@@ -32859,7 +32865,9 @@
       "expected_exceptions": [
         "SetupError"
       ],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 59
@@ -32876,7 +32884,9 @@
       "markers": [],
       "assertion_count": 6,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 70
@@ -32893,7 +32903,9 @@
       "markers": [],
       "assertion_count": 3,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 111
@@ -32912,7 +32924,9 @@
       "expected_exceptions": [
         "SetupError"
       ],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 129
@@ -32929,7 +32943,9 @@
       "markers": [],
       "assertion_count": 2,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 141
@@ -32946,7 +32962,9 @@
       "markers": [],
       "assertion_count": 3,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 150
@@ -32963,7 +32981,9 @@
       "markers": [],
       "assertion_count": 5,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 159
@@ -32980,7 +33000,9 @@
       "markers": [],
       "assertion_count": 6,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "native_docstring",
       "line": 170
@@ -32999,7 +33021,9 @@
       "expected_exceptions": [
         "SetupError"
       ],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 221
@@ -33016,7 +33040,9 @@
       "markers": [],
       "assertion_count": 3,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "native_docstring",
       "line": 231
@@ -33034,7 +33060,9 @@
       "markers": [],
       "assertion_count": 6,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "native_docstring",
       "line": 251
@@ -33051,7 +33079,9 @@
       "markers": [],
       "assertion_count": 6,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "native_docstring",
       "line": 297
@@ -33068,7 +33098,9 @@
       "markers": [],
       "assertion_count": 2,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 318
@@ -33077,7 +33109,7 @@
       "path": "tests/test_jazn_setup_installer.py",
       "name": "test_qwen_installation_probe",
       "purpose": "Qwen installation probe",
-      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [
         "repository"
@@ -33085,11 +33117,13 @@
       "markers": [
         "parametrize"
       ],
-      "assertion_count": 4,
+      "assertion_count": 5,
       "expected_exceptions": [
         "Error"
       ],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
       "line": 332
@@ -33106,10 +33140,34 @@
       "markers": [],
       "assertion_count": 4,
       "expected_exceptions": [],
-      "targets": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 356
+      "line": 357
+    },
+    "tests/test_jazn_setup_installer.py::test_installer_loopback_ports_and_memory_shared_with_cli": {
+      "path": "tests/test_jazn_setup_installer.py",
+      "name": "test_installer_loopback_ports_and_memory_shared_with_cli",
+      "purpose": "Installer loopback ports and memory shared with cli",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "Error"
+      ],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 381
     },
     "tests/test_jazn_start_studio_mcp_2026.py::test_mcp_2026_request_metadata": {
       "path": "tests/test_jazn_start_studio_mcp_2026.py",
@@ -35754,7 +35812,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 92
+      "line": 91
     },
     "tests/test_jss_dependency_row_diagnostics.py::test_onboarding_accepts_only_verified_canonical_python": {
       "path": "tests/test_jss_dependency_row_diagnostics.py",
@@ -35773,7 +35831,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 113
+      "line": 112
     },
     "tests/test_jss_evidence_archive.py::test_manifest_precedes_execution_and_all_22_have_txt_json": {
       "path": "tests/test_jss_evidence_archive.py",
@@ -36624,42 +36682,10 @@
       "description_source": "source_identity",
       "line": 41
     },
-    "tests/test_jss_first_run_provisioning_qt.py::test_official_vendor_link_never_executes_installer": {
+    "tests/test_jss_first_run_provisioning_qt.py::test_only_installed_model_selection_without_provisioning": {
       "path": "tests/test_jss_first_run_provisioning_qt.py",
-      "name": "test_official_vendor_link_never_executes_installer",
-      "purpose": "Official vendor link never executes installer",
-      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
-      "category": "unit",
-      "tags": [],
-      "markers": [],
-      "assertion_count": 2,
-      "expected_exceptions": [],
-      "targets": [],
-      "status": "current",
-      "description_source": "source_identity",
-      "line": 63
-    },
-    "tests/test_jss_first_run_provisioning_qt.py::test_legacy_provisioning_paths_refuse_before_consent_or_process": {
-      "path": "tests/test_jss_first_run_provisioning_qt.py",
-      "name": "test_legacy_provisioning_paths_refuse_before_consent_or_process",
-      "purpose": "Legacy provisioning paths refuse before consent or process",
-      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
-      "category": "unit",
-      "tags": [],
-      "markers": [],
-      "assertion_count": 2,
-      "expected_exceptions": [
-        "ValueError"
-      ],
-      "targets": [],
-      "status": "current",
-      "description_source": "source_identity",
-      "line": 77
-    },
-    "tests/test_jss_first_run_provisioning_qt.py::test_model_pull_queue_validated_and_requires_explicit_approval": {
-      "path": "tests/test_jss_first_run_provisioning_qt.py",
-      "name": "test_model_pull_queue_validated_and_requires_explicit_approval",
-      "purpose": "Model pull queue validated and requires explicit approval",
+      "name": "test_only_installed_model_selection_without_provisioning",
+      "purpose": "Only installed model selection without provisioning",
       "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [],
@@ -36669,7 +36695,52 @@
       "targets": [],
       "status": "current",
       "description_source": "source_identity",
-      "line": 100
+      "line": 63
+    },
+    "tests/test_jss_first_run_provisioning_qt.py::test_dashboard_only_offers_chat_after_both_checks": {
+      "path": "tests/test_jss_first_run_provisioning_qt.py",
+      "name": "test_dashboard_only_offers_chat_after_both_checks",
+      "purpose": "Dashboard only offers chat after both checks",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 74
+    },
+    "tests/test_jss_first_run_provisioning_qt.py::test_qwen_budget_preserves_explicit_limits": {
+      "path": "tests/test_jss_first_run_provisioning_qt.py",
+      "name": "test_qwen_budget_preserves_explicit_limits",
+      "purpose": "Qwen budget preserves explicit limits",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 86
+    },
+    "tests/test_jss_first_run_provisioning_qt.py::test_reports_do_not_expose_conversation_or_session": {
+      "path": "tests/test_jss_first_run_provisioning_qt.py",
+      "name": "test_reports_do_not_expose_conversation_or_session",
+      "purpose": "Reports do not expose conversation or session",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 97
     },
     "tests/test_jss_first_run_row_install.py::test_missing_dependency_rows_are_read_only_and_still_visible": {
       "path": "tests/test_jss_first_run_row_install.py",
@@ -36780,7 +36851,7 @@
       "targets": [],
       "status": "current",
       "description_source": "source_identity",
-      "line": 122
+      "line": 124
     },
     "tests/test_jss_modular_view_boundaries.py::test_studio_module_imports_preserve_canonical_controller_boundary": {
       "path": "tests/test_jss_modular_view_boundaries.py",
@@ -36795,7 +36866,7 @@
       "targets": [],
       "status": "current",
       "description_source": "source_identity",
-      "line": 138
+      "line": 140
     },
     "tests/test_jss_monitor_cadence_persistence.py::test_interval_roundtrip": {
       "path": "tests/test_jss_monitor_cadence_persistence.py",

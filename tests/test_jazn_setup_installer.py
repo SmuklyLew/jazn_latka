@@ -349,6 +349,7 @@ def test_qwen_installation_probe(monkeypatch, reason, content, valid):
     request = opener.open.call_args.args[0]
     body = json.loads(request.data)
     assert body["think"] is False and body["options"]["num_predict"] == 64
+    assert body["keep_alive"] == "10m" and body["options"]["num_ctx"] >= 4096
     assert opener.open.call_args.kwargs["timeout"] == 180
     assert opener.open.call_count == 1
 
@@ -375,3 +376,36 @@ def test_vendor_app_needs_consent_and_no_duplicate(monkeypatch, tmp_path):
     assert ui.local_models(True) == ("models", "qwen3.8:27b")
     assert ui.local_models(True)[0] == "offline"
     launch.assert_called_once_with([str(app)], cwd=app.parent)
+
+
+def test_installer_loopback_ports_and_memory_shared_with_cli(tmp_path, monkeypatch):
+    for key in ("JAZN_MEMORY_ROOT", "JAZN_RUNTIME_WORKSPACE_DIR", "JAZN_STUDIO_ACCEPTANCE_PROFILE"):
+        monkeypatch.delenv(key, raising=False)
+    from tools.jazn_installer import Plan, configure_installation, check_ports, Error
+    from latka_jazn.core.system_config import local_ports, apply_system_config
+    from tools.jazn_run_studio.core import load_settings
+    import socket
+    root = tmp_path / "system"
+    (root / ".settings").mkdir(parents=True)
+    target = tmp_path / "separate"
+    with socket.socket() as sock, socket.socket() as other:
+        sock.bind(("127.0.0.1", 0))
+        other.bind(("127.0.0.1", 0))
+        a, b = str(sock.getsockname()[1]), str(other.getsockname()[1])
+        with pytest.raises(Error):
+            check_ports(a, b)
+    for invalid in ("0", "99999", "abc", a):
+        with pytest.raises(Error):
+            check_ports(a, invalid)
+    configure_installation(root, Plan(destination=str(root), memory_root=str(target),
+                                      memory=str(tmp_path / "package"), daemon_port=a, mcp_port=b))
+    assert local_ports(root) == (int(a), int(b))
+    assert load_settings(root)[0].daemon_url == "http://127.0.0.1:" + a
+    env = {}
+    apply_system_config(root, env)
+    assert env["JAZN_MEMORY_ROOT"] == str(target)
+    assert not target.exists()
+    target.mkdir()
+    (target / "existing").touch()
+    with pytest.raises(Error):
+        configure_installation(root, Plan(destination=str(root), memory_root=str(target)))

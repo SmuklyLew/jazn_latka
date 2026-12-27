@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1] / "tools" / "jazn_run_studio"
 OWNERS = {
     "view_dashboard.py": [
         "_dashboard",
+        "advance_to_chat",
         "check_local_readiness",
         "refresh_quick_start",
         "render_discovery"
@@ -30,6 +31,7 @@ OWNERS = {
     ],
     "view_chat.py": [
         "_chat",
+        "show_failure_reports",
         "select_local_model",
         "connect_local_chat",
         "send_chat",

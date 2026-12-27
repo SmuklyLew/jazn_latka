@@ -382,7 +382,8 @@ def build_host_finalize_parser(*, default_root: Path) -> argparse.ArgumentParser
     parser.add_argument("--external-tool-evidence-file", type=Path)
     parser.add_argument("--host-action-evidence-file", type=Path)
     parser.add_argument("--daemon-host", default="127.0.0.1")
-    parser.add_argument("--daemon-port", type=int, default=8787)
+    from latka_jazn.core.system_config import local_ports
+    parser.add_argument("--daemon-port", type=int, default=local_ports(Path(__file__).resolve().parents[2])[0])
     parser.add_argument("--daemon-marker-output", type=Path, default=None)
     parser.add_argument("--max-bytes", type=int, default=2 * 1024 * 1024)
     return parser

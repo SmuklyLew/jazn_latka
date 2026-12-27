@@ -32,6 +32,8 @@ def _add_common(parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from latka_jazn.core.system_config import local_ports
+    daemon_port, mcp_port = local_ports(Path(__file__).resolve().parents[1])
     parser = StableArgumentParser(prog="run.py", description="Canonical Jaźń operator CLI", allow_abbrev=False)
     parser.add_argument("--version", action="version", version=PACKAGE_VERSION_FULL)
     sub = parser.add_subparsers(dest="command")
@@ -39,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     child = sub.add_parser("doctor", allow_abbrev=False)
     _add_common(child)
     child.add_argument("--daemon-host", default="127.0.0.1")
-    child.add_argument("--daemon-port", type=int, default=8787)
+    child.add_argument("--daemon-port", type=int, default=daemon_port)
     child.add_argument("--daemon-marker-output", type=Path)
     child.add_argument(
         "--deep-capability-probes",
@@ -55,12 +57,12 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common(child)
     child.add_argument("--snapshot", action="store_true", help="Nie wykonuj próby endpointu; pokaż tylko obserwację markera/PID.")
     child.add_argument("--daemon-host", default="127.0.0.1")
-    child.add_argument("--daemon-port", type=int, default=8787)
+    child.add_argument("--daemon-port", type=int, default=daemon_port)
     child.add_argument("--daemon-marker-output", type=Path)
 
     child = sub.add_parser("mcp-probe", allow_abbrev=False)
     _add_common(child)
-    child.add_argument("--url", default="http://127.0.0.1:8080/mcp")
+    child.add_argument("--url", default=f"http://127.0.0.1:{mcp_port}/mcp")
     child.add_argument("--timeout", type=float, default=3.0)
     child.add_argument(
         "--check-chatgpt-tool-catalog", action="store_true",
@@ -74,8 +76,8 @@ def build_parser() -> argparse.ArgumentParser:
     child = sub.add_parser("mcp-http", allow_abbrev=False)
     _add_common(child)
     child.add_argument("--host", default="127.0.0.1")
-    child.add_argument("--port", type=int, default=8080)
-    child.add_argument("--daemon-url", default="http://127.0.0.1:8787")
+    child.add_argument("--port", type=int, default=mcp_port)
+    child.add_argument("--daemon-url", default=f"http://127.0.0.1:{daemon_port}")
     mcp_http_mode = child.add_mutually_exclusive_group()
     mcp_http_mode.add_argument(
         "--loopback-dev",
@@ -177,7 +179,7 @@ def build_parser() -> argparse.ArgumentParser:
     child = sub.add_parser("supervisor-run", allow_abbrev=False)
     _add_common(child)
     child.add_argument("--daemon-host", default="127.0.0.1")
-    child.add_argument("--daemon-port", type=int, default=8787)
+    child.add_argument("--daemon-port", type=int, default=daemon_port)
     child.add_argument("--check-interval-seconds", type=float, default=5.0)
     child.add_argument("--daemon-start-timeout", type=float, default=12.0)
     child.add_argument("--windows-service", action="store_true",
@@ -888,7 +890,8 @@ def main(
             remaining = remaining[1:]
         restart_parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
         restart_parser.add_argument("--daemon-host", default="127.0.0.1")
-        restart_parser.add_argument("--daemon-port", type=int, default=8787)
+        from latka_jazn.core.system_config import local_ports
+        restart_parser.add_argument("--daemon-port", type=int, default=local_ports(Path(__file__).resolve().parents[1])[0])
         restart_parser.add_argument("--json", action="store_true")
         try:
             restart_ns = restart_parser.parse_args(remaining)

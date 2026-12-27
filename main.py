@@ -298,7 +298,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--daemon-snapshot", action="store_true", dest="daemon_snapshot", help="Z --daemon-status nie sonduj endpointu; pokaż marker, PID i heartbeat.")
     parser.add_argument("--daemon-stop", action="store_true", dest="daemon_stop", help="Poproś działający lokalny daemon Jaźni o zatrzymanie i zamknięcie sesji.")
     parser.add_argument("--daemon-host", default=DEFAULT_DAEMON_HOST, help="Adres bindowania daemonu; domyślnie tylko loopback 127.0.0.1.")
-    parser.add_argument("--daemon-port", type=int, default=DEFAULT_DAEMON_PORT, help="Port lokalnego daemonu Jaźni.")
+    from latka_jazn.core.system_config import local_ports
+    parser.add_argument("--daemon-port", type=int, default=local_ports(Path(__file__).resolve().parent)[0], help="Port lokalnego daemonu Jaźni.")
     parser.add_argument("--daemon-heartbeat-interval", type=float, default=DEFAULT_HEARTBEAT_INTERVAL_SECONDS, help="Co ile sekund daemon odświeża marker aktywnego runtime.")
     parser.add_argument("--daemon-console", choices=("hidden", "visible"), default=None, help="Windows: hidden nie tworzy migającego okna; visible utrzymuje jedno stałe okno diagnostyczne daemona.")
     parser.add_argument("--daemon-start-timeout", type=float, default=DEFAULT_START_TIMEOUT_SECONDS, help="Ile sekund --daemon-start czeka na odpowiedź /status.")
@@ -2871,7 +2872,8 @@ def main(argv: list[str] | None = None) -> int:
         if command == "reload":
             parser.add_argument("--target-root", type=Path, required=True)
         parser.add_argument("--daemon-host", default="127.0.0.1")
-        parser.add_argument("--daemon-port", type=int, default=8787)
+        from latka_jazn.core.system_config import local_ports
+        parser.add_argument("--daemon-port", type=int, default=local_ports(Path(__file__).resolve().parent)[0])
         parser.add_argument("--startup-timeout", type=float, default=DEFAULT_START_TIMEOUT_SECONDS)
         parser.add_argument("--stop-timeout", type=float, default=5.0)
         parser.add_argument("--json", action="store_true")

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
+import re
 import os
 import queue
 import shutil
@@ -110,6 +111,9 @@ class Wizard:
         self.bundle = tk.StringVar(w)
         self.model = tk.StringVar(w)
         self.memory = tk.StringVar(w)
+        self.daemon_port = tk.StringVar(w, "38787")
+        self.mcp_port = tk.StringVar(w, "38788")
+        self.memory_root = tk.StringVar(w)
         self.attach = tk.BooleanVar(w)
         self.flags = {k: tk.BooleanVar(w) for k in OPTIONS}
         self.last_mode = ""
@@ -267,6 +271,13 @@ class Wizard:
                     disk.configure(text="Nie udało się odczytać wolnego miejsca.")
             refresh()
             ttk.Button(self.body, text="Sprawdź miejsce", command=refresh).pack(anchor="w")
+            self.heading("Porty lokalne   •   127.0.0.1")
+            for title, var in (("Jaźń", self.daemon_port), ("MCP (opcjonalne)", self.mcp_port)):
+                row = ttk.Frame(self.body)
+                row.pack(anchor="w", pady=2)
+                ttk.Label(row, text=title, width=22).pack(side="left")
+                ttk.Entry(row, textvariable=var, width=10).pack(side="left")
+            self.text("Sprawdzimy dostępność obu portów. Adres Ollamy pozostaje bez zmian.")
         else:
             self.text("Wskaż instalację utworzoną z tego wydania. Wcześniejsze wersje możesz zaktualizować w osobnym folderze.")
 
@@ -328,6 +339,12 @@ class Wizard:
         if self.attach.get():
             self.text("Wskaż folder zawierający manifest i wszystkie części paczki. Instalator sprawdzi integralność.")
             self.field(self.memory)
+            if self.mode.get() == "Wznów":
+                self.text("Zachowamy lokalizację pamięci skonfigurowaną dla tej instalacji.")
+                return
+            self.heading("Gdzie zapisać zweryfikowaną pamięć")
+            self.field(self.memory_root)
+            self.text("Wybierz osobny pusty folder na dysku lokalnym. Wszystkie sposoby uruchomienia tej instalacji użyją tej samej lokalizacji. Puste pole zachowuje domyślny folder SYSTEM/memory.")
         else:
             self.text("Nie utworzymy pustej bazy ani nie zmienimy istniejących danych.")
 
@@ -347,6 +364,9 @@ class Wizard:
                            destination=path, online=self.network(), profiles=("run-studio", *extras),
                            bundle=self.bundle.get().strip() if install and not self.network() else "",
                            model=self.model.get().strip() if install else "",
+                           daemon_port=self.daemon_port.get().strip() if install and mode != "Wznów" else "",
+                           mcp_port=self.mcp_port.get().strip() if install and mode != "Wznów" else "",
+                           memory_root=self.memory_root.get().strip() if install and mode != "Wznów" and self.attach.get() else "",
                            memory=self.memory.get().strip() if install and self.attach.get() else "")
 
     def show_review(self) -> None:
@@ -366,6 +386,10 @@ class Wizard:
             self.text("Biblioteki · " + ("pobieranie z internetu" if plan.online else plan.bundle))
             self.text("Model · " + (plan.model or "bez zmian"))
             self.text("Pamięć · " + (plan.memory or "bez dołączania"))
+            if plan.memory_root:
+                self.text("Folder MEMORY · " + plan.memory_root)
+            if plan.daemon_port:
+                self.text(f"Porty lokalne · Jaźń {plan.daemon_port}   /   MCP {plan.mcp_port}")
             if plan.model and plan.online:
                 self.text("Zgoda obejmuje instalację Ollamy i pobranie modelu, jeśli ich brakuje.")
             self.next.configure(text={"Instalacja": "Zainstaluj", "Naprawa": "Napraw",
@@ -387,10 +411,12 @@ class Wizard:
                 raise engine.Error("Wskaż paczkę MEMORY lub wybierz instalację bez dołączania.")
             if self.page in ("folder", "model", "memory", "review"):
                 plan = self.build_plan()
+                if self.page == "folder" and plan.mode in ("Instalacja", "Aktualizacja", "Naprawa"):
+                    engine.check_ports(plan.daemon_port, plan.mcp_port)
                 if self.page == "folder":
-                    plan = replace(plan, model="", memory="", bundle="")
+                    plan = replace(plan, model="", memory="", memory_root="", bundle="")
                 elif self.page == "model":
-                    plan = replace(plan, memory="")
+                    plan = replace(plan, memory="", memory_root="")
                 plan.validate(setup.ROOT)
                 if self.page == "review":
                     self.begin(plan)
@@ -407,6 +433,9 @@ class Wizard:
             self.model.set("")
             self.attach.set(False)
             self.memory.set("")
+            self.memory_root.set("")
+            self.daemon_port.set("38787")
+            self.mcp_port.set("38788")
             self.bundle.set("")
             self.page = "start"
             self.last_mode = ""
@@ -484,6 +513,13 @@ class Wizard:
                     self.hint.configure(text=value + " Puste pole pomija ten krok.")
             elif kind == "log":
                 self.logs.append(value)
+                count = re.fullmatch(r"Kopiuję pliki · ([0-9]+) / ([0-9]+)", value)
+                if count:
+                    self.progress.stop()
+                    self.progress.configure(mode="determinate", maximum=int(count[2]), value=int(count[1]))
+                elif str(self.progress["mode"]) == "determinate":
+                    self.progress.configure(mode="indeterminate", maximum=100, value=0)
+                    self.progress.start(30)
                 for prefix, stage in (("Kopiuję", "Pliki programu"), ("Folder programu", "Środowisko"),
                                       ("Weryfikacja profili", "Biblioteki"), ("Test SYSTEM", "Test okna i usług"),
                                       ("Ollama", "Model"), ("MEMORY", "Pamięć"),

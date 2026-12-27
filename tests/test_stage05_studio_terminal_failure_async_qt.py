@@ -69,7 +69,7 @@ def test_terminal_failure_validation_runs_off_gui_and_releases_client_lock(windo
         window._poll_terminal_failure_resolution()
         sleep(0.01)
     assert window._terminal_failure_inflight is None
-    assert window.close_failed_chat_button.isEnabled()
+    assert window.close_failed_chat_button.isEnabled() == client.can_resolve_terminal_failure()
     archive = client.checkpoint.with_name("chat-terminal-failure-" + request_id + ".json")
     assert archive.exists() is valid
     assert client.pending == (None if valid else request_id)

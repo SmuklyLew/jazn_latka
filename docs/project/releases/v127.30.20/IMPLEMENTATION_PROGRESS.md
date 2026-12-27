@@ -738,3 +738,23 @@ Baza 9facc31918845b5bc0c98d93121addb9be68d66b. Drzewo przed wpisem 6031b49d78a92
 RED qwen3.8:27b, lokalny POST /api/chat 200, done_reason length po 12 tokenach, 0 znaków odpowiedzi. GREEN think=false i limit 64 tylko w teście rodziny Qwen3, stop po 2 tokenach, 2 znaki odpowiedzi. verify_model PASS. Bez zapisu ustawień i danych odpowiedzi.
 Lista modeli odczytana z działającego API (2). Po odmowie połączenia test Tk z profilem ścieżki Windows i atrapą Popen pokazał przycisk uruchomienia aplikacji, zero startów bez zgody. Nazwa procesora z rejestru, VRAM podpisana jako odczyt DirectX. Dokumentacja https://docs.ollama.com/api/chat oraz https://docs.ollama.com/capabilities/thinking.
 Lokalnie pytest 79 PASS, 2 SKIP, 21 subtests PASS po skróceniu katalogu TEMP dla ensurepip. 1 deselected po osobnym RED test_windows_launcher (PowerShell AuthorizationManager UnauthorizedAccess). Bez zmian polityki. Audyt wersji PASS. NOT_RUN realny start zamkniętej aplikacji, pełna ponowna instalacja i końcowy doctor. BLOCKED odbiór wydania do weryfikacji Windows i CI. Następnie sprawdź manifest, macierz instalatora i potwierdzony start w kreatorze.
+
+### 2026-12-27 • jss_first_chat_8712 • fix/jss-first-chat-8712-20261227
+
+Baza 951df57b39680c171fb1a2ab878a5a472330583b. Drzewo kodu i testów de6d9c46440646d9594cc0be8f984e85b0dbeae9.
+
+87.12 Windows CPython 3.14.4, PySide6 6.12.1 offscreen. Baza zawiera master 5adef1d6, WIP pamięci 88e2949e, audyt 59ab67f9 i kreator 951df57b. Poprzednie testy zachowane w tests/archive/v127.30.10.87.11-jss.
+
+Jeden instalator install.py. Dwa kroki konfiguracji JSS, prowadzenie do czatu, czytelne stany i raporty w folderze ustawień operatora. Zamknięcie nadal wymaga dowodu terminalnego błędu i nie powtarza wiadomości.
+
+Porty 38787 i 38788 dla nowych instalacji można zmienić. PASS odczyt przez parsery start, stop, chat, chat-gpt, status, doctor, mcp-http i mcp-probe także po zmianie na 39787 i 39788 oraz nadpisanie flagą. PASS wspólny wybór zewnętrznego folderu bez tworzenia bazy. MEMORY wyłącznie przez memory-attach z kontrolą paczki. Bez automatycznej migracji i współdzielenia zapisu między instancjami.
+
+RED model_request_timeout u operatora przy działającym API. PASS konfiguracja Qwen3 dla nowego startu przez JSS 135 s na żądanie i 165 s na turę, z zachowaniem jawnych limitów. Test API oddzielony od finalizacji. NOT_RUN rzeczywista rozmowa po zmianach.
+
+RED 8 z 35 w pierwszej iteracji, następnie 28 niepowodzeń w szerszej serii. Rozpoznano problem inicjalizacji TLS przy odczycie HTTP Monitora, zmienione wymagania UI oraz brak PySide6 w izolowanym interpreterze potomnym. Po poprawkach 145 PASS, 1 SKIP. PASS audyt kontraktów wersji i katalogu testów oraz oględziny Qt 1040 × 720.
+
+GREEN wide2.xml JUnit 520 wyników w tym 514 PASS z podtestami i 6 SKIP (ograniczenia dowiązań oraz semantyka ścieżek Windows), zero FAIL i ERROR. Izolowany Python bez instalacji nowych pakietów, dotychczasowe PySide6 i pytest. GitHub Actions oczekuje na push.
+
+NOT_RUN instalacja online, prywatna MEMORY, uruchomienie produkcji. BLOCKED pełny odbiór do CI i próby użytkowej. Następnie sprawdź automatyczny manifest, czystą instalację Windows i jedną nową turę zaakceptowaną przez runtime.
+
+Źródła https://learn.microsoft.com/en-us/windows/apps/design/controls/buttons https://doc.qt.io/qt-6/qwizardpage.html https://docs.ollama.com/api/chat https://www.sqlite.org/wal.html https://docs.python.org/3.14/library/urllib.request.html https://learn.microsoft.com/en-us/windows/win32/winsock/so-exclusiveaddruse

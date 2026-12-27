@@ -113,6 +113,34 @@ def _validate(root: Path, values: Mapping[str, str], studio: Mapping[str, str]) 
     return SystemConfig(dict(values), dict(studio))
 
 
+def local_ports(root: Path) -> tuple[int, int]:
+    """Read the same loopback defaults for CLI, Studio and MCP. Flags still take precedence."""
+    from .local_settings_layout import local_settings_enabled, resolve_local_settings_layout
+    config = read_system_config(root)
+    values = dict(config.studio)
+    if local_settings_enabled(root):
+        path = resolve_local_settings_layout(root).operator / "jazn_run_studio" / "settings.json"
+        if any(p.is_symlink() or p.is_junction() for p in (path.parent, path)):
+            raise SystemConfigError("Przekierowane ustawienia portów")
+        if path.is_file():
+            with path.open("rb") as stream:
+                raw = stream.read(32769)
+            if len(raw) > 32768:
+                raise SystemConfigError("Zbyt duży plik ustawień")
+            data = json.loads(raw, object_pairs_hook=_unique_pairs)
+            if not isinstance(data, dict):
+                raise SystemConfigError("Niepoprawne ustawienia")
+            values.update({k: data[k] for k in ("daemon_url", "mcp_port") if k in data})
+    endpoint = values.get("daemon_url", "http://127.0.0.1:8787")
+    _validate(root, {}, {"daemon_url": endpoint})
+    daemon = urlsplit(endpoint).port
+    mcp = values.get("mcp_port", "8080")
+    if not daemon or not isinstance(mcp, str) or not re.fullmatch("[0-9]{4,5}", mcp) or not 1024 <= int(mcp) <= 65535 or daemon == int(mcp):
+        raise SystemConfigError("Sprawdź porty Jaźni i MCP")
+    return daemon, int(mcp)
+
+
+
 def read_system_config(root: str | Path) -> SystemConfig:
     path = config_path(root)
     if not path.exists():

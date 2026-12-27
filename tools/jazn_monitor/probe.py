@@ -59,7 +59,11 @@ def _http_json(port: int, endpoint: str, timeout: float = 1.5) -> dict[str, Any]
     if endpoint not in {"/live", "/ready", "/api/tags", "/api/ps"}:
         return None
     url = f"http://127.0.0.1:{port}{endpoint}"
-    opener = request.build_opener(request.ProxyHandler({}), _DenyProbeRedirect())
+    # Fixed local HTTP only. Do not initialize unrelated TLS/key logging or proxy handlers.
+    opener = request.OpenerDirector()
+    for handler in (request.HTTPHandler(), request.HTTPDefaultErrorHandler(),
+                    request.HTTPErrorProcessor(), _DenyProbeRedirect()):
+        opener.add_handler(handler)
     req = request.Request(url, headers={"Accept": "application/json"}, method="GET")
     try:
         with opener.open(req, timeout=timeout) as response:
@@ -187,7 +191,7 @@ def snapshot(root: Path | None, *, daemon_port: int = 8787,
             loaded_detail = "modele załadowane: brak zweryfikowanego odczytu /api/ps"
         services["Ollama"] = Observation(
             "reachable", f"API dostępne · modeli: {len(models)} · {loaded_detail}; "
-                         "generacja niesprawdzona"
+                         "generacja niesprawdzona przez Monitor (test w JSS)"
         )
     elif port is None:
         services["Ollama"] = Observation("unknown", "Niezweryfikowany lokalny endpoint Ollama")

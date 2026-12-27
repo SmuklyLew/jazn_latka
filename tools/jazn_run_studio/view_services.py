@@ -34,13 +34,16 @@ from typing import Any
 
 class ServiceViewMixin:
     def _services(self: Any) -> None:
-        layout = self.page("Usługi i procesy", "Panel operatorski: świadome Start/Stop/Restart. Statusy i dowody pochodzą z jednego Monitora Jaźni; nie działa tutaj drugi monitor.")
+        layout = self.page("Usługi i procesy", "1. Zaznacz wiersz usługi.   2. Sprawdź nazwę pod tabelą.   3. Wybierz działanie.")
         self.services_table = QTableWidget(6, 6)
-        self.services_table.setHorizontalHeaderLabels(["Usługa", "Status", "PID", "Port", "Readiness", "Podgląd"])
+        self.services_table.setHorizontalHeaderLabels(["Usługa", "Szczegóły", "PID", "Port", "Stan", "Podgląd"])
+        self.services_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
+        self.services_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.services_table.verticalHeader().hide()
         self.services_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.services_table.horizontalHeader().setStretchLastSection(False)
         self.services_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        self.services_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        self.services_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
         self.services_table.setMinimumWidth(0)
         self.services_table.setMinimumHeight(350)
         self.service_rows = {}
@@ -50,6 +53,7 @@ class ServiceViewMixin:
             self.service_rows[service] = row
             self.services_table.setItem(row, 0, QTableWidgetItem(title))
             status = QLabel("Nie sprawdzono")
+            status.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             status.setTextFormat(Qt.TextFormat.PlainText)
             status.setWordWrap(True)
             status.setMinimumWidth(0)
@@ -70,7 +74,8 @@ class ServiceViewMixin:
         self.services_table.setColumnWidth(2, 45)
         self.services_table.setColumnWidth(3, 55)
         self.services_table.setColumnWidth(5, 85)
-        self.services_table.verticalHeader().setDefaultSectionSize(64)
+        self.services_table.verticalHeader().setDefaultSectionSize(76)
+        self.services_table.setAlternatingRowColors(True)
         layout.addWidget(self.services_table)
         control_heading = QLabel("Sterowanie procesami — tylko po świadomym wyborze usługi")
         control_heading.setObjectName("jssServiceOperatorHeading")
@@ -154,7 +159,8 @@ class ServiceViewMixin:
             "supervisor": "tożsamość i heartbeat nadzorcy; bez przejmowania procesu",
             "memory": "oddzielna zdolność; stan techniczny nie potwierdza recall",
         }.get(service, "wybierz moduł")
-        self.service_selected_label.setText(service.upper() + " — " + note if service else note)
+        title = self.services_table.item(self.service_rows[service], 0).text() if service else "Wybierz usługę"
+        self.service_selected_label.setText(title + " — " + note)
 
 
     def refresh_services(self: Any) -> None:
@@ -311,6 +317,8 @@ class ServiceViewMixin:
         }
         for service, row in self.service_rows.items():
             state, detail = monitor_service(report, service, age_seconds=age)
+            if service == "ollama" and state == "reachable" and self.core.generation_is_current():
+                detail = detail.split("generacja niesprawdzona")[0] + "JSS potwierdził generację • " + self.core.settings.model
             label = LABELS[state] + " — " + detail
             self.statuses[service].setText(label)
             self.statuses[service].setToolTip(detail)

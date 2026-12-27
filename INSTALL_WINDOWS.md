@@ -32,6 +32,12 @@ interpretera, rejestr PythonCore i typowe katalogi instalacji.
    katalogu aplikacji użytkownika. Można wskazać inny dysk i zmienić nazwę.
    Katalog nadrzędny musi istnieć. Źródło i poprzednie kopie zostają oddzielne.
    Wymagana przestrzeń na zależności i modele zależy od wybranej konfiguracji.
+   Dla nowej kopii proponujemy port Jaźni 38787 i port lokalnego MCP 38788.
+   Zmienisz je w kroku Folder. Podaj dwie różne liczby od 1024 do 65535.
+   Sprawdzenie dostępności dotyczy chwili kontroli. Instalator nie rezerwuje portów.
+   W JSS możesz zmienić adres Jaźni i port MCP w Ustawieniach. Zmiana dotyczy
+   kolejnego uruchomienia. Jawne argumenty poleceń mają pierwszeństwo.
+   Istniejące instalacje zachowują swoje ustawienia. Ollama ma własną konfigurację.
 4. Wybierz lokalny model z listy albo wpisz nazwę z tagiem. Puste pole pomija ten krok.
    Kreator sam odczytuje listę modeli. Jeśli lokalne API odrzuca połączenie, w typowej
    instalacji Windows możesz uruchomić aplikację Ollama przyciskiem po potwierdzeniu.
@@ -40,6 +46,13 @@ interpretera, rejestr PythonCore i typowe katalogi instalacji.
    i pobrać model. W JSS użyj zainstalowanej Ollamy. Zapis ustawień wymaga próby generacji.
 5. Możesz dołączyć sprawdzoną paczkę MEMORY. Wskaż folder zawierający manifest i wszystkie
    części. Bez paczki prywatna baza nie jest tworzona. Pamięć można dołączyć później.
+   Przy nowej instalacji z paczką możesz wybrać pusty folder docelowy MEMORY na
+   dysku programu, poza folderami SYSTEM i paczki. Pozostawienie pola pustego
+   wybiera domyślną lokalizację. JSS i terminal tej samej instalacji korzystają
+   z konfiguracji SYSTEM. Klient MCP korzysta z pamięci obsługującej go instancji.
+   Sprawdź ewentualne nadpisania środowiskowe oraz wybrany profil.
+   Pomiędzy instalacjami nie kopiujemy automatycznie prywatnej bazy. Przed zmianą
+   wersji zabezpiecz aktualną pamięć. Unikaj równoczesnego zapisu z dwóch instancji.
 6. Sprawdź podsumowanie przed potwierdzeniem. W trakcie pracy możesz rozwinąć szczegóły.
    Końcowy test sprawdza profile, pip, okno JSS, host-preflight, integralność i doctor.
    Dopiero po sukcesie można otworzyć JSS. Daemon nie uruchamia się automatycznie.
@@ -78,3 +91,17 @@ W dopuszczonym środowisku testowym tryb setup.ps1 -Mode doctor -Json wykonuje d
 a -Mode gui otwiera kreator. Na nowym komputerze oczekiwane są requires_setup i environment_ready=false.
 Kreator szuka CPythona 3.12–3.14 x64 z Tk, venv, ensurepip i pip. Jawne wskazanie PYTHON lub
 pythonLocation ma pierwszeństwo. Wyłącznie skrypt PowerShell może za zgodą zainstalować Pythona przez WinGet.
+
+## Pierwsza rozmowa
+
+1. W JSS sprawdź wymagane składniki, wybierz model i motyw, zatwierdź zapis.
+   Opcjonalna brama MCP nie jest potrzebna do lokalnej rozmowy.
+2. Na Pulpicie wybierz **Sprawdź Jaźń**. Jeśli usługa jest zatrzymana,
+   otwórz **Sterowanie procesami**, zaznacz **Jaźń**, kliknij **Start**.
+   Wróć na Pulpit i ponów kontrolę. Nie uruchamiaj drugiej instancji.
+3. Kliknij **Sprawdź model**, następnie **Połącz i otwórz czat**.
+   Odpowiedź testowa Ollamy potwierdza jedynie działanie API.
+4. Jeśli wynik jest niepewny, wybierz **Wznów wynik**. Po potwierdzonej porażce
+   **Zamknij nieudaną turę** zapisuje raport i nie ponawia wiadomości.
+   W **Czacie lokalnym** wybierz **Raporty błędów rozmowy** i **Kopiuj opis**.
+   Pełny plik w folderze raportów zawiera prywatne identyfikatory.

@@ -431,7 +431,9 @@ class OperatorWorkspace:
         query = self.problem_search.text().casefold().strip()
         groups: dict[str, QTreeWidgetItem] = {}
         entries = [(key, value, False) for key, value in self.failures.items()]
-        entries += [(key, value, True) for key, value in self.warnings.items()]
+        entries += [(key, value, True) for key, value in self.warnings.items()
+                    if not (key == "monitor:gateway" and value.get("error") == "connection_refused"
+                            and self.failures.get("probe:gateway", {}).get("error") == value["error"])]
         for key, value, warning in sorted(entries, key=lambda row: row[0]):
             reason = self.host.core.redactor.text(str(value.get("error") or "niepowodzenie operacji"))
             guide = explain_failure(key, reason)
@@ -459,7 +461,7 @@ class OperatorWorkspace:
             item.setData(2, Qt.ItemDataRole.UserRole, reason)
             item.setData(3, Qt.ItemDataRole.UserRole, key)
         self.problems.expandAll()
-        total = len(self.failures) + len(self.warnings)
+        total = len(entries)
         self.problem_summary.setText(
             f"Problemy: {total} • wykonane kontrole: {self.completed}" if total else
             "Nie wykryto problemów w wykonanych kontrolach." if self.completed else

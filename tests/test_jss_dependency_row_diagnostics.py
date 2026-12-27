@@ -79,11 +79,10 @@ def test_optional_mcp_dependency_diagnostic_cannot_install_inside_wizard(wizard)
         {"name": "MCP: mcp", "state": "OPTIONAL_MISSING",
          "detail": "Brak importu", "remedy": "Studio Zależności"}
     ])
-    assert wizard.table.item(0, 1).text() == "OPTIONAL_MISSING"
+    assert wizard.table.item(0, 1).text() == "Opcjonalne"
     assert wizard.table.item(0, 3).text() == "Studio Zależności"
     assert wizard.table.cellWidget(0, 3) is None
-    wizard.provision("install-offline")
-    assert "Studio Zależności" in wizard.provision_result.text()
+    assert not hasattr(wizard, "provision")
     assert wizard.provision_process is None
     assert wizard.core.settings.python == before_python
     assert wizard.core.settings.mcp_python == before_mcp

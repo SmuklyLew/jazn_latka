@@ -73,6 +73,7 @@ class ChatViewMixin:
         self.button("Rozłącz transport", lambda: self.core.stop_owned("chat"), connection_row)
         self.button("Wznów wynik", self.resume_chat, connection_row)
         self.close_failed_chat_button = self.button("Zamknij nieudaną turę", self.close_failed_chat, connection_row)
+        self.close_failed_chat_button.setEnabled(False)
         self._terminal_failure_inflight = None
         self._terminal_failure_results = queue.Queue(maxsize=1)
         self._terminal_failure_timer = QTimer(self)
@@ -116,7 +117,10 @@ class ChatViewMixin:
         self.chat_history_toggle = QPushButton("Historia operacji ▸")
         self.chat_history_toggle.setCheckable(True)
         self.chat_history_toggle.setAccessibleName("Pokaż lub ukryj historię techniczną rozmowy")
-        layout.addWidget(self.chat_history_toggle)
+        history_actions = QHBoxLayout()
+        history_actions.addWidget(self.chat_history_toggle)
+        self.button("Raporty błędów rozmowy", self.show_failure_reports, history_actions)
+        layout.addLayout(history_actions)
         self.chat_history_panel = QWidget()
         chat_history_layout = QVBoxLayout(self.chat_history_panel)
         chat_history_layout.setContentsMargins(0, 0, 0, 4)
@@ -146,9 +150,60 @@ class ChatViewMixin:
         self.send_button.setObjectName("jssPrimaryAction")
         layout.addLayout(composer)
 
+    def show_failure_reports(self: Any) -> None:
+        from PySide6.QtWidgets import QDialog
+        from .core import settings_path, _path_without_links
+        folder = settings_path(self.core.root).parent
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Raporty błędów rozmowy")
+        dialog.resize(640, 360)
+        layout = QVBoxLayout(dialog)
+        note = QLabel("Po zamknięciu nieudanej tury Jaźń zapisuje potwierdzenie. "
+                      "Do diagnostyki skopiuj poniższe dane bez treści rozmowy.")
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        selector = QComboBox()
+        layout.addWidget(selector)
+        report = QPlainTextEdit()
+        report.setReadOnly(True)
+        report.setPlainText("Brak zapisanych raportów w tej instalacji.")
+        layout.addWidget(report)
+        reports = []
+        import re
+        for path in folder.glob("chat-terminal-failure-studio-turn-*.json"):
+            if not re.fullmatch(r"chat-terminal-failure-studio-turn-[a-f0-9]{32}\.json", path.name):
+                continue
+            try:
+                with _path_without_links(path).open("rb") as stream:
+                    raw = stream.read(32769)
+                if len(raw) > 32768:
+                    continue
+                data = json.loads(raw)
+                if not isinstance(data, dict) or data.get("schema_version") != "jss_chat_failed_ack/v1":
+                    continue
+                stamp = str(data["operator_acknowledged_at_utc"])
+                code = str(data["error_code"])
+                if not re.fullmatch(r"[0-9T:Z.+-]{10,40}", stamp) or not re.fullmatch(r"[a-z0-9_]{1,80}", code):
+                    continue
+                reports.append((stamp, code, path.name))
+            except (OSError, ValueError, KeyError, StudioError):
+                continue
+        selector.currentIndexChanged.connect(lambda _: report.setPlainText(selector.currentData() or ""))
+        for stamp, code, name in sorted(reports, reverse=True)[:50]:
+            hint = ("Minął czas oczekiwania na model. Sprawdź model na Pulpicie przed kolejną wiadomością."
+                    if code == "model_request_timeout" else "Sprawdź szczegóły w Historii operacji.")
+            selector.addItem(stamp + "   •   " + code, f"{hint}\n\nCzas UTC  {stamp}\nKod  {code}\nPlik  {name}")
+        copy = self.button("Kopiuj opis", lambda: QApplication.clipboard().setText(report.toPlainText()), layout)
+        copy.setEnabled(bool(reports))
+        self.button("Otwórz folder raportów", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))), layout)
+        dialog.exec()
+
+
     def _record_chat_diagnostic(self: Any, message: str) -> None:
         """Keep raw transport identifiers only in the opted-in history."""
         safe = self.core.redactor.text(str(message))[:500]
+        if safe.startswith("Modele Ollama") and self.chat_state.text() == safe:
+            return
         self.chat_state.setText(safe)
         self.chat_operation_history.appendPlainText(safe)
 
@@ -445,11 +500,12 @@ class ChatViewMixin:
             return
         self._terminal_failure_timer.stop()
         self._terminal_failure_inflight = None
-        self.close_failed_chat_button.setEnabled(True)
+        self.close_failed_chat_button.setEnabled(bool(self.core.chat and self.core.chat.can_resolve_terminal_failure()))
         if self.core.chat is not chat or chat.pending not in {None, request_id}:
             return  # Stale completion cannot update another conversation.
         if ok and chat.pending is None:
-            self._end_chat_activity()
+            self._end_chat_activity("Zamknięto turę. Otwórz Raporty błędów rozmowy, aby zobaczyć przyczynę.")
+            self.chat_controls_toggle.setChecked(False)
             self._record_chat_diagnostic(
                 "Nieudaną turę zarchiwizowano bez przypisania jej "
                 "zaakceptowanej odpowiedzi."
