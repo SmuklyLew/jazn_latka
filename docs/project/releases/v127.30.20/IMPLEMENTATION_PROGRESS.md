@@ -723,3 +723,10 @@ Baza 134edae029fb357cc3077597c2046416d01264fa. Drzewo przed wpisem bcc564036cb02
 87.10 · Główny kreator py install.py i diagnostyka --check, wspólne wejście JSS oraz PowerShell GUI. Wycofano generator Inno. Wymagany bazowy CPython. Bez zmian polityk, MEMORY i runtime.
 RED brak install.py na bazie. GREEN lokalnie 29 PASS 1 SKIP oraz tests.test_install_entry 3 PASS, --check --json ok (bez okna na Linux), import Wizard z -I -S, audyt wersji i próbna instalacja offline demo w izolacji doctor → install → verify → doctor ready.
 NOT_RUN Windows CI, integralność nowego wydania do synchronizacji po commicie. BLOCKED dystrybucja, analiza alertu 87.4 i odbiór na czystym Windows. Pełny SYSTEM i modele bez testu produkcyjnego.
+
+### 2026-12-27 · jss_python_entry_8710_ci · fix/jss-installer-wizard-20261227
+
+Baza dc42504f59ac625dc32301d2961785b6f500be5c. Drzewo przed wpisem cb4cc7575ab433ff6e2ea0a3bcf299d616ca62a9.
+87.10 · kod c1ba84046346f2047e7a6e8613c4e57cc327eca6. GitHub Actions 52129291074 PASS 6/6 Windows i Ubuntu CPython 3.12, 3.13, 3.14 po 40 PASS i 1 SKIP. Windows sprawdził tworzenie okna i nawigację. Pyright 52129291071 PASS 1834 pliki, 0 błędów i ostrzeżeń. Stable test contracts 52129291056 PASS.
+Release-hardening 52129291070 RED przy git push non-fast-forward po wysłaniu metadanych dc42504f. Lokalnie release_metadata_sync --check PASS, manifest i pochodzenie zgodne (4521 plików). Próba w tymczasowym folderze Nowa Jaźń PASS: deploy, check_owned, integrity, install.py --check --json z innego katalogu, remove_program zachował plik testowy.
+Synchronizację tego wpisu wykonuje workflow release-hardening. BLOCKED dystrybucja do pełnego CI, oceny alertu i odbioru na czystym Windows. NOT_RUN instalacja produkcyjna online, prywatna MEMORY, model i uruchomienie na komputerze operatora.
