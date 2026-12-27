@@ -1,0 +1,485 @@
+"""Desktop setup view. Tk runs on its owner thread, installation runs in a worker."""
+from __future__ import annotations
+
+from pathlib import Path
+import os
+import queue
+import shutil
+import subprocess
+import sys
+import threading
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+from typing import Callable
+
+from latka_jazn.version import PACKAGE_VERSION
+from tools import jazn_installer as engine
+from tools import jazn_installation as layout
+from tools import jazn_setup as setup
+
+NAVY, BLUE, CYAN = "#151E29", "#164E86", "#70CADC"
+INK, MUTED, PAPER = "#14283D", "#475D72", "#F5F8FC"
+OPTIONS = {"test-evidence": "Testy i raporty", "mcp-http": "Integracja MCP",
+           "polish-nlp": "Analiza języka polskiego"}
+MODES = {"Instalacja": "Nowa instalacja", "Wznów": "Wznów lub dodaj składniki",
+         "Naprawa": "Napraw w osobnym folderze", "Aktualizacja": "Aktualizuj w osobnym folderze",
+         "Test": "Sprawdź instalację", "Odinstaluj": "Odinstaluj program"}
+TITLES = {"start": "Witaj w świecie Jaźni", "host": "Twój komputer", "folder": "Miejsce instalacji",
+          "options": "Składniki", "model": "Model lokalny", "memory": "Pamięć",
+          "review": "Podsumowanie", "progress": "Przebieg", "done": "Wynik"}
+
+
+def route(mode: str, custom: bool) -> list[str]:
+    pages = ["start"]
+    if mode != "Odinstaluj":
+        pages += ["host"]
+    pages += ["folder"]
+    if mode not in ("Test", "Odinstaluj"):
+        if custom:
+            pages += ["options"]
+        pages += ["model", "memory"]
+    return pages + ["review", "progress", "done"]
+
+
+class Wizard:
+    def __init__(self) -> None:
+        w = self.window = tk.Tk()
+        w.title("Jaźń   ·   Instalator")
+        w.configure(bg=PAPER)
+        w.geometry(f"{min(948, w.winfo_screenwidth()-32)}x{min(664, w.winfo_screenheight()-90)}")
+        w.minsize(660, 460)
+        w.protocol("WM_DELETE_WINDOW", self.close)
+        self.family = "Segoe UI" if os.name == "nt" else "DejaVu Sans"
+        style = ttk.Style(w)
+        style.theme_use("clam")
+        style.configure(".", font=(self.family, 10), background=PAPER, foreground=INK)
+        style.configure("TButton", padding=(12, 8), background="#E1EBF5", borderwidth=0)
+        style.configure("Go.TButton", background=BLUE, foreground="white", padding=(20, 9))
+        style.map("Go.TButton", background=[("disabled", "#64798F"), ("active", "#1164A6")])
+        style.configure("TRadiobutton", padding=(3, 5))
+        style.configure("TCheckbutton", padding=(3, 6))
+        style.configure("TEntry", padding=6)
+        style.configure("TCombobox", padding=5)
+        style.configure("TProgressbar", background=BLUE, troughcolor="#D9E5F0")
+        self.base = layout.suggested_folder()
+        self.mode = tk.StringVar(w, "Test" if "--from-jss" in sys.argv else "Instalacja")
+        self.custom = tk.BooleanVar(w)
+        self.online = tk.BooleanVar(w, True)
+        self.destination = tk.StringVar(w)
+        self.previous = tk.StringVar(w)
+        self.bundle = tk.StringVar(w)
+        self.model = tk.StringVar(w)
+        self.memory = tk.StringVar(w)
+        self.attach = tk.BooleanVar(w)
+        self.flags = {k: tk.BooleanVar(w) for k in OPTIONS}
+        self.last_mode = ""
+        self.page = "start"
+        self.busy = False
+        self.plan: engine.Plan | None = None
+        self.completed = False
+        self.result: Path | None = None
+        self.error = ""
+        self.logs: list[str] = []
+        self.events: queue.Queue[tuple[str, str]] = queue.Queue()
+        self.models: list[str] = []
+        self.side = tk.Frame(w, bg=NAVY, width=194)
+        self.side.pack(side="left", fill="y")
+        self.side.pack_propagate(False)
+        footer = tk.Frame(w, bg="white", padx=18, pady=14)
+        footer.pack(side="bottom", fill="x")
+        self.cancel = ttk.Button(footer, text="Anuluj", command=self.close)
+        self.cancel.pack(side="left")
+        self.next = ttk.Button(footer, style="Go.TButton", command=self.advance)
+        self.next.pack(side="right")
+        self.back = ttk.Button(footer, text="Wstecz", command=self.previous_page)
+        self.back.pack(side="right", padx=10)
+        self.scroll = tk.Canvas(w, background=PAPER, highlightthickness=0)
+        bar = ttk.Scrollbar(w, command=self.scroll.yview)
+        bar.pack(side="right", fill="y")
+        self.scroll.pack(fill="both", expand=True)
+        self.scroll.configure(yscrollcommand=bar.set)
+        self.body = tk.Frame(self.scroll, bg=PAPER, padx=28, pady=24)
+        self.host = self.scroll.create_window(0, 0, window=self.body, anchor="nw")
+        self.scroll.bind("<Configure>", self.resize)
+        self.body.bind("<Configure>", lambda _: self.scroll.configure(scrollregion=self.scroll.bbox("all")))
+        w.bind("<MouseWheel>", lambda e: self.scroll.yview_scroll(-1 if e.delta > 0 else 1, "units"))
+        w.bind("<Escape>", lambda _: self.close())
+        self.render()
+
+    def resize(self, event: tk.Event) -> None:
+        self.scroll.itemconfigure(self.host, width=event.width)
+        for child in self.body.winfo_children():
+            if isinstance(child, tk.Label):
+                child.configure(wraplength=max(240, event.width - 64))
+
+    def text(self, value: str, *, size: int = 11, bold: bool = False, color: str = MUTED) -> tk.Label:
+        label = tk.Label(self.body, text=value, bg=PAPER, fg=color, justify="left", anchor="w",
+                         wraplength=max(260, self.scroll.winfo_width()-64),
+                         font=(self.family, size, "bold" if bold else "normal"))
+        label.pack(fill="x", pady=(2, 8))
+        return label
+
+    def heading(self, value: str) -> None:
+        self.text(value, bold=True, color=INK)
+
+    def radio(self, name: str, variable: tk.Variable, value: str | bool,
+              command: Callable[[], None] | None = None) -> None:
+        ttk.Radiobutton(self.body, text=name, variable=variable, value=value,
+                        command=command).pack(anchor="w")
+
+    def field(self, value: tk.StringVar, *, new: bool = False) -> None:
+        def choose() -> None:
+            folder = filedialog.askdirectory(parent=self.window, mustexist=True,
+                                              title="Wybierz folder nadrzędny" if new else "Wybierz folder")
+            if folder:
+                value.set(str(Path(folder) / "Jazn" if new else Path(folder)))
+        row = ttk.Frame(self.body)
+        row.pack(fill="x", pady=(0, 10))
+        ttk.Button(row, text="Wybierz…", command=choose).pack(side="right", padx=(6, 0))
+        ttk.Entry(row, textvariable=value).pack(fill="x", expand=True)
+
+    def render(self) -> None:
+        for parent in (self.side, self.body):
+            for child in parent.winfo_children():
+                child.destroy()
+        self.scroll.yview_moveto(0)
+        self.pages = route(self.mode.get(), self.custom.get())
+        i = self.pages.index(self.page)
+        def nav(value: str, color: str, size: int = 10) -> None:
+            tk.Label(self.side, text=value, anchor="w", bg=NAVY, fg=color, padx=18,
+                     font=(self.family, size, "bold" if color == CYAN else "normal")).pack(fill="x", pady=6)
+        nav("Jaźń", "white", 23)
+        nav("SERCE SYSTEMU", CYAN, 9)
+        ttk.Separator(self.side).pack(fill="x", padx=18, pady=14)
+        for n, page in enumerate(self.pages):
+            title = {"start": "Początek", "folder": "Folder"}.get(page, TITLES[page])
+            nav(f"{n+1:02}   {title}", CYAN if n == i else "#C1D1E2", 9)
+        self.text(f"KROK {i+1} Z {len(self.pages)}     /     {MODES[self.mode.get()].upper()}",
+                  size=9, bold=True, color=BLUE)
+        self.text(TITLES[self.page], size=20, bold=True, color=INK)
+        self.back.configure(text="Wstecz")
+        self.back.state(["disabled"] if i == 0 or self.busy else ["!disabled"])
+        self.next.configure(text="Dalej")
+        self.next.state(["disabled"] if self.busy else ["!disabled"])
+        self.cancel.configure(text="Zamknij" if self.page == "done" else "Anuluj")
+        self.cancel.state(["disabled"] if self.busy else ["!disabled"])
+        getattr(self, "show_" + self.page)()
+
+    def show_start(self) -> None:
+        self.text("Wybierz, co chcesz zrobić. Przed wprowadzeniem zmian zobaczysz podsumowanie.")
+        if (self.base / layout.RECEIPT).is_file():
+            self.text("Wykryto wcześniejszą instalację · " + str(self.base), color=BLUE)
+        for mode, desc in MODES.items():
+            self.radio(desc, self.mode, mode, self.render)
+        self.text("Wydanie testowe  •  " + PACKAGE_VERSION, size=9)
+        self.text("Jeśli program ochronny zgłosił zagrożenie, zakończ pracę i pozostaw plik w kwarantannie.",
+                  size=10, color="#864608")
+
+    def show_host(self) -> None:
+        for name, value in layout.computer():
+            self.text(f"{name}   ·   {value}", color=INK)
+        target = setup._target()
+        self.text(str(target["base_executable"]), size=9)
+        if not target["release_wheelhouse_target_supported"]:
+            self.heading("Wymagany CPython 3.12–3.14 i zgodny system x64.")
+            self.next.state(["disabled"])
+        if self.mode.get() != "Test":
+            if not target["ensurepip_available"] or not target["pip_available"]:
+                self.text("Brak pip lub ensurepip. Sprawdź instalację Pythona.", color="#9B321B")
+                self.next.state(["disabled"])
+            self.heading("Konfiguracja")
+            self.radio("Zalecana — Jaźń i panel sterowania JSS", self.custom, False, self.render)
+            self.radio("Niestandardowa — dodatki lub biblioteki offline", self.custom, True, self.render)
+            self.text("Wariant zalecany pobierze biblioteki po Twoim potwierdzeniu. Model i pamięć wybierzesz osobno.")
+
+    def show_folder(self) -> None:
+        mode = self.mode.get()
+        existing = mode in ("Test", "Odinstaluj", "Wznów")
+        if self.last_mode != mode:
+            self.last_mode = mode
+            default = self.base
+            if mode == "Test" and (setup.ROOT / ".venv").exists():
+                default = setup.ROOT
+            elif not existing and default.exists():
+                default = self.base.with_name("Jazn-" + ".".join(PACKAGE_VERSION.split(".")[-2:]))
+                number = 2
+                while default.exists():
+                    default = self.base.with_name(f"Jazn-{number}")
+                    number += 1
+            self.destination.set(str(default))
+        if mode in ("Naprawa", "Aktualizacja"):
+            self.heading("Poprzednia instalacja")
+            self.field(self.previous)
+            self.text("Zachowamy poprzednią kopię. Ustawienia i prywatne bazy nie są przenoszone.")
+        self.heading("Folder programu" if existing else "Nowy folder programu")
+        self.field(self.destination, new=not existing)
+        if not existing:
+            self.text("Wybierz katalog nadrzędny lub wpisz pełną ścieżkę nowego folderu. Instalator niczego nie nadpisze.")
+            disk = self.text("", color=BLUE)
+            def refresh() -> None:
+                try:
+                    free = shutil.disk_usage(Path(self.destination.get()).parent).free
+                    disk.configure(text=f"Dostępne miejsce na dysku docelowym   ·   {free / 2**30:.1f} GiB")
+                except (OSError, ValueError):
+                    disk.configure(text="Nie udało się odczytać wolnego miejsca.")
+            refresh()
+            ttk.Button(self.body, text="Sprawdź miejsce", command=refresh).pack(anchor="w")
+        else:
+            self.text("Wskaż instalację utworzoną z tego wydania. Wcześniejsze wersje możesz zaktualizować w osobnym folderze.")
+
+    def show_options(self) -> None:
+        self.heading("Jaźń i JSS są zawsze instalowane")
+        for key, name in OPTIONS.items():
+            ttk.Checkbutton(self.body, text=name, variable=self.flags[key]).pack(anchor="w")
+        self.text("MCP wymaga osobnego uwierzytelnienia. Analiza języka może wymagać dużego pobrania.")
+        self.heading("Źródło bibliotek")
+        self.radio("Pobierz z internetu", self.online, True, self.render)
+        self.radio("Użyj zweryfikowanego zestawu offline", self.online, False, self.render)
+        if not self.online.get():
+            self.field(self.bundle)
+
+    def show_model(self) -> None:
+        self.text("Możesz używać panelu JSS bez modelu. Do rozmowy lokalnej wybierz model Ollamy lub skonfiguruj go później.")
+        self.heading("Nazwa modelu z wersją")
+        self.combo = ttk.Combobox(self.body, textvariable=self.model, values=self.models)
+        self.combo.pack(fill="x", pady=6)
+        self.detect = ttk.Button(self.body, text="Wykryj modele lokalne", command=self.inventory)
+        self.detect.pack(anchor="w", pady=8)
+        self.hint = self.text("Przykład nazwy: qwen3:4b. Puste pole pomija ten krok.")
+        if self.network():
+            self.text("Po zatwierdzeniu instalator może pobrać Ollamę i wybrany model. Próba generacji sprawdzi działanie.")
+        else:
+            self.text("W trybie offline wybierz model dostępny na tym komputerze.")
+
+    def inventory(self) -> None:
+        def query() -> None:
+            try:
+                from tools.jazn_run_studio.probes import ollama
+                names = ollama()["models"]
+            except (ImportError, OSError, ValueError, RuntimeError):
+                names = []
+            self.events.put(("models", "\n".join(n for n in names if "\n" not in n and "cloud" not in n.lower())))
+        self.detect.state(["disabled"])
+        self.hint.configure(text="Sprawdzam lokalną Ollamę…")
+        threading.Thread(target=query, daemon=True).start()
+
+    def show_memory(self) -> None:
+        self.text("Pamięć możesz dołączyć teraz lub później. Jaźń może działać bez prywatnej bazy.")
+        self.radio("Kontynuuj bez dołączania pamięci", self.attach, False, self.render)
+        self.radio("Dołącz istniejącą paczkę MEMORY", self.attach, True, self.render)
+        if self.attach.get():
+            self.text("Wskaż folder zawierający manifest i wszystkie części paczki. Instalator sprawdzi integralność.")
+            self.field(self.memory)
+        else:
+            self.text("Nie utworzymy pustej bazy ani nie zmienimy istniejących danych.")
+
+    def network(self) -> bool:
+        return self.mode.get() not in ("Test", "Odinstaluj") and (not self.custom.get() or self.online.get())
+
+    def build_plan(self) -> engine.Plan:
+        mode = self.mode.get()
+        install = mode not in ("Test", "Odinstaluj")
+        extras = [k for k, v in self.flags.items() if v.get() and self.custom.get() and install]
+        path = self.destination.get().strip()
+        if not path:
+            raise engine.Error("Wybierz folder.")
+        if mode == "Test" and Path(path) == setup.ROOT:
+            path = ""
+        return engine.Plan(mode=mode, previous=self.previous.get().strip() if mode in ("Naprawa", "Aktualizacja") else "",
+                           destination=path, online=self.network(), profiles=("run-studio", *extras),
+                           bundle=self.bundle.get().strip() if install and not self.network() else "",
+                           model=self.model.get().strip() if install else "",
+                           memory=self.memory.get().strip() if install and self.attach.get() else "")
+
+    def show_review(self) -> None:
+        plan = self.build_plan()
+        self.heading(MODES[plan.mode])
+        self.text(plan.destination or str(setup.ROOT))
+        if plan.previous:
+            self.text("Zachowana kopia · " + plan.previous)
+        if plan.mode == "Odinstaluj":
+            self.text("Usunięte zostaną tylko zweryfikowane pliki programu. Pozostaną pamięć, ustawienia, środowisko Python, biblioteki i modele.")
+            self.next.configure(text="Odinstaluj")
+        elif plan.mode == "Test":
+            self.text("Test obejmuje biblioteki, okno JSS i gotowość systemu. Nie pobiera pakietów.")
+            self.next.configure(text="Sprawdź")
+        else:
+            self.text("Jaźń, JSS" + "".join(", " + OPTIONS[k] for k in plan.profiles if k in OPTIONS))
+            self.text("Biblioteki · " + ("pobieranie z internetu" if plan.online else plan.bundle))
+            self.text("Model · " + (plan.model or "bez zmian"))
+            self.text("Pamięć · " + (plan.memory or "bez dołączania"))
+            if plan.model and plan.online:
+                self.text("Zgoda obejmuje instalację Ollamy i pobranie modelu, jeśli ich brakuje.")
+            self.next.configure(text="Zainstaluj" if plan.mode == "Instalacja" else plan.mode)
+        if plan.mode != "Test":
+            self.text("Kontynuuj tylko po zamknięciu używanych usług Jaźni. Instalator nie zatrzyma ich automatycznie.", size=10)
+
+    def advance(self) -> None:
+        if self.busy or self.next.instate(["disabled"]):
+            return
+        try:
+            if self.page == "done":
+                if self.result:
+                    self.launch()
+                return
+            if self.page == "options" and not self.network() and not self.bundle.get().strip():
+                raise engine.Error("Wskaż folder bibliotek offline.")
+            if self.page == "memory" and self.attach.get() and not self.memory.get().strip():
+                raise engine.Error("Wskaż paczkę MEMORY lub wybierz instalację bez dołączania.")
+            if self.page in ("folder", "model", "memory", "review"):
+                plan = self.build_plan()
+                if self.page == "folder":
+                    from dataclasses import replace
+                    plan = replace(plan, model="", memory="", bundle="")
+                elif self.page == "model":
+                    from dataclasses import replace
+                    plan = replace(plan, memory="")
+                plan.validate(setup.ROOT)
+                if self.page == "review":
+                    self.begin(plan)
+                    return
+            self.page = self.pages[self.pages.index(self.page)+1]
+            self.render()
+        except (engine.Error, OSError, ValueError, KeyError) as exc:
+            messagebox.showerror("Sprawdź dane", str(exc), parent=self.window)
+
+    def previous_page(self) -> None:
+        if self.busy or self.page == "start":
+            return
+        if self.page == "done":
+            self.page = "start"
+            self.last_mode = ""
+        else:
+            self.page = self.pages[self.pages.index(self.page)-1]
+        self.render()
+
+    def begin(self, plan: engine.Plan) -> None:
+        if not messagebox.askyesno("Potwierdź", MODES[plan.mode] + "\n\n" + (plan.destination or str(setup.ROOT))
+                                   + "\n\nCzy wykonać opisane operacje?", default="no", parent=self.window):
+            return
+        self.plan, self.result, self.error = plan, None, ""
+        self.completed = False
+        self.logs.clear()
+        self.page, self.busy = "progress", True
+        self.render()
+        def execute() -> None:
+            try:
+                folder = engine.perform(plan, lambda line: self.events.put(("log", line)))
+            except Exception as exc:
+                detail = str(exc) if isinstance(exc, engine.Error) else setup.dependency_reason(str(exc))
+                self.events.put(("error", detail))
+            else:
+                self.events.put(("done", str(folder)))
+        threading.Thread(target=execute, daemon=False).start()
+
+    def show_progress(self) -> None:
+        self.status = self.text("Przygotowanie…", bold=True, color=INK)
+        self.stage = self.text("Kontrola źródła", color=BLUE, size=10, bold=True)
+        self.progress = ttk.Progressbar(self.body, mode="indeterminate")
+        self.progress.pack(fill="x", pady=12)
+        self.progress.start(30)
+        self.text("Nie zamykaj okna podczas zapisu i weryfikacji.")
+        self.details()
+
+    def details(self) -> None:
+        box = tk.Text(self.body, height=8, wrap="word", bg=NAVY, fg="#F5F8FC", relief="flat",
+                      font=(self.family, 10), padx=10, pady=8, state="disabled")
+        self.output = box
+        def toggle() -> None:
+            if box.winfo_manager():
+                box.pack_forget()
+                button.configure(text="Pokaż szczegóły")
+            else:
+                button.configure(text="Ukryj szczegóły")
+                box.pack(fill="x", pady=8)
+                box.see("end")
+        button = ttk.Button(self.body, text="Pokaż szczegóły", command=toggle)
+        button.pack(anchor="w")
+        for line in self.logs:
+            self.append(line)
+
+    def append(self, line: str) -> None:
+        self.output.configure(state="normal")
+        self.output.insert("end", line + "\n")
+        self.output.see("end")
+        self.output.configure(state="disabled")
+
+    def poll(self) -> None:
+        while not self.events.empty():
+            kind, value = self.events.get_nowait()
+            if kind == "models":
+                self.models = value.splitlines()
+                if self.page == "model":
+                    self.combo.configure(values=self.models)
+                    self.detect.state(["!disabled"])
+                    self.hint.configure(text=f"Dostępne modele: {len(self.models)}. Wybierz z listy."
+                                        if self.models else "Nie znaleziono modeli lub Ollama nie odpowiada.")
+            elif kind == "log":
+                self.logs.append(value)
+                for prefix, stage in (("Kopiuję", "Pliki programu"), ("Folder programu", "Środowisko"),
+                                      ("Weryfikacja profili", "Biblioteki"), ("Test SYSTEM", "Test okna i usług"),
+                                      ("Ollama", "Model"), ("MEMORY", "Pamięć"),
+                                      ("Końcowa", "Weryfikacja końcowa"), ("Usuwam", "Odinstalowanie")):
+                    if value.startswith(prefix):
+                        self.stage.configure(text=stage)
+                        break
+                self.status.configure(text=value)
+                self.append(value)
+            else:
+                self.progress.stop()
+                self.busy = False
+                if kind == "done":
+                    self.result = Path(value)
+                    self.completed = True
+                else:
+                    self.error = value
+                    self.logs.append(value)
+                self.page = "done"
+                self.render()
+        self.window.after(100, self.poll)
+
+    def show_done(self) -> None:
+        self.back.configure(text="Początek")
+        if self.error:
+            self.text("Operacja przerwana", bold=True, color="#9B321B")
+            self.text(self.error)
+            if self.plan and self.plan.destination:
+                self.text("Folder: " + self.plan.destination)
+            self.text("Zachowaj folder do diagnostyki. Po alercie ochrony nie ponawiaj instalacji.")
+            self.next.state(["disabled"])
+        elif self.plan and self.plan.mode == "Odinstaluj":
+            self.heading("Usunięto pliki programu. Dane i biblioteki pozostały na dysku.")
+            self.next.state(["disabled"])
+        else:
+            self.heading("Instalacja przeszła testy.")
+            self.text(str(self.result))
+            self.text("Możesz otworzyć JSS. Stan usług sprawdzisz w panelu sterowania.")
+            self.next.configure(text="Uruchom JSS")
+        self.details()
+
+    def launch(self) -> None:
+        if not self.result:
+            return
+        try:
+            if not setup._project_markers_valid(self.result):
+                raise engine.Error("Brak zgodnych znaczników. Wykonaj ponowny test.")
+            env = dict(os.environ, JAZN_ROOT=str(self.result))
+            for key in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "SSLKEYLOGFILE"):
+                env.pop(key, None)
+            subprocess.Popen([str(setup._venv_python(self.result)), "-E", "-s", "-X", "utf8", "run_studio.py"],
+                             cwd=self.result, env=env)
+        except (OSError, engine.Error) as exc:
+            messagebox.showerror("JSS", str(exc), parent=self.window)
+        else:
+            self.window.destroy()
+
+    def close(self) -> None:
+        if self.busy:
+            messagebox.showinfo("Operacja w toku", "Poczekaj na zakończenie bieżącej operacji.", parent=self.window)
+        else:
+            self.window.destroy()
+
+    def run(self) -> int:
+        self.poll()
+        self.window.mainloop()
+        return 0 if self.completed else 1

@@ -5,35 +5,17 @@ Both call the single, stdlib-only `tools/jazn_setup.py` orchestrator. It delegat
 dependency downloads, SHA-256 verification and package installation to the existing
 `latka_jazn.tools.dependency_studio`, and does not create a competing package manager.
 
-## Quick start — Windows
+## Windows desktop
 
-Run from any working directory with the project already unpacked.
-
-```powershell
-cd D:\.AI\jazn_latka_v100_acceptance
-.\setup.ps1 doctor -Json
-.\setup.ps1 install -Profile core -Online
-.\setup.ps1 verify -Profile core -Json
-```
-
-PowerShell uses `python` by default; use `$env:PYTHON = 'C:\path\python.exe'`
-to select a supported interpreter (Python 3.12, 3.13 or 3.14).
-`install` explicitly prompts for operator approval. For automation use `-Yes`
-after the operator has approved the exact action.
-
-For optional JSS UI and MCP packages use:
-
-```powershell
-.\setup.ps1 install -Profile core,run-studio,mcp-http -Online
-```
-
-The `mcp-http` dependency profile only installs library dependencies. It does
-**not** create a public endpoint, tunnel, OAuth client or API key.
+Read [Windows release status and wizard guide](../../INSTALL_WINDOWS.md) before any installation.
+The desktop wizard uses the existing setup and Dependency Studio modules. Do not restore retired
+launchers or change device security policies. The operator CLI below is separate from the desktop flow.
 
 ## Quick start — Linux (glibc x86-64)
 
 ```bash
-PYTHON=python3.14 sh ./setup.sh wizard\nPYTHON=python3.14 sh ./setup.sh doctor --json
+PYTHON=python3.14 sh ./setup.sh wizard
+PYTHON=python3.14 sh ./setup.sh doctor --json
 PYTHON=python3.14 sh ./setup.sh install --profile core,run-studio --online
 PYTHON=python3.14 sh ./setup.sh verify --profile core --json
 ```

@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.7",
-  "active_definition_count": 4324,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.8",
+  "active_definition_count": 4325,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -33020,6 +33020,24 @@
       "status": "current",
       "description_source": "native_docstring",
       "line": 231
+    },
+    "tests/test_jazn_setup_installer.py::test_windows_desktop_wizard_navigation": {
+      "path": "tests/test_jazn_setup_installer.py",
+      "name": "test_windows_desktop_wizard_navigation",
+      "purpose": "Drive real Tk screens on Windows, with no installation or service access.",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository",
+        "windows"
+      ],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "native_docstring",
+      "line": 251
     },
     "tests/test_jazn_start_studio_mcp_2026.py::test_mcp_2026_request_metadata": {
       "path": "tests/test_jazn_start_studio_mcp_2026.py",

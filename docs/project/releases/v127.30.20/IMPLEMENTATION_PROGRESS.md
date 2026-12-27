@@ -675,3 +675,16 @@ Ponowiono izolowany test syntetycznej biblioteki i 20 testów. Wyniki CI dotycz�
 tego wpisu. Nie potwierdzono Windows PowerShell 5.1 na komputerze operatora, analizy Avast,
 podpisu, pełnego pobierania ani odbioru GUI, Ollamy i MEMORY. Release-hardening dla kodu
 anulowany, osobna kontrola wydania pozostaje wymagana. Nie wdrażano ani nie scalano.
+
+### 2026-12-27 · jss_desktop_wizard_878 · fix/jss-installer-wizard-20261227
+
+Baza 636b138704d609fa7903d8951ab93db613b7253c. Drzewo przed wpisem ff1442e1ae4904fc2026728bb4b71732af51ee02.
+Kreator Jaźni 87.8 na życzenie operatora. MASTER 5adef1d6 nie zawiera nowszych wpisów DEV.
+Nawigacja, detekcja sprzętu, wybór folderu, zalecana i niestandardowa konfiguracja,
+model i MEMORY opcjonalnie, podsumowanie przed zapisem, wznowienie, test i usuwanie
+zweryfikowanych plików. Zachowano właściciela zależności oraz bramki ochrony. Projekt Inno Setup.
+RED lokalnie 1 FAIL (walidacja nowych trybów), po korekcie 29 PASS 1 SKIP Windows.
+Składnia i kontrakty wersji OK. Windows Tk i czysty eksport wymagają kontroli po zapisie.
+Bez zgody na zmianę polityki, przywracanie CMD, produkcyjną MEMORY lub start usług.
+NOT_RUN kompilacja i podpis EXE, odbiór Avast, pełny GUI online z Ollamą i MEMORY.
+Wycofanie przez zachowanie starszej kopii. Kolejny krok: CI i test docelowej kopii w izolacji.

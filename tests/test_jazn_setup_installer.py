@@ -246,3 +246,48 @@ def test_first_run_jss_profiles_include_pytest_by_default(
     assert result["mode"] == "install"
     assert result["profiles"] == ["core", "run-studio", "mcp-http", "test-evidence"]
     assert result["online"] is True
+
+
+def test_windows_desktop_wizard_navigation(tmp_path, monkeypatch):
+    """Drive real Tk screens on Windows, with no installation or service access."""
+    import sys
+    if sys.platform != "win32":
+        pytest.skip("Windows desktop")
+    from tools import jazn_wizard as ui
+    monkeypatch.setattr(ui.messagebox, "showerror", lambda *a, **k: pytest.fail(str(a)))
+    monkeypatch.setattr(ui.messagebox, "askyesno", lambda *a, **k: False)
+    app = ui.Wizard()
+    try:
+        app.window.withdraw()
+        app.mode.set("Instalacja")
+        app.render()
+        for custom in (False, True):
+            app.custom.set(custom)
+            app.page = "start"
+            app.render()
+            pages = ui.route("Instalacja", custom)
+            for page in pages[:pages.index("review")]:
+                assert app.page == page
+                app.window.update_idletasks()
+                if page == "folder":
+                    app.destination.set(str(tmp_path / "Nowa Jaźń"))
+                app.advance()
+            assert app.page == "review"
+            app.advance()
+            assert app.page == "review" and not app.busy
+            assert not (tmp_path / "Nowa Jaźń").exists()
+            app.previous_page()
+            assert app.page == "memory"
+        for mode in ui.MODES:
+            app.mode.set(mode)
+            for page in ("start", "folder", "progress", "done"):
+                app.page = page
+                app.busy = page == "progress"
+                app.error = "Test" if page == "done" else ""
+                app.render()
+                app.window.update_idletasks()
+                if app.busy:
+                    assert app.next.instate(["disabled"])
+                    app.progress.stop()
+    finally:
+        app.window.destroy()

@@ -1,104 +1,77 @@
-# Jaźń na Windows x64
+# Jaźń na Windows x64 • 87.8
 
-**Wydanie testowe 87.7. Odbiór Windows wstrzymany.** W wersji 87.4 Avast zgłosił
-IDP.Generic. Zablokowany plik Instaluj.cmd wycofano. Nie przywracaj go, nie wyłączaj
-ochrony i nie wprowadzaj wyjątków. Nie kontynuuj instalacji po alercie.
-Potrzebna jest analiza dostawcy i odbiór w izolowanym środowisku Windows.
-Podpis wydawcy nie jest potwierdzony. Zgodność z manifestem nie zastępuje analizy.
+**Wersja testowa. Dystrybucja wstrzymana.** Avast zgłosił IDP.Generic dla
+Instaluj.cmd z wydania 87.4. Plik został wycofany. Pozostaw go w kwarantannie.
+Po alercie zatrzymaj instalację. Nie zmieniaj zasad ochrony ani wykonywania skryptów.
+Przed odbiorem potrzebne są analiza dostawcy, zaufany wydawca i izolowany Windows.
 
-## Jak rozpoznać etap błędu
+## Pierwsze uruchomienie po dopuszczeniu wydania
 
-Brak `Instaluj.cmd` od wersji 87.5 jest zamierzony. Nie kopiuj tego pliku z poprzedniego wydania.
-Jeśli PowerShell nie rozpoznaje tej nazwy, instalator jeszcze się nie uruchomił.
+1. Wybierz **Nowa instalacja**. Sprawdź system, procesor, pamięć, grafikę i Pythona.
+   Odczyt sprzętu jest orientacyjny. Brak danych o grafice nie wyklucza instalacji.
+2. **Zalecana** obejmuje Jaźń i JSS. **Niestandardowa** dodaje wybór testów,
+   MCP i polskiego NLP oraz kompletnego zestawu bibliotek offline. MCP wymaga
+   osobnej konfiguracji uwierzytelniania. Instalator nie wystawia serwera w sieci.
+3. Wybierz miejsce. Domyślnie program proponuje nowy folder Jazn w lokalnym
+   katalogu aplikacji użytkownika. Można wskazać inny dysk i zmienić nazwę.
+   Katalog nadrzędny musi istnieć. Źródło i poprzednie kopie zostają oddzielne.
+   Wymagana przestrzeń na zależności i modele zależy od wybranej konfiguracji.
+4. Wybierz lokalny model z listy albo wpisz nazwę z tagiem. Puste pole pomija ten krok.
+   W trybie online samodzielny kreator może za zgodą zainstalować Ollamę przez WinGet
+   i pobrać model. W JSS użyj zainstalowanej Ollamy. Zapis ustawień wymaga próby generacji.
+5. Możesz dołączyć sprawdzoną paczkę MEMORY. Wskaż folder zawierający manifest i wszystkie
+   części. Bez paczki prywatna baza nie jest tworzona. Pamięć można dołączyć później.
+6. Sprawdź podsumowanie przed potwierdzeniem. W trakcie pracy możesz rozwinąć szczegóły.
+   Końcowy test sprawdza profile, pip, okno JSS, host-preflight, integralność i doctor.
+   Dopiero po sukcesie można otworzyć JSS. Daemon nie uruchamia się automatycznie.
 
-Do sprawdzenia samego hosta użyj w katalogu klonu poniższych poleceń odczytu.
-Wykonaj je w tej samej powłoce, która zwróciła błąd. Windows PowerShell i PowerShell 7
-mogą działać w różnych warunkach. Nie wysyłaj pełnych logów zawierających dane prywatne.
+## Obsługa istniejącej kopii
+
+- **Wznów lub dodaj składniki** korzysta z osobnej kopii instalatora w dokładnie tej samej wersji.
+  Wybierz poprzedni folder docelowy. Zachowywane są już zweryfikowane profile. Pobranie
+  przerwane przed utworzeniem środowiska można powtórzyć. Niekompletne .venv bez
+  zgodnych znaczników wymaga naprawy. Po alercie ochrony nie ponawiaj operacji.
+- **Naprawa** wymaga tego samego numeru wersji, **Aktualizacja** nowszego wydania.
+  Wskaż poprzedni SYSTEM i nowy folder. Zachowaj starszą instalację do wycofania zmian.
+  Wybierz ponownie ustawienia. Nie kopiujemy środowiska, baz ani sekretów ze starej wersji.
+- **Sprawdź instalację** sprawdza rdzeń i JSS bez pobierania. W JSS kreator jest
+  dostępny przez menu Plik → Instalacja i aktualizacja Jaźni.
+- **Odinstaluj program** usuwa tylko niezmienione pliki programu z rozpoznanej kopii.
+  Potrzebny jest oddzielny instalator tego samego wydania. Zachowujemy pliki użytkownika,
+  historię, MEMORY, ustawienia, .venv, magazyn bibliotek i modele. Nie odzyskasz całego
+  zajętego miejsca. Zmiana pliku programu wstrzymuje usuwanie przed pierwszym zapisem.
+  Nie zamykamy procesów. Przed konserwacją zamknij JSS i upewnij się, że runtime nie działa.
+
+## Diagnostyka hosta
+
+Brak Instaluj.cmd w nowych wersjach jest zamierzony. Sprawdzenie samego hosta w PowerShell:
 
 ```powershell
 $PSVersionTable.PSVersion
 Get-ExecutionPolicy -List
 Get-AuthenticodeSignature -LiteralPath .\setup.ps1 | Select-Object Status
-git status --short --branch
-git rev-parse HEAD
 ```
 
-Odmowa odczytu zasad, brak zaufania do wydawcy lub alert ochrony zatrzymują odbiór.
-Skontaktuj się z administratorem lub dostawcą ochrony. Nie obniżaj ustawień zabezpieczeń.
-Sam status podpisu nie dowodzi przyczyny odmowy.
+Odmowa odczytu zasad, brak zaufania do wydawcy lub alert zabezpieczeń zatrzymują odbiór.
+Podpis EXE nie nadaje podpisu skryptowi PowerShell. Na stanowisku wymagającym podpisanych
+skryptów wydawca musi uwzględnić podpis źródła przed tworzeniem manifestu. Bez wyjątku w polityce.
+W dopuszczonym środowisku testowym tryb setup.ps1 -Mode doctor -Json wykonuje diagnostykę,
+a -Mode gui otwiera kreator. Na nowym komputerze oczekiwane są requires_setup i environment_ready=false.
+Kreator szuka CPythona 3.12–3.14 x64 z Tk, venv, ensurepip i pip. Jawne wskazanie PYTHON lub
+pythonLocation ma pierwszeństwo. Bez Pythona może za zgodą użyć WinGet.
 
-## Zasady odbioru po wyjaśnieniu alertu
+## Dla wydawcy
 
-Wyłącznie w zaufanej, dopuszczonej do testów kopii na odizolowanym Windows:
-etap diagnostyczny to `setup.ps1` z parametrami `-Mode doctor -Json`.
-Po udanym sprawdzeniu hosta tryb kreatora to `-Mode gui` tego samego skryptu.
-Nie uruchamiaj go w razie blokady. `ok` w raporcie oznacza ukończenie diagnostyki.
-Na czystej kopii oczekiwane są `requires_setup` i `environment_ready=false`.
-Przycisk **Sprawdź źródło** pokazuje wykryte moduły i stan znaczników bez pobierania.
-Pełna kontrola wymaga trybu **Test** po instalacji.
+Na czystej, sprawdzonej rewizji polecenie `python -m tools.jazn_windows_release <nowy-katalog-bezwzględny>`
+przygotowuje katalog payload i projekt Jazn.iss dla Inno Setup 6. Wybierz krótki, prywatny katalog
+poza repozytorium. Podstawą są wyłącznie statyczne pliki manifestu. Sprawdź katalog przed kompilacją.
+Po dopuszczeniu źródeł skompiluj projekt kompilatorem ISCC z narzędziem podpisującym JaznPublisher
+skonfigurowanym przez wydawcę. Zweryfikuj wynik poleceniem `signtool verify /pa /v <plik.exe>`.
+Projekt wymaga testu na czystym Windows. Tymczasowe źródło służy wyłącznie kreatorowi.
+Za utrzymanie kopii docelowej odpowiada kreator, a nie deinstalator tymczasowego źródła.
 
-Dokumentacja producentów:
-[zasady PowerShell](https://learn.microsoft.com/powershell/module/microsoft.powershell.security/get-executionpolicy),
-[podpisy](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_signing),
-[rejestr Pythona](https://peps.python.org/pep-0514/),
-[bezpieczne instalacje pip](https://pip.pypa.io/en/stable/topics/secure-installs/).
-
-
-Kreator wymaga zaufanego wydania w krótkiej ścieżce z prawem zapisu.
-Nie uruchamiaj kodu bezpośrednio w ZIP. Przed rozpakowaniem sprawdź sumę wydania
-u wydawcy. Wewnętrzny manifest wykrywa różnice względem paczki, sam nie uwierzytelnia autora.
-
-1. Kreator szuka CPythona 3.14, 3.13 lub 3.12 x64 z Tk, venv, ensurepip i pip. Możesz wskazać konkretny python.exe
-   przez PYTHON. Drugim jawnym wyborem jest katalog `pythonLocation` (np. z actions/setup-python). Błędne wskazanie przerywa operację. Przy automatycznym wyszukiwaniu bez interpretera pojawi się pytanie o instalację 3.14 przez WinGet.
-   Jeżeli PowerShell odmówi wykonania skryptu, przerwij operację. Nie zmieniaj polityki PowerShell.
-2. Przy pierwszej instalacji pozostaw pole poprzedniego SYSTEMU puste.
-   Wybierz internet albo folder zweryfikowanego zestawu wheelhouse dla wybranych profili,
-   systemu i wersji Pythona. Core i JSS są wymagane. TPA, MCP i polski NLP są opcjonalne.
-   MCP wymaga późniejszej konfiguracji uwierzytelniania. Profile instalują biblioteki.
-3. Opcjonalnie wpisz model lokalny wraz z tagiem, np. qwen3:4b. W trybie online samodzielny
-   instalator może użyć WinGet (Ollama.Ollama) i pobrać model. Poczekaj na uruchomienie aplikacji
-   Ollama. Jeżeli API nie odpowiada, użyj menu Start lub Usług JSS i ponów operację.
-   W JSS dostępne jest użycie istniejącej Ollamy. [Instalator producenta](https://ollama.com/download/windows)
-   jest dostępny również bez WinGet. Kreator zapisuje model po udanej generacji.
-4. Opcjonalnie wskaż oddzielny folder z kompletną, zaufaną paczką MEMORY i manifestem.
-   Dołączenie korzysta z run.py memory-attach z kontrolą CRC. Nie wskazuj samej bazy.
-   Puste pole pomija dołączenie. Nie oznacza to potwierdzenia ciągłości pamięci.
-5. Sprawdź operacje i potwierdź. Po kontroli zależności, próbie okna JSS, host-preflight
-   i run.py doctor wybierz **Uruchom JSS**. Daemon nie startuje automatycznie.
-   Po ręcznym uruchomieniu w Usługach ponów tryb Test, aby sprawdzić także stan live.
-
-### Wznowienie i granice odzyskiwania
-
-W trybie online najpierw powstaje Core z JSS. Każde rozszerzenie wymaga osobnego
-sprawdzonego zestawu obejmującego poprzednie profile. Po błędzie transportu lub
-rozwiązania zależności dodatku kreator może sprawdzić następny dodatek, ale nie
-potwierdzi całej instalacji. Błąd integralności, ochrony lub zapisu przerywa operację.
-Powtórne uruchomienie zachowuje gotowe profile i ponownie weryfikuje zestawy zgodne
-z kontraktem. Nie gwarantuje wznowienia częściowo przesłanego pliku od ostatniego bajtu.
-Tryb offline używa jednego kompletu. Niepełne środowisko bez znaczników pozostaje
-zablokowane. Wymaga przeglądu i osobnego, sprawdzonego wydania.
-Przy braku packaging pobieranie natywne wymaga dokładnie wersji 26.4 z przypiętą
-sumą SHA-256. Zmiana tej wersji wymaga aktualizacji i ponownej weryfikacji.
-Źródła w [PyPI](https://pypi.org/pypi/packaging/26.4/json),
-[pip](https://pip.pypa.io/en/stable/topics/secure-installs/) i
+Źródła: [Microsoft](https://learn.microsoft.com/windows/win32/uxguide/win-wizards),
+[PowerShell](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_signing),
+[Inno Setup](https://jrsoftware.org/inno-setup/documentation/topic_setup_signtool.htm),
+[PEP 514](https://peps.python.org/pep-0514/), [pip](https://pip.pypa.io/en/stable/topics/secure-installs/),
 [Avast](https://support.avast.com/article/use-antivirus-quarantine/).
-
-## Konserwacja
-
-- **Plik → Instalacja i aktualizacja Jaźni** otwiera kreator z JSS. Po zmianie ustawień
-  uruchom JSS ponownie. Nie wykonuj instalacji przy działającym runtime.
-- **Instalacja** dodaje brakujące profile do poprawnego .venv bez wymuszania aktualizacji.
-- **Naprawa** wymaga czystego wydania tej samej wersji. **Aktualizacja** wymaga
-  uruchomienia kreatora z nowszego wydania. W obu trybach wskaż poprzedni katalog
-  zawierający run.py i czytelny PACKAGE_INTEGRITY_MANIFEST.json. Kreator tworzy obok
-  nowy katalog, sprawdza jego pliki i buduje nowe .venv w docelowym miejscu.
-  Nie przenosi starego środowiska, ustawień, sekretów ani baz. Wybierz ponownie profile,
-  model i opcjonalną paczkę MEMORY. Jeżeli stary manifest jest nieczytelny, wybierz
-  Instalację w osobnym czystym katalogu. Zachowaj stary katalog.
-- Przełączenie polega na otwarciu nowego JSS po udanym teście. Aby wrócić, zamknij nowe JSS
-  i otwórz poprzednie po upewnieniu się, że nie działa drugi runtime. Nie uruchamiaj dwóch
-  instancji na jednej pamięci. Przy błędzie zachowaj niekompletny folder do diagnostyki.
-  Wycofanie nie odinstalowuje wspólnych programów Windows ani pobranych modeli.
-- Tryb **Test** nie instaluje pakietów. Wyłącz sieć w kreatorze, wyczyść pola katalogów
-  i zaznacz profile do sprawdzenia. Diagnostyka techniczna w katalogu instalacji
-  jest dostępna przez `.\.venv\Scripts\python.exe -X utf8 run.py doctor --json`.

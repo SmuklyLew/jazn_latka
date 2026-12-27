@@ -10044,5 +10044,24 @@
       "release-hardening",
       "online installation with GUI, Ollama and MEMORY"
     ]
+  },
+  "jss_desktop_wizard_878": {
+    "source": "636b138704d609fa7903d8951ab93db613b7253c",
+    "branch": "fix/jss-installer-wizard-20261227",
+    "tested_tree_before_log": "ff1442e1ae4904fc2026728bb4b71732af51ee02",
+    "command": "python -m unittest tests.test_desktop_installation tests.test_windows_installer tests.test_setup_preflight",
+    "host": "Linux CPython 3.12.16",
+    "result": [
+      "Kreator Jaźni 87.8 na życzenie operatora. MASTER 5adef1d6 nie zawiera nowszych wpisów DEV.",
+      "Nawigacja, detekcja sprzętu, wybór folderu, zalecana i niestandardowa konfiguracja,",
+      "model i MEMORY opcjonalnie, podsumowanie przed zapisem, wznowienie, test i usuwanie",
+      "zweryfikowanych plików. Zachowano właściciela zależności oraz bramki ochrony. Projekt Inno Setup.",
+      "RED lokalnie 1 FAIL (walidacja nowych trybów), po korekcie 29 PASS 1 SKIP Windows.",
+      "Składnia i kontrakty wersji OK. Windows Tk i czysty eksport wymagają kontroli po zapisie.",
+      "Bez zgody na zmianę polityki, przywracanie CMD, produkcyjną MEMORY lub start usług.",
+      "NOT_RUN kompilacja i podpis EXE, odbiór Avast, pełny GUI online z Ollamą i MEMORY.",
+      "Wycofanie przez zachowanie starszej kopii. Kolejny krok: CI i test docelowej kopii w izolacji."
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }

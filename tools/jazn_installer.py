@@ -6,16 +6,15 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import queue
 import re
 import shutil
 import subprocess
 import sys
-import threading
 import time
 from typing import Callable
 
 from tools import jazn_setup as setup
+from tools import jazn_installation as layout
 
 MANIFEST = "PACKAGE_INTEGRITY_MANIFEST.json"
 Error = setup.SetupError
@@ -30,20 +29,33 @@ class Plan:
     profiles: tuple[str, ...] = ("run-studio", "test-evidence")
     model: str = ""
     memory: str = ""
+    destination: str = ""
 
     def validate(self, root: Path) -> None:
-        if self.mode not in ("Instalacja", "Naprawa", "Aktualizacja", "Test"):
+        if self.mode not in ("Instalacja", "Naprawa", "Aktualizacja", "Test", "Wznów", "Odinstaluj"):
             raise Error("Nieznany tryb.")
-        if self.mode == "Test" and (self.online or self.memory or self.bundle):
+        if self.mode in ("Odinstaluj", "Wznów") and not self.destination:
+            raise Error("Wskaż docelowy katalog instalacji.")
+        if self.mode == "Odinstaluj" and self.model:
+            raise Error("Odinstalowanie nie obejmuje modeli.")
+        if self.mode in ("Test", "Odinstaluj") and (self.online or self.memory or self.bundle):
             raise Error("Test: wyłącz pobieranie i pozostaw oba katalogi pakietów puste.")
         if self.online and self.bundle:
             raise Error("Wybierz internet albo pakiet offline.")
         for path in (self.bundle, self.memory):
             if path and not (Path(path).is_absolute() and Path(path).is_dir()):
                 raise Error("Wybierz istniejący katalog z pełną ścieżką.")
+        if self.memory and not any(Path(self.memory).glob("*.package*.json")):
+            raise Error("Nie znaleziono manifestu paczki MEMORY. Wskaż folder z paczką i jej manifestem.")
         if self.model and (not re.fullmatch(r"[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)?:[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}", self.model)
                            or "cloud" in self.model.lower() or len(self.model) > 180):
             raise Error("Podaj nazwę lokalnego modelu z tagiem, np. qwen3:4b.")
+        if self.destination:
+            folder = Path(self.destination)
+            if self.mode in ("Test", "Wznów", "Odinstaluj"):
+                layout.check_owned(root, folder)
+            else:
+                layout.target_check(root, folder, Path(self.previous) if self.previous else None)
         if self.mode in ("Aktualizacja", "Naprawa"):
             old = Path(self.previous)
             if not self.previous or not old.is_absolute() or not (old / "run.py").is_file():
@@ -76,16 +88,23 @@ def integrity(root: Path) -> None:
         raise Error("Nie potwierdzono pochodzenia wydania. Użyj czystej kopii.")
 
 
-def deploy(source: Path, previous: Path) -> Path:
+def deploy(source: Path, previous: Path | None, destination: Path | None = None,
+           log: Callable[[str], None] | None = None, *, register_copy: bool = True) -> Path:
     """Never move a venv or copy a previous installation's mutable data."""
     from latka_jazn.tools.package_integrity import validate_safe_relative_path
     raw = (source / MANIFEST).read_bytes()
-    target = previous.resolve().with_name("Jazn-" + ".".join(map(str, version(source)))
-                                          + "-" + time.strftime("%Y%m%d-%H%M%S"))
-    if target.is_relative_to(source) or target.is_relative_to(previous.resolve()):
-        raise Error("Katalog docelowy musi być oddzielny.")
+    if destination is None:
+        if previous is None:
+            raise Error("Brak folderu docelowego.")
+        destination = previous.resolve().with_name("Jazn-" + ".".join(map(str, version(source)))
+                                                   + "-" + time.strftime("%Y%m%d-%H%M%S"))
+    target = destination
+    layout.target_check(source, target, previous)
     target.mkdir()
-    for entry in json.loads(raw)["files"]:
+    entries = json.loads(raw)["files"]
+    for index, entry in enumerate(entries, 1):
+        if log and (index % 250 == 0 or index == len(entries)):
+            log(f"Kopiuję pliki · {index} / {len(entries)}")
         name = validate_safe_relative_path(entry["path"])
         src = source / name
         if not src.resolve().is_relative_to(source) or src.is_symlink():
@@ -99,10 +118,15 @@ def deploy(source: Path, previous: Path) -> Path:
             raise Error(f"Niezgodny plik: {name}")
         dest = target / name
         dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.parent.resolve() != dest.parent:
+            raise Error("Przekierowany folder docelowy.")
         with dest.open("xb") as stream:
             stream.write(data)
-    (target / MANIFEST).write_bytes(raw)
+    with (target / MANIFEST).open("xb") as stream:
+        stream.write(raw)
     integrity(target)
+    if register_copy:
+        layout.register(target, raw)
     return target
 
 
@@ -113,9 +137,12 @@ def invoke(root: Path, command: list[str], timeout: int = 180, *,
                 "SSLKEYLOGFILE", "PIP_TARGET", "PIP_PREFIX", "PIP_USER", "PIP_TRUSTED_HOST"):
         clean.pop(key, None)
     clean.update(JAZN_ROOT=str(root), PYTHONUTF8="1")
-    result = subprocess.run(command, cwd=root, env=clean, stdin=subprocess.DEVNULL,
-                            capture_output=True, encoding="utf-8", errors="replace",
-                            timeout=timeout, check=False)
+    try:
+        result = subprocess.run(command, cwd=root, env=clean, stdin=subprocess.DEVNULL,
+                                capture_output=True, encoding="utf-8", errors="replace",
+                                timeout=timeout, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise Error(f"Przekroczono limit {timeout} s. Sprawdź stan przed ponowną próbą.") from exc
     label = " ".join(command[1:6]) if expect_json else Path(command[0]).name
     if result.returncode and not result.stdout.strip():
         raise Error(f"{label} (kod {result.returncode}) · {setup.dependency_reason(result.stderr)}")
@@ -189,18 +216,32 @@ def perform(plan: Plan, log: Callable[[str], None]) -> Path:
     integrity(source)
     require_operator_managed_environment(source)
     root = source
-    if plan.mode in ("Naprawa", "Aktualizacja"):
+    if plan.bundle:
+        log("Weryfikacja biblioteki offline przed kopiowaniem")
+        setup._dependency_studio(source, "verify", "--bundle", plan.bundle, "--profile",
+                                 ",".join(setup._requested_profiles(source, plan.profiles)))
+    if plan.destination and plan.mode in ("Test", "Wznów", "Odinstaluj"):
+        root = Path(plan.destination)
+        require_operator_managed_environment(root)
+        integrity(root)
+    elif plan.destination or plan.mode in ("Naprawa", "Aktualizacja"):
         log("Tworzę osobną instalację. Poprzedni katalog pozostaje bez zmian.")
-        root = deploy(source, Path(plan.previous))
-    log(str(root))
+        root = deploy(source, Path(plan.previous) if plan.previous else None,
+                      Path(plan.destination) if plan.destination else None, log)
+    log("Folder programu · " + str(root))
     if plan.mode == "Test":
         return verify_or_install(root, plan, log)
     from latka_jazn.core.operator_settings_transaction import exclusive_settings_lock
     from latka_jazn.core.runtime_root import active_runtime_marker_path
-    with exclusive_settings_lock(root / "local_resources/python/desktop-installer", timeout=1):
+    lock = root / "local_resources/python/desktop-installer"
+    layout._local(lock)
+    with exclusive_settings_lock(lock, timeout=1):
         if any(m.exists() for m in (active_runtime_marker_path(root),
                                     root / "workspace_runtime/JAZN_ACTIVE_RUNTIME.json")):
             raise Error("Wykryto znacznik runtime. Sprawdź stan w JSS przed konserwacją.")
+        if plan.mode == "Odinstaluj":
+            layout.remove_program(source, root, log)
+            return root
         return verify_or_install(root, plan, log)
 
 
@@ -283,7 +324,7 @@ def verify_or_install(root: Path, plan: Plan, log: Callable[[str], None]) -> Pat
     if failures:
         raise Error("Podstawowa instalacja przeszła testy zależności. Nie ukończono: " + "; ".join(failures))
     if plan.model:
-        log("Ollama · próba generacji")
+        log("Ollama · konfiguracja i próba generacji")
         if plan.mode == "Test":
             from tools.jazn_run_studio.probes import ollama_generation
             if ollama_generation(plan.model).get("generation_verified") is not True:
@@ -295,6 +336,7 @@ def verify_or_install(root: Path, plan: Plan, log: Callable[[str], None]) -> Pat
         invoke(root, [*run, "memory-attach", "--parts-dir", plan.memory,
                       "--time-budget-seconds", "1800", "--json"], 1900, expect_json=True)
     integrity(root)
+    log("Końcowa kontrola instalacji")
     doctor = invoke(root, [*run, "doctor", "--json"], 300, expect_json=True)
     if doctor.get("installation_ok") is not True or doctor.get("activation_prerequisites_ready") is not True:
         raise Error("SYSTEM nie spełnia warunków aktywacji. Sprawdź run.py doctor --json.")
@@ -304,209 +346,8 @@ def verify_or_install(root: Path, plan: Plan, log: Callable[[str], None]) -> Pat
 
 
 def main() -> None:
-    import tkinter as tk
-    from tkinter import filedialog, messagebox, ttk
-    from latka_jazn.version import PACKAGE_VERSION
-
-    window = tk.Tk()
-    window.title("Jaźń  •  Instalator")
-    window.geometry("760x645")
-    window.minsize(630, 545)
-    box = ttk.Frame(window, padding=18)
-    box.pack(fill="both", expand=True)
-    box.columnconfigure(1, weight=1)
-    box.rowconfigure(10, weight=1)
-    ttk.Label(box, text="Jaźń   /   Serce Systemu", font=("Segoe UI", 17, "bold")).grid(
-        row=0, columnspan=3, sticky="w")
-    ttk.Label(box, text=f"{PACKAGE_VERSION}    •    Python {sys.version.split()[0]}").grid(
-        row=1, columnspan=3, sticky="w", pady=(0, 10))
-    mode = tk.StringVar(value="Instalacja")
-    ttk.Label(box, text="Tryb").grid(row=2, column=0, sticky="w")
-    ttk.Combobox(box, textvariable=mode, state="readonly",
-                 values=("Instalacja", "Naprawa", "Aktualizacja", "Test")).grid(
-                     row=2, column=1, sticky="ew")
-
-    fields: dict[int, list[ttk.Widget]] = {}
-    def field(row: int, title: str, folder: bool = True) -> tk.StringVar:
-        value = tk.StringVar()
-        ttk.Label(box, text=title).grid(row=row, column=0, sticky="w", padx=(0, 12))
-        entry = ttk.Entry(box, textvariable=value)
-        entry.grid(row=row, column=1, sticky="ew", pady=5)
-        fields[row] = [entry]
-        def browse() -> None:
-            selection = filedialog.askdirectory(mustexist=True)
-            if selection:
-                value.set(selection)
-        if folder:
-            button = ttk.Button(box, text="Wybierz…", command=browse)
-            button.grid(row=row, column=2, padx=4)
-            fields[row].append(button)
-        return value
-
-    previous = field(3, "Poprzedni SYSTEM")
-    bundle = field(4, "Biblioteki offline")
-    memory = field(5, "Paczka MEMORY (folder)")
-    model = tk.StringVar()
-    models = ttk.Combobox(box, textvariable=model)
-    ttk.Label(box, text="Model Ollamy z tagiem").grid(row=6, column=0, sticky="w")
-    models.grid(row=6, column=1, sticky="ew")
-    def inventory() -> None:
-        from tools.jazn_run_studio.probes import ollama
-        try:
-            names = ollama()["models"]
-        except (OSError, ValueError, RuntimeError):
-            messagebox.showwarning("Ollama", "Lokalny serwer nie odpowiada lub zwrócił błędną listę.")
-            return
-        models.configure(values=names)
-        append(f"Lokalne modele: {len(names)}. Wybierz model z listy albo pozostaw pole puste.")
-    ttk.Button(box, text="Wykryj", command=inventory).grid(row=6, column=2, padx=4)
-    options = ttk.Frame(box)
-    options.grid(row=7, columnspan=3, sticky="ew", pady=5)
-    ttk.Label(options, text="Core + JSS").pack(side="left")
-    flags = {}
-    for key, title in (("test-evidence", "TPA"), ("mcp-http", "MCP"), ("polish-nlp", "Polski NLP")):
-        flag = tk.BooleanVar(value=key == "test-evidence")
-        flags[key] = flag
-        ttk.Checkbutton(options, variable=flag, text=title).pack(side="left", padx=10)
-    online = tk.BooleanVar()
-    consent = ttk.Checkbutton(box, variable=online, text="Zezwalam na pobieranie bibliotek oraz wybranej Ollamy i modelu")
-    consent.grid(row=8, columnspan=3, sticky="w")
-    def adapt(*_args: str) -> None:
-        testing = mode.get() == "Test"
-        consent.configure(state="disabled" if testing else "normal")
-        if testing and online.get():
-            online.set(False)
-        for row, value, enabled in ((3, previous, mode.get() in ("Naprawa", "Aktualizacja")),
-                                    (4, bundle, not testing and not online.get()),
-                                    (5, memory, not testing)):
-            for widget in fields[row]:
-                widget.state(["!disabled" if enabled else "disabled"])
-            if not enabled:
-                value.set("")
-    mode.trace_add("write", adapt)
-    online.trace_add("write", adapt)
-    adapt()
-    ttk.Label(box, wraplength=590, text=(
-        "Naprawę uruchom z czystej kopii tej samej wersji, aktualizację z nowszej. "
-        "Wskaż poprzedni SYSTEM tylko w tych trybach. Puste pola MEMORY i modelu pomijają te kroki."
-    )).grid(row=9, columnspan=3, sticky="w", pady=8)
-    progress = ttk.Progressbar(box, mode="indeterminate")
-    progress.grid(row=10, columnspan=3, sticky="new")
-    output = tk.Text(box, height=8, wrap="word", bg="#102436", fg="#e1f4ef",
-                     padx=10, pady=10, state="disabled")
-    output.grid(row=10, columnspan=3, sticky="nsew", pady=(22, 0))
-    actions = ttk.Frame(box)
-    actions.grid(row=11, columnspan=3, sticky="ew", pady=(12, 0))
-    events: queue.Queue[tuple[str, str]] = queue.Queue()
-    ready: Path | None = None
-    busy = False
-
-    def append(line: str) -> None:
-        output.configure(state="normal")
-        output.insert("end", line + "\n")
-        output.see("end")
-        output.configure(state="disabled")
-
-    def worker(plan: Plan) -> None:
-        try:
-            result = perform(plan, lambda s: events.put(("log", s)))
-        except Exception as exc:
-            message = str(exc) if isinstance(exc, Error) else setup.dependency_reason(str(exc))
-            events.put(("error", f"{type(exc).__name__}: {message}"))
-        else:
-            events.put(("done", str(result)))
-
-    def poll() -> None:
-        nonlocal busy, ready
-        while not events.empty():
-            kind, line = events.get_nowait()
-            append(line)
-            if kind != "log":
-                progress.stop()
-                busy = False
-                start.configure(state="normal")
-                if kind == "done":
-                    ready = Path(line)
-                    launch.configure(state="normal")
-                else:
-                    messagebox.showerror("Operacja przerwana", line)
-                return
-        window.after(100, poll)
-
-    def begin() -> None:
-        nonlocal busy, ready
-        if busy:
-            return
-        plan = Plan(mode.get(), previous.get().strip(), bundle.get().strip(), online.get(),
-                    ("run-studio", *(k for k, v in flags.items() if v.get())),
-                    model.get().strip(), memory.get().strip())
-        try:
-            plan.validate(setup.ROOT)
-        except (ValueError, KeyError, OSError, Error) as exc:
-            messagebox.showerror("Sprawdź dane", str(exc))
-            return
-        details = [plan.mode, str(setup.ROOT), "Core, " + ", ".join(plan.profiles)]
-        if plan.previous:
-            details.append("Nowy katalog obok " + plan.previous + ". Zachowaj starą instalację i jej ustawienia.")
-        if plan.mode != "Test":
-            details.append("Pobieranie online" if plan.online else "Offline: " + (plan.bundle or "magazyn lokalny"))
-            if plan.memory:
-                details.append("Dołącz prywatną pamięć z " + plan.memory)
-            if plan.model:
-                details.append("Sprawdź model i zapisz ustawienia JSS: " + plan.model)
-                if plan.online:
-                    details.append("Pobierz model. Samodzielny instalator może zainstalować Ollamę przez WinGet.")
-        elif plan.model:
-            details.append("Lokalna próba generacji: " + plan.model)
-        if not messagebox.askyesno("Potwierdź operację", "\n\n".join(details), default="no"):
-            return
-        busy, ready = True, None
-        progress.start(20)
-        start.configure(state="disabled")
-        launch.configure(state="disabled")
-        threading.Thread(target=worker, args=(plan,), daemon=False).start()
-        window.after(100, poll)
-
-    def inspect_source() -> None:
-        if busy:
-            return
-        target = setup._target()
-        append("Python: " + target["base_executable"])
-        append("Zgodna platforma: " + ("tak" if target["release_wheelhouse_target_supported"] else "nie"))
-        for key in ("pip", "ensurepip", "tkinter"):
-            append(key + (": dostępny" if target[key + "_available"] else ": brak modułu"))
-        folder = setup.ROOT / ".venv"
-        if folder.is_symlink() or folder.is_junction():
-            append("Przekierowane .venv. Przerwij instalację.")
-        elif not folder.exists():
-            append("Brak .venv w źródle. To oczekiwany stan czystej kopii.")
-        elif not setup._project_markers_valid(setup.ROOT):
-            append("Niepotwierdzone .venv. Zachowaj katalog i użyj naprawy z czystego wydania.")
-        else:
-            append("Zgodne znaczniki .venv. Tryb Test sprawdzi środowisko i SYSTEM.")
-
-    def open_jss() -> None:
-        if ready is not None:
-            subprocess.Popen([str(setup._venv_python(ready)), "-X", "utf8", "run_studio.py"],
-                             cwd=ready, env=dict(os.environ, JAZN_ROOT=str(ready)))
-
-    def close() -> None:
-        if busy:
-            messagebox.showinfo("Instalacja w toku", "Poczekaj na zakończenie bieżącego kroku i weryfikację.")
-        else:
-            window.destroy()
-
-    ttk.Button(actions, text="Sprawdź źródło", command=inspect_source).pack(side="left")
-    start = ttk.Button(actions, text="Przejrzyj i wykonaj…", command=begin)
-    start.pack(side="right")
-    launch = ttk.Button(actions, text="Uruchom JSS", command=open_jss, state="disabled")
-    launch.pack(side="right", padx=8)
-    append("Źródło: " + str(setup.ROOT))
-    append(f"Wolne miejsce na dysku SYSTEM: {shutil.disk_usage(setup.ROOT).free / 2**30:.1f} GiB")
-    append("TPA — testy i raporty. MCP — transport. Polski NLP — analiza języka, duże pobieranie.")
-    append("Po alercie antywirusa przerwij pracę. Nie przywracaj zablokowanych plików.")
-    window.protocol("WM_DELETE_WINDOW", close)
-    window.mainloop()
+    from tools.jazn_wizard import Wizard
+    raise SystemExit(Wizard().run())
 
 
 if __name__ == "__main__":
