@@ -125,24 +125,27 @@ def ollama_process(executable: str = "") -> dict[str, Any]:
     }
 
 
-def ollama_generation(model: str) -> dict[str, Any]:
+def ollama_generation(model: str, *, installation: bool = False) -> dict[str, Any]:
     """Explicit bounded local generation test, never a Jaźń finalization."""
     if not isinstance(model, str) or not re.fullmatch(r"[\w./:@-]{1,200}", model) or model.startswith("-"):
         raise ValueError("Wybierz poprawną nazwę modelu Ollama")
     evidence = {**ollama(model), "accepted_visible_turn": False}
     if evidence["selected_model_present"] is not True:
         return {**evidence, "generation_verified": False, "reason": "model_not_visible"}
+    # Qwen3 can spend the entire short probe on thinking. Keep normal chat settings intact.
+    direct = model.rsplit("/", 1)[-1].lower().startswith("qwen3")
     request = Request(
         ollama_api_base() + "/api/chat",
         data=json.dumps({
             "model": model, "messages": [{"role": "user", "content": "Odpowiedz: OK"}],
-            "stream": False, "options": {"num_predict": 12},
+            "stream": False, "options": {"num_predict": 64 if direct else 12},
+            **({"think": False} if direct else {}),
         }).encode("utf-8"),
         headers={"Content-Type": "application/json", "Accept": "application/json"},
         method="POST",
     )
     # A local fixed endpoint, no proxies, no redirects and no raw prompt/response logs.
-    with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=60) as response:
+    with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=180 if installation else 60) as response:
         if response.status != 200:
             raise ValueError("Ollama generation HTTP status was not 200")
         raw = response.read(262145)
@@ -151,10 +154,18 @@ def ollama_generation(model: str) -> dict[str, Any]:
     payload = json.loads(raw)
     message = payload.get("message") if isinstance(payload, dict) else None
     verified = (isinstance(payload, dict) and payload.get("done") is True
+                and payload.get("done_reason") in (None, "stop")
+                and "error" not in payload
                 and isinstance(message, dict)
                 and isinstance(message.get("content"), str)
                 and bool(message["content"].strip()))
+    reason = "invalid_generation_response"
+    if isinstance(payload, dict) and payload.get("done_reason") == "length":
+        reason = "token_limit"
+    elif isinstance(message, dict) and not str(message.get("content") or "").strip():
+        reason = "empty_answer"
     return {**evidence, "generation_verified": bool(verified),
+            "reason": "ok" if verified else reason,
             "generation_basis": "bounded_local_api_chat" if verified else "invalid_generation_response"}
 
 

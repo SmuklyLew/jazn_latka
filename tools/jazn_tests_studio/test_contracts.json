@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.10",
-  "active_definition_count": 4327,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.11",
+  "active_definition_count": 4329,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -33054,7 +33054,7 @@
       "targets": [],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 296
+      "line": 297
     },
     "tests/test_jazn_setup_installer.py::test_explicit_missing_python_does_not_fall_back": {
       "path": "tests/test_jazn_setup_installer.py",
@@ -33071,7 +33071,45 @@
       "targets": [],
       "status": "current",
       "description_source": "source_identity",
-      "line": 317
+      "line": 318
+    },
+    "tests/test_jazn_setup_installer.py::test_qwen_installation_probe": {
+      "path": "tests/test_jazn_setup_installer.py",
+      "name": "test_qwen_installation_probe",
+      "purpose": "Qwen installation probe",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "Error"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 332
+    },
+    "tests/test_jazn_setup_installer.py::test_vendor_app_needs_consent_and_no_duplicate": {
+      "path": "tests/test_jazn_setup_installer.py",
+      "name": "test_vendor_app_needs_consent_and_no_duplicate",
+      "purpose": "Vendor app needs consent and no duplicate",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 356
     },
     "tests/test_jazn_start_studio_mcp_2026.py::test_mcp_2026_request_metadata": {
       "path": "tests/test_jazn_start_studio_mcp_2026.py",

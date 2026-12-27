@@ -160,6 +160,24 @@ def invoke(root: Path, command: list[str], timeout: int = 180, *,
     return payload
 
 
+def verify_model(model: str) -> None:
+    from urllib.error import HTTPError
+    from tools.jazn_run_studio.probes import ollama_generation
+    try:
+        report = ollama_generation(model, installation=True)
+    except HTTPError as exc:
+        raise Error(f"Ollama · {model} · błąd HTTP {exc.code}. Sprawdź model i dziennik Ollamy.") from None
+    except TimeoutError:
+        raise Error(f"Ollama · {model} · przekroczono czas oczekiwania na odpowiedź.") from None
+    except (OSError, ValueError) as exc:
+        raise Error(f"Ollama · {model} · błąd połączenia lub danych ({type(exc).__name__}).") from None
+    if report.get("generation_verified") is not True:
+        detail = {"token_limit": "Wyczerpano limit tokenów przed końcem odpowiedzi.",
+                  "empty_answer": "Model nie zwrócił tekstu odpowiedzi.",
+                  "model_not_visible": "Model nie jest dostępny lokalnie."}
+        raise Error(f"Ollama · {model} · " + detail.get(str(report.get("reason")), "Niepełna odpowiedź API."))
+
+
 def configure_model(root: Path, model: str, download: bool) -> None:
     from latka_jazn.core.ollama_endpoint import ollama_api_base
     from tools.jazn_run_studio import probes
@@ -202,8 +220,7 @@ def configure_model(root: Path, model: str, download: bool) -> None:
         if not download:
             raise Error("Brak modelu lokalnego. Pobieranie wyłączone.")
         invoke(root, [exe, "pull", model], 7200, env=env)
-    if probes.ollama_generation(model).get("generation_verified") is not True:
-        raise Error("Model nie przeszedł próby generacji.")
+    verify_model(model)
     save_settings(root, replace(settings, model=model, ollama=exe), digest)
 
 
@@ -325,9 +342,7 @@ def verify_or_install(root: Path, plan: Plan, log: Callable[[str], None]) -> Pat
     if plan.model:
         log("Ollama · konfiguracja i próba generacji")
         if plan.mode == "Test":
-            from tools.jazn_run_studio.probes import ollama_generation
-            if ollama_generation(plan.model).get("generation_verified") is not True:
-                raise Error("Brak potwierdzenia generacji.")
+            verify_model(plan.model)
         else:
             configure_model(root, plan.model, plan.online)
     if plan.memory:

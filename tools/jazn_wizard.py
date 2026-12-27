@@ -41,6 +41,46 @@ def route(mode: str, custom: bool) -> list[str]:
     return pages + ["review", "progress", "done"]
 
 
+def desktop_ollama() -> Path | None:
+    """Only offer the installed Windows desktop app. JSS owns its services."""
+    if sys.platform != "win32" or "--from-jss" in sys.argv:
+        return None
+    from latka_jazn.core.ollama_endpoint import DEFAULT_OLLAMA_BASE, ollama_api_base
+    if ollama_api_base() != DEFAULT_OLLAMA_BASE:
+        return None
+    app = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Ollama/ollama app.exe"
+    if app.is_absolute() and app.is_file() and app.resolve() == app and not app.is_relative_to(setup.ROOT):
+        return app
+    return None
+
+
+def local_models(start: bool = False) -> tuple[str, str]:
+    from tools.jazn_run_studio.probes import ollama
+    import time
+    try:
+        names = ollama()["models"]
+    except OSError as exc:
+        # Never launch a second server because of a timeout or malformed response.
+        if not isinstance(getattr(exc, "reason", exc), ConnectionRefusedError):
+            return "offline", "Brak odpowiedzi Ollamy. Sprawdź połączenie i spróbuj ponownie."
+        app = desktop_ollama()
+        if not app:
+            return "offline", "API Ollamy jest niedostępne. Sprawdź aplikację lub Usługi JSS."
+        if not start:
+            return "offer", "Ollama jest zainstalowana, ale nie odpowiada."
+        subprocess.Popen([str(app)], cwd=app.parent)
+        for _ in range(20):
+            time.sleep(1)
+            try:
+                names = ollama()["models"]
+                break
+            except OSError:
+                continue
+        else:
+            return "offline", "Ollama jeszcze nie odpowiada. Ponów wykrywanie."
+    return "models", "\n".join(n for n in names if "\n" not in n and "cloud" not in n.lower())
+
+
 class Wizard:
     def __init__(self) -> None:
         w = self.window = tk.Tk()
@@ -82,6 +122,7 @@ class Wizard:
         self.logs: list[str] = []
         self.events: queue.Queue[tuple[str, str]] = queue.Queue()
         self.models: list[str] = []
+        self.scanning = False
         self.side = tk.Frame(w, bg=NAVY, width=194)
         self.side.pack(side="left", fill="y")
         self.side.pack_propagate(False)
@@ -256,17 +297,29 @@ class Wizard:
         else:
             self.text("W trybie offline wybierz model dostępny na tym komputerze.")
 
-    def inventory(self) -> None:
+        self.inventory()
+
+    def inventory(self, start: bool = False) -> None:
+        self.detect.state(["disabled"])
+        self.hint.configure(text="Uruchamiam Ollamę…" if start else "Sprawdzam lokalną Ollamę…")
+        if self.scanning:
+            return
+        self.scanning = True
+        events = self.events
+
         def query() -> None:
             try:
-                from tools.jazn_run_studio.probes import ollama
-                names = ollama()["models"]
-            except (ImportError, OSError, ValueError, RuntimeError):
-                names = []
-            self.events.put(("models", "\n".join(n for n in names if "\n" not in n and "cloud" not in n.lower())))
-        self.detect.state(["disabled"])
-        self.hint.configure(text="Sprawdzam lokalną Ollamę…")
+                event = local_models(start)
+            except Exception as exc:
+                event = ("offline", f"Nie udało się odczytać listy modeli ({type(exc).__name__}).")
+            events.put(event)
         threading.Thread(target=query, daemon=True).start()
+
+    def launch_ollama(self) -> None:
+        if messagebox.askyesno("Ollama", "Uruchomić aplikację Ollama i odświeżyć modele? "
+                               "Aplikacja może pozostać aktywna po zamknięciu kreatora.",
+                               parent=self.window, default="no"):
+            self.inventory(True)
 
     def show_memory(self) -> None:
         self.text("Pamięć możesz dołączyć teraz lub później. Jaźń może działać bez prywatnej bazy.")
@@ -415,13 +468,20 @@ class Wizard:
     def poll(self) -> None:
         while not self.events.empty():
             kind, value = self.events.get_nowait()
-            if kind == "models":
-                self.models = value.splitlines()
+            if kind in ("models", "offline", "offer"):
+                self.scanning = False
+                self.models = value.splitlines() if kind == "models" else []
                 if self.page == "model":
                     self.combo.configure(values=self.models)
                     self.detect.state(["!disabled"])
-                    self.hint.configure(text=f"Dostępne modele: {len(self.models)}. Wybierz z listy."
-                                        if self.models else "Nie znaleziono modeli lub Ollama nie odpowiada.")
+                    if kind == "offer":
+                        self.detect.configure(text="Uruchom Ollamę i wykryj modele", command=self.launch_ollama)
+                    else:
+                        self.detect.configure(text="Odśwież modele lokalne", command=self.inventory)
+                    if kind == "models":
+                        value = (f"Dostępne modele: {len(self.models)}. Wybierz z listy."
+                                 if self.models else "Ollama działa. Brak lokalnych modeli.")
+                    self.hint.configure(text=value + " Puste pole pomija ten krok.")
             elif kind == "log":
                 self.logs.append(value)
                 for prefix, stage in (("Kopiuję", "Pliki programu"), ("Folder programu", "Środowisko"),

@@ -10129,5 +10129,17 @@
       "Synchronizację tego wpisu wykonuje workflow release-hardening. BLOCKED dystrybucja do pełnego CI, oceny alertu i odbioru na czystym Windows. NOT_RUN instalacja produkcyjna online, prywatna MEMORY, model i uruchomienie na komputerze operatora."
     ],
     "full_gate_status": "BLOCKED"
+  },
+  "jss_ollama_windows_8711": {
+    "source": "9facc31918845b5bc0c98d93121addb9be68d66b",
+    "tested_tree_before_log": "6031b49d78a922696ede60d79fca822794fb2432",
+    "branch": "fix/jss-installer-wizard-20261227",
+    "result": [
+      "87.11 · Windows 11 x64 CPython 3.14.4. Baza 87.10 i instalacja zewnętrzna bez zmian. Zgłoszenie operatora o ręcznym starcie Ollamy i błędzie generacji.",
+      "RED qwen3.8:27b, lokalny POST /api/chat 200, done_reason length po 12 tokenach, 0 znaków odpowiedzi. GREEN think=false i limit 64 tylko w teście rodziny Qwen3, stop po 2 tokenach, 2 znaki odpowiedzi. verify_model PASS. Bez zapisu ustawień i danych odpowiedzi.",
+      "Lista modeli odczytana z działającego API (2). Po odmowie połączenia test Tk z profilem ścieżki Windows i atrapą Popen pokazał przycisk uruchomienia aplikacji, zero startów bez zgody. Nazwa procesora z rejestru, VRAM podpisana jako odczyt DirectX. Dokumentacja https://docs.ollama.com/api/chat oraz https://docs.ollama.com/capabilities/thinking.",
+      "Lokalnie pytest 79 PASS, 2 SKIP, 21 subtests PASS po skróceniu katalogu TEMP dla ensurepip. 1 deselected po osobnym RED test_windows_launcher (PowerShell AuthorizationManager UnauthorizedAccess). Bez zmian polityki. Audyt wersji PASS. NOT_RUN realny start zamkniętej aplikacji, pełna ponowna instalacja i końcowy doctor. BLOCKED odbiór wydania do weryfikacji Windows i CI. Następnie sprawdź manifest, macierz instalatora i potwierdzony start w kreatorze."
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }

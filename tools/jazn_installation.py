@@ -99,6 +99,7 @@ def remove_program(source: Path, folder: Path, log: Callable[[str], None]) -> No
 def computer() -> list[tuple[str, str]]:
     """Read-only hardware inventory. Missing data is unknown, never a compatibility score."""
     ram = 0
+    cpu = platform.processor() or platform.machine()
     gpu = "Nie wykryto"
     if sys.platform == "win32":
         import ctypes
@@ -109,6 +110,16 @@ def computer() -> list[tuple[str, str]]:
                 ram = kb.value * 1024
         except (AttributeError, OSError):
             pass
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                cpu = str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip() or cpu
+        except OSError:
+            pass
+        if not ram:
+            status = ctypes.create_string_buffer(64)
+            ctypes.c_uint.from_buffer(status).value = ctypes.sizeof(status)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(status):
+                ram = ctypes.c_ulonglong.from_buffer(status, 8).value
         cards: list[str] = []
         try:
             with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\DirectX") as dx:
@@ -118,7 +129,7 @@ def computer() -> list[tuple[str, str]]:
                             name = str(winreg.QueryValueEx(adapter, "Description")[0])
                             size = int(winreg.QueryValueEx(adapter, "DedicatedVideoMemory")[0])
                             if name and size > 0 and size < 2**50:
-                                cards.append(f"{name} · {size / 2**30:.1f} GiB VRAM")
+                                cards.append(f"{name} · {size / 2**30:.1f} GiB VRAM (DirectX)")
                     except (OSError, ValueError, TypeError):
                         continue
         except OSError:
@@ -131,6 +142,6 @@ def computer() -> list[tuple[str, str]]:
         except (OSError, ValueError, AttributeError):
             pass
     return [("System", f"{platform.system()} {platform.release()} · {platform.machine()}"),
-            ("Procesor", f"{platform.processor() or platform.machine()} · {os.cpu_count() or '?'} wątków"),
+            ("Procesor", f"{cpu} · {os.cpu_count() or '?'} wątków"),
             ("Pamięć RAM", f"{ram / 2**30:.1f} GiB" if ram > 0 else "Brak danych"),
             ("Grafika", gpu), ("Python", platform.python_version())]

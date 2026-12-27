@@ -256,6 +256,7 @@ def test_windows_desktop_wizard_navigation(tmp_path, monkeypatch):
     from tools import jazn_wizard as ui
     monkeypatch.setattr(ui.messagebox, "showerror", lambda *a, **k: pytest.fail(str(a)))
     monkeypatch.setattr(ui.messagebox, "askyesno", lambda *a, **k: False)
+    monkeypatch.setattr(ui, "local_models", lambda start: ("models", "test:local"))
     app = ui.Wizard()
     try:
         app.window.withdraw()
@@ -322,3 +323,55 @@ def test_explicit_missing_python_does_not_fall_back(tmp_path, monkeypatch):
                             cwd=tmp_path, capture_output=True, timeout=30, check=False)
     assert result.returncode != 0
     assert json.loads(result.stdout)["ok"] is False
+
+
+
+@pytest.mark.parametrize("reason,content,valid", [
+    ("length", "", False), ("length", "O", False), ("stop", "", False), ("stop", "OK", True),
+])
+def test_qwen_installation_probe(monkeypatch, reason, content, valid):
+    from unittest.mock import MagicMock
+    from tools.jazn_run_studio import probes
+    from tools import jazn_installer as engine
+    monkeypatch.setattr(probes, "ollama", lambda _: {"selected_model_present": True})
+    opener = MagicMock()
+    response = opener.open.return_value.__enter__.return_value
+    response.status = 200
+    response.read.return_value = json.dumps({"done": True, "done_reason": reason,
+        "message": {"content": content, "thinking": "private"}}).encode()
+    monkeypatch.setattr(probes, "build_opener", lambda *_: opener)
+    if valid:
+        engine.verify_model("qwen3.8:27b")
+    else:
+        with pytest.raises(engine.Error) as failure:
+            engine.verify_model("qwen3.8:27b")
+        assert "private" not in str(failure.value)
+    request = opener.open.call_args.args[0]
+    body = json.loads(request.data)
+    assert body["think"] is False and body["options"]["num_predict"] == 64
+    assert opener.open.call_args.kwargs["timeout"] == 180
+    assert opener.open.call_count == 1
+
+
+def test_vendor_app_needs_consent_and_no_duplicate(monkeypatch, tmp_path):
+    import sys
+    if sys.platform != "win32":
+        pytest.skip("Windows desktop")
+    from unittest.mock import Mock
+    from urllib.error import URLError
+    from tools import jazn_wizard as ui
+    from tools.jazn_run_studio import probes
+    app = tmp_path / "ollama app.exe"
+    monkeypatch.setattr(ui, "desktop_ollama", lambda: app)
+    offline = URLError(ConnectionRefusedError())
+    online = {"models": ["qwen3.8:27b", "demo:cloud"]}
+    monkeypatch.setattr(probes, "ollama", Mock(side_effect=[offline, offline, online, online, TimeoutError()]))
+    launch = Mock()
+    monkeypatch.setattr(ui.subprocess, "Popen", launch)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    assert ui.local_models()[0] == "offer"
+    launch.assert_not_called()
+    assert ui.local_models(True) == ("models", "qwen3.8:27b")
+    assert ui.local_models(True) == ("models", "qwen3.8:27b")
+    assert ui.local_models(True)[0] == "offline"
+    launch.assert_called_once_with([str(app)], cwd=app.parent)

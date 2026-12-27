@@ -1,4 +1,4 @@
-# Jaźń na Windows x64 • 87.10
+# Jaźń na Windows x64 • 87.11
 
 **Wersja testowa. Dystrybucja wstrzymana.** Avast zgłosił IDP.Generic dla
 Instaluj.cmd z wydania 87.4. Plik został wycofany. Pozostaw go w kwarantannie.
@@ -33,6 +33,9 @@ interpretera, rejestr PythonCore i typowe katalogi instalacji.
    Katalog nadrzędny musi istnieć. Źródło i poprzednie kopie zostają oddzielne.
    Wymagana przestrzeń na zależności i modele zależy od wybranej konfiguracji.
 4. Wybierz lokalny model z listy albo wpisz nazwę z tagiem. Puste pole pomija ten krok.
+   Kreator sam odczytuje listę modeli. Jeśli lokalne API odrzuca połączenie, w typowej
+   instalacji Windows możesz uruchomić aplikację Ollama przyciskiem po potwierdzeniu.
+   Test Qwen3 wyłącza rozumowanie tylko dla krótkiej próby. Nie zmienia trybu rozmowy.
    W trybie online samodzielny kreator może za zgodą zainstalować Ollamę przez WinGet
    i pobrać model. W JSS użyj zainstalowanej Ollamy. Zapis ustawień wymaga próby generacji.
 5. Możesz dołączyć sprawdzoną paczkę MEMORY. Wskaż folder zawierający manifest i wszystkie
