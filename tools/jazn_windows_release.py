@@ -45,6 +45,8 @@ begin
         '-NoProfile -File "' + Root + '\setup.ps1" -Mode gui',
         Root, SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) then
       RaiseException('Nie można uruchomić kreatora. Sprawdź wymagania Windows.');
+    if ResultCode = 2 then
+      Abort;
     if ResultCode <> 0 then
       RaiseException('Kreator nie potwierdził instalacji. Sprawdź komunikaty i ochronę Windows.');
   end;

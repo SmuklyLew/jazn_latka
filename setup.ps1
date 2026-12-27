@@ -53,7 +53,7 @@ function Find-JaznPython {
         if ([IO.Path]::GetFileName($candidate) -ne 'python.exe' -or $candidate.StartsWith($Root + '\', [StringComparison]::OrdinalIgnoreCase) -or $candidate -match '\\(WindowsApps|PyManager)\\' -or
             !(Test-Path -LiteralPath $candidate -PathType Leaf)) { continue }
         $probe = 'import sys,platform,struct;sys.exit(0 if sys.implementation.name=="cpython" and (3,12)<=sys.version_info[:2]<=(3,14) and struct.calcsize("P")==8 and platform.machine().lower() in ("amd64","x86_64") else 1)'
-        if ($Mode -eq 'gui') { $probe = 'import tkinter,venv,ensurepip;' + $probe }
+        if ($Mode -eq 'gui') { $probe = 'import tkinter,venv,ensurepip;tkinter.Tcl();' + $probe }
         & $candidate -I -S -c ($probe.Replace('"', "'")) 2>$null
         if ($LASTEXITCODE -ne 0) { continue }
         if ($Mode -in 'gui','online','wizard' -or $Online) {

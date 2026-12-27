@@ -1,4 +1,4 @@
-# Jaźń na Windows x64 • 87.8
+# Jaźń na Windows x64 • 87.9
 
 **Wersja testowa. Dystrybucja wstrzymana.** Avast zgłosił IDP.Generic dla
 Instaluj.cmd z wydania 87.4. Plik został wycofany. Pozostaw go w kwarantannie.

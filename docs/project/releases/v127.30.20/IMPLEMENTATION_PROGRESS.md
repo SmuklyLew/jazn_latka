@@ -688,3 +688,15 @@ Składnia i kontrakty wersji OK. Windows Tk i czysty eksport wymagają kontroli 
 Bez zgody na zmianę polityki, przywracanie CMD, produkcyjną MEMORY lub start usług.
 NOT_RUN kompilacja i podpis EXE, odbiór Avast, pełny GUI online z Ollamą i MEMORY.
 Wycofanie przez zachowanie starszej kopii. Kolejny krok: CI i test docelowej kopii w izolacji.
+
+### 2026-12-27 · jss_desktop_wizard_879 · fix/jss-installer-wizard-20261227
+
+Baza d2a19737364914b2cc3462ee025bfdb4889bf460. Drzewo przed wpisem 5e36f6597ba4a131c353f568e9b11aabee119f5d.
+87.8 kod 608a1d79, metadane d2a19737. CI 52124506370 sześć PASS z testem Tk na Windows.
+4518 plików, wygenerowanie projektu Inno i pełnej kopii bez historii Git, instalacja demo offline,
+usunięcie kopii z zachowaniem pliku użytkownika i host-preflight PASS. Testy nie użyły prywatnej MEMORY.
+Pyright 52124506346 RED 1 reportArgumentType dla opcjonalnego callbacku przycisku.
+87.9 używa zawsze metody render jako callbacku. Wybór wcześniejszej instalacji,
+status Ollamy, osobne anulowanie, test inicjalizacji Tcl przed GUI. Linux 29 PASS 1 SKIP Windows.
+Następny krok: ponowienie CI, kontrola metadanych i odrębny odbiór Windows. Brak certyfikatu
+oraz kompilatora Inno Setup. Alert Avast i pełna instalacja online z modelem pozostają otwarte.

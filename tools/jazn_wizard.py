@@ -1,6 +1,7 @@
 """Desktop setup view. Tk runs on its owner thread, installation runs in a worker."""
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 import os
 import queue
@@ -10,7 +11,6 @@ import sys
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
-from typing import Callable
 
 from latka_jazn.version import PACKAGE_VERSION
 from tools import jazn_installer as engine
@@ -122,10 +122,9 @@ class Wizard:
     def heading(self, value: str) -> None:
         self.text(value, bold=True, color=INK)
 
-    def radio(self, name: str, variable: tk.Variable, value: str | bool,
-              command: Callable[[], None] | None = None) -> None:
+    def radio(self, name: str, variable: tk.Variable, value: str | bool) -> None:
         ttk.Radiobutton(self.body, text=name, variable=variable, value=value,
-                        command=command).pack(anchor="w")
+                        command=self.render).pack(anchor="w")
 
     def field(self, value: tk.StringVar, *, new: bool = False) -> None:
         def choose() -> None:
@@ -170,7 +169,7 @@ class Wizard:
         if (self.base / layout.RECEIPT).is_file():
             self.text("Wykryto wcześniejszą instalację · " + str(self.base), color=BLUE)
         for mode, desc in MODES.items():
-            self.radio(desc, self.mode, mode, self.render)
+            self.radio(desc, self.mode, mode)
         self.text("Wydanie testowe  •  " + PACKAGE_VERSION, size=9)
         self.text("Jeśli program ochronny zgłosił zagrożenie, zakończ pracę i pozostaw plik w kwarantannie.",
                   size=10, color="#864608")
@@ -188,8 +187,8 @@ class Wizard:
                 self.text("Brak pip lub ensurepip. Sprawdź instalację Pythona.", color="#9B321B")
                 self.next.state(["disabled"])
             self.heading("Konfiguracja")
-            self.radio("Zalecana — Jaźń i panel sterowania JSS", self.custom, False, self.render)
-            self.radio("Niestandardowa — dodatki lub biblioteki offline", self.custom, True, self.render)
+            self.radio("Zalecana — Jaźń i panel sterowania JSS", self.custom, False)
+            self.radio("Niestandardowa — dodatki lub biblioteki offline", self.custom, True)
             self.text("Wariant zalecany pobierze biblioteki po Twoim potwierdzeniu. Model i pamięć wybierzesz osobno.")
 
     def show_folder(self) -> None:
@@ -197,6 +196,9 @@ class Wizard:
         existing = mode in ("Test", "Odinstaluj", "Wznów")
         if self.last_mode != mode:
             self.last_mode = mode
+            self.previous.set("")
+            if mode in ("Naprawa", "Aktualizacja") and (self.base / engine.MANIFEST).is_file():
+                self.previous.set(str(self.base))
             default = self.base
             if mode == "Test" and (setup.ROOT / ".venv").exists():
                 default = setup.ROOT
@@ -233,13 +235,16 @@ class Wizard:
             ttk.Checkbutton(self.body, text=name, variable=self.flags[key]).pack(anchor="w")
         self.text("MCP wymaga osobnego uwierzytelnienia. Analiza języka może wymagać dużego pobrania.")
         self.heading("Źródło bibliotek")
-        self.radio("Pobierz z internetu", self.online, True, self.render)
-        self.radio("Użyj zweryfikowanego zestawu offline", self.online, False, self.render)
+        self.radio("Pobierz z internetu", self.online, True)
+        self.radio("Użyj zweryfikowanego zestawu offline", self.online, False)
         if not self.online.get():
             self.field(self.bundle)
 
     def show_model(self) -> None:
         self.text("Możesz używać panelu JSS bez modelu. Do rozmowy lokalnej wybierz model Ollamy lub skonfiguruj go później.")
+        if not shutil.which("ollama") and not (Path(os.environ.get("LOCALAPPDATA", "")) /
+                                               "Programs/Ollama/ollama.exe").is_file():
+            self.text("Nie wykryto programu Ollama w typowych lokalizacjach.", size=10, color=BLUE)
         self.heading("Nazwa modelu z wersją")
         self.combo = ttk.Combobox(self.body, textvariable=self.model, values=self.models)
         self.combo.pack(fill="x", pady=6)
@@ -265,8 +270,8 @@ class Wizard:
 
     def show_memory(self) -> None:
         self.text("Pamięć możesz dołączyć teraz lub później. Jaźń może działać bez prywatnej bazy.")
-        self.radio("Kontynuuj bez dołączania pamięci", self.attach, False, self.render)
-        self.radio("Dołącz istniejącą paczkę MEMORY", self.attach, True, self.render)
+        self.radio("Kontynuuj bez dołączania pamięci", self.attach, False)
+        self.radio("Dołącz istniejącą paczkę MEMORY", self.attach, True)
         if self.attach.get():
             self.text("Wskaż folder zawierający manifest i wszystkie części paczki. Instalator sprawdzi integralność.")
             self.field(self.memory)
@@ -310,7 +315,8 @@ class Wizard:
             self.text("Pamięć · " + (plan.memory or "bez dołączania"))
             if plan.model and plan.online:
                 self.text("Zgoda obejmuje instalację Ollamy i pobranie modelu, jeśli ich brakuje.")
-            self.next.configure(text="Zainstaluj" if plan.mode == "Instalacja" else plan.mode)
+            self.next.configure(text={"Instalacja": "Zainstaluj", "Naprawa": "Napraw",
+                                      "Aktualizacja": "Aktualizuj", "Wznów": "Wznów"}[plan.mode])
         if plan.mode != "Test":
             self.text("Kontynuuj tylko po zamknięciu używanych usług Jaźni. Instalator nie zatrzyma ich automatycznie.", size=10)
 
@@ -329,10 +335,8 @@ class Wizard:
             if self.page in ("folder", "model", "memory", "review"):
                 plan = self.build_plan()
                 if self.page == "folder":
-                    from dataclasses import replace
                     plan = replace(plan, model="", memory="", bundle="")
                 elif self.page == "model":
-                    from dataclasses import replace
                     plan = replace(plan, memory="")
                 plan.validate(setup.ROOT)
                 if self.page == "review":
@@ -347,6 +351,10 @@ class Wizard:
         if self.busy or self.page == "start":
             return
         if self.page == "done":
+            self.model.set("")
+            self.attach.set(False)
+            self.memory.set("")
+            self.bundle.set("")
             self.page = "start"
             self.last_mode = ""
         else:
@@ -452,6 +460,8 @@ class Wizard:
             self.next.state(["disabled"])
         else:
             self.heading("Instalacja przeszła testy.")
+            if self.logs and self.logs[-1].startswith("Instalacja zweryfikowana. "):
+                self.text(self.logs[-1].split(". ", 1)[1])
             self.text(str(self.result))
             self.text("Możesz otworzyć JSS. Stan usług sprawdzisz w panelu sterowania.")
             self.next.configure(text="Uruchom JSS")
@@ -482,4 +492,4 @@ class Wizard:
     def run(self) -> int:
         self.poll()
         self.window.mainloop()
-        return 0 if self.completed else 1
+        return 0 if self.completed else (1 if self.error else 2)

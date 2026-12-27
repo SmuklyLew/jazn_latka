@@ -10063,5 +10063,23 @@
       "Wycofanie przez zachowanie starszej kopii. Kolejny krok: CI i test docelowej kopii w izolacji."
     ],
     "full_gate_status": "BLOCKED"
+  },
+  "jss_desktop_wizard_879": {
+    "source": "d2a19737364914b2cc3462ee025bfdb4889bf460",
+    "branch": "fix/jss-installer-wizard-20261227",
+    "tested_tree_before_log": "5e36f6597ba4a131c353f568e9b11aabee119f5d",
+    "command": "python -m unittest tests.test_desktop_installation tests.test_windows_installer tests.test_setup_preflight",
+    "host": "Linux CPython 3.12.16",
+    "result": [
+      "87.8 kod 608a1d79, metadane d2a19737. CI 52124506370 sześć PASS z testem Tk na Windows.",
+      "4518 plików, wygenerowanie projektu Inno i pełnej kopii bez historii Git, instalacja demo offline,",
+      "usunięcie kopii z zachowaniem pliku użytkownika i host-preflight PASS. Testy nie użyły prywatnej MEMORY.",
+      "Pyright 52124506346 RED 1 reportArgumentType dla opcjonalnego callbacku przycisku.",
+      "87.9 używa zawsze metody render jako callbacku. Wybór wcześniejszej instalacji,",
+      "status Ollamy, osobne anulowanie, test inicjalizacji Tcl przed GUI. Linux 29 PASS 1 SKIP Windows.",
+      "Następny krok: ponowienie CI, kontrola metadanych i odrębny odbiór Windows. Brak certyfikatu",
+      "oraz kompilatora Inno Setup. Alert Avast i pełna instalacja online z modelem pozostają otwarte."
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }
