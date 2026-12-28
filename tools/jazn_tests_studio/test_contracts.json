@@ -1,6 +1,6 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.12",
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.13",
   "active_definition_count": 4331,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
@@ -23883,11 +23883,11 @@
       "path": "tests/test_heart_system_workspace_qt.py",
       "name": "test_wizard_is_nonblocking_and_does_not_complete_failed_requirements",
       "purpose": "Wizard is nonblocking and does not complete failed requirements",
-      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [],
       "markers": [],
-      "assertion_count": 5,
+      "assertion_count": 7,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.dependencies"
@@ -23911,7 +23911,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 103
+      "line": 105
     },
     "tests/test_heart_system_workspace_qt.py::test_wizard_cannot_save_without_verified_private_python_even_with_consent": {
       "path": "tests/test_heart_system_workspace_qt.py",
@@ -23928,7 +23928,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 137
+      "line": 139
     },
     "tests/test_heart_system_workspace_qt.py::test_outputs_redacted_before_operator_view": {
       "path": "tests/test_heart_system_workspace_qt.py",
@@ -23945,7 +23945,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 152
+      "line": 154
     },
     "tests/test_heart_system_xampp_console.py::test_supervisor_uses_only_the_canonical_readonly_command": {
       "path": "tests/test_heart_system_xampp_console.py",

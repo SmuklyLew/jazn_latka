@@ -8,7 +8,7 @@ import os
 import sys
 from typing import Callable
 
-from PySide6.QtCore import QProcess, QTimer, QUrl
+from PySide6.QtCore import QProcess, QTimer, Qt
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QFormLayout, QGroupBox, QLabel, QLineEdit, QMessageBox, QProgressBar,
@@ -230,7 +230,12 @@ class SetupWizard(QWizard):
                 if key == "state":
                     value = {"PASS": "Gotowe", "OPTIONAL_MISSING": "Opcjonalne", "FAIL": "Do poprawy"}.get(value, value)
                 item = QTableWidgetItem(value)
-                item.setToolTip(value)
+                if key == "state":
+                    code = str(row.get(key, ""))
+                    item.setData(Qt.ItemDataRole.UserRole, code)
+                    item.setToolTip(f"{value} ({code})")
+                else:
+                    item.setToolTip(value)
                 self.table.setItem(i, j, item)
         self.table.resizeRowsToContents()
 

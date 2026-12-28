@@ -758,3 +758,17 @@ GREEN wide2.xml JUnit 520 wyników w tym 514 PASS z podtestami i 6 SKIP (ogranic
 NOT_RUN instalacja online, prywatna MEMORY, uruchomienie produkcji. BLOCKED pełny odbiór do CI i próby użytkowej. Następnie sprawdź automatyczny manifest, czystą instalację Windows i jedną nową turę zaakceptowaną przez runtime.
 
 Źródła https://learn.microsoft.com/en-us/windows/apps/design/controls/buttons https://doc.qt.io/qt-6/qwizardpage.html https://docs.ollama.com/api/chat https://www.sqlite.org/wal.html https://docs.python.org/3.14/library/urllib.request.html https://learn.microsoft.com/en-us/windows/win32/winsock/so-exclusiveaddruse
+
+### 2026-12-28 • jss_setup_diagnostic_8713 • fix/jss-first-chat-8712-20261227
+
+Baza 0e7d93ba2ffd87b2063aca8feca2ba3d82e6881f. Drzewo kodu i testów 87fa201325887c060c6abb1e26c42f173955c00e.
+
+87.12 Windows CPython 3.14.4, PySide6 6.12.1 offscreen. Poprzedni kod 1a3bacf43299a18a79a4979a922d448005d4dd8b, metadane 0e7d93ba. Lokalnie 506 PASS, 8 podtestów PASS, 6 SKIP. PASS integralność źródła i kopii 4530 plików, kontrola install.py z innego katalogu, edycja portów i paska postępu Tk.
+
+GitHub Actions 11/12 GREEN, w tym 52165859972 instalator Windows i Ubuntu 3.12–3.14, 52165859774 E2E i 52165859950 wydajność. Release-hardening 52165859964 Windows PASS. Ubuntu RED job 161310258460, 6235 PASS, 48 SKIP, 35 podtestów PASS, jeden FAIL w test_wizard_is_nonblocking_and_does_not_complete_failed_requirements. Sprawdzano surowy kod po zmianie etykiety.
+
+87.13 zachowuje kod w Qt.UserRole, pokazuje go w podpowiedzi i wyświetla polską nazwę. Test wymaga obu postaci, nieukończonego etapu i nieaktywnego Dalej. SHA-256 oryginału w tests/archive/v127.30.10.87.12-jss/MANIFEST.json. Dokumentacja https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QTableWidgetItem.html
+
+GREEN Windows CPython 3.14.4. Odrębny test poprzedniej awarii PASS. Wynik serii 8713.xml • 49 PASS, bez pominięć. Kontrakty, katalog i git diff --check PASS.
+
+NOT_RUN instalacja produkcyjna i nowa tura na fizycznym Qwen3. BLOCKED pełny odbiór do CI i potwierdzonej odpowiedzi. Następnie sprawdź wygenerowany manifest, pełną serię Ubuntu i Windows.

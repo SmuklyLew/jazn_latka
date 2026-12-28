@@ -95,7 +95,9 @@ def test_wizard_is_nonblocking_and_does_not_complete_failed_requirements(window,
     wizard.poll()
     assert not wizard.requirements.isComplete()
     item = wizard.table.item(0, 1)
-    assert item is not None and item.text() == "FAIL"
+    assert item is not None and item.data(Qt.ItemDataRole.UserRole) == "FAIL"
+    assert item.text() == "Do poprawy" and "FAIL" in item.toolTip()
+    assert not wizard.button(QWizard.WizardButton.NextButton).isEnabled()
     wizard.reject()
     assert not window.core.closed
 
