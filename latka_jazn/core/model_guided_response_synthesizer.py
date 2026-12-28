@@ -105,6 +105,10 @@ class ModelGuidedResponseSynthesizer:
             cognitive_frame=cognitive_frame,
             response_policy=response_policy,
         )
+        if detected_intent == "identity_boundary_question" and provider == "ollama":
+            context["output_instructions"].insert(
+                0, "W tej turze język generuje lokalny model przez Ollamę. Nie przypisuj wypowiedzi ChatGPT."
+            )
         nlg_plan = context.get("nlg_plan") or {}
         candidates = generate_response_candidates(
             adapter=adapter,
@@ -241,6 +245,9 @@ class ModelGuidedResponseSynthesizer:
         # compiler; diagnostic tags alone do not teach the model the truth boundary.
         original_instructions = list(context.get("output_instructions") or [])
         instructions: list[str] = []
+        if detected_intent == "identity_boundary_question":
+            from latka_jazn.core.handlers.identity_boundary_handler import IdentityBoundaryHandler
+            instructions.append(IdentityBoundaryHandler().handle(user_text).body)
         if detected_intent in {
             "self_state_question", "reciprocal_self_state_question",
             "affective_self_state_reality_check", "self_preference_question",

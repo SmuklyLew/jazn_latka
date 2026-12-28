@@ -183,9 +183,7 @@ class ChatClient:
                             proc.kill()
                             proc.wait(3)
                         break
-                    if self.pending and self.started_at and time.monotonic() - self.started_at > 180:
-                        self.core.emit("chat", "chat_state", "Oczekiwanie przekroczyło 180 s. Nie wysłano ponownie wiadomości; wznów ten sam wynik.")
-                        self.started_at = 0
+                    self._check_wait_timeout()
                 thread.join(3)
                 stderr.join(3)
                 job.returncode = proc.returncode
@@ -201,6 +199,13 @@ class ChatClient:
                 self.core.emit("chat", "state", job.snapshot())
                 self._emit_transport_closed(failed=bool(job.error))
         threading.Thread(target=worker, daemon=True).start()
+
+    def _check_wait_timeout(self) -> None:
+        with self.lock:
+            if (self.pending and self.started_at and self._confirmed_failed is None
+                    and self._awaiting_gui_ack is None and time.monotonic() - self.started_at > 180):
+                self.started_at = 0
+                self.core.emit("chat", "chat_state", "Oczekiwanie przekroczyło 180 s. Nie wysłano ponownie wiadomości; wznów ten sam wynik.")
 
     def _emit_transport_protocol_error(self) -> None:
         """A protocol failure is not evidence of a request when none is pending."""
@@ -371,7 +376,13 @@ class ChatClient:
             confirmed = proof is not None and proof.get("error_code") == code
             with self.lock:
                 if self.pending == request:
-                    self._confirmed_failed = proof if confirmed and self._awaiting_gui_ack is None else None
+                    if confirmed and self._awaiting_gui_ack is None:
+                        self._confirmed_failed = proof
+                        self.started_at = 0
+                    elif self._confirmed_failed is not None:
+                        return
+                else:
+                    return
             message = (
                 "Potwierdzona nieudana tura: " + code +
                 ". Bez ponawiania wiadomości możesz wybrać Zamknij nieudaną turę."

@@ -188,13 +188,13 @@ def evaluate_final_response_contract(contract: dict[str, Any] | None) -> Runtime
     else:
         time_trust = "local_machine_unverified" if present and freshness_ok else "time_unavailable"
     active_state = "active_blocked" if not ok else "active_trusted"
-    if truthful_degraded_disclosure:
+    if ok and truthful_degraded_disclosure:
         active_state = "active_degraded"
     return RuntimeTruthGateResult(
         ok=ok,
         normal_response_allowed=bool(ok and not truthful_degraded_disclosure),
         active_state=active_state,
-        error_code=(disclosure_error if truthful_degraded_disclosure else (None if ok else "runtime_truth_gate_blocked")),
+        error_code=("runtime_truth_gate_blocked" if not ok else disclosure_error if truthful_degraded_disclosure else None),
         errors=errors,
         degradations=degradations,
         timestamp_degraded=degraded,

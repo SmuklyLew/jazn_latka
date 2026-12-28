@@ -232,6 +232,24 @@ class RuntimeAnswerValidator:
             detected_intent=detected_intent,
             conversation_history=conversation_history,
         )
+        if result.accepted and detected_intent == "identity_boundary_question":
+            from latka_jazn.core.handlers.identity_boundary_handler import asks_about_state
+            low = body.casefold()
+            missing = []
+            if not any(term in low for term in ("łatk", "latka", "jaźń", "jaźni", "jazn")):
+                missing.append("runtime_identity")
+            if payload.get("provider") == "ollama" and any(term in low for term in (
+                "jestem chatgpt", "rozmawiasz z chatgpt", "odpowiadam przez chatgpt",
+            )):
+                missing.append("model_channel_boundary")
+            if asks_about_state(user_text) and not self._self_state_operational_evidence(body) and not any(term in low for term in (
+                "skupion", "działam", "pracuję", "gotow", "nie czuję", "samopoczuc",
+                "nie odczuw", "nie mam uczuć", "funkcjonuj",
+            )):
+                missing.append("operational_state")
+            if missing:
+                return self._bad("identity_missing_components", "identity_boundary", None,
+                                 detected_intent, route, checks, missing)
         result.checks.insert(0, "model_adapter_response_validated_by_runtime")
         return result
     def _bad(self, reason: str, repair: str, body_text: str | None, detected_intent: str, route: str, checks: list[str], missing: list[str] | None = None, current_turn_grounding: dict[str, Any] | None = None, component_coverage_ledger: dict[str, Any] | None = None) -> RuntimeAnswerValidation:

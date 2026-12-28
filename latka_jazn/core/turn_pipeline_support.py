@@ -4,6 +4,7 @@ from typing import Any
 from latka_jazn.core.json_types import json_object
 
 MODEL_GUIDED_SPEECH_INTENTS = {
+    "identity_boundary_question",
     "ordinary_conversation",
     "standalone_greeting",
     "casual_greeting",

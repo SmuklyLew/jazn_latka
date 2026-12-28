@@ -185,14 +185,28 @@ class ChatViewMixin:
                 code = str(data["error_code"])
                 if not re.fullmatch(r"[0-9T:Z.+-]{10,40}", stamp) or not re.fullmatch(r"[a-z0-9_]{1,80}", code):
                     continue
-                reports.append((stamp, code, path.name))
+                reason = data.get("failure_reason_code")
+                completed = data.get("completed_at_utc")
+                if not isinstance(completed, str) or not re.fullmatch(r"[0-9T:Z.+-]{10,40}", completed):
+                    completed = ""
+                reports.append((stamp, code, path.name, reason if isinstance(reason, str) else "", completed))
             except (OSError, ValueError, KeyError, StudioError):
                 continue
         selector.currentIndexChanged.connect(lambda _: report.setPlainText(selector.currentData() or ""))
-        for stamp, code, name in sorted(reports, reverse=True)[:50]:
+        for stamp, code, name, reason, completed in sorted(reports, reverse=True)[:50]:
             hint = ("Minął czas oczekiwania na model. Sprawdź model na Pulpicie przed kolejną wiadomością."
                     if code == "model_request_timeout" else "Sprawdź szczegóły w Historii operacji.")
-            selector.addItem(stamp + "   •   " + code, f"{hint}\n\nCzas UTC  {stamp}\nKod  {code}\nPlik  {name}")
+            if code == "runtime_turn_not_accepted":
+                hints = {
+                    "classified_non_dynamic_response": "System rozpoznał odpowiedź zastępczą i nie opublikował jej jako wypowiedzi Jaźni.",
+                    "runtime_truth_gate_blocked": "Kontrola końcowa zablokowała odpowiedź.",
+                    "model_guided_speech_required": "Zabrakło wymaganej odpowiedzi modelu.",
+                }
+                hint = (f"Finalizacja • {reason}\n{hints[reason]}" if reason in hints else
+                        "System odrzucił wynik. Raport nie zawiera szczegółowej przyczyny.")
+            timing = f"Zakończenie tury (UTC)  {completed}\n" if completed else ""
+            selector.addItem(stamp + "   •   " + code,
+                             f"{hint}\n\n{timing}Zapis raportu (UTC)  {stamp}\nKod  {code}\nPlik  {name}")
         copy = self.button("Kopiuj opis", lambda: QApplication.clipboard().setText(report.toPlainText()), layout)
         copy.setEnabled(bool(reports))
         self.button("Otwórz folder raportów", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))), layout)

@@ -8,6 +8,8 @@ import math
 import re
 import sqlite3
 
+from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri
+
 from latka_jazn.core.memory_intent_contract import TemporalPrecision, TemporalScope
 from latka_jazn.memory.memory_root import resolve_memory_root
 from latka_jazn.memory.storage_limits import DEFAULT_MAX_SQLITE_FILE_BYTES
@@ -28,8 +30,8 @@ def _mib(value: int) -> float:
 
 
 def _connect_ro(path: Path, *, immutable: bool = False) -> sqlite3.Connection:
-    options = "mode=ro&immutable=1" if immutable else "mode=ro"
-    uri = f"file:{path.resolve().as_posix()}?{options}"
+    options = "&immutable=1" if immutable else ""
+    uri = readonly_sqlite_uri(path) + options
     con = sqlite3.connect(uri, uri=True, timeout=10.0)
     con.row_factory = sqlite3.Row
     return con

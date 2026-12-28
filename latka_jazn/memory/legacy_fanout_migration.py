@@ -8,6 +8,8 @@ import hashlib
 import json
 import sqlite3
 
+from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri
+
 from latka_jazn.memory.memory_tier_store import MemoryTierStore
 from latka_jazn.memory.memory_tiers import (
     MemoryKind,
@@ -142,7 +144,7 @@ class LegacyMemoryScanner:
         if not self.path.is_file():
             raise FileNotFoundError(self.path)
         self.source_sha256 = _sha256_file(self.path)
-        self.con = sqlite3.connect(f"file:{self.path.as_posix()}?mode=ro", uri=True)
+        self.con = sqlite3.connect(readonly_sqlite_uri(self.path), uri=True)
         self.con.row_factory = sqlite3.Row
         tables = {str(row[0]) for row in self.con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         missing = [table for table in self.TABLES if table not in tables]

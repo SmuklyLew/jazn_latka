@@ -10,6 +10,8 @@ import json
 import os
 import shutil
 import sqlite3
+
+from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri
 import uuid
 
 from latka_jazn.config import JaznConfig
@@ -156,7 +158,7 @@ def _sha256_file(path: Path) -> str:
 
 
 def _sqlite_readonly(path: Path) -> sqlite3.Connection:
-    con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    con = sqlite3.connect(readonly_sqlite_uri(path), uri=True)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA query_only=ON")
     return con

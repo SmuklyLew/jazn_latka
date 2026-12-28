@@ -772,3 +772,19 @@ GitHub Actions 11/12 GREEN, w tym 52165859972 instalator Windows i Ubuntu 3.12�
 GREEN Windows CPython 3.14.4. Odrębny test poprzedniej awarii PASS. Wynik serii 8713.xml • 49 PASS, bez pominięć. Kontrakty, katalog i git diff --check PASS.
 
 NOT_RUN instalacja produkcyjna i nowa tura na fizycznym Qwen3. BLOCKED pełny odbiór do CI i potwierdzonej odpowiedzi. Następnie sprawdź wygenerowany manifest, pełną serię Ubuntu i Windows.
+
+### 2026-12-28 • jss_identity_8714_start • fix/jss-turn-memory-8714-20261228
+
+Windows 3.14.4, 87.13 RED. IdentityBoundaryHandler → REPAIR_SYNTHESIS → classified_non_dynamic_response → FINALIZATION_REJECTED. JSS wyświetla błędne przekroczenie czasu po potwierdzonym odrzuceniu. Zakres 87.14 obejmuje generację, diagnostykę, wybór pamięci i raport bez treści rozmowy. NOT_RUN testy poprawki. Zachować granice finalizacji i izolację danych.
+
+### 2026-12-28 • jss_identity_8714_regression • fix/jss-turn-memory-8714-20261228
+
+87.14 na 6dc11d4d. RED 5/6 testów przed poprawką. Windows CPython 3.14.4, lokalnie 17 PASS po zmianie. Test syntetyczny przechodzi od pytania przez model lokalny z symulowanym HTTP do zatwierdzonego zapisu. Brak automatycznej migracji MEMORY. Zmiany dotyczą autoryzacji odpowiedzi, wskazanej pamięci, przyczyny odmowy w raporcie i wygaszenia licznika. Testy 8714a.xml na wcześniejszym drzewie zmian 486 PASS, 25 FAIL, 2 SKIP. Zajęty port kreatora, środowisko SSL dla 24 testów HTTP. 24/24 PASS po izolacji SSLKEYLOGFILE dla procesu testowego. Test Tk wybiera porty systemowe. Snapshot przed zmianą w tests/archive/v127.30.10.87.13-installer. Test sprzętowy BLOCKED bez wyniku końcowego, później port Ollama odmawia połączenia. Źródła https://docs.ollama.com/api/chat i https://docs.python.org/3/library/ssl.html oraz https://opentelemetry.io/docs/specs/semconv/general/recording-errors/. Następny krok 8714b.xml, weryfikacja rzeczywistej finalizacji i CI.
+
+### 2026-12-28 • jss_identity_8714_memory • fix/jss-turn-memory-8714-20261228
+
+Windows CPython 3.14.4, Qt 6.12.1 offscreen. 8714b.xml SHA256 2adfe7cf74bd3e0ef0e406ee131db34215e31530e46d666d6db77feeee69afea, 516 PASS, 2 SKIP na pośrednim drzewie. 8714c.xml 83 PASS, 1 SKIP, 1 RED. W teście pełnej tury zapisano syntetyczną bazę, ale znak # w katalogu roboczym powodował OperationalError inspekcji SQLite. Wspólny readonly_sqlite_uri koduje ścieżki także w archiwum, imporcie i odzyskiwaniu. Utrzymane sprawdzanie pary WAL/SHM oraz tryb tylko do odczytu. https://www.sqlite.org/uri.html . 8714d.xml SHA256 bffcb3e6250a9d3811fbf1064557fb1dd4b659f3cbafe4d14673de4d18cbaad4, 138 PASS w tym pełna tura transakcyjna i testy JSS, 1 SKIP POSIX. Zbiory się pokrywają. Próba izolowana bez rozgrzania Qwen 27B RED model_request_timeout przy 135 s. Następnie sprawdzenie modelu jak w JSS przed turą, kontrola metadanych i CI.
+
+### 2026-12-28 • jss_identity_8714_qwen • fix/jss-turn-memory-8714-20261228
+
+Baza 6dc11d4d, drzewo kodu i testów 5bb2de2c28b030f79b0863b6a5927e08faf942e0. Test Windows 3.14.4 na Qwen 3.8 27B, RTX 4060 Ti, osobny katalog tymczasowy, bez prywatnej pamięci, bez zmiany procesu produkcyjnego. JSS ollama_generation PASS, następnie JaznRuntimeSession przez lokalny HTTP, syntetyczny scenariusz powitania, samopoczucia i pytania o tożsamość. PASS 72,60 s, jedno żądanie tury, done_reason stop, 438 znaków, identity_boundary, runtime_model_guided_synthesis, answer_ok i canonical_persistence_ok true. Dowód lokalny live8714d.txt SHA256 3ffe9023c220833ac3b4ecbc399c96d9dce41c984007e79da382f9da7ccb5038. Zimny start bez próby nadal może przekroczyć 135 s. NOT_RUN instalacja u operatora, pełna ścieżka GUI z fizycznym modelem, prywatna ciągłość i macierz CI. Następnie metadane, weryfikacja gałęzi, CI i odbiór JSS.

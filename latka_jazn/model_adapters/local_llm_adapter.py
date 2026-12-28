@@ -351,6 +351,11 @@ class LocalLlmAdapter:
             "messages": messages,
             "options": {"num_predict": self.max_output_tokens, "num_ctx": num_ctx},
         }
+        # Match the bounded JSS probe for identity dialogue only. Preserve
+        # model defaults for tasks that need deliberation.
+        if (self.model.rsplit("/", 1)[-1].lower().startswith("qwen3")
+                and (request.system_context or {}).get("detected_intent") == "identity_boundary_question"):
+            payload["think"] = False
         encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         estimated_prompt_tokens = int(math.ceil(sum(
             len(str(message.get("content") or ""))

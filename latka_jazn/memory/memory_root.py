@@ -98,6 +98,10 @@ def resolve_memory_root(
     if raw is None or not str(raw).strip():
         value = os.environ.get(MEMORY_ROOT_ENV)
         raw = value if value and value.strip() else None
+        if raw is None and MEMORY_ROOT_ENV not in os.environ:
+            # Direct API callers may not have passed through the CLI bootstrap.
+            from latka_jazn.core.system_config import read_system_config
+            raw = read_system_config(root).values.get(MEMORY_ROOT_ENV)
     if raw is not None and str(raw).strip():
         portable = str(raw).strip().replace("\\", "/")
         windows = PureWindowsPath(str(raw).strip())

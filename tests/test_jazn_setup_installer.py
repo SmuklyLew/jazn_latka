@@ -271,6 +271,14 @@ def test_windows_desktop_wizard_navigation(tmp_path, monkeypatch):
                 assert app.page == page
                 app.window.update_idletasks()
                 if page == "folder":
+                    # A running production daemon may own the installation defaults.
+                    # Exercise real port validation with two test-only local ports.
+                    import socket
+                    with socket.socket() as first, socket.socket() as second:
+                        first.bind(("127.0.0.1", 0))
+                        second.bind(("127.0.0.1", 0))
+                        app.daemon_port.set(str(first.getsockname()[1]))
+                        app.mcp_port.set(str(second.getsockname()[1]))
                     app.destination.set(str(tmp_path / "Nowa Jaźń"))
                 app.advance()
             assert app.page == "review"

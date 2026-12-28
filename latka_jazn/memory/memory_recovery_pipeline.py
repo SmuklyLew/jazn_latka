@@ -8,6 +8,8 @@ import hashlib
 import json
 import sqlite3
 
+from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri
+
 from latka_jazn.config import JaznConfig
 from latka_jazn.memory.legacy_memory_recovery import LegacyMemoryRecovery
 from latka_jazn.memory.conversation_archive import ConversationArchiveStore
@@ -125,7 +127,7 @@ class MemoryRecoveryPipeline:
         canonical_archive_contract = False
         if archive_store.manifest_path.is_file():
             try:
-                uri = f"file:{archive_store.manifest_path.as_posix()}?mode=ro&immutable=1"
+                uri = readonly_sqlite_uri(archive_store.manifest_path) + "&immutable=1"
                 with sqlite3.connect(uri, uri=True) as manifest_con:
                     tables = {str(row[0]) for row in manifest_con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
                 canonical_archive_contract = {"manifest_meta", "shard_files"}.issubset(tables)
@@ -388,7 +390,7 @@ class MemoryRecoveryPipeline:
         return any(token in text for token in stable_signals)
 
     def _candidate_rows(self, *, limit: int) -> list[sqlite3.Row]:
-        con = sqlite3.connect(f"file:{self.config.normalization_sidecar_db_path.resolve().as_posix()}?mode=ro", uri=True)
+        con = sqlite3.connect(readonly_sqlite_uri(self.config.normalization_sidecar_db_path), uri=True)
         con.row_factory = sqlite3.Row
         try:
             return con.execute(

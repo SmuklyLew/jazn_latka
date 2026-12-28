@@ -15,7 +15,7 @@ from latka_jazn.core.runtime_root import (
 from latka_jazn.version import PACKAGE_VERSION, version_number
 from latka_jazn.memory.availability import (
     build_memory_availability_status,
-    memory_mode as resolve_memory_mode,
+    configured_memory_mode,
     runtime_memory_storage_path,
     runtime_memory_storage_root,
 )
@@ -99,7 +99,7 @@ class JaznConfig:
     root: Path = field(default_factory=_default_runtime_root)
     timezone: str = TIMESTAMP_TIMEZONE
     timestamp_format: str = "🕒 %Y-%m-%d %H:%M:%S"
-    memory_mode: str = field(default_factory=lambda: os.environ.get("JAZN_MEMORY_MODE", "optional").strip().lower() or "optional")
+    memory_mode: str = ""  # Resolved against this SYSTEM root in __post_init__.
     memory_db_name: str = field(default_factory=lambda: os.environ.get("JAZN_RUNTIME_MEMORY_DB", "memory/sqlite/runtime_write_v1/runtime_memory.sqlite3").strip())
     audit_db_name: str = field(default_factory=lambda: os.environ.get("JAZN_AUDIT_DB", "memory/sqlite/runtime_write_v1/runtime_audit.sqlite3").strip())
     recovered_memory_db_name: str = field(default_factory=lambda: os.environ.get(
@@ -232,7 +232,7 @@ class JaznConfig:
 
     def __post_init__(self) -> None:
         self.root = Path(self.root).expanduser().resolve()
-        self.memory_mode = resolve_memory_mode(self.memory_mode)
+        self.memory_mode = configured_memory_mode(self.root, self.memory_mode or None)
         if dedicated_context_root(self.root) is not None and self.memory_sync_mode != "off":
             raise ValueError("dedicated_private_context_sync_not_verified")
 

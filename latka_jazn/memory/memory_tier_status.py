@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Any
 import sqlite3
 
+from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri
+
 from latka_jazn.version import schema_version
 
 SCHEMA_VERSION = schema_version("memory_tier_status")
@@ -73,8 +75,8 @@ def _read_only_uri(database: Path) -> tuple[str | None, str | None]:
         present = wal.name if wal_exists else shm.name
         missing = shm.name if wal_exists else wal.name
         return None, f"incomplete SQLite WAL sidecars: present={present}, missing={missing}"
-    suffix = "?mode=ro" if wal_exists else "?mode=ro&immutable=1"
-    return f"file:{database.as_posix()}{suffix}", None
+    suffix = "" if wal_exists else "&immutable=1"
+    return readonly_sqlite_uri(database) + suffix, None
 
 
 def inspect_memory_tier_store(path: str | Path, *, full: bool = False) -> MemoryTierStatus:

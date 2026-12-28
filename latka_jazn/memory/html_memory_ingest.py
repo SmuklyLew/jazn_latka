@@ -9,6 +9,8 @@ import json
 import os
 import shutil
 import sqlite3
+
+from latka_jazn.db.runtime_sqlite import readonly_sqlite_uri
 import uuid
 
 from latka_jazn.config import JaznConfig
@@ -167,7 +169,7 @@ def _validate_sqlite(path: Path, *, full: bool = True) -> dict[str, Any]:
     integrity: str | None = None
     foreign_key_errors: list[tuple[Any, ...]] = []
     try:
-        con = sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True)
+        con = sqlite3.connect(readonly_sqlite_uri(path), uri=True)
         try:
             con.execute("PRAGMA query_only=ON")
             pragma = "integrity_check" if full else "quick_check"

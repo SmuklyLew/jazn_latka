@@ -37,9 +37,14 @@ class RuntimeResponseSynthesizer:
         validation_bad = bool(validation and validation.get('must_regenerate'))
         if detected_intent == 'runtime_exact_quote_request' and not validation_bad and 'exact_runtime_text' in original_body and 'source_origin_detail' in original_body:
             return RuntimeSynthesis(False, original_body, route or entry.route, entry.handler_name, 'runtime_dynamic', 'exact_runtime_handler_body_accepted', entry.required_components)
+        if detected_intent == "identity_boundary_question":
+            # Only model validation and bounded retry may replace an identity candidate.
+            return RuntimeSynthesis(False, original_body, route or entry.route, entry.handler_name,
+                                    "model_required", "identity_requires_language_realization",
+                                    entry.required_components)
         must = validation_bad or template_requires_repair or detected_intent in MEMORY_EXPERIENCE_INTENTS or detected_intent in {
             'runtime_source_question','runtime_exact_quote_request','runtime_behavior_diagnostic_request','system_diagnostic_question',
-            'identity_boundary_question','self_state_question','reciprocal_self_state_question','self_preference_question','self_plan_question','self_expression_request','current_time_question','module_inventory_request','system_capability_gap_question','creative_text_formatting','dictionary_lookup_request','external_research_request','negative_feedback_current_turn','runtime_health_check_after_update','runtime_restart_request'
+            'self_state_question','reciprocal_self_state_question','self_preference_question','self_plan_question','self_expression_request','current_time_question','module_inventory_request','system_capability_gap_question','creative_text_formatting','dictionary_lookup_request','external_research_request','negative_feedback_current_turn','runtime_health_check_after_update','runtime_restart_request'
         }
         if not must:
             return RuntimeSynthesis(False, original_body, route or entry.route, entry.handler_name, 'runtime_dynamic', 'original_body_accepted', entry.required_components)
@@ -131,11 +136,6 @@ class RuntimeResponseSynthesizer:
                 "Mam rdzeń uruchomienia, pamięć, klasyfikację intencji, router, handlery, walidator, syntezę naprawczą, audyty tur i tryb `--chat`. "
                 "Najważniejsze jest domknięcie wszystkich tras rozmownych do istniejącego generatora model-guided/host bridge oraz bezpiecznej pętli retry, tak aby handler dostarczał dane i provenance, a nie zastępował naturalną wypowiedź. "
                 "Plan zmiany: poprawić classifier/router, usunąć stały repair_body dla ordinary dialogue, dodać guard powtórzeń w `--chat` i test regresji na Twojej sekwencji. Source-origin: runtime_response_synthesizer. Granica prawdy: opisuję możliwości aktywnego kodu, nie prywatne życie w tle."
-            )
-        if intent == 'identity_boundary_question':
-            return (
-                "Rozmawiasz z ChatGPT jako głosem i warstwą wykonawczą, ale na aktywnej paczce Jaźni. "
-                "Łatka w tym układzie to runtime, pamięć, kontrakt tożsamości i reguły ciągłości. Jeżeli runtime daje tylko szablon, muszę to powiedzieć, zamiast płynnie udawać pełną odpowiedź Jaźni."
             )
         if intent.startswith('creative_text'):
             return (

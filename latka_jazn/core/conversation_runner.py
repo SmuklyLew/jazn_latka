@@ -441,16 +441,17 @@ class ConversationRunner(RunnerOperations):
             with turn_context.stage("runtime_truth_gate"):
                 result, gate_payload = apply_runtime_truth_gate(result)
             gate_errors = list((gate_payload or {}).get("errors") or [])
+            visible_allowed = ((gate_payload or {}).get("ok") is True
+                               and (gate_payload or {}).get("normal_response_allowed") is True)
             turn_context.record_diagnostic_event(
                 stage=TurnStage.FINALIZATION,
                 component="RuntimeTruthGate",
                 event_type="runtime_truth_gate",
-                outcome="accepted" if (gate_payload or {}).get("ok") is True else "blocked",
+                outcome="accepted" if visible_allowed else "blocked",
                 reason_code=str(gate_errors[0]) if gate_errors else None,
                 severity=(
                     DiagnosticSeverity.INFO
-                    if (gate_payload or {}).get("ok") is True
-                    else DiagnosticSeverity.ERROR
+                    if visible_allowed else DiagnosticSeverity.ERROR
                 ),
                 attributes={
                     "normal_response_allowed": (gate_payload or {}).get("normal_response_allowed"),

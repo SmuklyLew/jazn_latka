@@ -141,7 +141,16 @@ def _terminal_failure_proof(job: dict[str, Any], request_id: str, session_id: st
             return None
     except ValueError:
         return None
-    return {"request_id": request_id, "session_id": session_id, "error_code": code,
+    # Include only a closed set of public diagnostics in the independently
+    # verified proof. Never archive arbitrary daemon text or adapter payloads.
+    gate = result.get("runtime_truth_gate")
+    detail = {}
+    if (code == "runtime_turn_not_accepted" and isinstance(gate, dict)
+            and gate.get("normal_response_allowed") is False
+            and gate.get("error_code") in ("classified_non_dynamic_response",
+                                           "runtime_truth_gate_blocked", "model_guided_speech_required")):
+        detail = {"failure_stage": "finalization", "failure_reason_code": gate["error_code"]}
+    return {**detail, "request_id": request_id, "session_id": session_id, "error_code": code,
             "daemon_url": daemon_url, "daemon_instance_id": instance,
             "completed_at_utc": completed, "user_text_sha256": user_hash}
 

@@ -50,6 +50,14 @@ def memory_mode(value: str | None = None) -> str:
     return normalized
 
 
+def configured_memory_mode(root: Path, value: str | None = None) -> str:
+    """Preserve explicit overrides and isolated contexts outside CLI bootstrap."""
+    if value is None and MEMORY_MODE_ENV not in os.environ and not dedicated_context_enabled():
+        from latka_jazn.core.system_config import read_system_config
+        value = read_system_config(root).values.get(MEMORY_MODE_ENV)
+    return memory_mode(value)
+
+
 def _root_has_memory_payload(root: Path) -> bool:
     """Share the non-operational candidate contract with root selection."""
     return memory_root_has_payload(root)
@@ -94,7 +102,7 @@ def build_memory_availability_status(
     mode: str | None = None,
 ) -> MemoryAvailabilityStatus:
     root = Path(runtime_root).expanduser().resolve()
-    resolved_mode = memory_mode(mode)
+    resolved_mode = configured_memory_mode(root, mode)
     canonical = default_memory_root(root)
     legacy = legacy_memory_root(root)
     previous_host = previous_host_memory_root(root)
