@@ -125,11 +125,11 @@ def ollama_process(executable: str = "") -> dict[str, Any]:
     }
 
 
-def ollama_generation(model: str, *, installation: bool = False) -> dict[str, Any]:
+def ollama_generation(model: str, *, installation: bool = False, api_base: str | None = None) -> dict[str, Any]:
     """Explicit bounded local generation test, never a Jaźń finalization."""
     if not isinstance(model, str) or not re.fullmatch(r"[\w./:@-]{1,200}", model) or model.startswith("-"):
         raise ValueError("Wybierz poprawną nazwę modelu Ollama")
-    evidence = {**ollama(model), "accepted_visible_turn": False}
+    evidence = {**(ollama(model, api_base=api_base) if api_base else ollama(model)), "accepted_visible_turn": False}
     if evidence["selected_model_present"] is not True:
         return {**evidence, "generation_verified": False, "reason": "model_not_visible"}
     # Qwen3 can spend the entire short probe on thinking. Keep normal chat settings intact.
@@ -141,7 +141,7 @@ def ollama_generation(model: str, *, installation: bool = False) -> dict[str, An
         except ValueError:
             options["num_ctx"] = 8192
     request = Request(
-        ollama_api_base() + "/api/chat",
+        ollama_api_base(api_base) + "/api/chat",
         data=json.dumps({
             "model": model, "messages": [{"role": "user", "content": "Odpowiedz: OK"}],
             "stream": False, "options": options,

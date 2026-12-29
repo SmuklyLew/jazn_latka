@@ -27,6 +27,16 @@ COLORS = {
 }
 
 
+def activity(name: str, state: str, daemon_state: str) -> str:
+    """Liveness and readiness are different observations."""
+    if name in ("Daemon Jaźni", "Runtime Core"):
+        return {"ready": "Działa", "stopped": "Zatrzymana", "reachable": "Odpowiada"}.get(
+            daemon_state, "Brak potwierdzenia")
+    if name == "Ollama":
+        return "API działa" if state in ("ready", "reachable") else "Brak potwierdzenia"
+    return "—"
+
+
 def _system_tray_available() -> bool:
     return QSystemTrayIcon.isSystemTrayAvailable()
 
@@ -142,8 +152,10 @@ class MonitorWindow(QMainWindow):
         row.addWidget(self.tray_button)
         layout.addLayout(row)
 
-        self.table = QTableWidget(len(SERVICES), 3)
-        self.table.setHorizontalHeaderLabels(["Usługa", "Stan", "Dowody / uwagi"])
+        self.table = QTableWidget(len(SERVICES), 4)
+        self.table.setHorizontalHeaderLabels(["Usługa", "Gotowość", "Dowody / uwagi", "Działanie"])
+        self.table.horizontalHeader().moveSection(3, 1)
+        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -284,6 +296,15 @@ class MonitorWindow(QMainWindow):
         if self.isVisible() and not self._smoke:
             self.refresh()
 
+    def set_ollama_port(self, port: int | None) -> None:
+        if self.ollama_port == port:
+            return
+        self.ollama_port = port
+        self._retired_worker = self._worker
+        self.apply_snapshot({})
+        if self.isVisible() and not self._smoke:
+            self.refresh()
+
     def refresh(self) -> None:
         if self._closing or self._worker is not None:
             return
@@ -320,7 +341,13 @@ class MonitorWindow(QMainWindow):
             if status not in LABELS:
                 status = "unknown"
             state = QTableWidgetItem(LABELS[status])
-            state.setForeground(QColor(COLORS[status]))
+            live = activity(name, status, str((services.get("Daemon Jaźni") or {}).get("state")))
+            self.table.setItem(i, 3, QTableWidgetItem(live))
+            if live in ("Działa", "API działa"):
+                item = self.table.item(i, 3)
+                if item is not None:
+                    item.setForeground(QColor("#42b883"))
+            state.setForeground(QColor("#649ddd" if status == "ready" else COLORS[status]))
             self.table.setItem(i, 1, state)
             self.table.setItem(i, 2, QTableWidgetItem(
                 str(data.get("detail") or "Brak zweryfikowanego statusu")))

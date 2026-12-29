@@ -35,8 +35,10 @@ from typing import Any
 class ServiceViewMixin:
     def _services(self: Any) -> None:
         layout = self.page("Usługi i procesy", "1. Zaznacz wiersz usługi.   2. Sprawdź nazwę pod tabelą.   3. Wybierz działanie.")
-        self.services_table = QTableWidget(6, 6)
-        self.services_table.setHorizontalHeaderLabels(["Usługa", "Szczegóły", "PID", "Port", "Stan", "Podgląd"])
+        self.services_table = QTableWidget(6, 7)
+        self.services_table.setHorizontalHeaderLabels(["Usługa", "Szczegóły", "PID", "Port", "Gotowość", "Podgląd", "Działanie"])
+        self.services_table.horizontalHeader().moveSection(6, 1)
+        self.services_table.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeMode.ResizeToContents)
         self.services_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.services_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.services_table.verticalHeader().hide()
@@ -59,7 +61,7 @@ class ServiceViewMixin:
             status.setMinimumWidth(0)
             self.statuses[service] = status
             self.services_table.setCellWidget(row, 1, status)
-            for column in (2, 3, 4):
+            for column in (2, 3, 4, 6):
                 self.services_table.setItem(row, column, QTableWidgetItem("—"))
             # The per-row affordance never starts/stops a service. Explicit
             # lifecycle controls live below the table, with ownership checks.
@@ -205,9 +207,11 @@ class ServiceViewMixin:
             self.render_monitor_service_table()
             return
         from urllib.parse import urlsplit
-        ports = {"runtime": str(urlsplit(self.core.settings.daemon_url).port), "ollama": str(configured_ollama_port() or "—"),
+        ports = {"runtime": str(urlsplit(self.core.settings.daemon_url).port), "ollama": str(self.core.settings.ollama_port or configured_ollama_port() or "—"),
                  "gateway": self.core.settings.mcp_port, "cloudflare": "HTTPS", "supervisor": "—", "memory": "—"}
         for service, row in self.service_rows.items():
+            if (activity_item := self.services_table.item(row, 6)) is not None:
+                activity_item.setText("—")
             observed = self.supervisor_observation if service == "supervisor" else self.workspace.observations.get(service, {})
             status = visual_state(service, observed if isinstance(observed, dict) else {})
             indicator = self.services_table.item(row, 0)
@@ -218,7 +222,7 @@ class ServiceViewMixin:
                 painter = QPainter(pix)
                 painter.setRenderHint(QPainter.RenderHint.Antialiasing)
                 painter.setPen(Qt.PenStyle.NoPen)
-                painter.setBrush(QColor(COLORS[status]))
+                painter.setBrush(QColor("#649ddd" if status == "ready" else COLORS[status]))
                 painter.drawEllipse(3, 3, 10, 10)
                 painter.end()
                 indicator.setIcon(QIcon(pix))
@@ -280,7 +284,7 @@ class ServiceViewMixin:
             port = urlsplit(self.core.settings.daemon_url).port or 8787
             try:
                 monitor = MonitorWindow(
-                    self.core.root, port, None,
+                    self.core.root, port, int(self.core.settings.ollama_port) if self.core.settings.ollama_port else None,
                     integrated=True, smoke=self.smoke, parent=self,
                     interval_seconds=int(self.core.settings.service_refresh_seconds),
                 )
@@ -304,7 +308,7 @@ class ServiceViewMixin:
     def render_monitor_service_table(self: Any) -> None:
         """No second status calculation: project the canonical monitor report."""
         from urllib.parse import urlsplit
-        from tools.jazn_monitor.window import COLORS, LABELS
+        from tools.jazn_monitor.window import COLORS, LABELS, activity
         from .monitor_bridge import monitor_service, verified_daemon_pid
 
         report = self.monitor_report
@@ -312,14 +316,21 @@ class ServiceViewMixin:
                if self.monitor_observed_at is not None else None)
         ports = {
             "runtime": str(urlsplit(self.core.settings.daemon_url).port or 8787),
-            "ollama": str(configured_ollama_port() or "—"), "gateway": self.core.settings.mcp_port,
+            "ollama": str(self.core.settings.ollama_port or configured_ollama_port() or "—"), "gateway": self.core.settings.mcp_port,
             "cloudflare": "HTTPS", "supervisor": "—", "memory": "—",
         }
         for service, row in self.service_rows.items():
             state, detail = monitor_service(report, service, age_seconds=age)
             if service == "ollama" and state == "reachable" and self.core.generation_is_current():
                 detail = detail.split("generacja niesprawdzona")[0] + "JSS potwierdził generację • " + self.core.settings.model
+            daemon = (report.get("services", {}).get("Daemon Jaźni") or {}) if report else {}
+            from .monitor_bridge import MAX_MONITOR_AGE_SECONDS, SERVICE_NAMES
+            daemon_state = (daemon.get("state") if age is not None and 0 <= age <= MAX_MONITOR_AGE_SECONDS
+                            and isinstance(daemon, dict) else "unknown")
+            live = activity(SERVICE_NAMES.get(service) or "", state, str(daemon_state))
             label = LABELS[state] + " — " + detail
+            if live != "—":
+                label = live + " • " + label
             self.statuses[service].setText(label)
             self.statuses[service].setToolTip(detail)
             if service in self.dashboard_statuses:
@@ -332,7 +343,9 @@ class ServiceViewMixin:
                 painter = QPainter(pix)
                 painter.setRenderHint(QPainter.RenderHint.Antialiasing)
                 painter.setPen(Qt.PenStyle.NoPen)
-                painter.setBrush(QColor(COLORS[state]))
+                color = "#42b883" if live in ("Działa", "API działa") else (
+                    "#649ddd" if state == "ready" else COLORS[state])
+                painter.setBrush(QColor(color))
                 painter.drawEllipse(3, 3, 10, 10)
                 painter.end()
                 icon.setIcon(QIcon(pix))
@@ -340,7 +353,7 @@ class ServiceViewMixin:
             pid = (verified_daemon_pid(report, age_seconds=age)
                    if service == "runtime" else None)
             for col, value in ((2, str(pid) if pid is not None else "—"),
-                               (3, str(ports[service])), (4, LABELS[state])):
+                               (3, str(ports[service])), (4, LABELS[state]), (6, live)):
                 item = self.services_table.item(row, col)
                 if item is not None:
                     if item.text() != value:

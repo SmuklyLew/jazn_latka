@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.14",
-  "active_definition_count": 4344,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.15",
+  "active_definition_count": 4348,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -27651,6 +27651,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27661,6 +27662,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27670,7 +27672,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 20
+      "line": 24
     },
     "tests/test_identity_turn_8714.py::test_recovery_keeps_verified_origin": {
       "path": "tests/test_identity_turn_8714.py",
@@ -27684,6 +27686,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27694,6 +27697,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27703,7 +27707,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 27
+      "line": 31
     },
     "tests/test_identity_turn_8714.py::test_composite_candidate": {
       "path": "tests/test_identity_turn_8714.py",
@@ -27719,6 +27723,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27729,6 +27734,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27738,7 +27744,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 45
+      "line": 50
     },
     "tests/test_identity_turn_8714.py::test_explicit_memory_survives_launch_directory": {
       "path": "tests/test_identity_turn_8714.py",
@@ -27754,6 +27760,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27764,6 +27771,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27773,7 +27781,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 52
+      "line": 57
     },
     "tests/test_identity_turn_8714.py::test_memory_only_for_requested_content": {
       "path": "tests/test_identity_turn_8714.py",
@@ -27789,6 +27797,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27799,6 +27808,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27808,20 +27818,21 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 65
+      "line": 70
     },
     "tests/test_identity_turn_8714.py::test_rejected_gate_detail_is_bounded": {
       "path": "tests/test_identity_turn_8714.py",
       "name": "test_rejected_gate_detail_is_bounded",
       "purpose": "Rejected gate detail is bounded",
-      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [],
       "markers": [],
-      "assertion_count": 3,
+      "assertion_count": 4,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27832,6 +27843,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27841,7 +27853,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 72
+      "line": 77
     },
     "tests/test_identity_turn_8714.py::test_late_timeout_cannot_replace_confirmed_failure": {
       "path": "tests/test_identity_turn_8714.py",
@@ -27855,6 +27867,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27865,6 +27878,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27874,7 +27888,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 95
+      "line": 102
     },
     "tests/test_identity_turn_8714.py::test_identity_request": {
       "path": "tests/test_identity_turn_8714.py",
@@ -27890,6 +27904,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27900,6 +27915,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27909,7 +27925,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 113
+      "line": 120
     },
     "tests/test_identity_turn_8714.py::test_full_turn_with_isolated_ollama": {
       "path": "tests/test_identity_turn_8714.py",
@@ -27923,6 +27939,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27933,6 +27950,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27942,7 +27960,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 137
+      "line": 144
     },
     "tests/test_identity_turn_8714.py::test_direct_config_respects_mode_and_shared_root": {
       "path": "tests/test_identity_turn_8714.py",
@@ -27958,6 +27976,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -27968,6 +27987,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -27977,7 +27997,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 177
+      "line": 184
     },
     "tests/test_identity_turn_8714.py::test_hard_block_takes_priority_over_degraded_disclosure": {
       "path": "tests/test_identity_turn_8714.py",
@@ -27991,6 +28011,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -28001,6 +28022,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -28010,7 +28032,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 197
+      "line": 204
     },
     "tests/test_identity_turn_8714.py::test_failure_report_qt_redacts_unknown_reasons": {
       "path": "tests/test_identity_turn_8714.py",
@@ -28024,6 +28046,7 @@
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -28034,6 +28057,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -28043,7 +28067,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 206
+      "line": 213
     },
     "tests/test_identity_turn_8714.py::test_sqlite_readonly_paths_with_fragment_and_percent": {
       "path": "tests/test_identity_turn_8714.py",
@@ -28059,6 +28083,7 @@
       ],
       "targets": [
         "latka_jazn.config",
+        "latka_jazn.core.engine",
         "latka_jazn.core.handlers.identity_boundary_handler",
         "latka_jazn.core.memory_use_gate",
         "latka_jazn.core.model_guided_response_synthesizer",
@@ -28069,6 +28094,7 @@
         "latka_jazn.core.runtime_truth_gate",
         "latka_jazn.core.system_config",
         "latka_jazn.core.template_registry",
+        "latka_jazn.core.turn_pipeline_state",
         "latka_jazn.memory.availability",
         "latka_jazn.memory.conversation_archive",
         "latka_jazn.memory.memory_root",
@@ -28078,7 +28104,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 244
+      "line": 251
     },
     "tests/test_independent_memory_package_contract_v2.py::test_generator_archives_memory_without_distribution_job": {
       "path": "tests/test_independent_memory_package_contract_v2.py",
@@ -37242,6 +37268,80 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 10
+    },
+    "tests/test_jss_local_services_8715.py::test_bad_options": {
+      "path": "tests/test_jss_local_services_8715.py",
+      "name": "test_bad_options",
+      "purpose": "Bad options",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "StudioError"
+      ],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 26
+    },
+    "tests/test_jss_local_services_8715.py::test_installer_and_cli": {
+      "path": "tests/test_jss_local_services_8715.py",
+      "name": "test_installer_and_cli",
+      "purpose": "Installer and cli",
+      "expected": "Pytest completes this contract cleanly and all 9 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 9,
+      "expected_exceptions": [
+        "StudioError"
+      ],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 31
+    },
+    "tests/test_jss_local_services_8715.py::test_existing_api_is_only_probed": {
+      "path": "tests/test_jss_local_services_8715.py",
+      "name": "test_existing_api_is_only_probed",
+      "purpose": "Existing api is only probed",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 71
+    },
+    "tests/test_jss_local_services_8715.py::test_qt_options_and_activity": {
+      "path": "tests/test_jss_local_services_8715.py",
+      "name": "test_qt_options_and_activity",
+      "purpose": "Qt options and activity",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 7,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.core.system_config"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 82
     },
     "tests/test_jss_manual_evidence_commit.py::test_failed_manual_write_keeps_caller_and_disk_at_last_valid_revision": {
       "path": "tests/test_jss_manual_evidence_commit.py",

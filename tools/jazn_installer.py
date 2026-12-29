@@ -33,14 +33,28 @@ class Plan:
     daemon_port: str = ""
     mcp_port: str = ""
     memory_root: str = ""
+    ollama: str = ""
+    ollama_models: str = ""
+    ollama_host: str = "127.0.0.1"
+    ollama_port: str = ""
+    ollama_auto: str = "1"
 
     def validate(self, root: Path) -> None:
+        if self.ollama_port or self.ollama_models or self.ollama:
+            from tools.jazn_run_studio.core import Settings
+            try:
+                Settings.validate(dict(ollama_host=self.ollama_host, ollama=self.ollama, ollama_port=self.ollama_port,
+                                       ollama_models=self.ollama_models, ollama_auto=self.ollama_auto,
+                                       mcp_port=self.mcp_port or "38788",
+                                       daemon_url="http://127.0.0.1:" + (self.daemon_port or "38787")))
+            except ValueError as exc:
+                raise Error(str(exc)) from exc
         if self.daemon_port or self.mcp_port:
             if self.mode not in ("Instalacja", "Naprawa", "Aktualizacja"):
                 raise Error("Zmiana portów istniejącej instalacji jest dostępna w ustawieniach JSS.")
             check_ports(self.daemon_port, self.mcp_port)
         if self.memory_root:
-            if not self.memory or not self.destination or self.mode not in ("Instalacja", "Naprawa", "Aktualizacja"):
+            if not self.destination or self.mode not in ("Instalacja", "Naprawa", "Aktualizacja"):
                 raise Error("Nowa lokalizacja wymaga instalacji z paczką MEMORY.")
             check_memory_destination(self, root)
         if self.mode not in ("Instalacja", "Naprawa", "Aktualizacja", "Test", "Wznów", "Odinstaluj"):
@@ -104,6 +118,16 @@ def check_memory_destination(plan: Plan, root: Path) -> None:
     layout._local(target)
     if os.environ.get("JAZN_MEMORY_ROOT") or os.environ.get("JAZN_RUNTIME_WORKSPACE_DIR"):
         raise Error("Wykryto zewnętrzną konfigurację pamięci lub katalogu roboczego. Sprawdź ustawienia przed dołączeniem.")
+    if not plan.memory:
+        from latka_jazn.memory.memory_root import memory_root_has_payload
+        if not target.is_dir() or target.parent == target or (any(target.iterdir()) and not memory_root_has_payload(target)
+                and not (target / "sqlite/runtime_write_v2/runtime_memory.sqlite3").is_file()):
+            raise Error("Wybierz istniejący osobny katalog MEMORY.")
+        for item in (root, plan.destination, plan.previous, plan.ollama_models):
+            if item and (target.resolve().is_relative_to(Path(item).resolve()) or
+                         Path(item).resolve().is_relative_to(target.resolve())):
+                raise Error("Folder MEMORY musi być osobny względem programu i modeli.")
+        return
     if target.drive.casefold() != Path(plan.destination).drive.casefold():
         raise Error("Wybierz folder MEMORY na dysku programu, aby umożliwić przeniesienie atomowe.")
     if target.exists() and (not target.is_dir() or any(target.iterdir())):
@@ -120,7 +144,10 @@ def configure_installation(root: Path, plan: Plan) -> None:
         check_ports(plan.daemon_port, plan.mcp_port)
         settings, digest = load_settings(root)
         save_settings(root, replace(settings, daemon_url="http://127.0.0.1:" + plan.daemon_port,
-                                    mcp_port=plan.mcp_port), digest)
+                                    mcp_port=plan.mcp_port, ollama=plan.ollama or settings.ollama,
+                                    ollama_host=plan.ollama_host, ollama_port=plan.ollama_port or settings.ollama_port,
+                                    ollama_models=plan.ollama_models or settings.ollama_models,
+                                    ollama_auto=plan.ollama_auto), digest)
     if plan.memory_root:
         check_memory_destination(plan, setup.ROOT)
         current = read_system_config(root)
@@ -219,11 +246,12 @@ def invoke(root: Path, command: list[str], timeout: int = 180, *,
     return payload
 
 
-def verify_model(model: str) -> None:
+def verify_model(model: str, api_base: str | None = None) -> None:
     from urllib.error import HTTPError
     from tools.jazn_run_studio.probes import ollama_generation
     try:
-        report = ollama_generation(model, installation=True)
+        report = (ollama_generation(model, installation=True, api_base=api_base) if api_base else
+                  ollama_generation(model, installation=True))
     except HTTPError as exc:
         raise Error(f"Ollama · {model} · błąd HTTP {exc.code}. Sprawdź model i dziennik Ollamy.") from None
     except TimeoutError:
@@ -241,8 +269,8 @@ def configure_model(root: Path, model: str, download: bool) -> None:
     from latka_jazn.core.ollama_endpoint import ollama_api_base
     from tools.jazn_run_studio import probes
     from tools.jazn_run_studio.core import load_settings, save_settings
-    base = ollama_api_base()
     settings, digest = load_settings(root)
+    base = settings.api_base() if settings.ollama_port else ollama_api_base()
     local = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Ollama/ollama.exe"
     def locate() -> str:
         if local.is_absolute() and local.is_file():
@@ -251,7 +279,7 @@ def configure_model(root: Path, model: str, download: bool) -> None:
         if not found or not Path(found).is_absolute() or Path(found).resolve().is_relative_to(root):
             return ""
         return found
-    exe = locate()
+    exe = settings.ollama or locate()
     if not exe and download and sys.platform == "win32":
         if "--from-jss" in sys.argv:
             raise Error("Skorzystaj z oficjalnego instalatora https://ollama.com/download/windows.")
@@ -260,14 +288,14 @@ def configure_model(root: Path, model: str, download: bool) -> None:
             raise Error("Brak WinGet. Zainstaluj Ollamę z https://ollama.com/download/windows.")
         invoke(root, [str(winget), "install", "--id", "Ollama.Ollama", "--exact",
                       "--source", "winget", "--disable-interactivity"], 1800)
-        exe = locate()
+        exe = settings.ollama or locate()
     if not exe:
         raise Error("Brak Ollamy. Sprawdź PATH lub wybierz instalację online.")
     env = dict(os.environ, OLLAMA_HOST=base)
     # Only JSS Services owns a CLI server. Wait for the vendor app, never spawn serve.
     for attempt in range(15):
         try:
-            info = probes.ollama(model)
+            info = probes.ollama(model, api_base=base) if settings.ollama_port else probes.ollama(model)
             break
         except OSError:
             if not download or attempt == 14:
@@ -276,10 +304,15 @@ def configure_model(root: Path, model: str, download: bool) -> None:
     else:
         raise Error("Ollama nie odpowiada.")
     if not info["selected_model_present"]:
+        if settings.ollama_models:
+            raise Error("Działający serwer nie widzi wybranego modelu. Sprawdź jego folder w aplikacji Ollama. Pobieranie pominięto.")
         if not download:
             raise Error("Brak modelu lokalnego. Pobieranie wyłączone.")
         invoke(root, [exe, "pull", model], 7200, env=env)
-    verify_model(model)
+    if settings.ollama_port:
+        verify_model(model, base)
+    else:
+        verify_model(model)
     save_settings(root, replace(settings, model=model, ollama=exe), digest)
 
 

@@ -180,14 +180,42 @@ class Settings:
     secrets_file: str = ""
     runtime_profile: str = "off"
     service_refresh_seconds: str = "10"
+    ollama_host: str = "127.0.0.1"
+    ollama_port: str = ""  # Empty preserves legacy endpoint configuration.
+    ollama_models: str = ""
+    ollama_auto: str = "1"
+
+    def api_base(self) -> str:
+        from latka_jazn.core.ollama_endpoint import ollama_api_base
+        return ollama_api_base("http://127.0.0.1:" + self.ollama_port if self.ollama_port else None)
+
+    def validate_ollama(self, *, check_folder: bool = True) -> None:
+        if self.ollama_host not in ("127.0.0.1", "localhost"):
+            raise StudioError("Ollama lokalna wymaga adresu 127.0.0.1 lub localhost.")
+        if self.ollama_auto not in ("0", "1"):
+            raise StudioError("Nieprawidłowe ustawienie wykrywania modeli.")
+        if self.ollama_port and (not re.fullmatch("[1-9][0-9]{3,4}", self.ollama_port)
+                                 or not 1024 <= int(self.ollama_port) <= 65535):
+            raise StudioError("Port Ollamy musi być liczbą od 1024 do 65535.")
+        if self.ollama_models:
+            folder = Path(self.ollama_models)
+            if not check_folder:
+                return
+            if (not folder.is_absolute() or str(folder).startswith(("//", "\\\\"))
+                    or not folder.is_dir() or folder.parent == folder):
+                raise StudioError("Wybierz istniejący lokalny folder modeli Ollamy.")
+            if any(folder.iterdir()) and not all((folder / k).is_dir() for k in ("blobs", "manifests")):
+                raise StudioError("Wybierz pusty folder lub katalog zawierający blobs i manifests.")
+
 
     @classmethod
-    def validate(cls, data: dict[str, Any]) -> Settings:
+    def validate(cls, data: dict[str, Any], *, check_folder: bool = True) -> Settings:
         if not isinstance(data, dict) or set(data) - set(cls.__dataclass_fields__):
             raise StudioError("Nieznane pola ustawień")
         if any(not isinstance(v, str) or len(v) > 2048 or any(c in v for c in "\0\r\n") for v in data.values()):
             raise StudioError("Ustawienia muszą być krótkimi tekstami bez znaków sterujących")
         obj = cls(**data)
+        obj.validate_ollama(check_folder=check_folder)
         if obj.service_refresh_seconds not in {"1", "10", "30", "60"}:
             raise StudioError("Odstęp monitorowania: 1, 10, 30 albo 60 sekund")
         from .workbench_theme import THEME_CHOICES
@@ -215,6 +243,8 @@ class Settings:
                 or daemon.password is not None or daemon.path not in {"", "/"}
                 or daemon.query or daemon.fragment):
             raise StudioError("Adres daemona musi wskazywać wyłącznie http://127.0.0.1:PORT")
+        if obj.ollama_port and int(obj.ollama_port) in (daemon_port, int(obj.mcp_port)):
+            raise StudioError("Ollama, Jaźń i MCP wymagają różnych portów.")
         if daemon_port == int(obj.mcp_port):
             raise StudioError("Jaźń i MCP wymagają różnych portów.")
         if obj.cloudflare_url:
@@ -232,7 +262,7 @@ def daemon_cli_options(settings: Settings) -> list[str]:
     Do not infer daemon ownership from a listening port. The canonical CLI
     performs root/process verification; Studio only selects the endpoint.
     """
-    checked = Settings.validate(asdict(settings))
+    checked = Settings.validate(asdict(settings), check_folder=False)
     endpoint = urlsplit(checked.daemon_url)
     assert endpoint.port is not None  # Guaranteed by Settings.validate.
     return ["--daemon-host", "127.0.0.1", "--daemon-port", str(endpoint.port)]
@@ -284,7 +314,7 @@ def load_settings(root: Path) -> tuple[Settings, str | None]:
         if local_owned or os.environ.get("JAZN_STUDIO_ACCEPTANCE_PROFILE") == "isolated"
         else {**data, **canonical.studio}
     )
-    return Settings.validate(merged), sha256(raw).hexdigest()
+    return Settings.validate(merged, check_folder=False), sha256(raw).hexdigest()
 
 
 def save_settings(root: Path, settings: Settings, expected: str | None) -> str:
@@ -790,7 +820,7 @@ class Controller:
 
     def _ollama_port(self) -> int:
         from latka_jazn.core.ollama_endpoint import configured_ollama_port
-        port = configured_ollama_port()
+        port = int(self.settings.ollama_port) if self.settings.ollama_port else configured_ollama_port()
         if port is None:
             raise StudioError("Nieprawidłowy lokalny endpoint Ollama")
         return port
@@ -886,11 +916,11 @@ class Controller:
         if observe_only and key not in {"ollama", "ollama_process", "gateway", "cloudflare"}:
             raise StudioError("Monitor może odczytywać tylko usługi bez generowania")
         from latka_jazn.core.ollama_endpoint import configured_ollama_port
-        port = configured_ollama_port() if key in {"ollama", "ollama_generate"} else None
+        port = (int(settings.ollama_port) if settings.ollama_port else configured_ollama_port()) if key in {"ollama", "ollama_generate"} else None
         fingerprint = sha256(json.dumps([asdict(settings), observe_only, port], sort_keys=True).encode()).hexdigest()
-        calls = {"ollama": lambda: probes.ollama(settings.model),
+        calls = {"ollama": lambda: probes.ollama(settings.model, api_base=settings.api_base()) if settings.ollama_port else probes.ollama(settings.model),
                  "ollama_process": lambda: probes.ollama_process(settings.ollama),
-                 "ollama_generate": lambda: probes.ollama_generation(settings.model),
+                 "ollama_generate": lambda: probes.ollama_generation(settings.model, api_base=settings.api_base()) if settings.ollama_port else probes.ollama_generation(settings.model),
                  "gateway": lambda: probes.gateway(settings.mcp_port),
                  "cloudflare": lambda: probes.cloudflare(settings.cloudflare_url),
                  "tunnel_service": lambda: probes.tunnel_service(self.root)}
@@ -908,7 +938,7 @@ class Controller:
             try:
                 job.state = "running"
                 evidence = calls[key]()
-                if key in {"ollama_generate", "ollama"} and settings.model != self.settings.model:
+                if key in {"ollama_generate", "ollama"} and (settings.model, settings.ollama_port, settings.ollama_models) != (self.settings.model, self.settings.ollama_port, self.settings.ollama_models):
                     job.state, job.error = "failed", "model_selection_changed"
                     return
                 if key == "ollama_generate":
@@ -1015,7 +1045,7 @@ class Controller:
             return (proof is not None and bool(self.settings.model)
                     and self.settings.model == proof[0]
                     and 0 <= time.monotonic() - proof[1] <= OLLAMA_GENERATION_PROOF_SECONDS
-                    and self.ollama_generation_endpoint == str(configured_ollama_port()))
+                    and self.ollama_generation_endpoint == str(self.settings.ollama_port or configured_ollama_port()))
 
     def connect_chat(self) -> None:
         if self.chat is None:
@@ -1050,6 +1080,8 @@ class Controller:
             env.update(values)
             with self.lock:
                 self.redactor.values = sorted(set(self.redactor.values) | set(values.values()), key=len, reverse=True)
+        if self.settings.ollama_port:
+            env["JAZN_OLLAMA_BASE_URL"] = self.settings.api_base()
         if profile and self.settings.model.rsplit("/", 1)[-1].lower().startswith("qwen3"):
             # Reserve time for finalization within the default 180 s daemon budget.
             if not any(k in env for k in ("JAZN_MODEL_TIMEOUT", "JAZN_RUNTIME_TURN_TIMEOUT_SECONDS", "JAZN_TURN_TIMEOUT")):
@@ -1142,7 +1174,10 @@ class Controller:
             # Never pass shell text; the retained handle is the ownership proof.
             env = self.child_environment(profile=job.key in {"start", "restart"})
             if job.key == "service:ollama":
+                self.settings.validate_ollama()
                 env["OLLAMA_HOST"] = f"127.0.0.1:{self._ollama_port()}"
+                if self.settings.ollama_models:
+                    env["OLLAMA_MODELS"] = self.settings.ollama_models
             proc = spawn(argv, cwd=self.root, stdin=subprocess.PIPE if job.input_data is not None else subprocess.DEVNULL,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     env=env)

@@ -1,5 +1,9 @@
 """Regression coverage for JSS identity turns. No live model or private MEMORY."""
 import json
+from typing import TYPE_CHECKING, cast
+if TYPE_CHECKING:
+    from latka_jazn.core.engine import JaznEngine
+    from latka_jazn.core.turn_pipeline_state import TurnPipelineState
 from types import SimpleNamespace as NS
 
 import pytest
@@ -33,9 +37,10 @@ def test_recovery_keeps_verified_origin():
                decision_dict={"model_generated": True}, repair_used=False,
                first_validation=NS(accepted=True), request=NS(text=MESSAGE))
     from latka_jazn.core.template_registry import TemplateRegistry
-    policy = RecoveryPolicy(NS(template_registry=TemplateRegistry(), continuity_badge_policy=NS(apply=lambda body, _: (body, {}))))
-    policy.resolve(state)
-    policy.classify_result(state)
+    policy = RecoveryPolicy(cast("JaznEngine", NS(template_registry=TemplateRegistry(), continuity_badge_policy=NS(apply=lambda body, _: (body, {})))))
+    pipeline = cast("TurnPipelineState", state)
+    policy.resolve(pipeline)
+    policy.classify_result(pipeline)
     assert state.body == ANSWER and state.decision_dict["fallback_classification"] == "not_fallback"
 
 
@@ -87,9 +92,11 @@ def test_rejected_gate_detail_is_bounded():
                user_text_sha256="b" * 64, session_id="s", result=result,
                completed_at_utc="2026-12-28T08:41:04+00:00")
     proof = _terminal_failure_proof(job, "r", "s", "http://127.0.0.1:38787")
+    assert proof is not None
     assert proof["failure_reason_code"] == "classified_non_dynamic_response"
     result["runtime_truth_gate"]["error_code"] = "private_content"
-    assert "failure_reason_code" not in _terminal_failure_proof(job, "r", "s", "http://127.0.0.1:38787")
+    redacted = _terminal_failure_proof(job, "r", "s", "http://127.0.0.1:38787")
+    assert redacted is not None and "failure_reason_code" not in redacted
 
 
 def test_late_timeout_cannot_replace_confirmed_failure():
@@ -99,11 +106,11 @@ def test_late_timeout_cannot_replace_confirmed_failure():
     client = NS(lock=RLock(), core=NS(emit=lambda *args: events.append(args)),
                 pending="r", started_at=-1000, _confirmed_failed={"request_id": "r"},
                 _awaiting_gui_ack=None)
-    ChatClient._check_wait_timeout(client)
+    ChatClient._check_wait_timeout(cast(ChatClient, client))
     assert not events
     client._confirmed_failed = None
-    ChatClient._check_wait_timeout(client)
-    ChatClient._check_wait_timeout(client)
+    ChatClient._check_wait_timeout(cast(ChatClient, client))
+    ChatClient._check_wait_timeout(cast(ChatClient, client))
     assert len(events) == 1
 
 
@@ -253,7 +260,7 @@ def test_sqlite_readonly_paths_with_fragment_and_percent(tmp_path):
         db.execute("INSERT INTO marker VALUES (42)")
         db.commit()
     uri, error = _read_only_uri(path)
-    assert not error
+    assert not error and uri is not None
     for connection in (sqlite3.connect(uri, uri=True), _connect_ro(path), _connect_ro(path, immutable=True)):
         with closing(connection) as db:
             assert db.execute("SELECT value FROM marker").fetchone()[0] == 42

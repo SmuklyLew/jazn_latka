@@ -17,7 +17,7 @@ from PySide6.QtGui import QAction, QCloseEvent, QColor, QDesktopServices, QIcon,
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QColorDialog, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QHeaderView, QLabel,
     QLineEdit, QListWidget, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
-    QPushButton, QScrollArea, QSplashScreen, QSplitter, QStackedWidget, QTabWidget, QTableWidget, QTableWidgetItem,
+    QPushButton, QScrollArea, QSplashScreen, QSplitter, QStyle, QStackedWidget, QTabWidget, QTableWidget, QTableWidgetItem,
     QVBoxLayout, QWidget,
 )
 
@@ -36,7 +36,7 @@ class SettingsViewMixin:
         self.settings_search.setPlaceholderText("Szukaj ustawienia…")
         layout.addWidget(self.settings_search)
         self.settings_category = QComboBox()
-        self.settings_category.addItems(["Wszystkie", "Środowisko", "Runtime", "Modele", "MCP", "Cloudflare", "Bezpieczeństwo", "Wygląd"])
+        self.settings_category.addItems(["Wszystkie", "Środowisko", "Runtime", "Modele", "Pamięć", "MCP", "Cloudflare", "Bezpieczeństwo", "Wygląd"])
         layout.addWidget(self.settings_category)
         self.settings_hint = QLabel("Zmiany dotyczą przyszłych uruchomień. Nie uruchamiają usług.")
         self.settings_hint.setWordWrap(True)
@@ -48,6 +48,9 @@ class SettingsViewMixin:
             "python": "Interpreter Python",
             "mcp_python": "Python MCP (opcjonalny, z mcp/uvicorn)",
             "ollama": "Plik Ollama",
+            "ollama_models": "Katalog modeli Ollama",
+            "ollama_host": "Adres Ollama (lokalny)",
+            "ollama_port": "Port Ollama",
             "cloudflared": "Plik cloudflared",
             "tunnel_config": "Konfiguracja tunelu (plik)",
             "tunnel_id": "Nazwa / UUID tunelu",
@@ -61,7 +64,7 @@ class SettingsViewMixin:
         sections = (
             ("Środowisko", "ŚRODOWISKO I PYTHON", ("python", "mcp_python")),
             ("Runtime", "RUNTIME I URUCHOMIENIE", ("daemon_url",)),
-            ("Modele", "MODEL I OLLAMA", ("model", "ollama")),
+            ("Modele", "MODEL I OLLAMA", ("ollama", "ollama_models", "ollama_host", "ollama_port", "model")),
             ("MCP", "LOKALNA BRAMA MCP", ("mcp_port",)),
             ("Cloudflare", "CLOUDFLARE / HTTPS", ("cloudflared", "tunnel_config", "tunnel_id", "cloudflare_url")),
             ("Bezpieczeństwo", "BEZPIECZEŃSTWO", ("secrets_file",)),
@@ -82,6 +85,22 @@ class SettingsViewMixin:
                     field.setToolTip("Nazwa tylko z listy wykrytych lokalnie modeli Ollama; nie wpisuj jej ręcznie.")
                 field.setAccessibleName(labels[key])
                 self.fields[key] = field
+                if key in ("ollama", "ollama_models"):
+                    action = field.addAction(self.style().standardIcon(
+                        QStyle.StandardPixmap.SP_DirOpenIcon), QLineEdit.ActionPosition.TrailingPosition)
+                    action.setToolTip("Wybierz folder" if key == "ollama_models" else "Wybierz plik")
+                    action.triggered.connect(lambda _checked=False, name=key: self.pick_ollama_path(name))
+                    if key == "ollama_models":
+                        field.setPlaceholderText("Folder z blobs i manifests • puste pole zachowuje ustawienia Ollamy")
+                    elif not field.text():
+                        field.setText(str(discovery(self.core.settings).get("ollama") or ""))
+                if key == "ollama_port":
+                    from latka_jazn.core.ollama_endpoint import configured_ollama_port
+                    field.setPlaceholderText(str(configured_ollama_port() or "Sprawdź adres Ollamy"))
+                    self.ollama_auto = QCheckBox("Wykrywaj modele przy otwieraniu JSS")
+                    self.ollama_auto.setChecked(self.core.settings.ollama_auto == "1")
+                    self.ollama_auto.toggled.connect(self.settings_changed)
+                    form.addRow("Wykrywanie", self.ollama_auto)
                 form.addRow(labels[key], field)
                 if key in {"daemon_url", "mcp_port"}:
                     default = "http://127.0.0.1:38787" if key == "daemon_url" else "38788"
@@ -110,6 +129,15 @@ class SettingsViewMixin:
                         self.theme.addItem(theme_label, theme_key)
                     self.theme.setCurrentIndex(self.theme.findData(self.core.settings.theme))
                     form.addRow("Motyw", self.theme)
+        from latka_jazn.core.system_config import read_system_config
+        config = read_system_config(self.core.root)
+        self.memory_location = QLineEdit(config.values.get("JAZN_MEMORY_ROOT", ""))
+        self.memory_location.setReadOnly(True)
+        self.memory_location.setPlaceholderText("Domyślna lokalizacja tej instalacji")
+        self.memory_pick = QPushButton("Wybierz i zapisz folder MEMORY…")
+        self.memory_pick.clicked.connect(self.pick_memory_root)
+        form.addRow("Katalog MEMORY Jaźni", self.memory_location)
+        form.addRow("Pamięć", self.memory_pick)
         layout.addLayout(form)
         self.button("Wybierz kolor z palety…", self.choose_custom_color, layout)
         self.button("Uzupełnij bezpieczne wartości domyślne (bez zapisu)", self.fill_discovered_defaults, layout)
@@ -226,6 +254,53 @@ class SettingsViewMixin:
         )
 
 
+    def detect_configured_models(self: Any) -> None:
+        if not self.core.closed and self.core.settings.ollama_auto == "1":
+            try:
+                self.core.probe("ollama", observe_only=True)
+            except StudioError as exc:
+                self.settings_hint.setText(str(exc))
+
+    def pick_ollama_path(self: Any, key: str) -> None:
+        field = self.fields[key]
+        if key == "ollama":
+            path, _ = QFileDialog.getOpenFileName(self, "Wybierz program Ollama", field.text())
+        else:
+            path = QFileDialog.getExistingDirectory(self, "Wybierz katalog modeli Ollama", field.text())
+        if path:
+            field.setText(str(Path(path)))
+
+    def pick_memory_root(self: Any) -> None:
+        from latka_jazn.core.system_config import read_system_config, write_system_config
+        selected = QFileDialog.getExistingDirectory(self, "Katalog MEMORY", self.memory_location.text())
+        if not selected:
+            return
+        try:
+            path = Path(selected)
+            current = read_system_config(self.core.root)
+            if current.values.get("JAZN_MEMORY_ROOT", "") != self.memory_location.text():
+                raise StudioError("Lokalizacja MEMORY zmieniła się. Otwórz ponownie JSS.")
+            if (not path.is_dir() or path.parent == path or path.resolve().is_relative_to(self.core.root.resolve())
+                    or self.core.root.resolve().is_relative_to(path.resolve())
+                    or path.resolve() == Path(self.fields["ollama_models"].text() or self.core.root).resolve()):
+                raise StudioError("Wybierz osobny lokalny folder poza programem i modelami.")
+            from latka_jazn.memory.memory_root import memory_root_has_payload
+            if (any(path.iterdir()) and not memory_root_has_payload(path)
+                    and not (path / "sqlite/runtime_write_v2/runtime_memory.sqlite3").is_file()):
+                raise StudioError("Wybierz pusty folder lub rozpoznany katalog MEMORY.")
+            if QMessageBox.question(self, "Zmiana lokalizacji MEMORY",
+                    f"{path}\nZmiana dotyczy kolejnych uruchomień Jaźni z tej instalacji. "
+                    "Nie przenosi danych ani nie potwierdza ciągłości. Zapisać?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                return
+            write_system_config(self.core.root, {**current.values, "JAZN_MEMORY_ROOT": str(path)},
+                                current.studio, expected_digest=current.digest)
+            self.memory_location.setText(str(path))
+            self.settings_hint.setText("Zapisano folder MEMORY dla kolejnego uruchomienia Jaźni.")
+        except (ValueError, StudioError, OSError) as exc:
+            self.settings_hint.setText(str(exc))
+
     def choose_custom_color(self: Any) -> None:
         """Only the user's explicit acceptance changes the draft settings."""
         initial = QColor(self.fields["accent"].text())
@@ -249,6 +324,7 @@ class SettingsViewMixin:
 
     def save(self: Any) -> None:
         data = {k: field.text().strip() for k, field in self.fields.items()}
+        data["ollama_auto"] = "1" if self.ollama_auto.isChecked() else "0"
         data["service_refresh_seconds"] = self.core.settings.service_refresh_seconds
         data["theme"] = str(self.theme.currentData())
         data["runtime_profile"] = str(self.profile_mode.currentData())
@@ -283,7 +359,12 @@ class SettingsViewMixin:
             if self.monitor_window is not None:
                 self.monitor_window.set_daemon_port(urlsplit(settings.daemon_url).port or 8787)
             self.refresh_local_conversations()
-        if previous.model != settings.model:
+        if previous.ollama_port != settings.ollama_port:
+            self.monitor_report = None
+            if self.monitor_window is not None:
+                self.monitor_window.set_ollama_port(int(settings.ollama_port) if settings.ollama_port else None)
+        if (previous.model != settings.model or previous.ollama_port != settings.ollama_port
+                or previous.ollama_models != settings.ollama_models):
             # A success for a different Ollama model cannot certify this one.
             with self.core.lock:
                 self.core.ollama_generation_proof = None
@@ -291,7 +372,7 @@ class SettingsViewMixin:
             self.update_service_summary("ollama", "Model zmieniony. Wymaga nowego testu generacji.")
             if self.monitor_report is None:
                 self.models_summary.setText("Model zmieniony. Wymaga nowego testu generacji.")
-            if self.service_status_dialog is not None:
+            if getattr(self, "service_status_dialog", None) is not None:
                 self.service_status_dialog.invalidate_ollama_model()
         if not appearance_only:
             from .view_events import invalidate_runtime
@@ -300,6 +381,7 @@ class SettingsViewMixin:
             self.refresh_connection_checks()
         for key, field in self.fields.items():
             field.setText(str(getattr(settings, key)))
+        self.ollama_auto.setChecked(settings.ollama_auto == "1")
         self.theme.setCurrentIndex(self.theme.findData(settings.theme))
         self.style_selector.blockSignals(True)
         self.style_selector.setCurrentIndex(self.style_selector.findData(settings.theme))
@@ -307,7 +389,11 @@ class SettingsViewMixin:
         self.profile_mode.setCurrentIndex(1 if settings.runtime_profile == "operator" else 0)
         self.apply_theme()
         self.settings_baseline = self.settings_draft()
-        self.settings_hint.setText("Zapisano. Konfiguracja usług obowiązuje przy ich kolejnym uruchomieniu.")
+        self.settings_hint.setText("Zapisano. Folder modeli obowiązuje po ponownym uruchomieniu Ollamy przez JSS."
+                                   if previous.ollama_models != settings.ollama_models else
+                                   "Zapisano. Konfiguracja usług obowiązuje przy ich kolejnym uruchomieniu.")
+        if settings.ollama_auto == "1" and (previous.ollama_port != settings.ollama_port or previous.ollama_auto != "1"):
+            self.detect_configured_models()
         self.statusBar().showMessage("Zapisano ustawienia Studio")
 
 
@@ -345,6 +431,7 @@ class SettingsViewMixin:
 
     def settings_draft(self: Any) -> dict[str, str]:
         values = {key: field.text().strip() for key, field in self.fields.items()}
+        values["ollama_auto"] = "1" if self.ollama_auto.isChecked() else "0"
         values["theme"] = str(self.theme.currentData())
         values["runtime_profile"] = str(self.profile_mode.currentData())
         return values
@@ -362,6 +449,7 @@ class SettingsViewMixin:
         for key, field in self.fields.items():
             field.setText(str(getattr(defaults, key)))
         self.theme.setCurrentIndex(self.theme.findData(defaults.theme))
+        self.ollama_auto.setChecked(True)
         self.profile_mode.setCurrentIndex(0)
         self.settings_model_selector.setCurrentIndex(0)
 
@@ -375,6 +463,9 @@ class SettingsViewMixin:
         category = self.settings_category.currentText()
         widgets = {**self.fields, "model_selector": self.settings_model_selector, "model_refresh": self.settings_model_refresh, "theme": self.theme, "runtime_profile": self.profile_mode}
         categories.update({"theme": "Wygląd", "runtime_profile": "Runtime", "model_refresh": "Modele"})
+        widgets.update(ollama_auto=self.ollama_auto, memory_location=self.memory_location, memory_pick=self.memory_pick)
+        categories.update(ollama_host="Modele", ollama_auto="Modele", ollama_models="Modele", ollama_port="Modele",
+                          memory_location="Pamięć", memory_pick="Pamięć")
         visible_sections: set[str] = set()
         for key, widget in widgets.items():
             label = self.settings_form.labelForField(widget)

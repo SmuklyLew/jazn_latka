@@ -55,16 +55,16 @@ def desktop_ollama() -> Path | None:
     return None
 
 
-def local_models(start: bool = False) -> tuple[str, str]:
+def local_models(start: bool = False, api_base: str | None = None) -> tuple[str, str]:
     from tools.jazn_run_studio.probes import ollama
     import time
     try:
-        names = ollama()["models"]
+        names = (ollama(api_base=api_base) if api_base else ollama())["models"]
     except OSError as exc:
         # Never launch a second server because of a timeout or malformed response.
         if not isinstance(getattr(exc, "reason", exc), ConnectionRefusedError):
             return "offline", "Brak odpowiedzi Ollamy. Sprawdź połączenie i spróbuj ponownie."
-        app = desktop_ollama()
+        app = desktop_ollama() if api_base in (None, "http://127.0.0.1:11434") else None
         if not app:
             return "offline", "API Ollamy jest niedostępne. Sprawdź aplikację lub Usługi JSS."
         if not start:
@@ -73,7 +73,7 @@ def local_models(start: bool = False) -> tuple[str, str]:
         for _ in range(20):
             time.sleep(1)
             try:
-                names = ollama()["models"]
+                names = (ollama(api_base=api_base) if api_base else ollama())["models"]
                 break
             except OSError:
                 continue
@@ -110,6 +110,14 @@ class Wizard:
         self.previous = tk.StringVar(w)
         self.bundle = tk.StringVar(w)
         self.model = tk.StringVar(w)
+        from latka_jazn.core.ollama_endpoint import configured_ollama_port
+        self.ollama_host = tk.StringVar(w, "127.0.0.1")
+        self.ollama_port = tk.StringVar(w, str(configured_ollama_port() or 11434))
+        self.ollama_auto = tk.BooleanVar(w, True)
+        local = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Ollama/ollama.exe"
+        self.ollama_exe = tk.StringVar(w, str(local) if local.is_absolute() and local.is_file()
+                                       else shutil.which("ollama") or "")
+        self.ollama_models = tk.StringVar(w, os.environ.get("OLLAMA_MODELS", ""))
         self.memory = tk.StringVar(w)
         self.daemon_port = tk.StringVar(w, "38787")
         self.mcp_port = tk.StringVar(w, "38788")
@@ -297,6 +305,26 @@ class Wizard:
         if not shutil.which("ollama") and not (Path(os.environ.get("LOCALAPPDATA", "")) /
                                                "Programs/Ollama/ollama.exe").is_file():
             self.text("Nie wykryto programu Ollama w typowych lokalizacjach.", size=10, color=BLUE)
+        if self.mode.get() != "Wznów":
+            self.heading("Program Ollama")
+            row = ttk.Frame(self.body)
+            row.pack(fill="x")
+            def pick_exe() -> None:
+                selected = filedialog.askopenfilename(parent=self.window, title="Wybierz program Ollama")
+                if selected:
+                    self.ollama_exe.set(str(Path(selected)))
+            ttk.Button(row, text="Wybierz…", command=pick_exe).pack(side="right")
+            ttk.Entry(row, textvariable=self.ollama_exe).pack(fill="x")
+            self.heading("Folder modeli dla usługi uruchamianej przez JSS")
+            self.field(self.ollama_models)
+            self.text("Wybierz folder z blobs i manifests. Istniejący serwer zachowuje własne ustawienia.")
+            self.heading("Adres lokalny i port Ollamy")
+            address = ttk.Frame(self.body)
+            address.pack(fill="x")
+            ttk.Combobox(address, textvariable=self.ollama_host, values=("127.0.0.1", "localhost"),
+                         state="readonly", width=16).pack(side="left")
+            ttk.Entry(address, textvariable=self.ollama_port, width=9).pack(side="left", padx=8)
+            ttk.Checkbutton(self.body, text="Automatycznie wykrywaj modele", variable=self.ollama_auto).pack(anchor="w")
         self.heading("Nazwa modelu z wersją")
         self.combo = ttk.Combobox(self.body, textvariable=self.model, values=self.models)
         self.combo.pack(fill="x", pady=6)
@@ -308,19 +336,27 @@ class Wizard:
         else:
             self.text("W trybie offline wybierz model dostępny na tym komputerze.")
 
-        self.inventory()
+        if self.ollama_auto.get():
+            self.inventory()
 
     def inventory(self, start: bool = False) -> None:
         self.detect.state(["disabled"])
         self.hint.configure(text="Uruchamiam Ollamę…" if start else "Sprawdzam lokalną Ollamę…")
         if self.scanning:
             return
+        from latka_jazn.core.ollama_endpoint import ollama_api_base
+        try:
+            base = ollama_api_base("http://127.0.0.1:" + self.ollama_port.get().strip())
+        except ValueError:
+            self.detect.state(["!disabled"])
+            self.hint.configure(text="Podaj port od 1024 do 65535.")
+            return
         self.scanning = True
         events = self.events
 
         def query() -> None:
             try:
-                event = local_models(start)
+                event = local_models(start, base)
             except Exception as exc:
                 event = ("offline", f"Nie udało się odczytać listy modeli ({type(exc).__name__}).")
             events.put(event)
@@ -347,6 +383,10 @@ class Wizard:
             self.text("Wybierz osobny pusty folder na dysku lokalnym. Wszystkie sposoby uruchomienia tej instalacji użyją tej samej lokalizacji. Puste pole zachowuje domyślny folder SYSTEM/memory.")
         else:
             self.text("Nie utworzymy pustej bazy ani nie zmienimy istniejących danych.")
+            if self.mode.get() != "Wznów":
+                self.heading("Istniejący folder MEMORY poza instalacją (opcjonalnie)")
+                self.field(self.memory_root)
+                self.text("Wskazanie folderu nie kopiuje danych ani nie potwierdza ciągłości.")
 
     def network(self) -> bool:
         return self.mode.get() not in ("Test", "Odinstaluj") and (not self.custom.get() or self.online.get())
@@ -366,7 +406,12 @@ class Wizard:
                            model=self.model.get().strip() if install else "",
                            daemon_port=self.daemon_port.get().strip() if install and mode != "Wznów" else "",
                            mcp_port=self.mcp_port.get().strip() if install and mode != "Wznów" else "",
-                           memory_root=self.memory_root.get().strip() if install and mode != "Wznów" and self.attach.get() else "",
+                           ollama=self.ollama_exe.get().strip() if install and mode != "Wznów" else "",
+                           ollama_host=self.ollama_host.get(),
+                           ollama_port=self.ollama_port.get().strip() if install and mode != "Wznów" else "",
+                           ollama_models=self.ollama_models.get().strip() if install and mode != "Wznów" else "",
+                           ollama_auto="1" if self.ollama_auto.get() else "0",
+                           memory_root=self.memory_root.get().strip() if install and mode != "Wznów" else "",
                            memory=self.memory.get().strip() if install and self.attach.get() else "")
 
     def show_review(self) -> None:
@@ -385,6 +430,8 @@ class Wizard:
             self.text("Jaźń, JSS" + "".join(", " + OPTIONS[k] for k in plan.profiles if k in OPTIONS))
             self.text("Biblioteki · " + ("pobieranie z internetu" if plan.online else plan.bundle))
             self.text("Model · " + (plan.model or "bez zmian"))
+            if plan.ollama_port:
+                self.text("Ollama · " + plan.ollama_host + ":" + plan.ollama_port + " • " + (plan.ollama_models or "folder domyślny"))
             self.text("Pamięć · " + (plan.memory or "bez dołączania"))
             if plan.memory_root:
                 self.text("Folder MEMORY · " + plan.memory_root)

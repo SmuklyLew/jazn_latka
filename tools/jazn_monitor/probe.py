@@ -187,6 +187,8 @@ def snapshot(root: Path | None, *, daemon_port: int = 8787,
                         and isinstance(item.get("name"), str)
                         for item in loaded["models"])):
             loaded_detail = f"załadowanych: {len(loaded['models'])}"
+            if not loaded["models"]:
+                loaded_detail += " (brak modelu w pamięci)"
         else:
             loaded_detail = "modele załadowane: brak zweryfikowanego odczytu /api/ps"
         services["Ollama"] = Observation(

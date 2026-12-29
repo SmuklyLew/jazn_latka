@@ -258,6 +258,8 @@ class Window(DashboardViewMixin, ServiceViewMixin, ChatViewMixin, StudioViewMixi
             if studio >= 0:
                 self.studio_choice.setCurrentIndex(studio)
         if not smoke:
+            if self.core.settings.ollama_auto == "1":
+                QTimer.singleShot(0, self.detect_configured_models)
             from .requirements_worker import setup_scope
             from .core import python_executable
             if self.layout_state.get("setup_scope") != setup_scope(self.core.root, python_executable(self.core.settings)):

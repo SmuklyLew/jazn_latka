@@ -150,6 +150,8 @@ class EventViewMixin:
                         detail = "Nieskonfigurowana / niezweryfikowana • sprawdź ustawienia i probe"
                     self.update_service_summary(str(service), detail)
                 if value.get("monitor_only") is True:
+                    if service == "ollama" and self.core.settings.ollama_auto == "1" and isinstance(value.get("models"), list):
+                        self.set_settings_installed_models(value["models"])
                     # A passive service ping is not a model-selection or
                     # chat-generation event. It must never replace the
                     # pending chat state or erase an explicit generation gate.
@@ -176,7 +178,7 @@ class EventViewMixin:
                         self.setup_wizard.set_installed_models(names)
                     if not names:
                         self._record_chat_diagnostic(
-                            "Ollama odpowiada, lecz nie widzi żadnego modelu. Sprawdź OLLAMA_MODELS i użytkownika usługi; niczego automatycznie nie pobierano.")
+                            "Ollama odpowiada, lecz nie widzi żadnego modelu. W JSS wybierz Ustawienia → Modele → Katalog modeli Ollama. Dla zewnętrznej aplikacji sprawdź Model location w Ollamie.")
                     else:
                         self._record_chat_diagnostic(
                             "Modele Ollama: " + ", ".join(names) + ". Generacja: " +
