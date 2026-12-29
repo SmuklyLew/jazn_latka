@@ -94,7 +94,17 @@ def inspect_requirements(root: Path, *, mcp_python_override: str | None = None) 
             "Brak importu, wymaganej wersji lub niezgodny interpreter",
             "Otwórz Studio Zależności; użyj zatwierdzonego profilu mcp-http "
             "i zweryfikowanego wheelhouse w wybranym interpreterze.", required=False)
-    return {"schema": "jazn_studio_setup/v1", "observed_at_utc": datetime.now(timezone.utc).isoformat(),
+    # GUI dependencies and permission to persist a first-run profile are distinct.
+    from latka_jazn.dependencies.environment_manager import load_environment_policy, inspect_external_environment
+    from latka_jazn.dependencies.private_python import private_python_status
+    try:
+        policy = load_environment_policy(root)
+        environment = (inspect_external_environment(root, policy) if policy is not None
+                       else private_python_status(root))
+        profile_ready = environment.get("ready") is True
+    except (OSError, ValueError, RuntimeError):
+        profile_ready = False
+    return {"profile_ready": profile_ready, "schema": "jazn_studio_setup/v1", "observed_at_utc": datetime.now(timezone.utc).isoformat(),
             "scope": setup_scope(root, sys.executable), "rows": rows,
             "required_ok": all(r["state"] == "PASS" for r in rows if r["required"]),
             "discovery": discovery(Settings(python=sys.executable)),

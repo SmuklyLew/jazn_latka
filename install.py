@@ -71,6 +71,11 @@ def candidates() -> Iterator[Path]:
                             yield Path(winreg.QueryValueEx(key, "")[0]) / "python.exe"
                 except (OSError, TypeError):
                     continue
+            # A packaged host may redirect LOCALAPPDATA. Look next to the
+            # running Python Manager runtime, still subject to the full probe.
+            base = Path(getattr(sys, "_base_executable", None) or sys.executable).parent
+            if base.name.lower().startswith("pythoncore-") and base.parent.name.lower() == "python":
+                yield base.parent / f"pythoncore-{version}-64" / "python.exe"
             folder = "Python" + version.replace(".", "")
             if os.environ.get("LOCALAPPDATA"):
                 local = Path(os.environ["LOCALAPPDATA"])

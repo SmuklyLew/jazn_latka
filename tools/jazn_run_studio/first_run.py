@@ -72,7 +72,12 @@ class SetupWizard(QWizard):
         layout = QVBoxLayout(self.requirements)
         self.stage = QLabel("Kontrola nie została rozpoczęta.")
         self.stage.setWordWrap(True)
+        self.stage.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.stage)
+        self.setup_action = QPushButton("Otwórz instalator Jaźni…")
+        self.setup_action.hide()
+        self.setup_action.clicked.connect(self._open_setup)
+        layout.addWidget(self.setup_action)
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
         self.progress.hide()
@@ -119,6 +124,10 @@ class SetupWizard(QWizard):
             ("Lokalne uruchomienie", (
                 ("python", "Python dla Jaźni"), ("ollama", "Plik Ollama"),
                 ("model", "Nazwa modelu Ollama"),
+                ("ollama_host", "Adres lokalny Ollamy"),
+                ("ollama_port", "Port Ollamy"),
+                ("ollama_models", "Katalog modeli"),
+                ("ollama_auto", "Wykrywanie przy starcie (1 = tak, 0 = nie)"),
                 ("daemon_url", "Adres daemona (loopback)"),
             )),
             ("Integracja ChatGPT — ustawienia opcjonalne", (
@@ -148,6 +157,9 @@ class SetupWizard(QWizard):
                 field.setAccessibleName(label)
                 if key in {"secrets_file", "tunnel_config"}:
                     field.setToolTip("Podaj ścieżkę absolutną do istniejącego pliku; nie wprowadzaj tokenu.")
+                if key.startswith("ollama_"):
+                    field.setReadOnly(True)
+                    field.setToolTip("Zmienisz w Ustawieniach → Modele po otwarciu JSS.")
                 self.setting_fields[key] = field
                 form.addRow(label, field)
             surface_layout.addWidget(box)
@@ -258,9 +270,20 @@ class SetupWizard(QWizard):
         if isinstance(selected, str) and selected:
             self.model.setText(selected)
 
+    def _open_setup(self) -> None:
+        if self.finished_setup or self.job is not None or not self.setup_action.isVisible():
+            return
+        launch = getattr(getattr(self.parentWidget(), "workbench", None), "open_installer", None)
+        if callable(launch):
+            self.reject()
+            launch()
+
     def retry(self) -> None:
         if self.finished_setup:
             return
+        self.setup_action.hide()
+        self.report = {}
+        self.requirements.mark(False)
         try:
             # Form edits are provisional until explicitly saved, but the audit
             # must test the interpreter currently shown to the operator.
@@ -296,10 +319,33 @@ class SetupWizard(QWizard):
             report = self.core.setup_observation
             self.report = report
             ok = job.state == "succeeded" and report.get("required_ok") is True
-            self.requirements.mark(ok)
-            self.stage.setText("Wszystkie wymagane składniki działają. Wybierz Dalej." if ok else
-                               "Sprawdź szczegóły poniżej. Aby naprawić instalację, zamknij kreator i wybierz instalator w menu Plik.")
-            rows = report.get("rows", [])
+            rows = list(report.get("rows", []))
+            integrity = next((r for r in rows if r.get("name") == "Integralność SYSTEM"), {})
+            verified = integrity.get("state") == "PASS"
+            missing = report.get("profile_ready") is False
+            if missing:
+                rows.append(dict(name="Środowisko Jaźni", state="FAIL", required=True,
+                                 detail="Brak gotowego Pythona dla tej instalacji.",
+                                 remedy="Użyj instalatora lub zweryfikowanego trybu External."))
+            can_continue = ok and verified and not missing
+            self.report = {**report, "rows": rows, "required_ok": can_continue}
+            self.requirements.mark(can_continue)
+            launch = getattr(getattr(self.parentWidget(), "workbench", None), "open_installer", None)
+            self.setup_action.setVisible(verified and not can_continue and callable(launch))
+            if integrity.get("state") == "FAIL":
+                message = ("Pliki programu nie zgadzają się z manifestem wydania. "
+                           "Nie instaluj tej kopii. Pobierz kompletne wydanie lub zaktualizuj repozytorium, "
+                           "uruchom JSS ponownie i sprawdź integralność.")
+            elif not verified:
+                message = "Nie udało się potwierdzić integralności programu. Wybierz Ponów kontrolę."
+            elif missing:
+                message = ("Ta kopia nie ma gotowego środowiska do zapisu ustawień. "
+                           "Otwórz instalator i wybierz osobny folder. Po instalacji uruchom JSS z nowego folderu.")
+            elif not ok:
+                message = "Wymagane składniki wymagają naprawy. Sprawdź tabelę lub otwórz instalator."
+            else:
+                message = "Wszystkie wymagane składniki działają. Wybierz Dalej."
+            self.stage.setText(message)
             self._render_setup_rows(rows)
         if self.probe_job is not None and self.probe_job.done.is_set():
             job, self.probe_job = self.probe_job, None

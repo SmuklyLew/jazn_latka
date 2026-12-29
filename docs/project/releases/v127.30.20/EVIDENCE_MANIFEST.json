@@ -10208,5 +10208,12 @@
     ],
     "ci_followup": "2026-12-29 • 72740a5a. manifest_sync PASS. Pyright 52534599377 RED 1 w nowym teście nagłówka Qt. Dodano asercję istnienia komórki przed odczytem. 30 PASS (test_jss_local_services_8715, test_identity_turn_8714). Ponowna kontrola CI w toku.",
     "full_gate_status": "BLOCKED"
+  },
+  "jss_first_launch_8716": {
+    "base": "5cd7b4380bffd02b7c10871a302b2943ee3d0dcc",
+    "notes": [
+      "2026-12-29 • JSS 87.16 • fix/jss-first-launch-8716-20261229. Baza 5cd7b4380bffd02b7c10871a302b2943ee3d0dcc. W b0dbc28b RED 8 rozbieżności dla pięciu plików. Po manifest_sync 5cd7b438 PASS 8 wymaganych kontroli na Windows Python 3.15. Rozdzielono integralność, gotowość GUI i środowisko zapisu. Instalator dostępny z kreatora przy potwierdzonej integralności. Wyszukiwanie sąsiedniego CPython po przekierowaniu LOCALAPPDATA. Drzewo kodu i testów a9c298b7aa89fec05832e3fb8275152931c6df6e. Python 3.14 Qt offscreen 78 PASS w 10 plikach. Kontrole kontraktów i katalogu PASS. Start kontroli instalatora z 3.15 wybrał 3.14, gui_checked true. Bez instalacji i zmian MEMORY. Pełne CI BLOCKED do kontroli wyników. Odbiór wizualny i instalacja NOT_RUN. Następny krok — potwierdzić manifest_sync oraz pierwsze uruchomienie z osobnego folderu."
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }
