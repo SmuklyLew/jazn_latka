@@ -463,6 +463,11 @@ class RuntimeAnswerValidator:
         return not any(marker in folded for marker in first_person_feminine)
 
     def validate(self, *, user_text: str, body: str, route: str, detected_intent: str, conversation_history: dict[str, Any] | None = None) -> RuntimeAnswerValidation:
+        if detected_intent == "identity_boundary_question" or route == "identity_boundary":
+            from latka_jazn.core.handlers.identity_boundary_handler import identity_output_issue
+            issue = identity_output_issue(body or "")
+            if issue:
+                return self._bad(issue, "identity_boundary", None, detected_intent, route, [issue])
         low_body=(body or '').lower(); route_low=(route or '').lower(); checks=[]
         from latka_jazn.core.session_history_claim_guard import (
             claims_verified_previous_turn,

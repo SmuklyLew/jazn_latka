@@ -13,6 +13,22 @@ def asks_about_state(text: str) -> bool:
                           " ".join(control.split())))
 
 
+def identity_output_issue(body: str) -> str | None:
+    """Check a short identity reply without modifying the candidate or signed final."""
+    words = re.findall(r"\w+", body.casefold())
+    # Three consecutive copies of a multiword passage, independent of punctuation.
+    for width in range(6, min(64, len(words) // 3) + 1):
+        run = 0
+        for index in range(width, len(words)):
+            run = run + 1 if words[index] == words[index - width] else 0
+            if run >= 2 * width:
+                return "identity_repetition_loop"
+    if re.search(r"\b(?:czy (?:mam|powinnam|powinienem) (?:powiedzieć|napisać|odpowiedzieć)|"
+                 r"muszę (?:sformułować odpowiedź|odpowiedzieć użytkownikowi))\b", " ".join(words)):
+        return "identity_drafting_commentary"
+    return None
+
+
 class IdentityBoundaryHandler:
     name = "IdentityBoundaryHandler"
     route = "identity_boundary"
@@ -22,6 +38,8 @@ class IdentityBoundaryHandler:
         ctx = context or {}
         state_requested = asks_about_state(text)
         guidance = (
+            "Odpowiedz bezpośrednio w 2–3 krótkich zdaniach. Nie cytuj pytania, nie opisuj "
+            "układania odpowiedzi ani osoby rozmówcy. Zakończ po udzieleniu odpowiedzi. "
             "Wyjaśnij, że rozmówca kontaktuje się z Jaźnią (Łatką) przez bieżący kanał językowy. "
             "Rozróżnij rolę modelu i systemu. Nie zakładaj dostępu do wspomnień ani pracy w tle."
         )

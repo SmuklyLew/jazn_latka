@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.17",
-  "active_definition_count": 4353,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.18",
+  "active_definition_count": 4357,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -27638,6 +27638,100 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 38
+    },
+    "tests/test_identity_loop_8718.py::test_bad_identity_reply": {
+      "path": "tests/test_identity_loop_8718.py",
+      "name": "test_bad_identity_reply",
+      "purpose": "Bad identity reply",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_truth_gate",
+        "latka_jazn.nlp.dialogue_intent_classifier"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 19
+    },
+    "tests/test_identity_loop_8718.py::test_normal_identity_response_and_emphasis": {
+      "path": "tests/test_identity_loop_8718.py",
+      "name": "test_normal_identity_response_and_emphasis",
+      "purpose": "Normal identity response and emphasis",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_truth_gate",
+        "latka_jazn.nlp.dialogue_intent_classifier"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 31
+    },
+    "tests/test_identity_loop_8718.py::test_isolated_semantic_repair": {
+      "path": "tests/test_identity_loop_8718.py",
+      "name": "test_isolated_semantic_repair",
+      "purpose": "Isolated semantic repair",
+      "expected": "Pytest completes this contract cleanly and all 8 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 8,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_truth_gate",
+        "latka_jazn.nlp.dialogue_intent_classifier"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 38
+    },
+    "tests/test_identity_loop_8718.py::test_compound_identity_priority": {
+      "path": "tests/test_identity_loop_8718.py",
+      "name": "test_compound_identity_priority",
+      "purpose": "Compound identity priority",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_truth_gate",
+        "latka_jazn.nlp.dialogue_intent_classifier"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 82
     },
     "tests/test_identity_turn_8714.py::test_identity_repair_preserves_model": {
       "path": "tests/test_identity_turn_8714.py",

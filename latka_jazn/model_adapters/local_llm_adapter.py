@@ -356,6 +356,7 @@ class LocalLlmAdapter:
         if (self.model.rsplit("/", 1)[-1].lower().startswith("qwen3")
                 and (request.system_context or {}).get("detected_intent") == "identity_boundary_question"):
             payload["think"] = False
+            payload["options"].update(repeat_penalty=1.12, repeat_last_n=128)
         encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         estimated_prompt_tokens = int(math.ceil(sum(
             len(str(message.get("content") or ""))

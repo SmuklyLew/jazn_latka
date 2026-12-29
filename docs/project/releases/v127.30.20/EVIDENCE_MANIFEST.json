@@ -10222,5 +10222,12 @@
       "2026-12-29 • JSS 87.17 • fix/jss-local-config-8717-20261229. Baza acfbe4932c1dbbc7826462b77036a02e2a1a38d1. RED na eksporcie 87.16 po configure_installation z JAZN_MEMORY_ROOT, unexpected_static_file jazn_system_config.json. Wyłączono ze statycznego wydania wyłącznie dwa pliki lokalne w katalogu głównym zgodnie z .gitignore. Instalator kontroluje schemat bieżącego pliku osobno. Odczyt tego samego eksportu poprawionym weryfikatorem PASS dla manifestu, konfiguracji i pochodzenia. Nie zmieniano poprzedniej instalacji. Drzewo źródeł i testów 06eb4c45103d0e36bd2989741c38bab55ac31905. Windows CPython 3.14 Qt offscreen 62 PASS w 9 plikach, w tym zapis i backup, nieprawidłowy schemat, obce pliki oraz zagnieżdżona nazwa. Katalog i kontrakty PASS. Pełne CI BLOCKED do sprawdzenia wyników. NOT_RUN instalacja użytkownika, doctor i rozmowa. Dalej kontrola manifest_sync i eksportu 87.17 z zewnętrznym katalogiem testowym."
     ],
     "full_gate_status": "BLOCKED"
+  },
+  "jss_identity_loop_8718": {
+    "base": "0ec935c4ac4e4015a4bac06aee0c08fed85f1aaf",
+    "notes": [
+      "2026-12-29 • JSS 87.18 • fix/jss-identity-loop-8718-20261229. Baza 0ec935c4ac4e4015a4bac06aee0c08fed85f1aaf. RED 87.17 jedna tura zaakceptowana, siedem wystąpień frazy w runtime_text oraz visible_text, model_candidate_validated true. Odczyt kontrolny nowym walidatorem odrzucił oba warianty. Zabezpieczenie pytań o tożsamość przed cyklem 3 powtórzeń bloku 6–64 słów i komentarzem redakcyjnym. Zachowano limit jednej ponownej syntezy oraz brak modyfikacji zaakceptowanego tekstu. Qwen3 na tej trasie repeat_penalty 1.12 i repeat_last_n 128. Test lokalny Qwen 27B w izolacji bez prywatnej pamięci, pytanie z jak się masz PASS. Wariant jak się czujesz z pytaniem o tożsamość RED self_state i model_request_timeout. Po korekcie klasyfikacji identity_boundary PASS, answer_ok i canonical_persistence_ok true bez pętli. Nie dowodzi to usunięcia wszystkich timeoutów ani ciągłości MEMORY. Drzewo źródeł i testów 4c10c48a898639771fef19ee0d2fa590415d539d, Windows CPython 3.14 Qt offscreen 102 + 28 PASS. Kontrakty i katalog PASS. Pełne CI BLOCKED do sprawdzenia wyników. NOT_RUN instalacja użytkownika i wznowienie usługi. Następnie manifest_sync i weryfikacja nowej instalacji. Bez migracji danych i zmian starszych tur."
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }

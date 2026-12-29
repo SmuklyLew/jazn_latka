@@ -904,6 +904,16 @@ class DialogueIntentClassifier:
             )
 
         route_contract_hint = self.route_contract_matrix.classify(norm)
+        # A standalone state hint must not discard the second question.
+        if route_contract_hint.primary_intent == "self_state_question" and has_identity:
+            parts = re.findall(r"\w+", folded)
+            if parts and parts[0] in {"czesc", "hej", "witaj"}:
+                parts = parts[1:]
+            if re.fullmatch(r"(?:jak sie (?:czujesz|masz) (?:i )?z kim rozmawiam|"
+                            r"z kim rozmawiam (?:i )?jak sie (?:czujesz|masz))", " ".join(parts)):
+                return report(norm, folded, "identity_boundary_question",
+                              ["compound_identity_and_state"], 0.94, ["self_state_question"],
+                              ident=True, speech_act=speech.speech_act, question_object="identity")
         if route_contract_hint.primary_intent and route_contract_hint.primary_intent != "ordinary_dialogue":
             return report(
                 norm,
