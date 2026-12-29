@@ -122,7 +122,11 @@ class Wizard:
         self.daemon_port = tk.StringVar(w, "38787")
         self.mcp_port = tk.StringVar(w, "38788")
         self.memory_root = tk.StringVar(w)
+        self.bundle_root = tk.StringVar(w)
         self.attach = tk.BooleanVar(w)
+        self.create_memory = tk.BooleanVar(w)
+        self.suggested_for = ""
+        self.new_folder = tk.StringVar(w, value=str(Path.home() / "Jazn-MEMORY"))
         self.flags = {k: tk.BooleanVar(w) for k in OPTIONS}
         self.last_mode = ""
         self.page = "start"
@@ -370,7 +374,7 @@ class Wizard:
 
     def show_memory(self) -> None:
         self.text("Pamięć możesz dołączyć teraz lub później. Jaźń może działać bez prywatnej bazy.")
-        self.radio("Kontynuuj bez dołączania pamięci", self.attach, False)
+        self.radio("Pamięć lokalna lub praca bez pamięci", self.attach, False)
         self.radio("Dołącz istniejącą paczkę MEMORY", self.attach, True)
         if self.attach.get():
             self.text("Wskaż folder zawierający manifest i wszystkie części paczki. Instalator sprawdzi integralność.")
@@ -379,11 +383,26 @@ class Wizard:
                 self.text("Zachowamy lokalizację pamięci skonfigurowaną dla tej instalacji.")
                 return
             self.heading("Gdzie zapisać zweryfikowaną pamięć")
-            self.field(self.memory_root)
+            self.field(self.bundle_root)
             self.text("Wybierz osobny pusty folder na dysku lokalnym. Wszystkie sposoby uruchomienia tej instalacji użyją tej samej lokalizacji. Puste pole zachowuje domyślny folder SYSTEM/memory.")
         else:
-            self.text("Nie utworzymy pustej bazy ani nie zmienimy istniejących danych.")
             if self.mode.get() != "Wznów":
+                ttk.Checkbutton(self.body, text="Utwórz nową, niezależną pamięć",
+                                variable=self.create_memory, command=self.render).pack(anchor="w")
+                if self.create_memory.get():
+                    self.heading("Nowy lub pusty folder poza instalacją")
+                    self.field(self.new_folder)
+                    self.text("Zachowaj ten folder. Po aktualizacji wskaż go jako istniejącą pamięć, aby wrócić do rozmów.")
+                    return
+            if self.mode.get() != "Wznów":
+                previous = self.previous.get().strip()
+                if self.mode.get() in ("Aktualizacja", "Naprawa") and previous and previous != self.suggested_for:
+                    self.suggested_for = previous
+                    try:
+                        self.memory_root.set(engine.previous_profile(Path(previous)))
+                    except (engine.Error, OSError, ValueError):
+                        self.memory_root.set("")
+                        self.text("Nie udało się potwierdzić poprzedniej pamięci. Sprawdź folder przed kontynuacją.")
                 self.heading("Istniejący folder MEMORY poza instalacją (opcjonalnie)")
                 self.field(self.memory_root)
                 self.text("Wskazanie folderu nie kopiuje danych ani nie potwierdza ciągłości.")
@@ -411,7 +430,9 @@ class Wizard:
                            ollama_port=self.ollama_port.get().strip() if install and mode != "Wznów" else "",
                            ollama_models=self.ollama_models.get().strip() if install and mode != "Wznów" else "",
                            ollama_auto="1" if self.ollama_auto.get() else "0",
-                           memory_root=self.memory_root.get().strip() if install and mode != "Wznów" else "",
+                           create_memory=bool(install and mode != "Wznów" and not self.attach.get() and self.create_memory.get()),
+                           memory_root=((self.bundle_root if self.attach.get() else self.new_folder if self.create_memory.get()
+                                         else self.memory_root).get().strip() if install and mode != "Wznów" else ""),
                            memory=self.memory.get().strip() if install and self.attach.get() else "")
 
     def show_review(self) -> None:
@@ -432,7 +453,7 @@ class Wizard:
             self.text("Model · " + (plan.model or "bez zmian"))
             if plan.ollama_port:
                 self.text("Ollama · " + plan.ollama_host + ":" + plan.ollama_port + " • " + (plan.ollama_models or "folder domyślny"))
-            self.text("Pamięć · " + (plan.memory or "bez dołączania"))
+            self.text("Pamięć · " + ("nowa baza lokalna" if plan.create_memory else plan.memory or ("istniejący folder" if plan.memory_root else "bez dołączania")))
             if plan.memory_root:
                 self.text("Folder MEMORY · " + plan.memory_root)
             if plan.daemon_port:
@@ -461,9 +482,9 @@ class Wizard:
                 if self.page == "folder" and plan.mode in ("Instalacja", "Aktualizacja", "Naprawa"):
                     engine.check_ports(plan.daemon_port, plan.mcp_port)
                 if self.page == "folder":
-                    plan = replace(plan, model="", memory="", memory_root="", bundle="")
+                    plan = replace(plan, model="", memory="", create_memory=False, memory_root="", bundle="")
                 elif self.page == "model":
-                    plan = replace(plan, memory="", memory_root="")
+                    plan = replace(plan, memory="", create_memory=False, memory_root="")
                 plan.validate(setup.ROOT)
                 if self.page == "review":
                     self.begin(plan)
@@ -479,8 +500,11 @@ class Wizard:
         if self.page == "done":
             self.model.set("")
             self.attach.set(False)
+            self.create_memory.set(False)
+            self.suggested_for = ""
             self.memory.set("")
             self.memory_root.set("")
+            self.bundle_root.set("")
             self.daemon_port.set("38787")
             self.mcp_port.set("38788")
             self.bundle.set("")

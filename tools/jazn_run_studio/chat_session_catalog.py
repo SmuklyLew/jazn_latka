@@ -19,6 +19,10 @@ SESSION_ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 
 
 def catalog_path(root: Path) -> Path:
+    from latka_jazn.memory.local_profile import session_directory
+    shared = session_directory(root)
+    if shared is not None:
+        return _path_without_links(shared / "chat-session-catalog.json")
     return _path_without_links(settings_path(root).with_name("chat-session-catalog.json"))
 
 

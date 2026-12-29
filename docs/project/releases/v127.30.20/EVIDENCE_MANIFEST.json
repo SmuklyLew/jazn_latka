@@ -10230,5 +10230,12 @@
     ],
     "ci_followup": "2026-12-29 • 855261ae • Pyright 52602219524 RED (1). Test pierwszego uruchomienia używa teraz obiektu Job, archiwum oryginału v127.30.10.87.18-types. Windows Qt offscreen 32 PASS, katalog PASS. Diagnostyka 87.17 wykazała zapis obu stron w raw/conversation_turns.jsonl przy persistent_memory_absent_optional. Sam dziennik nie włącza pamięci transakcyjnej. Odtworzenie po zmianie instalacji NOT_RUN. Następnie kontrola CI i osobny test ciągłości.",
     "full_gate_status": "BLOCKED"
+  },
+  "shared_memory_8719": {
+    "base": "1b7f970bb838c203d730afbc40538920591d64a0",
+    "notes": [
+      "2026-12-29 • JSS 87.19 • fix/shared-memory-8719-20261229. Baza kodu 46d0bc2544ffe08e553870b0b7b24cd28d2c84e2, następnie tylko metadane 1b7f970bb838c203d730afbc40538920591d64a0. Drzewo przed wpisem e4553cb54c7aaa75ecb8fd7f86286090234f58cb. W 87.17 pusty katalog nie włączał trwałych warstw. W instalatorze zaznacz „Utwórz nową, niezależną pamięć” i wybierz nowy lub pusty folder lokalny poza instalacją. Po aktualizacji sprawdź podpowiedziany folder lub wybierz go jako istniejący. W JSS wybierz tę samą rozmowę i zachowaj adres daemona. Profil przechowuje bazę, zatwierdzone tury, indeks JSS oraz punkty wznowienia. Procesy i niedokończone żądania pozostają lokalne. Bez migracji dawnych archiwów. Windows Python 3.14.4 Qt offscreen 189 PASS, 1 SKIP (ścieżki Windows na innym systemie). W tym 6 testów test_shared_memory_8719.py. Dwa procesy i dwie konfiguracje instalacji, losowy kod z zapisu zaakceptowanej tury, osobny test finalnej odpowiedzi runtime oraz izolacji właścicieli MCP. Synchronizacja kontraktów i katalogu PASS. NOT_RUN produkcyjna pamięć, publiczny transport MCP, wizualny odbiór i pełna aktualizacja z żywym modelem. Kolejny krok to kontrola metadanych i test instalacji na osobnym profilu. Źródła https://sqlite.org/wal.html oraz https://doc.qt.io/qt-6/qtableview.html"
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }

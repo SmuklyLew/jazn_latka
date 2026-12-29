@@ -38,6 +38,7 @@ class Plan:
     ollama_host: str = "127.0.0.1"
     ollama_port: str = ""
     ollama_auto: str = "1"
+    create_memory: bool = False
 
     def validate(self, root: Path) -> None:
         if self.ollama_port or self.ollama_models or self.ollama:
@@ -53,6 +54,8 @@ class Plan:
             if self.mode not in ("Instalacja", "Naprawa", "Aktualizacja"):
                 raise Error("Zmiana portów istniejącej instalacji jest dostępna w ustawieniach JSS.")
             check_ports(self.daemon_port, self.mcp_port)
+        if self.create_memory and (not self.memory_root or self.memory):
+            raise Error("Wybierz osobny pusty folder na nową pamięć bez paczki.")
         if self.memory_root:
             if not self.destination or self.mode not in ("Instalacja", "Naprawa", "Aktualizacja"):
                 raise Error("Nowa lokalizacja wymaga instalacji z paczką MEMORY.")
@@ -113,16 +116,40 @@ def check_ports(daemon: str, mcp: str) -> None:
             raise Error(f"{title} • port {value} zajęty lub niedostępny. Zmień go w kroku Folder.") from exc
 
 
+def previous_profile(previous: Path) -> str:
+    """Only suggest a complete external profile, never change the previous install."""
+    from latka_jazn.core.system_config import read_system_config
+    from latka_jazn.memory.local_profile import is_profile
+    raw = read_system_config(previous).values.get("JAZN_MEMORY_ROOT", "")
+    if raw:
+        path = Path(raw)
+        layout._local(path)
+        if not path.resolve().is_relative_to(previous.resolve()) and is_profile(path, verify_schema=True):
+            return raw
+    return ""
+
+
 def check_memory_destination(plan: Plan, root: Path) -> None:
+    if plan.create_memory and plan.memory:
+        raise Error("Nie można jednocześnie tworzyć i importować pamięci.")
     target = Path(plan.memory_root)
     layout._local(target)
     if os.environ.get("JAZN_MEMORY_ROOT") or os.environ.get("JAZN_RUNTIME_WORKSPACE_DIR"):
         raise Error("Wykryto zewnętrzną konfigurację pamięci lub katalogu roboczego. Sprawdź ustawienia przed dołączeniem.")
     if not plan.memory:
         from latka_jazn.memory.memory_root import memory_root_has_payload
-        if not target.is_dir() or target.parent == target or (any(target.iterdir()) and not memory_root_has_payload(target)
+        from latka_jazn.memory.local_profile import is_profile
+        if plan.create_memory:
+            if not target.parent.is_dir() or (target.exists() and (not target.is_dir() or any(target.iterdir()))):
+                raise Error("Wybierz pusty folder lub wpisz nową nazwę w istniejącym folderze.")
+        elif not target.is_dir() or target.parent == target or (any(target.iterdir()) and not memory_root_has_payload(target)
                 and not (target / "sqlite/runtime_write_v2/runtime_memory.sqlite3").is_file()):
             raise Error("Wybierz istniejący osobny katalog MEMORY.")
+        if not plan.create_memory:
+            try:
+                is_profile(target, verify_schema=True)
+            except ValueError as exc:
+                raise Error(str(exc)) from exc
         for item in (root, plan.destination, plan.previous, plan.ollama_models):
             if item and (target.resolve().is_relative_to(Path(item).resolve()) or
                          Path(item).resolve().is_relative_to(target.resolve())):
@@ -151,6 +178,9 @@ def configure_installation(root: Path, plan: Plan) -> None:
     if plan.memory_root:
         check_memory_destination(plan, setup.ROOT)
         current = read_system_config(root)
+        if plan.create_memory:
+            from latka_jazn.memory.local_profile import create_profile
+            create_profile(Path(plan.memory_root))
         write_system_config(root, {**current.values, "JAZN_MEMORY_ROOT": plan.memory_root},
                             current.studio, expected_digest=current.digest)
 

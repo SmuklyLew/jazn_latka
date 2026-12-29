@@ -144,14 +144,15 @@ class RuntimeSessionStateStore:
     """Atomic, hash-bound persistence for runtime conversation continuity.
 
     The per-session checkpoint is the canonical record. A second atomically
-    replaced pointer at ``workspace_runtime/runtime_session_state.json`` keeps
+    replaced pointer in the selected session directory keeps
     the newest eligible session discoverable after a process restart when the
     caller does not provide ``--session-id``.
     """
 
     def __init__(self, root: Path) -> None:
         self.root = Path(root)
-        self.workspace_root = workspace_runtime_path(self.root)
+        from latka_jazn.memory.local_profile import session_directory
+        self.workspace_root = session_directory(self.root) or workspace_runtime_path(self.root)
         self.latest_path = self.workspace_root / "runtime_session_state.json"
         self.path = self.latest_path
         self.carryover_enabled = True

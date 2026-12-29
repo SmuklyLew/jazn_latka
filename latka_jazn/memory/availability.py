@@ -118,7 +118,10 @@ def build_memory_availability_status(
     else:
         source = "configured_memory_root"
 
-    present = bool(_root_has_memory_payload(selected))
+    from .local_profile import is_profile
+    archive = bool(_root_has_memory_payload(selected))
+    local = resolved_mode != "off" and not dedicated_context_enabled() and is_profile(selected)
+    present = archive or local
     enabled = bool(resolved_mode != "off" and present)
     required = resolved_mode == "required"
     required_satisfied = bool(not required or present)
@@ -144,7 +147,7 @@ def build_memory_availability_status(
         required_satisfied=required_satisfied,
         core_runtime_allowed=core_runtime_allowed,
         ordinary_dialogue_allowed=core_runtime_allowed,
-        recall_candidate_present=enabled,
+        recall_candidate_present=enabled and archive,
         external_attach_supported=True,
         canonical_host_memory_root=str(canonical),
         operational_core_state_root=str(core_state_root(root)),

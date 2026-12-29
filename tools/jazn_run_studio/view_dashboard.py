@@ -67,6 +67,7 @@ class DashboardViewMixin:
         details.hide()
         layout.addWidget(toggle)
         layout.addWidget(details)
+        layout.addStretch(1)
         layout = QVBoxLayout(details)
         self.button("Sprawdź gotowość lokalną (bez uruchamiania usług)", self.check_local_readiness, layout)
         self.button("Sprawdź generację Ollama", lambda: self.core.probe("ollama_generate"), layout)

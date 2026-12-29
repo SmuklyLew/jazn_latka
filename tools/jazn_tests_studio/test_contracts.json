@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.18",
-  "active_definition_count": 4357,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.19",
+  "active_definition_count": 4363,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -73809,6 +73809,179 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 132
+    },
+    "tests/test_shared_memory_8719.py::test_profile": {
+      "path": "tests/test_shared_memory_8719.py",
+      "name": "test_profile",
+      "purpose": "Profile",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.admission_owner_context",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_session_state",
+        "latka_jazn.mcp.developer_mode_surface",
+        "latka_jazn.memory.availability",
+        "latka_jazn.memory.local_profile",
+        "latka_jazn.memory.runtime_memory_install"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 28
+    },
+    "tests/test_shared_memory_8719.py::test_restart": {
+      "path": "tests/test_shared_memory_8719.py",
+      "name": "test_restart",
+      "purpose": "Restart",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.admission_owner_context",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_session_state",
+        "latka_jazn.mcp.developer_mode_surface",
+        "latka_jazn.memory.availability",
+        "latka_jazn.memory.local_profile",
+        "latka_jazn.memory.runtime_memory_install"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 39
+    },
+    "tests/test_shared_memory_8719.py::test_no_overwrite_or_overlap": {
+      "path": "tests/test_shared_memory_8719.py",
+      "name": "test_no_overwrite_or_overlap",
+      "purpose": "No overwrite or overlap",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "Error",
+        "ValueError"
+      ],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.admission_owner_context",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_session_state",
+        "latka_jazn.mcp.developer_mode_surface",
+        "latka_jazn.memory.availability",
+        "latka_jazn.memory.local_profile",
+        "latka_jazn.memory.runtime_memory_install"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 70
+    },
+    "tests/test_shared_memory_8719.py::test_verified_runtime_recall": {
+      "path": "tests/test_shared_memory_8719.py",
+      "name": "test_verified_runtime_recall",
+      "purpose": "Verified runtime recall",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "memory",
+        "repository",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.admission_owner_context",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_session_state",
+        "latka_jazn.mcp.developer_mode_surface",
+        "latka_jazn.memory.availability",
+        "latka_jazn.memory.local_profile",
+        "latka_jazn.memory.runtime_memory_install"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 84
+    },
+    "tests/test_shared_memory_8719.py::test_latest_session_after_upgrade": {
+      "path": "tests/test_shared_memory_8719.py",
+      "name": "test_latest_session_after_upgrade",
+      "purpose": "Latest session after upgrade",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.admission_owner_context",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_session_state",
+        "latka_jazn.mcp.developer_mode_surface",
+        "latka_jazn.memory.availability",
+        "latka_jazn.memory.local_profile",
+        "latka_jazn.memory.runtime_memory_install"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 107
+    },
+    "tests/test_shared_memory_8719.py::test_mcp_owner_and_daemon_session_isolation": {
+      "path": "tests/test_shared_memory_8719.py",
+      "name": "test_mcp_owner_and_daemon_session_isolation",
+      "purpose": "Mcp owner and daemon session isolation",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "mcp",
+        "memory",
+        "repository"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.admission_owner_context",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_session_state",
+        "latka_jazn.mcp.developer_mode_surface",
+        "latka_jazn.memory.availability",
+        "latka_jazn.memory.local_profile",
+        "latka_jazn.memory.runtime_memory_install"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 125
     },
     "tests/test_shutdown_durable_revocation_evidence.py::test_shutdown_requires_durable_execution_settlement": {
       "path": "tests/test_shutdown_durable_revocation_evidence.py",

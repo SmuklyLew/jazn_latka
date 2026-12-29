@@ -144,7 +144,8 @@ class ConversationStateStore:
 
     def __init__(self, root: Path) -> None:
         self.root = Path(root)
-        self.storage_root = workspace_runtime_path(self.root) / "conversation_state"
+        from latka_jazn.memory.local_profile import session_directory
+        self.storage_root = (session_directory(self.root) or workspace_runtime_path(self.root)) / "conversation_state"
 
     def _session_dir(self, session_id: str) -> Path:
         raw = str(session_id or "").strip()

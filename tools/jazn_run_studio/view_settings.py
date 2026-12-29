@@ -285,6 +285,8 @@ class SettingsViewMixin:
                     or path.resolve() == Path(self.fields["ollama_models"].text() or self.core.root).resolve()):
                 raise StudioError("Wybierz osobny lokalny folder poza programem i modelami.")
             from latka_jazn.memory.memory_root import memory_root_has_payload
+            from latka_jazn.memory.local_profile import is_profile
+            is_profile(path, verify_schema=True)
             if (any(path.iterdir()) and not memory_root_has_payload(path)
                     and not (path / "sqlite/runtime_write_v2/runtime_memory.sqlite3").is_file()):
                 raise StudioError("Wybierz pusty folder lub rozpoznany katalog MEMORY.")

@@ -73,8 +73,9 @@ class ServiceViewMixin:
             self.services_table.setCellWidget(row, 5, button)
         self.services_table.setColumnWidth(0, 105)
         self.services_table.setColumnWidth(1, 190)
-        self.services_table.setColumnWidth(2, 45)
-        self.services_table.setColumnWidth(3, 55)
+        for column in (0, 2, 3):
+            self.services_table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        self.services_table.horizontalHeader().setMinimumSectionSize(64)
         self.services_table.setColumnWidth(5, 85)
         self.services_table.verticalHeader().setDefaultSectionSize(76)
         self.services_table.setAlternatingRowColors(True)
@@ -358,8 +359,9 @@ class ServiceViewMixin:
                 if item is not None:
                     if item.text() != value:
                         item.setText(value)
-                    if item.toolTip() != detail:
-                        item.setToolTip(detail)
+                    hint = value + "\n" + detail
+                    if item.toolTip() != hint:
+                        item.setToolTip(hint)
         state, detail = monitor_service(report, "ollama", age_seconds=age)
         self.models_summary.setText(
             "Ollama: " + LABELS[state] + " — " + detail

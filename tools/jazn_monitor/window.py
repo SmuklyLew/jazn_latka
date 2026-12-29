@@ -112,7 +112,7 @@ class MonitorWindow(QMainWindow):
         if integrated:
             self.setWindowFlag(Qt.WindowType.Window, True)
         self.setWindowTitle("Tylko odczyt" if not integrated else "Jaźń Monitor — tylko odczyt")
-        self.resize(870, 490)
+        self.resize(1050, 610)
         self.daemon_port = daemon_port
         self.ollama_port = ollama_port
         self._worker: ProbeThread | None = None
@@ -351,6 +351,11 @@ class MonitorWindow(QMainWindow):
             self.table.setItem(i, 1, state)
             self.table.setItem(i, 2, QTableWidgetItem(
                 str(data.get("detail") or "Brak zweryfikowanego statusu")))
+            for column in range(4):
+                cell = self.table.item(i, column)
+                if cell is not None:
+                    cell.setToolTip(cell.text())
+        self.table.resizeRowsToContents()
         process_data = report.get("processes") or {}
         process_rows = []
         for item in process_data.get("items") or []:
