@@ -317,6 +317,10 @@ def path_is_forbidden(relative: str) -> bool:
     forbidden_roots = {name.lower() for name in FORBIDDEN_ROOT_NAMES}
     if not parts or lower_parts[0] in forbidden_roots:
         return True
+    # Local settings and their atomic-save backup belong to this installation.
+    # Only the two exact root paths are mutable. Nested names remain static.
+    if rel in {"jazn_system_config.json", "jazn_system_config.previous.json"}:
+        return True
     # ROOT/.venv and two explicitly managed ROOT/local_resources subtrees are
     # installed after package extraction. They are NOT static release payload.
     # Dependency Studio validates the installed wheelhouse/venv separately;

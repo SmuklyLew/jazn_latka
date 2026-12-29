@@ -167,6 +167,11 @@ def integrity(root: Path) -> None:
     report = verify_package_integrity_manifest(root)
     if not report["ok"]:
         raise Error(f"Integralność SYSTEM: {report['errors'][:2]}")
+    from latka_jazn.core.system_config import read_system_config
+    try:
+        read_system_config(root)
+    except (OSError, ValueError, RecursionError, RuntimeError) as exc:
+        raise Error("Nieprawidłowa lokalna konfiguracja Jaźni. Sprawdź jazn_system_config.json.") from exc
     profile = "release" if (root / ".git").exists() else "export_without_git"
     if read_source_provenance(root, profile=profile).status not in {
         "clean_checkout_verified", "verified_export_without_git_history"
