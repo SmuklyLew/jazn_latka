@@ -10206,6 +10206,7 @@
       "RED wykryto przypadkowy niepusty folder MEMORY i odwołanie do starego okna przy zmianie portu. Naprawiono oba przypadki. Poprawiono typy atrap i sprawdzenia None w testach 87.14 na podstawie 9 błędów z audytu 52302526873. Oryginał w tests/archive/v127.30.10.87.14-types.",
       "2026-12-29 • Drzewo źródeł i testów acdaba9a15e0b9be6593067957f154af46653fda. Windows, Python 3.14, Qt offscreen. 31 plików, 195 PASS, 2 SKIP, 1 FAIL test_windows_launcher (PowerShell AuthorizationManager UnauthorizedAccess). Bez zmiany polityki. t15e.xml SHA256 89d28d915d8b198a9a471f8513ceaaf0806fe035039d6b1e6b0acca0d1102c72. install.py --check --json PASS, gui_checked true. Kontrakty i katalog PASS. NOT_RUN wdrożenie, odbiór wzrokowy i start z prywatną pamięcią. Następnie CI, synchronizacja metadanych i test na docelowej instalacji."
     ],
+    "ci_followup": "2026-12-29 • 72740a5a. manifest_sync PASS. Pyright 52534599377 RED 1 w nowym teście nagłówka Qt. Dodano asercję istnienia komórki przed odczytem. 30 PASS (test_jss_local_services_8715, test_identity_turn_8714). Ponowna kontrola CI w toku.",
     "full_gate_status": "BLOCKED"
   }
 }

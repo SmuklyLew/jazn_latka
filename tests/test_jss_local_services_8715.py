@@ -87,7 +87,8 @@ def test_qt_options_and_activity(root, tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
     window = Window(core.Controller(root, core.Settings()), smoke=True)
     try:
-        assert window.services_table.horizontalHeaderItem(6).text() == "Działanie"
+        header = window.services_table.horizontalHeaderItem(6)
+        assert header is not None and header.text() == "Działanie"
         assert activity("Runtime Core", "ready", "unknown") == "Brak potwierdzenia"
         assert activity("Runtime Core", "unavailable", "ready") == "Działa"
         assert activity("Ollama", "reachable", "unknown") == "API działa"
