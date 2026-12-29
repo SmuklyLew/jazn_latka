@@ -1,11 +1,11 @@
 """First launch must separate package integrity and profile readiness."""
 from threading import Event
-from types import SimpleNamespace
 
 import pytest
 
 pytest.importorskip("PySide6")
 from tests.test_jazn_run_studio_layout import window  # noqa: F401
+from tools.jazn_run_studio.core import Job
 from tools.jazn_run_studio.first_run import SetupWizard
 
 
@@ -17,7 +17,7 @@ def test_first_launch_routes(window, monkeypatch, valid, ready):
     wizard.timer.stop()
     done = Event()
     done.set()
-    wizard.job = SimpleNamespace(done=done, state="succeeded")
+    wizard.job = Job(key="setup:requirements", done=done, state="succeeded")
     window.core.setup_observation = dict(
         required_ok=valid, profile_ready=ready,
         rows=[dict(name="Integralność SYSTEM", state="PASS" if valid else "FAIL", required=True)],
