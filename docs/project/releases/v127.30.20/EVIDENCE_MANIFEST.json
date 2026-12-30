@@ -10278,5 +10278,20 @@
       "Windows Python 3.14.4. RED test pamięci z odziedziczonym środowiskiem. Odizolowano zmienne tylko w testach. GREEN 37 PASS w test_in_place_8721, test_jazn_setup_installer, test_installer_local_config_8717, test_shared_memory_8719. Synchronizacja wersji i katalogu testów PASS. NOT_RUN instalacja zależności w rzeczywistym katalogu użytkownika. Następnie kontrola CI, manifestu i kreatora. Bez zmian w MASTER i bazach operatora."
     ],
     "full_gate_status": "NOT_RUN"
+  },
+  "installer_8722": {
+    "base": "afc858f43975e49943f6fef0c14b9964e84d39cc",
+    "tested_tree": "769bb7b97948c5b0cd3262d2de30592dd9fac69f",
+    "notes": [
+      "### 2026-12-30 • 87.22 • Konserwacja instalacji",
+      "Gałąź fix/installer-8722-20261230. Baza afc858f43975e49943f6fef0c14b9964e84d39cc. Testowane drzewo przed wpisem 769bb7b97948c5b0cd3262d2de30592dd9fac69f.",
+      "",
+      "- Na miejscu pozostaje domyślne. Wznów rozpoznaje przerwaną kopię po folderze i wydaniu, ponownie sprawdza istniejące pliki. Przerwanie po 249 plikach i wznowienie PASS. Po regresji kontroli aktywnej instalacji przeniesiono dziennik do local_resources/python.",
+      "- Odtwórz naprawia zatwierdzone pliki zarejestrowanej kopii tej samej wersji. Kopia zapasowa obok folderu, cofanie przy błędzie. Naprawa osobna i aktualizacja pozostawiają poprzedni katalog. Opcjonalne przeniesienie preferencji wyglądu i odświeżania bez sekretów. Odinstalowanie etapowe z opcjonalną archiwizacją zarządzanego środowiska. MEMORY poza zakresem usuwania.",
+      "- Windows, Python 3.14.4. pytest tests/test_installer_8722.py tests/test_in_place_8721.py tests/test_jazn_setup_installer.py tests/test_installer_local_config_8717.py tests/test_shared_memory_8719.py tests/test_desktop_installation.py tests/test_install_entry.py tests/test_installer_recovery.py tests/test_windows_installer.py. 9 nowych PASS. Pierwsza próba 74 PASS, błąd inicjalizacji Tk oraz PowerShell. Ponownie 75 PASS, 16 podtestów PASS, 1 SKIP POSIX, 1 FAIL test_windows_launcher. Osobno powershell.exe -NoProfile -File setup.ps1 doctor -Json zwraca AuthorizationManager check failed. Nie zmieniano polityki.",
+      "- NOT_RUN awaria zasilania w trakcie naprawy, produkcyjny runtime, instalacja zależności. Cofanie zmian plików nie obejmuje awarii systemu. Następnie sprawdzić metadane i pełną kopię wydania oraz launcher Windows na uprawnionym stanowisku. Pełny odbiór BLOCKED.",
+      "- Odniesienia https://docs.python.org/3/library/os.html#os.replace oraz https://learn.microsoft.com/en-us/windows/win32/msi/rollback-installation"
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }

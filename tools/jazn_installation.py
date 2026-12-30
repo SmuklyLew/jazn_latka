@@ -8,6 +8,7 @@ from pathlib import Path
 import platform
 import shutil
 import sys
+import tempfile
 from typing import Callable
 
 from latka_jazn.tools.safe_paths import validate_safe_relative_path
@@ -37,7 +38,10 @@ def target_check(source: Path, folder: Path, previous: Path | None = None) -> No
         if other and (folder.is_relative_to(other.resolve()) or other.resolve().is_relative_to(folder)):
             raise SetupError("Wybierz folder oddzielny od źródła i poprzedniej instalacji.")
     if folder.exists():
-        raise SetupError("Ten folder już istnieje. Wybierz nową nazwę lub wznów istniejącą instalację.")
+        from tools.jazn_maintenance import pending
+        if pending(source, folder):
+            raise SetupError("Wykryto przerwane kopiowanie. Wybierz Wznów i wskaż ten folder.")
+        raise SetupError("Folder już istnieje. Wybierz nową nazwę. Wznów jest dostępne dla zarejestrowanych kopii.")
     if not folder.parent.is_dir() or not os.access(folder.parent, os.W_OK):
         raise SetupError("Wybierz istniejący katalog nadrzędny z prawem zapisu.")
     files = json.loads((source / MANIFEST).read_bytes())["files"]
@@ -74,7 +78,8 @@ def check_owned(source: Path, folder: Path) -> None:
         raise SetupError("Brak zgodnej instalacji. Użyj kopii instalatora z tej samej wersji.")
 
 
-def remove_program(source: Path, folder: Path, log: Callable[[str], None]) -> None:
+def remove_program(source: Path, folder: Path, log: Callable[[str], None], *,
+                   archive_env: bool = False) -> None:
     """Remove only unmodified, explicitly listed application files. Never recursively delete."""
     check_owned(source, folder)
     files = json.loads((source / MANIFEST).read_bytes())["files"]
@@ -86,10 +91,49 @@ def remove_program(source: Path, folder: Path, log: Callable[[str], None]) -> No
         if not item.is_file() or sha256(item.read_bytes()).hexdigest() != row["sha256"]:
             raise SetupError("Wykryto brak lub zmianę pliku. Zachowano instalację: " + name)
         paths.append(item)
-    log("Usuwam zweryfikowane pliki programu. Zachowuję dane i biblioteki.")
-    for item in [*paths, folder / MANIFEST, folder / RECEIPT]:
-        _local(item)
-        item.unlink()
+    extras: list[Path] = []
+    if archive_env:
+        from latka_jazn.dependencies.common import existing_environment_marker_path
+        from tools.jazn_setup import _project_markers_valid
+        marker = existing_environment_marker_path(folder)
+        _local(folder / ".venv")
+        _local(marker)
+        if not marker.is_relative_to(folder) or not _project_markers_valid(folder):
+            raise SetupError("Nie potwierdzono własności .venv. Zachowano wszystkie pliki.")
+        extras = [folder / ".venv", marker]
+    recovery = Path(tempfile.mkdtemp(prefix="Jazn-removed-", dir=folder.parent))
+    log("Usuwam zweryfikowane składniki. Kopia odzyskiwania · " + str(recovery))
+    moved: list[tuple[Path, Path]] = []
+    try:
+        for index, item in enumerate([*paths, folder / MANIFEST, *extras, folder / RECEIPT], 1):
+            _local(item)
+            dest = recovery / item.relative_to(folder)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            item.rename(dest)
+            moved.append((item, dest))
+            if index % 250 == 0:
+                log(f"Usuwam · {index} / {len(paths)+len(extras)+2}")
+    except BaseException:
+        for item, dest in reversed(moved):
+            _local(item)
+            if item.exists():
+                raise SetupError("Konflikt przy przywracaniu. Kopia: " + str(recovery))
+            dest.rename(item)
+        log("Cofnięto przerwane odinstalowanie.")
+        raise
+    # Retain only the optional environment archive after commit.
+    for item, dest in moved:
+        if item not in extras:
+            try:
+                dest.unlink()
+            except OSError:
+                log("Pozostał plik w kopii odzyskiwania · " + str(dest))
+    for directory in sorted({p for _, dest in moved for p in dest.parents if p.is_relative_to(recovery)},
+                            key=lambda p: len(p.parts), reverse=True):
+        try:
+            directory.rmdir()
+        except OSError:
+            pass
     for parent in sorted({p for item in paths for p in item.parents if p.is_relative_to(folder)
                           and p != folder}, key=lambda p: len(p.parts), reverse=True):
         if not any(parent.iterdir()):

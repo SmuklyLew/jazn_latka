@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -15,6 +14,7 @@ from typing import Callable
 
 from tools import jazn_setup as setup
 from tools import jazn_installation as layout
+from tools import jazn_maintenance as maintenance
 
 MANIFEST = "PACKAGE_INTEGRITY_MANIFEST.json"
 Error = setup.SetupError
@@ -46,8 +46,23 @@ class Plan:
     ollama_port: str = ""
     ollama_auto: str = "1"
     create_memory: bool = False
+    repair_files: tuple[str, ...] = ()
+    archive_env: bool = False
+    migrate_preferences: bool = False
 
     def validate(self, root: Path) -> None:
+        new_resume = (self.mode == "Wznów" and bool(self.destination) and Path(self.destination) != root
+                      and maintenance.pending(root, Path(self.destination)))
+        if self.migrate_preferences and self.mode != "Aktualizacja":
+            raise Error("Przeniesienie preferencji jest dostępne przy aktualizacji.")
+        if self.archive_env and self.mode != "Odinstaluj":
+            raise Error("Archiwizacja środowiska wymaga trybu odinstalowania.")
+        if self.mode == maintenance.REPAIR:
+            if (not self.destination or self.previous or self.online or self.model or self.memory
+                    or self.bundle or self.daemon_port or self.mcp_port or self.memory_root or self.create_memory):
+                raise Error("Naprawa dotyczy tylko plików zarejestrowanej kopii.")
+            layout.check_owned(root, Path(self.destination))
+            return
         if self.mode == IN_PLACE:
             layout._local(root)
             if self.destination != str(root):
@@ -65,13 +80,13 @@ class Plan:
             except ValueError as exc:
                 raise Error(str(exc)) from exc
         if self.daemon_port or self.mcp_port:
-            if self.mode not in (IN_PLACE, "Instalacja", "Naprawa", "Aktualizacja"):
+            if not new_resume and self.mode not in (IN_PLACE, "Instalacja", "Naprawa", "Aktualizacja"):
                 raise Error("Zmiana portów istniejącej instalacji jest dostępna w ustawieniach JSS.")
             check_ports(self.daemon_port, self.mcp_port)
         if self.create_memory and (not self.memory_root or self.memory):
             raise Error("Wybierz osobny pusty folder na nową pamięć bez paczki.")
         if self.memory_root:
-            if not self.destination or self.mode not in (IN_PLACE, "Instalacja", "Naprawa", "Aktualizacja"):
+            if not self.destination or (not new_resume and self.mode not in (IN_PLACE, "Instalacja", "Naprawa", "Aktualizacja")):
                 raise Error("Nowa lokalizacja wymaga instalacji z paczką MEMORY.")
             check_memory_destination(self, root)
         if self.mode not in (IN_PLACE, "Instalacja", "Naprawa", "Aktualizacja", "Test", "Wznów", "Odinstaluj"):
@@ -94,7 +109,12 @@ class Plan:
             raise Error("Podaj nazwę lokalnego modelu z tagiem, np. qwen3:4b.")
         if self.destination and self.mode != IN_PLACE:
             folder = Path(self.destination)
-            if self.mode in ("Test", "Wznów", "Odinstaluj"):
+            if self.mode == "Wznów" and folder == root:
+                layout._local(root)
+            elif new_resume:
+                if configured_root(folder) or (folder / ".venv").exists():
+                    raise Error("Przerwana kopia zawiera konfigurację lub .venv. Zachowano folder do diagnostyki.")
+            elif self.mode in ("Test", "Wznów", "Odinstaluj"):
                 layout.check_owned(root, folder)
             else:
                 layout.target_check(root, folder, Path(self.previous) if self.previous else None)
@@ -102,6 +122,10 @@ class Plan:
             old = Path(self.previous)
             if not self.previous or not old.is_absolute() or not (old / "run.py").is_file():
                 raise Error("Wskaż poprzedni katalog SYSTEM.")
+            layout._local(old)
+            if self.migrate_preferences:
+                from tools.jazn_run_studio.core import load_settings
+                load_settings(old)
             old_version = version(old)
             current = version(root)
             if self.mode == "Naprawa" and old_version != current:
@@ -184,6 +208,10 @@ def configure_installation(root: Path, plan: Plan) -> None:
     if plan.daemon_port:
         check_ports(plan.daemon_port, plan.mcp_port)
         settings, digest = load_settings(root)
+        if plan.migrate_preferences:
+            old, _ = load_settings(Path(plan.previous))
+            settings = replace(settings, theme=old.theme, accent=old.accent,
+                               service_refresh_seconds=old.service_refresh_seconds)
         save_settings(root, replace(settings, daemon_url="http://127.0.0.1:" + plan.daemon_port,
                                     mcp_port=plan.mcp_port, ollama=plan.ollama or settings.ollama,
                                     ollama_host=plan.ollama_host, ollama_port=plan.ollama_port or settings.ollama_port,
@@ -226,7 +254,6 @@ def integrity(root: Path) -> None:
 def deploy(source: Path, previous: Path | None, destination: Path | None = None,
            log: Callable[[str], None] | None = None) -> Path:
     """Never move a venv or copy a previous installation's mutable data."""
-    from latka_jazn.tools.package_integrity import validate_safe_relative_path
     raw = (source / MANIFEST).read_bytes()
     if destination is None:
         if previous is None:
@@ -236,31 +263,40 @@ def deploy(source: Path, previous: Path | None, destination: Path | None = None,
     target = destination
     layout.target_check(source, target, previous)
     target.mkdir()
+    maintenance.checkpoint(target, raw, 0)
+    return finish_copy(source, target, log)
+
+
+def finish_copy(source: Path, target: Path, log: Callable[[str], None] | None) -> Path:
+    from latka_jazn.tools.safe_paths import validate_safe_relative_path
+    if not maintenance.pending(source, target):
+        raise Error("Brak dziennika kopiowania.")
+    raw = (source / MANIFEST).read_bytes()
     entries = json.loads(raw)["files"]
     for index, entry in enumerate(entries, 1):
         if log and (index % 250 == 0 or index == len(entries)):
             log(f"Kopiuję pliki · {index} / {len(entries)}")
         name = validate_safe_relative_path(entry["path"])
-        src = source / name
-        if not src.resolve().is_relative_to(source) or src.is_symlink():
-            raise Error("Nieprawidłowa ścieżka w wydaniu.")
-        data = src.read_bytes()
-        if sha256(data).hexdigest() != entry["sha256"] and src.suffix.lower() in {
-            ".cmd", ".ps1", ".bat", ".psm1", ".psd1"
-        }:
-            data = data.replace(b"\r\n", b"\n")
-        if sha256(data).hexdigest() != entry["sha256"]:
-            raise Error(f"Niezgodny plik: {name}")
         dest = target / name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if dest.parent.resolve() != dest.parent:
-            raise Error("Przekierowany folder docelowy.")
-        with dest.open("xb") as stream:
-            stream.write(data)
-    with (target / MANIFEST).open("xb") as stream:
-        stream.write(raw)
+        if dest.exists():
+            if not maintenance.matches(dest, entry["sha256"]):
+                raise Error("Plik zmienił się po przerwaniu kopiowania: " + name)
+        else:
+            maintenance.atomic(dest, maintenance.verified_bytes(source, name, entry["sha256"]))
+        if index % 250 == 0:
+            maintenance.checkpoint(target, raw, index)
+    manifest = target / MANIFEST
+    layout._local(manifest)
+    if not manifest.exists():
+        maintenance.atomic(manifest, raw)
+    if manifest.read_bytes() != raw:
+        raise Error("Niezgodny manifest przerwanej instalacji.")
     integrity(target)
-    layout.register(target, raw)
+    if (target / layout.RECEIPT).exists():
+        layout.check_owned(source, target)
+    else:
+        layout.register(target, raw)
+    (target / maintenance.JOURNAL).unlink()
     return target
 
 
@@ -379,10 +415,11 @@ def perform(plan: Plan, log: Callable[[str], None]) -> Path:
                                  ",".join(setup._requested_profiles(source, plan.profiles)))
     if plan.mode == IN_PLACE:
         log("Sprawdzam bieżący SYSTEM bez kopiowania plików programu.")
-    elif plan.destination and plan.mode in ("Test", "Wznów", "Odinstaluj"):
+    elif plan.destination and plan.mode in ("Test", "Wznów", "Odinstaluj", maintenance.REPAIR):
         root = Path(plan.destination)
         require_operator_managed_environment(root)
-        integrity(root)
+        if plan.mode not in ("Wznów", maintenance.REPAIR) and root != source:
+            integrity(root)
     elif plan.destination or plan.mode in ("Naprawa", "Aktualizacja"):
         log("Tworzę osobną instalację. Poprzedni katalog pozostaje bez zmian.")
         root = deploy(source, Path(plan.previous) if plan.previous else None,
@@ -398,8 +435,19 @@ def perform(plan: Plan, log: Callable[[str], None]) -> Path:
         if any(m.exists() for m in (active_runtime_marker_path(root),
                                     root / "workspace_runtime/JAZN_ACTIVE_RUNTIME.json")):
             raise Error("Wykryto znacznik runtime. Sprawdź stan w JSS przed konserwacją.")
+        if plan.mode == maintenance.REPAIR:
+            maintenance.repair(source, root, plan.repair_files, integrity, log)
+            log("Zweryfikowano pliki SYSTEM. Środowisko sprawdzisz przez Sprawdź instalację.")
+            return root
+        if plan.mode == "Wznów" and root != source:
+            if maintenance.pending(source, root):
+                log("Wznawiam kopiowanie. Sprawdzam każdy istniejący plik.")
+                finish_copy(source, root, log)
+            else:
+                layout.check_owned(source, root)
+                integrity(root)
         if plan.mode == "Odinstaluj":
-            layout.remove_program(source, root, log)
+            layout.remove_program(source, root, log, archive_env=plan.archive_env)
             return root
         return verify_or_install(root, plan, log)
 

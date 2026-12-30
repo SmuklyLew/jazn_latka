@@ -10,6 +10,9 @@ import shutil
 import subprocess
 import sys
 import threading
+import platform
+import time
+from tools import jazn_maintenance as maintenance
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -23,9 +26,10 @@ INK, MUTED, PAPER = "#14283D", "#475D72", "#F5F8FC"
 OPTIONS = {"test-evidence": "Testy i raporty", "mcp-http": "Integracja MCP",
            "polish-nlp": "Analiza języka polskiego"}
 MODES = {engine.IN_PLACE: "Sprawdź i uzupełnij Jaźń w tym folderze",
-         "Instalacja": "Utwórz osobną kopię programu", "Wznów": "Wznów lub dodaj składniki",
-         "Naprawa": "Napraw w osobnym folderze", "Aktualizacja": "Aktualizuj w osobnym folderze",
-         "Test": "Sprawdź instalację", "Odinstaluj": "Odinstaluj program"}
+         "Instalacja": "Utwórz osobną kopię programu", "Wznów": "Wznów pracę lub dodaj składniki",
+         maintenance.REPAIR: "Napraw pliki zarejestrowanej kopii",
+         "Naprawa": "Odtwórz tę samą wersję w nowym folderze", "Aktualizacja": "Aktualizuj w osobnym folderze",
+         "Test": "Sprawdź instalację", "Odinstaluj": "Odinstaluj zarejestrowaną kopię"}
 TITLES = {"start": "Witaj w świecie Jaźni", "host": "Twój komputer", "folder": "Miejsce instalacji",
           "options": "Składniki", "model": "Model lokalny", "memory": "Pamięć",
           "review": "Podsumowanie", "progress": "Przebieg", "done": "Wynik"}
@@ -33,10 +37,10 @@ TITLES = {"start": "Witaj w świecie Jaźni", "host": "Twój komputer", "folder"
 
 def route(mode: str, custom: bool) -> list[str]:
     pages = ["start"]
-    if mode != "Odinstaluj":
+    if mode not in ("Odinstaluj", maintenance.REPAIR):
         pages += ["host"]
     pages += ["folder"]
-    if mode not in ("Test", "Odinstaluj"):
+    if mode not in ("Test", "Odinstaluj", maintenance.REPAIR):
         if custom:
             pages += ["options"]
         pages += ["model", "memory"]
@@ -130,6 +134,12 @@ class Wizard:
         self.suggested_for = ""
         self.new_folder = tk.StringVar(w, value=str(Path.home() / "Jazn-MEMORY"))
         self.flags = {k: tk.BooleanVar(w) for k in OPTIONS}
+        self.archive_env = tk.BooleanVar(w)
+        self.migrate = tk.BooleanVar(w)
+        self.partial = False
+        self.last_target = ""
+        self.repair_files: tuple[str, ...] = ()
+        self.started_at = 0.0
         self.last_mode = ""
         self.page = "start"
         self.busy = False
@@ -202,7 +212,7 @@ class Wizard:
                 child.destroy()
         self.scroll.yview_moveto(0)
         self.pages = route(self.mode.get(), self.custom.get())
-        if self.mode.get() == engine.IN_PLACE and self.preserve:
+        if (self.mode.get() == engine.IN_PLACE and self.preserve) or (self.mode.get() == "Wznów" and not self.partial):
             self.pages = [p for p in self.pages if p not in ("model", "memory")]
         i = self.pages.index(self.page)
         def nav(value: str, color: str, size: int = 10) -> None:
@@ -228,6 +238,16 @@ class Wizard:
 
     def show_start(self) -> None:
         self.text("Bieżący folder Jaźni · " + str(setup.ROOT))
+        env = setup.ROOT / ".venv"
+        state = ("znaczniki zgodne" if setup._project_markers_valid(setup.ROOT) else
+                 "wymaga diagnostyki" if env.exists() else "brak")
+        self.text(f"Python {platform.python_version()}  •  .venv: {state}  •  "
+                  + ("wykryto ustawienia" if self.preserve else "pierwsza konfiguracja"), color=BLUE)
+        self.text("Pełna kontrola SYSTEM i zależności nastąpi po potwierdzeniu.", size=10)
+        if (setup.ROOT / "workspace_runtime/JAZN_ACTIVE_RUNTIME.json").exists():
+            self.text("Wykryto znacznik runtime. Sprawdź stan usług w JSS przed konserwacją.", color="#864608")
+        if (self.base / maintenance.JOURNAL).is_file():
+            self.text("Przerwane kopiowanie · wybierz Wznów i wskaż " + str(self.base), color=BLUE)
         if (self.base / layout.RECEIPT).is_file():
             self.text("Wykryto wcześniejszą instalację · " + str(self.base), color=BLUE)
         for mode, desc in MODES.items():
@@ -253,16 +273,33 @@ class Wizard:
             self.radio("Niestandardowa — dodatki lub biblioteki offline", self.custom, True)
             self.text("Wariant zalecany pobierze biblioteki po Twoim potwierdzeniu. Model i pamięć wybierzesz osobno.")
 
+    def clear_memory(self) -> None:
+        self.attach.set(False)
+        self.create_memory.set(False)
+        self.memory_root.set("")
+        self.memory.set("")
+        self.bundle_root.set("")
+        self.new_folder.set(str(Path.home() / "Jazn-MEMORY"))
+        self.suggested_for = ""
+
     def show_folder(self) -> None:
         mode = self.mode.get()
-        existing = mode in ("Test", "Odinstaluj", "Wznów")
+        existing = mode in ("Test", "Odinstaluj", "Wznów", maintenance.REPAIR)
         if self.last_mode != mode:
             self.last_mode = mode
+            self.clear_memory()
+            self.archive_env.set(False)
+            self.migrate.set(False)
+            self.partial = False
+            self.last_target = ""
+            self.model.set("")
+            self.repair_files = ()
             self.previous.set("")
             if mode in ("Naprawa", "Aktualizacja") and (self.base / engine.MANIFEST).is_file():
                 self.previous.set(str(self.base))
             default = self.base
-            if mode == engine.IN_PLACE or (mode == "Test" and (setup.ROOT / ".venv").exists()):
+            if mode in (engine.IN_PLACE, "Test") or (mode == "Wznów" and not (self.base / maintenance.JOURNAL).is_file()
+                                                       and not (self.base / layout.RECEIPT).is_file()):
                 default = setup.ROOT
             elif not existing and default.exists():
                 default = self.base.with_name("Jazn-" + ".".join(PACKAGE_VERSION.split(".")[-2:]))
@@ -274,7 +311,11 @@ class Wizard:
         if mode in ("Naprawa", "Aktualizacja"):
             self.heading("Poprzednia instalacja")
             self.field(self.previous)
-            self.text("Zachowamy poprzednią kopię. Ustawienia i prywatne bazy nie są przenoszone.")
+            self.text("Poprzedni folder pozostanie bez zmian. Zweryfikowaną pamięć zewnętrzną zaproponujemy w kroku Pamięć.")
+            if mode == "Aktualizacja":
+                ttk.Checkbutton(self.body, text="Przenieś wygląd JSS i częstotliwość monitorowania",
+                                variable=self.migrate).pack(anchor="w")
+                self.text("Model i porty wybierzesz osobno. Nie przenosimy interpreterów, tuneli ani sekretów.", size=10)
         if mode == engine.IN_PLACE:
             self.heading("Bieżący folder programu")
             self.text(str(setup.ROOT), color=BLUE)
@@ -305,7 +346,18 @@ class Wizard:
                 ttk.Entry(row, textvariable=var, width=10).pack(side="left")
             self.text("Sprawdzimy dostępność obu portów. Adres Ollamy pozostaje bez zmian.")
         else:
-            self.text("Wskaż instalację utworzoną z tego wydania. Wcześniejsze wersje możesz zaktualizować w osobnym folderze.")
+            if mode in ("Test", "Wznów"):
+                self.text("Wskaż bieżący folder lub kopię z tego wydania. Wznów rozpoznaje też przerwane kopiowanie.")
+                if mode == "Wznów":
+                    self.text("Przy przerwanej kopii wybierz ponownie składniki, model i pamięć. Domyślne porty to 38787 i 38788.")
+            else:
+                self.text("Wybierz osobną kopię z tego wydania. Bieżące źródło pozostanie bez zmian.")
+            if mode == "Odinstaluj":
+                ttk.Checkbutton(self.body, text="Przenieś również zarządzane .venv do archiwum obok kopii",
+                                variable=self.archive_env).pack(anchor="w")
+                self.text("Zachowamy MEMORY, ustawienia, logi i modele. Archiwum nie zwalnia miejsca na dysku.")
+            if mode == maintenance.REPAIR:
+                self.text("Porównamy pliki z manifestem i pokażemy listę przed zmianą. Zmienione pliki zachowamy w kopii.")
 
     def show_options(self) -> None:
         self.heading("Jaźń i JSS są zawsze instalowane")
@@ -323,7 +375,7 @@ class Wizard:
         if not shutil.which("ollama") and not (Path(os.environ.get("LOCALAPPDATA", "")) /
                                                "Programs/Ollama/ollama.exe").is_file():
             self.text("Nie wykryto programu Ollama w typowych lokalizacjach.", size=10, color=BLUE)
-        if self.mode.get() != "Wznów":
+        if self.mode.get() != "Wznów" or self.partial:
             self.heading("Program Ollama")
             row = ttk.Frame(self.body)
             row.pack(fill="x")
@@ -393,14 +445,14 @@ class Wizard:
         if self.attach.get():
             self.text("Wskaż folder zawierający manifest i wszystkie części paczki. Instalator sprawdzi integralność.")
             self.field(self.memory)
-            if self.mode.get() == "Wznów":
+            if self.mode.get() == "Wznów" and not self.partial:
                 self.text("Zachowamy lokalizację pamięci skonfigurowaną dla tej instalacji.")
                 return
             self.heading("Gdzie zapisać zweryfikowaną pamięć")
             self.field(self.bundle_root)
             self.text("Wybierz osobny pusty folder na dysku lokalnym. Wszystkie sposoby uruchomienia tej instalacji użyją tej samej lokalizacji. Puste pole zachowuje domyślny folder SYSTEM/memory.")
         else:
-            if self.mode.get() != "Wznów":
+            if self.mode.get() != "Wznów" or self.partial:
                 ttk.Checkbutton(self.body, text="Utwórz nową, niezależną pamięć",
                                 variable=self.create_memory, command=self.render).pack(anchor="w")
                 if self.create_memory.get():
@@ -408,7 +460,7 @@ class Wizard:
                     self.field(self.new_folder)
                     self.text("Zachowaj ten folder. Po aktualizacji wskaż go jako istniejącą pamięć, aby wrócić do rozmów.")
                     return
-            if self.mode.get() != "Wznów":
+            if self.mode.get() != "Wznów" or self.partial:
                 previous = self.previous.get().strip()
                 if self.mode.get() in ("Aktualizacja", "Naprawa") and previous and previous != self.suggested_for:
                     self.suggested_for = previous
@@ -429,27 +481,35 @@ class Wizard:
         install = mode not in ("Test", "Odinstaluj")
         extras = [k for k, v in self.flags.items() if v.get() and self.custom.get() and install]
         path = str(setup.ROOT) if mode == engine.IN_PLACE else self.destination.get().strip()
+        if mode == "Wznów" and not self.partial and path:
+            return engine.Plan(mode=mode, destination=path, online=self.network(), profiles=("run-studio", *extras),
+                               bundle="" if self.network() else self.bundle.get().strip())
         if mode == engine.IN_PLACE and self.preserve:
             return engine.Plan(mode=mode, destination=path, online=self.network(), profiles=("run-studio", *extras),
                                bundle="" if self.network() else self.bundle.get().strip())
         if not path:
             raise engine.Error("Wybierz folder.")
+        if mode == maintenance.REPAIR:
+            return engine.Plan(mode=mode, destination=path, repair_files=self.repair_files)
+        if mode == "Odinstaluj":
+            return engine.Plan(mode=mode, destination=path, archive_env=self.archive_env.get())
         if mode == "Test" and Path(path) == setup.ROOT:
             path = ""
-        return engine.Plan(mode=mode, previous=self.previous.get().strip() if mode in ("Naprawa", "Aktualizacja") else "",
+        fresh = install and (mode != "Wznów" or self.partial)
+        return engine.Plan(mode=mode, migrate_preferences=mode == "Aktualizacja" and self.migrate.get(), previous=self.previous.get().strip() if mode in ("Naprawa", "Aktualizacja") else "",
                            destination=path, online=self.network(), profiles=("run-studio", *extras),
                            bundle=self.bundle.get().strip() if install and not self.network() else "",
                            model=self.model.get().strip() if install else "",
-                           daemon_port=self.daemon_port.get().strip() if install and mode != "Wznów" else "",
-                           mcp_port=self.mcp_port.get().strip() if install and mode != "Wznów" else "",
-                           ollama=self.ollama_exe.get().strip() if install and mode != "Wznów" else "",
+                           daemon_port=self.daemon_port.get().strip() if fresh else "",
+                           mcp_port=self.mcp_port.get().strip() if fresh else "",
+                           ollama=self.ollama_exe.get().strip() if fresh else "",
                            ollama_host=self.ollama_host.get(),
-                           ollama_port=self.ollama_port.get().strip() if install and mode != "Wznów" else "",
-                           ollama_models=self.ollama_models.get().strip() if install and mode != "Wznów" else "",
+                           ollama_port=self.ollama_port.get().strip() if fresh else "",
+                           ollama_models=self.ollama_models.get().strip() if fresh else "",
                            ollama_auto="1" if self.ollama_auto.get() else "0",
-                           create_memory=bool(install and mode != "Wznów" and not self.attach.get() and self.create_memory.get()),
+                           create_memory=bool(fresh and not self.attach.get() and self.create_memory.get()),
                            memory_root=((self.bundle_root if self.attach.get() else self.new_folder if self.create_memory.get()
-                                         else self.memory_root).get().strip() if install and mode != "Wznów" else ""),
+                                         else self.memory_root).get().strip() if fresh else ""),
                            memory=self.memory.get().strip() if install and self.attach.get() else "")
 
     def show_review(self) -> None:
@@ -460,10 +520,21 @@ class Wizard:
             self.text("Pliki programu pozostaną na miejscu. Sprawdzimy zależności, JSS i gotowość SYSTEM.")
             if self.preserve:
                 self.text("Zachowamy bieżącą konfigurację i MEMORY.")
+        if plan.mode == "Wznów" and Path(plan.destination) != setup.ROOT and maintenance.pending(setup.ROOT, Path(plan.destination)):
+            self.text("Wznowimy kopiowanie po sprawdzeniu istniejących plików.", color=BLUE)
+        if plan.migrate_preferences:
+            self.text("Przeniesiemy motyw, kolor akcentu i częstotliwość monitorowania JSS.")
         if plan.previous:
             self.text("Zachowana kopia · " + plan.previous)
-        if plan.mode == "Odinstaluj":
-            self.text("Usunięte zostaną tylko zweryfikowane pliki programu. Pozostaną pamięć, ustawienia, środowisko Python, biblioteki i modele.")
+        if plan.mode == maintenance.REPAIR:
+            self.text(f"Pliki do odtworzenia: {len(plan.repair_files)}. Pamięć i ustawienia pozostaną bez zmian.")
+            for name in plan.repair_files:
+                self.text(name, size=9)
+            self.next.configure(text="Napraw" if plan.repair_files else "Zweryfikuj")
+        elif plan.mode == "Odinstaluj":
+            self.text("Usuniemy pliki programu. Zachowamy pamięć, ustawienia, logi i modele.")
+            self.text("Środowisko .venv zostanie przeniesione do archiwum." if plan.archive_env
+                      else "Środowisko .venv i jego biblioteki pozostaną na miejscu.")
             self.next.configure(text="Odinstaluj")
         elif plan.mode == "Test":
             self.text("Test obejmuje biblioteki, okno JSS i gotowość systemu. Nie pobiera pakietów.")
@@ -499,6 +570,19 @@ class Wizard:
             if self.page == "memory" and self.attach.get() and not self.memory.get().strip():
                 raise engine.Error("Wskaż paczkę MEMORY lub wybierz instalację bez dołączania.")
             if self.page in ("folder", "model", "memory", "review"):
+                if self.page == "folder":
+                    target_key = self.previous.get().strip() + "\n" + self.destination.get().strip()
+                    if self.last_target and self.last_target != target_key:
+                        self.clear_memory()
+                        self.model.set("")
+                    self.last_target = target_key
+                    folder = Path(self.destination.get().strip())
+                    self.partial = (self.mode.get() == "Wznów" and folder != setup.ROOT
+                                    and folder.is_absolute() and maintenance.pending(setup.ROOT, folder))
+                    if self.mode.get() == "Wznów":
+                        self.pages = route(self.mode.get(), self.custom.get())
+                        if not self.partial:
+                            self.pages = [p for p in self.pages if p not in ("model", "memory")]
                 plan = self.build_plan()
                 if self.page == "memory" and plan.memory_root and not plan.memory and not plan.create_memory:
                     engine.check_memory_destination(plan, setup.ROOT)
@@ -521,6 +605,8 @@ class Wizard:
                 elif self.page == "model":
                     plan = replace(plan, memory="", create_memory=False, memory_root="")
                 plan.validate(setup.ROOT)
+                if self.page == "folder" and plan.mode == maintenance.REPAIR:
+                    self.repair_files = tuple(maintenance.damaged(setup.ROOT, Path(plan.destination)))
                 if self.page == "review":
                     self.begin(plan)
                     return
@@ -557,6 +643,7 @@ class Wizard:
         self.plan, self.result, self.error = plan, None, ""
         self.completed = False
         self.logs.clear()
+        self.started_at = time.monotonic()
         self.page, self.busy = "progress", True
         self.render()
         def execute() -> None:
@@ -570,6 +657,7 @@ class Wizard:
         threading.Thread(target=execute, daemon=False).start()
 
     def show_progress(self) -> None:
+        self.timer = self.text("Czas operacji · 00:00", size=10)
         self.status = self.text("Przygotowanie…", bold=True, color=INK)
         self.stage = self.text("Kontrola źródła", color=BLUE, size=10, bold=True)
         self.progress = ttk.Progressbar(self.body, mode="indeterminate")
@@ -602,6 +690,9 @@ class Wizard:
         self.output.configure(state="disabled")
 
     def poll(self) -> None:
+        if self.busy and self.started_at and self.page == "progress":
+            elapsed = int(time.monotonic() - self.started_at)
+            self.timer.configure(text=f"Czas operacji · {elapsed // 60:02d}:{elapsed % 60:02d}")
         while not self.events.empty():
             kind, value = self.events.get_nowait()
             if kind in ("models", "offline", "offer"):
@@ -656,10 +747,19 @@ class Wizard:
             self.text(self.error)
             if self.plan and self.plan.destination:
                 self.text("Folder: " + self.plan.destination)
+            if self.plan and self.plan.destination and (Path(self.plan.destination) / maintenance.JOURNAL).is_file():
+                self.text("Nie ukończono kopiowania. Po wyjaśnieniu przyczyny wybierz Wznów i wskaż ten sam folder.")
             self.text("Zachowaj folder do diagnostyki. Po alercie ochrony nie ponawiaj instalacji.")
             self.next.state(["disabled"])
         elif self.plan and self.plan.mode == "Odinstaluj":
             self.heading("Usunięto pliki programu. Dane i biblioteki pozostały na dysku.")
+            if self.plan.archive_env:
+                self.text("Ścieżka archiwum .venv znajduje się w szczegółach.")
+            self.next.state(["disabled"])
+        elif self.plan and self.plan.mode == maintenance.REPAIR:
+            self.heading("Pliki SYSTEM zweryfikowane.")
+            self.text("Liczba odtworzonych plików: " + str(len(self.plan.repair_files)))
+            self.text("Użyj opcji Sprawdź instalację, aby przetestować także środowisko i JSS.")
             self.next.state(["disabled"])
         else:
             self.heading("Instalacja przeszła testy.")

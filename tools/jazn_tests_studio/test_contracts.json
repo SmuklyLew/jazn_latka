@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.21",
-  "active_definition_count": 4373,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.22",
+  "active_definition_count": 4382,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -28442,6 +28442,162 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 221
+    },
+    "tests/test_installer_8722.py::test_resume": {
+      "path": "tests/test_installer_8722.py",
+      "name": "test_resume",
+      "purpose": "Resume",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [
+        "OSError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 34
+    },
+    "tests/test_installer_8722.py::test_partial_conflict": {
+      "path": "tests/test_installer_8722.py",
+      "name": "test_partial_conflict",
+      "purpose": "Partial conflict",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "Error",
+        "OSError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 47
+    },
+    "tests/test_installer_8722.py::test_restore_and_rollback": {
+      "path": "tests/test_installer_8722.py",
+      "name": "test_restore_and_rollback",
+      "purpose": "Restore and rollback",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [
+        "Error",
+        "OSError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 59
+    },
+    "tests/test_installer_8722.py::test_removal_rolls_back": {
+      "path": "tests/test_installer_8722.py",
+      "name": "test_removal_rolls_back",
+      "purpose": "Removal rolls back",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "OSError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 77
+    },
+    "tests/test_installer_8722.py::test_unknown_environment_never_moved": {
+      "path": "tests/test_installer_8722.py",
+      "name": "test_unknown_environment_never_moved",
+      "purpose": "Unknown environment never moved",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 1,
+      "expected_exceptions": [
+        "Error"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 92
+    },
+    "tests/test_installer_8722.py::test_switch_resets_memory": {
+      "path": "tests/test_installer_8722.py",
+      "name": "test_switch_resets_memory",
+      "purpose": "Switch resets memory",
+      "expected": "Pytest completes this contract cleanly and all 1 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [
+        "memory"
+      ],
+      "markers": [
+        "skipif"
+      ],
+      "assertion_count": 1,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 103
+    },
+    "tests/test_installer_8722.py::test_real_checkpoint_boundary": {
+      "path": "tests/test_installer_8722.py",
+      "name": "test_real_checkpoint_boundary",
+      "purpose": "Real checkpoint boundary",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [
+        "OSError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 125
+    },
+    "tests/test_installer_8722.py::test_upgrade_only_migrates_ui_preferences": {
+      "path": "tests/test_installer_8722.py",
+      "name": "test_upgrade_only_migrates_ui_preferences",
+      "purpose": "Upgrade only migrates ui preferences",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 142
+    },
+    "tests/test_installer_8722.py::test_resume_rejects_foreign_journal": {
+      "path": "tests/test_installer_8722.py",
+      "name": "test_resume_rejects_foreign_journal",
+      "purpose": "Resume rejects foreign journal",
+      "expected": "Pytest completes this contract cleanly and all 0 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "unit",
+      "tags": [],
+      "markers": [],
+      "assertion_count": 0,
+      "expected_exceptions": [
+        "Error",
+        "OSError"
+      ],
+      "targets": [],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 156
     },
     "tests/test_installer_local_config_8717.py::test_external_memory_and_backup_stay_local": {
       "path": "tests/test_installer_local_config_8717.py",
