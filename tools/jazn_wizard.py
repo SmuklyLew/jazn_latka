@@ -22,7 +22,8 @@ NAVY, BLUE, CYAN = "#151E29", "#164E86", "#70CADC"
 INK, MUTED, PAPER = "#14283D", "#475D72", "#F5F8FC"
 OPTIONS = {"test-evidence": "Testy i raporty", "mcp-http": "Integracja MCP",
            "polish-nlp": "Analiza języka polskiego"}
-MODES = {"Instalacja": "Nowa instalacja", "Wznów": "Wznów lub dodaj składniki",
+MODES = {engine.IN_PLACE: "Sprawdź i uzupełnij Jaźń w tym folderze",
+         "Instalacja": "Utwórz osobną kopię programu", "Wznów": "Wznów lub dodaj składniki",
          "Naprawa": "Napraw w osobnym folderze", "Aktualizacja": "Aktualizuj w osobnym folderze",
          "Test": "Sprawdź instalację", "Odinstaluj": "Odinstaluj program"}
 TITLES = {"start": "Witaj w świecie Jaźni", "host": "Twój komputer", "folder": "Miejsce instalacji",
@@ -103,7 +104,8 @@ class Wizard:
         style.configure("TCombobox", padding=5)
         style.configure("TProgressbar", background=BLUE, troughcolor="#D9E5F0")
         self.base = layout.suggested_folder()
-        self.mode = tk.StringVar(w, "Test" if "--from-jss" in sys.argv else "Instalacja")
+        self.preserve = engine.configured_root(setup.ROOT)
+        self.mode = tk.StringVar(w, "Test" if "--from-jss" in sys.argv else engine.IN_PLACE)
         self.custom = tk.BooleanVar(w)
         self.online = tk.BooleanVar(w, True)
         self.destination = tk.StringVar(w)
@@ -200,6 +202,8 @@ class Wizard:
                 child.destroy()
         self.scroll.yview_moveto(0)
         self.pages = route(self.mode.get(), self.custom.get())
+        if self.mode.get() == engine.IN_PLACE and self.preserve:
+            self.pages = [p for p in self.pages if p not in ("model", "memory")]
         i = self.pages.index(self.page)
         def nav(value: str, color: str, size: int = 10) -> None:
             tk.Label(self.side, text=value, anchor="w", bg=NAVY, fg=color, padx=18,
@@ -212,7 +216,8 @@ class Wizard:
             nav(f"{n+1:02}   {title}", CYAN if n == i else "#C1D1E2", 9)
         self.text(f"KROK {i+1} Z {len(self.pages)}     /     {MODES[self.mode.get()].upper()}",
                   size=9, bold=True, color=BLUE)
-        self.text(TITLES[self.page], size=20, bold=True, color=INK)
+        title = "Bieżąca instalacja" if self.page == "folder" and self.mode.get() == engine.IN_PLACE else TITLES[self.page]
+        self.text(title, size=20, bold=True, color=INK)
         self.back.configure(text="Wstecz")
         self.back.state(["disabled"] if i == 0 or self.busy else ["!disabled"])
         self.next.configure(text="Dalej")
@@ -222,7 +227,7 @@ class Wizard:
         getattr(self, "show_" + self.page)()
 
     def show_start(self) -> None:
-        self.text("Wybierz, co chcesz zrobić. Przed wprowadzeniem zmian zobaczysz podsumowanie.")
+        self.text("Bieżący folder Jaźni · " + str(setup.ROOT))
         if (self.base / layout.RECEIPT).is_file():
             self.text("Wykryto wcześniejszą instalację · " + str(self.base), color=BLUE)
         for mode, desc in MODES.items():
@@ -257,7 +262,7 @@ class Wizard:
             if mode in ("Naprawa", "Aktualizacja") and (self.base / engine.MANIFEST).is_file():
                 self.previous.set(str(self.base))
             default = self.base
-            if mode == "Test" and (setup.ROOT / ".venv").exists():
+            if mode == engine.IN_PLACE or (mode == "Test" and (setup.ROOT / ".venv").exists()):
                 default = setup.ROOT
             elif not existing and default.exists():
                 default = self.base.with_name("Jazn-" + ".".join(PACKAGE_VERSION.split(".")[-2:]))
@@ -270,14 +275,23 @@ class Wizard:
             self.heading("Poprzednia instalacja")
             self.field(self.previous)
             self.text("Zachowamy poprzednią kopię. Ustawienia i prywatne bazy nie są przenoszone.")
-        self.heading("Folder programu" if existing else "Nowy folder programu")
-        self.field(self.destination, new=not existing)
+        if mode == engine.IN_PLACE:
+            self.heading("Bieżący folder programu")
+            self.text(str(setup.ROOT), color=BLUE)
+            self.text("Sprawdzimy SYSTEM i środowisko .venv. Uzupełnimy brakujące profile bez kopiowania programu.")
+            if self.preserve:
+                self.text("Zachowamy ustawienia, porty, model i pamięć. Zmienisz je w JSS.")
+                return
+        else:
+            self.heading("Folder programu" if existing else "Nowy folder programu")
+            self.field(self.destination, new=not existing)
         if not existing:
-            self.text("Wybierz katalog nadrzędny lub wpisz pełną ścieżkę nowego folderu. Instalator niczego nie nadpisze.")
+            if mode != engine.IN_PLACE:
+                self.text("Wybierz katalog nadrzędny lub wpisz pełną ścieżkę nowego folderu. Instalator niczego nie nadpisze.")
             disk = self.text("", color=BLUE)
             def refresh() -> None:
                 try:
-                    free = shutil.disk_usage(Path(self.destination.get()).parent).free
+                    free = shutil.disk_usage(setup.ROOT if mode == engine.IN_PLACE else Path(self.destination.get()).parent).free
                     disk.configure(text=f"Dostępne miejsce na dysku docelowym   ·   {free / 2**30:.1f} GiB")
                 except (OSError, ValueError):
                     disk.configure(text="Nie udało się odczytać wolnego miejsca.")
@@ -414,7 +428,10 @@ class Wizard:
         mode = self.mode.get()
         install = mode not in ("Test", "Odinstaluj")
         extras = [k for k, v in self.flags.items() if v.get() and self.custom.get() and install]
-        path = self.destination.get().strip()
+        path = str(setup.ROOT) if mode == engine.IN_PLACE else self.destination.get().strip()
+        if mode == engine.IN_PLACE and self.preserve:
+            return engine.Plan(mode=mode, destination=path, online=self.network(), profiles=("run-studio", *extras),
+                               bundle="" if self.network() else self.bundle.get().strip())
         if not path:
             raise engine.Error("Wybierz folder.")
         if mode == "Test" and Path(path) == setup.ROOT:
@@ -439,6 +456,10 @@ class Wizard:
         plan = self.build_plan()
         self.heading(MODES[plan.mode])
         self.text(plan.destination or str(setup.ROOT))
+        if plan.mode == engine.IN_PLACE:
+            self.text("Pliki programu pozostaną na miejscu. Sprawdzimy zależności, JSS i gotowość SYSTEM.")
+            if self.preserve:
+                self.text("Zachowamy bieżącą konfigurację i MEMORY.")
         if plan.previous:
             self.text("Zachowana kopia · " + plan.previous)
         if plan.mode == "Odinstaluj":
@@ -453,14 +474,14 @@ class Wizard:
             self.text("Model · " + (plan.model or "bez zmian"))
             if plan.ollama_port:
                 self.text("Ollama · " + plan.ollama_host + ":" + plan.ollama_port + " • " + (plan.ollama_models or "folder domyślny"))
-            self.text("Pamięć · " + ("nowa baza lokalna" if plan.create_memory else plan.memory or ("istniejący folder" if plan.memory_root else "bez dołączania")))
+            self.text("Pamięć · " + ("nowa baza lokalna" if plan.create_memory else plan.memory or ("istniejący folder" if plan.memory_root else "bez zmian")))
             if plan.memory_root:
                 self.text("Folder MEMORY · " + plan.memory_root)
             if plan.daemon_port:
                 self.text(f"Porty lokalne · Jaźń {plan.daemon_port}   /   MCP {plan.mcp_port}")
             if plan.model and plan.online:
                 self.text("Zgoda obejmuje instalację Ollamy i pobranie modelu, jeśli ich brakuje.")
-            self.next.configure(text={"Instalacja": "Zainstaluj", "Naprawa": "Napraw",
+            self.next.configure(text={engine.IN_PLACE: "Sprawdź i uzupełnij", "Instalacja": "Zainstaluj", "Naprawa": "Napraw",
                                       "Aktualizacja": "Aktualizuj", "Wznów": "Wznów"}[plan.mode])
         if plan.mode != "Test":
             self.text("Kontynuuj tylko po zamknięciu używanych usług Jaźni. Instalator nie zatrzyma ich automatycznie.", size=10)
@@ -493,7 +514,7 @@ class Wizard:
                             self.new_folder.set(plan.memory_root)
                             self.create_memory.set(True)
                             plan = self.build_plan()
-                if self.page == "folder" and plan.mode in ("Instalacja", "Aktualizacja", "Naprawa"):
+                if self.page == "folder" and plan.daemon_port and plan.mode in (engine.IN_PLACE, "Instalacja", "Aktualizacja", "Naprawa"):
                     engine.check_ports(plan.daemon_port, plan.mcp_port)
                 if self.page == "folder":
                     plan = replace(plan, model="", memory="", create_memory=False, memory_root="", bundle="")
@@ -512,6 +533,7 @@ class Wizard:
         if self.busy or self.page == "start":
             return
         if self.page == "done":
+            self.preserve = engine.configured_root(setup.ROOT)
             self.model.set("")
             self.attach.set(False)
             self.create_memory.set(False)

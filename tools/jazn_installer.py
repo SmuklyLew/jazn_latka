@@ -18,6 +18,13 @@ from tools import jazn_installation as layout
 
 MANIFEST = "PACKAGE_INTEGRITY_MANIFEST.json"
 Error = setup.SetupError
+IN_PLACE = "Na miejscu"
+
+
+def configured_root(root: Path) -> bool:
+    from latka_jazn.core.system_config import NAME
+    from tools.jazn_run_studio.core import settings_path
+    return any(p.exists() or p.is_symlink() for p in (root / NAME, settings_path(root)))
 
 
 @dataclass(frozen=True)
@@ -41,6 +48,13 @@ class Plan:
     create_memory: bool = False
 
     def validate(self, root: Path) -> None:
+        if self.mode == IN_PLACE:
+            layout._local(root)
+            if self.destination != str(root):
+                raise Error("Konfiguracja na miejscu wymaga folderu tego wydania.")
+            if (self.daemon_port or self.mcp_port or self.model or self.ollama or self.ollama_port
+                    or self.ollama_models or self.memory or self.memory_root) and configured_root(root):
+                raise Error("Wykryto zapisane ustawienia. Otwórz kreator ponownie i zachowaj konfigurację.")
         if self.ollama_port or self.ollama_models or self.ollama:
             from tools.jazn_run_studio.core import Settings
             try:
@@ -51,16 +65,16 @@ class Plan:
             except ValueError as exc:
                 raise Error(str(exc)) from exc
         if self.daemon_port or self.mcp_port:
-            if self.mode not in ("Instalacja", "Naprawa", "Aktualizacja"):
+            if self.mode not in (IN_PLACE, "Instalacja", "Naprawa", "Aktualizacja"):
                 raise Error("Zmiana portów istniejącej instalacji jest dostępna w ustawieniach JSS.")
             check_ports(self.daemon_port, self.mcp_port)
         if self.create_memory and (not self.memory_root or self.memory):
             raise Error("Wybierz osobny pusty folder na nową pamięć bez paczki.")
         if self.memory_root:
-            if not self.destination or self.mode not in ("Instalacja", "Naprawa", "Aktualizacja"):
+            if not self.destination or self.mode not in (IN_PLACE, "Instalacja", "Naprawa", "Aktualizacja"):
                 raise Error("Nowa lokalizacja wymaga instalacji z paczką MEMORY.")
             check_memory_destination(self, root)
-        if self.mode not in ("Instalacja", "Naprawa", "Aktualizacja", "Test", "Wznów", "Odinstaluj"):
+        if self.mode not in (IN_PLACE, "Instalacja", "Naprawa", "Aktualizacja", "Test", "Wznów", "Odinstaluj"):
             raise Error("Nieznany tryb.")
         if self.mode in ("Odinstaluj", "Wznów") and not self.destination:
             raise Error("Wskaż docelowy katalog instalacji.")
@@ -78,7 +92,7 @@ class Plan:
         if self.model and (not re.fullmatch(r"[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)?:[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}", self.model)
                            or "cloud" in self.model.lower() or len(self.model) > 180):
             raise Error("Podaj nazwę lokalnego modelu z tagiem, np. qwen3:4b.")
-        if self.destination:
+        if self.destination and self.mode != IN_PLACE:
             folder = Path(self.destination)
             if self.mode in ("Test", "Wznów", "Odinstaluj"):
                 layout.check_owned(root, folder)
@@ -360,10 +374,12 @@ def perform(plan: Plan, log: Callable[[str], None]) -> Path:
     require_operator_managed_environment(source)
     root = source
     if plan.bundle:
-        log("Weryfikacja biblioteki offline przed kopiowaniem")
+        log("Weryfikacja biblioteki offline przed instalacją")
         setup._dependency_studio(source, "verify", "--bundle", plan.bundle, "--profile",
                                  ",".join(setup._requested_profiles(source, plan.profiles)))
-    if plan.destination and plan.mode in ("Test", "Wznów", "Odinstaluj"):
+    if plan.mode == IN_PLACE:
+        log("Sprawdzam bieżący SYSTEM bez kopiowania plików programu.")
+    elif plan.destination and plan.mode in ("Test", "Wznów", "Odinstaluj"):
         root = Path(plan.destination)
         require_operator_managed_environment(root)
         integrity(root)

@@ -10267,5 +10267,16 @@
       "GitHub cf5e087224b3dbc6c492ba1266969b48acf1c718, manifest d7763acd702be05f3022a660ac5c6ce6cfea0ab1. Integralność instalatora PASS. Regresja 26 modułów 217 PASS, 1 SKIP na Windows. RED Pyright 52730453085, siedem błędów traktowania opcjonalnej wartości jako liczby. Jawne zawężenie typu i wykluczenie bool w lokalnych obserwacjach i Monitorze. Na drzewie 1029303900c03757b2460958d16a716d69263a07 55 PASS (pamięć, JSS, Monitor). Wymagana ponowna kontrola GitHub i synchronizacja metadanych. Pozostałe ograniczenia 87.20 bez zmian."
     ],
     "full_gate_status": "BLOCKED"
+  },
+  "in_place_8721": {
+    "base": "f04fbe6d6da2a23e4fe0bb278c8ce6cfde7e46c9",
+    "tested_tree": "9981a53b5125b5e7c696de53ba9a09094a335aee",
+    "notes": [
+      "### 2026-12-30 • 87.21 • konfiguracja pełnego SYSTEMU na miejscu",
+      "",
+      "Gałąź fix/in-place-8721-20261230. Baza f04fbe6d6da2a23e4fe0bb278c8ce6cfde7e46c9. Testowane drzewo przed wpisem 9981a53b5125b5e7c696de53ba9a09094a335aee. Na prośbę operatora domyślna ścieżka install.py korzysta z setup.ROOT, niezależnie od katalogu roboczego. Kontrole integralności i pochodzenia poprzedzają przygotowanie środowiska. Zostają blokady aktywnego runtime, obcych środowisk i niezgodnych lokalizacji MEMORY. Zapisane ustawienia chronione przed nadpisaniem, kopia dostępna jawnie.",
+      "Windows Python 3.14.4. RED test pamięci z odziedziczonym środowiskiem. Odizolowano zmienne tylko w testach. GREEN 37 PASS w test_in_place_8721, test_jazn_setup_installer, test_installer_local_config_8717, test_shared_memory_8719. Synchronizacja wersji i katalogu testów PASS. NOT_RUN instalacja zależności w rzeczywistym katalogu użytkownika. Następnie kontrola CI, manifestu i kreatora. Bez zmian w MASTER i bazach operatora."
+    ],
+    "full_gate_status": "NOT_RUN"
   }
 }
