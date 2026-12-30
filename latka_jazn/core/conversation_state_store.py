@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
+from latka_jazn.core.local_observations import timed_step
 import hashlib
 import json
 import os
@@ -275,6 +276,8 @@ class ConversationStateStore:
                         "record_sha256": existing.get("record_sha256"),
                     }
                 _atomic_write_json(path, payload)
+                from latka_jazn.core.local_observations import event
+                event(self.storage_root, "committed")
                 return {
                     "ok": True,
                     "status": "committed",
@@ -496,10 +499,17 @@ class ConversationStateStore:
         ))
         return records, None
 
+    @timed_step("lookup")
     def lookup_session_fact(self, session_id: str, request: tuple[str, str]) -> dict[str, Any]:
         from latka_jazn.core.session_fact import resolve_fact
 
         records, error = self._verified_records(session_id)
         if error:
             return {"ok": False, "status": error}
-        return resolve_fact(request, records)
+        from latka_jazn.core.local_observations import event
+        result = resolve_fact(request, records)
+        if records:
+            event(self.storage_root, "read")
+        if result.get("ok"):
+            event(self.storage_root, "found")
+        return result

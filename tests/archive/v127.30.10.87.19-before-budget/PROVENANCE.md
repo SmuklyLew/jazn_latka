@@ -1,0 +1,1 @@
+Source tests/test_jss_first_run_provisioning_qt.py at 54b71855ac88154c37bc49613ffd16ade1baeffc (87.19). SHA-256 d07b84cbfe8891565e9a75ebca8d52f76dcb3c0ec9e25d24afdf76c8f0400c2c. Superseded fixed deadline by bounded channel budget.

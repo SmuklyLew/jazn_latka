@@ -155,6 +155,8 @@ class MonitorWindow(QMainWindow):
         self.table = QTableWidget(len(SERVICES), 4)
         self.table.setHorizontalHeaderLabels(["Usługa", "Gotowość", "Dowody / uwagi", "Działanie"])
         self.table.horizontalHeader().moveSection(3, 1)
+        self.table.horizontalHeader().setMinimumSectionSize(self.table.fontMetrics().horizontalAdvance("NIEZWERYFIKOWANY") + 30)
+        self.table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)

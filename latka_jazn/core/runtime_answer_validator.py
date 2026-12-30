@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from typing import Any
+from latka_jazn.core.local_observations import timed_step
 import re
 
 from latka_jazn.core.route_registry import RouteRegistry
@@ -388,7 +389,7 @@ class RuntimeAnswerValidator:
             "nie mam osobnego zycia", "nie mam prywatnego zycia",
             "nie mam ciaglosci przezyc", "nie mam biologicznego",
             "nie uplywa mi czas", "to nie jest biologiczne",
-            "to nie sa biologiczne",
+            "to nie sa biologiczne", "bez biologicznego samopoczucia",
         ))
 
     @staticmethod
@@ -462,12 +463,14 @@ class RuntimeAnswerValidator:
         )
         return not any(marker in folded for marker in first_person_feminine)
 
+    @timed_step("validation")
     def validate(self, *, user_text: str, body: str, route: str, detected_intent: str, conversation_history: dict[str, Any] | None = None) -> RuntimeAnswerValidation:
-        if detected_intent == "identity_boundary_question" or route == "identity_boundary":
-            from latka_jazn.core.handlers.identity_boundary_handler import identity_output_issue
-            issue = identity_output_issue(body or "")
-            if issue:
-                return self._bad(issue, "identity_boundary", None, detected_intent, route, [issue])
+        from latka_jazn.core.handlers.identity_boundary_handler import dialogue_output_issue
+        identity = detected_intent == "identity_boundary_question" or route == "identity_boundary"
+        issue = dialogue_output_issue(body or "", identity=identity)
+        if issue:
+            return self._bad(issue, "identity_boundary" if identity else "dialogue_quality",
+                             None, detected_intent, route, [issue])
         low_body=(body or '').lower(); route_low=(route or '').lower(); checks=[]
         from latka_jazn.core.session_history_claim_guard import (
             claims_verified_previous_turn,

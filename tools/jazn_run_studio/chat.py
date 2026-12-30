@@ -200,12 +200,18 @@ class ChatClient:
                 self._emit_transport_closed(failed=bool(job.error))
         threading.Thread(target=worker, daemon=True).start()
 
+    def _wait_budget(self) -> int:
+        from latka_jazn.core.local_budget import qwen_budget
+        if getattr(getattr(self.core, "settings", None), "model", "").rsplit("/", 1)[-1].lower().startswith("qwen3"):
+            return max(180, qwen_budget(os.environ.get("JAZN_MODEL_MAX_OUTPUT_TOKENS", "800"), self.core.settings.model) + 45)
+        return 180
+
     def _check_wait_timeout(self) -> None:
         with self.lock:
             if (self.pending and self.started_at and self._confirmed_failed is None
-                    and self._awaiting_gui_ack is None and time.monotonic() - self.started_at > 180):
+                    and self._awaiting_gui_ack is None and time.monotonic() - self.started_at > ChatClient._wait_budget(self)):
                 self.started_at = 0
-                self.core.emit("chat", "chat_state", "Oczekiwanie przekroczyło 180 s. Nie wysłano ponownie wiadomości; wznów ten sam wynik.")
+                self.core.emit("chat", "chat_state", f"Oczekiwanie przekroczyło {ChatClient._wait_budget(self)} s. Nie wysłano ponownie wiadomości; wznów ten sam wynik.")
 
     def _emit_transport_protocol_error(self) -> None:
         """A protocol failure is not evidence of a request when none is pending."""

@@ -5289,6 +5289,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
         runtime_write = build_runtime_write_access_status(
             self.config, initialize=False, deep_verify=False
         ).to_dict()
+        from latka_jazn.core.local_observations import snapshot
         worker_state = str(chat_jobs.get("worker_state") or "unknown")
         worker_ready = worker_state in {"not_started_lazy", "starting", "alive"}
         readiness_reasons: list[str] = []
@@ -5357,6 +5358,7 @@ class JaznDaemonServer(ThreadingHTTPServer):
             "rest_cycle_status": self.rest_cycle_status(),
             "memory_sync_status": self.memory_sync_status(),
             "runtime_write_access_status": runtime_write,
+            "local_observations": snapshot(self.config.root),
             "runtime_write_ready": bool(runtime_write.get("ok")),
             "runtime_write_verification_mode": runtime_write.get("verification_mode"),
             "daemon_chat_async_supported": True,

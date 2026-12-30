@@ -75,7 +75,11 @@ class ServiceViewMixin:
         self.services_table.setColumnWidth(1, 190)
         for column in (0, 2, 3):
             self.services_table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
-        self.services_table.horizontalHeader().setMinimumSectionSize(64)
+        metrics = self.services_table.fontMetrics()
+        header = self.services_table.horizontalHeader()
+        header.setMinimumSectionSize(metrics.horizontalAdvance("9999999") + 26)
+        header.setSectionResizeMode(4, QHeaderView.ResizeMode.Fixed)
+        self.services_table.setColumnWidth(4, metrics.horizontalAdvance("NIEZWERYFIKOWANY") + 36)
         self.services_table.setColumnWidth(5, 85)
         self.services_table.verticalHeader().setDefaultSectionSize(76)
         self.services_table.setAlternatingRowColors(True)

@@ -1083,9 +1083,12 @@ class Controller:
         if self.settings.ollama_port:
             env["JAZN_OLLAMA_BASE_URL"] = self.settings.api_base()
         if profile and self.settings.model.rsplit("/", 1)[-1].lower().startswith("qwen3"):
-            # Reserve time for finalization within the default 180 s daemon budget.
+            # Daemon reserves another 30 s above the requested model budget.
             if not any(k in env for k in ("JAZN_MODEL_TIMEOUT", "JAZN_RUNTIME_TURN_TIMEOUT_SECONDS", "JAZN_TURN_TIMEOUT")):
-                env.update(JAZN_MODEL_TIMEOUT="135", JAZN_RUNTIME_TURN_TIMEOUT_SECONDS="165")
+                from latka_jazn.core.local_budget import qwen_budget
+                model_seconds = qwen_budget(env.get("JAZN_MODEL_MAX_OUTPUT_TOKENS", "800"), self.settings.model)
+                env.update(JAZN_MODEL_TIMEOUT=str(model_seconds),
+                           JAZN_RUNTIME_TURN_TIMEOUT_SECONDS=str(model_seconds + 20))
         return env
 
     def studio_helper(self, mode: str, key: str = "", data: dict[str, Any] | None = None) -> Job:

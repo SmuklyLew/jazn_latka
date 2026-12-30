@@ -29,6 +29,23 @@ def identity_output_issue(body: str) -> str | None:
     return None
 
 
+def dialogue_output_issue(body: str, *, identity: bool) -> str | None:
+    if identity:
+        return identity_output_issue(body)
+    # Quoted documents and code can intentionally repeat. Restrict this check
+    # to short prose, with the same verdict before and after finalization.
+    if len(body) > 6000 or "```" in body:
+        return None
+    issue = identity_output_issue(body)
+    if issue == "identity_repetition_loop":
+        return "dialogue_repetition_loop"
+    if re.search(r"(?:^|[.!?]\s+|\n)(?:zaraz,? )?(?:muszę (?:teraz )?(?:sformułować odpowiedź|odpowiedzieć użytkownikowi)|"
+                 r"powinnam odpowiedzieć użytkownikowi|let me (?:craft|draft) (?:a|the) response|"
+                 r"czy mam (?:powiedzieć|napisać), że)\b", body, re.I):
+        return "dialogue_drafting_commentary"
+    return None
+
+
 class IdentityBoundaryHandler:
     name = "IdentityBoundaryHandler"
     route = "identity_boundary"

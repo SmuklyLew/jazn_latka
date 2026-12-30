@@ -88,7 +88,11 @@ def test_qwen_budget_preserves_explicit_limits(window, monkeypatch):
         monkeypatch.delenv(key, raising=False)
     window.core.settings = Settings(model="qwen3.8:27b")
     env = window.core.child_environment(profile=True)
-    assert 45 < int(env["JAZN_MODEL_TIMEOUT"]) < int(env["JAZN_RUNTIME_TURN_TIMEOUT_SECONDS"]) < 180
+    model = int(env["JAZN_MODEL_TIMEOUT"])
+    assert model == 515
+    assert model < int(env["JAZN_RUNTIME_TURN_TIMEOUT_SECONDS"]) < model + 30
+    monkeypatch.setenv("JAZN_MODEL_MAX_OUTPUT_TOKENS", "256")
+    assert int(window.core.child_environment(profile=True)["JAZN_MODEL_TIMEOUT"]) == 379
     assert "JAZN_MODEL_TIMEOUT" not in window.core.child_environment()
     monkeypatch.setenv("JAZN_TURN_TIMEOUT", "30")
     assert "JAZN_MODEL_TIMEOUT" not in window.core.child_environment(profile=True)

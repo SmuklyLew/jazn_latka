@@ -28,6 +28,48 @@ class Observation:
         return asdict(self)
 
 
+def local_memory_observation(ready: dict[str, Any]) -> Observation:
+    obs = ready.get("local_observations")
+    if not isinstance(obs, dict):
+        return Observation("unknown", "Brak zweryfikowanych danych")
+    if obs.get("profile") == "unavailable":
+        return Observation("error", "Nie udało się potwierdzić profilu MEMORY")
+    if obs.get("enabled") is False:
+        return Observation("disabled", "Pamięć trwała nieaktywna")
+    events = obs.get("session_events")
+    if obs.get("profile") != "local" or not isinstance(events, dict):
+        return Observation("unknown", "Brak danych o lokalnych sesjach")
+    counts = [events.get(key, 0) for key in ("committed", "read", "found")]
+    if not all(type(n) is int and n >= 0 for n in counts):
+        return Observation("unknown", "Nieprawidłowe liczniki sesji")
+    database = "nagłówek SQLite poprawny, " + ("runtime gotowy do zapisu" if ready.get("runtime_write_ready") is True else "gotowość zapisu niepotwierdzona")
+    return Observation("reachable", f"Profil lokalny • {database}. Od startu daemona • zapisane tury {counts[0]}, "
+                       f"odczyty historii faktów {counts[1]}, trafienia {counts[2]}. Pełna ciągłość niepotwierdzona.")
+
+
+def model_diagnostics(ready: dict[str, Any]) -> str:
+    obs = ready.get("local_observations")
+    if not isinstance(obs, dict):
+        return ""
+    details = ["Python " + str(obs.get("python_version", "?")) + (" (venv)" if obs.get("venv") else " (systemowy)")]
+    measurements = obs.get("last_model_ms")
+    if isinstance(measurements, dict) and measurements:
+        details.append("Ostatnia próba modelu")
+        for key, label in (("context_compile_duration_ms", "kontekst"), ("load_duration_ms", "ładowanie"),
+                           ("prompt_eval_duration_ms", "wejście"), ("eval_duration_ms", "generacja"),
+                           ("request_transport_duration_ms", "całe żądanie")):
+            value = measurements.get(key)
+            if type(value) in (float, int):
+                details.append(f"{label} {value / 1000:.2f} s")
+    steps = obs.get("last_steps_ms")
+    if isinstance(steps, dict):
+        for key, label in (("lookup", "ostatni odczyt faktu"), ("validation", "ostatnia walidacja")):
+            value = steps.get(key)
+            if type(value) in (float, int):
+                details.append(f"{label} {value:.2f} ms")
+    return " • " + " • ".join(details)
+
+
 def _parse_json(data: bytes) -> dict[str, Any]:
     if len(data) > MAX_JSON:
         raise ValueError("JSON exceeds size limit")
@@ -159,7 +201,7 @@ def snapshot(root: Path | None, *, daemon_port: int = 8787,
                     if (ready.get("readiness_ok") is True
                             and ready.get("runtime_write_ready") is True):
                         services["Runtime Core"] = Observation(
-                            "ready", "Chat worker i runtime-write gotowe wg /ready; finalizacja tury osobno")
+                            "ready", "Chat worker i runtime-write gotowe wg /ready; finalizacja tury osobno" + model_diagnostics(ready))
                     elif ready.get("readiness_ok") is False:
                         services["Runtime Core"] = Observation("reachable", "Daemon działa, /ready zgłasza brak gotowości")
                     if ready.get("authenticated_mcp_ready") is True:
@@ -169,6 +211,8 @@ def snapshot(root: Path | None, *, daemon_port: int = 8787,
                         services["MEMORY"] = Observation("ready", "Recall i continuity potwierdzone")
                     elif ready.get("persistent_memory_enabled") is False:
                         services["MEMORY"] = Observation("disabled", "MEMORY nieaktywna")
+                    else:
+                        services["MEMORY"] = local_memory_observation(ready)
                 elif ready is None:
                     services["Runtime Core"] = Observation("unavailable", "Daemon działa, brak odpowiedzi /ready")
                 else:

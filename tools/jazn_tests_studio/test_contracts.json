@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.19",
-  "active_definition_count": 4363,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.20",
+  "active_definition_count": 4369,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -37372,11 +37372,11 @@
       "path": "tests/test_jss_first_run_provisioning_qt.py",
       "name": "test_qwen_budget_preserves_explicit_limits",
       "purpose": "Qwen budget preserves explicit limits",
-      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [],
       "markers": [],
-      "assertion_count": 3,
+      "assertion_count": 5,
       "expected_exceptions": [],
       "targets": [],
       "status": "current",
@@ -37396,7 +37396,7 @@
       "targets": [],
       "status": "current",
       "description_source": "source_identity",
-      "line": 97
+      "line": 101
     },
     "tests/test_jss_first_run_row_install.py::test_missing_dependency_rows_are_read_only_and_still_visible": {
       "path": "tests/test_jss_first_run_row_install.py",
@@ -66019,6 +66019,170 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 231
+    },
+    "tests/test_runtime_memory_8720.py::test_pair": {
+      "path": "tests/test_runtime_memory_8720.py",
+      "name": "test_pair",
+      "purpose": "Pair",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "memory",
+        "runtime"
+      ],
+      "markers": [
+        "parametrize"
+      ],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.local_budget",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_fact"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 23
+    },
+    "tests/test_runtime_memory_8720.py::test_recall_in_runtime_after_update": {
+      "path": "tests/test_runtime_memory_8720.py",
+      "name": "test_recall_in_runtime_after_update",
+      "purpose": "Recall in runtime after update",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "memory",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 5,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.local_budget",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_fact"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 32
+    },
+    "tests/test_runtime_memory_8720.py::test_observations": {
+      "path": "tests/test_runtime_memory_8720.py",
+      "name": "test_observations",
+      "purpose": "Observations",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "memory",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.local_budget",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_fact"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 70
+    },
+    "tests/test_runtime_memory_8720.py::test_dialogue_guard": {
+      "path": "tests/test_runtime_memory_8720.py",
+      "name": "test_dialogue_guard",
+      "purpose": "Dialogue guard",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "memory",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.local_budget",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_fact"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 77
+    },
+    "tests/test_runtime_memory_8720.py::test_separate_fields": {
+      "path": "tests/test_runtime_memory_8720.py",
+      "name": "test_separate_fields",
+      "purpose": "Separate fields",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "memory",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.local_budget",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_fact"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 83
+    },
+    "tests/test_runtime_memory_8720.py::test_self_state_boundary_in_project_reply": {
+      "path": "tests/test_runtime_memory_8720.py",
+      "name": "test_self_state_boundary_in_project_reply",
+      "purpose": "Self state boundary in project reply",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "memory",
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.handlers.identity_boundary_handler",
+        "latka_jazn.core.local_budget",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_answer_validator",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.session_fact"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 90
     },
     "tests/test_runtime_memory_autoload.py::test_runtime_bootstrap_discovers_one_memory_sidecar_and_requires_explicit_choice_for_many": {
       "path": "tests/test_runtime_memory_autoload.py",

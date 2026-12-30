@@ -263,7 +263,7 @@ class LocalLlmAdapter:
         )
         if strict_retry:
             text += " POPRZEDNI KANDYDAT MIAŁ ZŁY JĘZYK. Odpowiedz wyłącznie po polsku i bez metakomentarza."
-        return text + "\n\nKONTEKST_JAZNI_JSON:\n" + json.dumps(model_context if model_context is not None else request.system_context or {}, ensure_ascii=False)
+        return text + "\n\nKONTEKST_JAZNI_JSON:\n" + json.dumps(model_context if model_context is not None else request.system_context or {}, ensure_ascii=False, separators=(",", ":"))
 
     @staticmethod
     def _timed_out(exc: BaseException) -> bool:
@@ -303,6 +303,17 @@ class LocalLlmAdapter:
             strict_retry=strict_retry,
             model_context=system_context,
         )
+        from latka_jazn.core.session_fact import project_statements
+        simple_memory = bool(project_statements(request.prompt))
+        if simple_memory:
+            if system_context.get("detected_intent") in {"self_state_question", "reciprocal_self_state_question"}:
+                system_text += ("\nNa pytanie o samopoczucie opisz w jednym zdaniu stan operacyjny zgodny "
+                                "z self_state_runtime. Wyraźnie zaznacz, że jest to stan modelowany, "
+                                "nie biologiczne samopoczucie.")
+            system_text += ("\nOdpowiedz bezpośrednio po polsku w maksymalnie trzech krótkich zdaniach. "
+                            "Uwzględnij powitanie i pytanie o stan, jeśli padły. Powtórz dokładnie nazwę i kod "
+                            "z bieżącej wiadomości. Podaj dane bez stwierdzeń o zapisywaniu lub zapamiętaniu. "
+                            "Bez opisu rozumowania. Zakończ po podaniu danych.")
         messages = [{"role": "system", "content": system_text}]
         history_turn_count = 0
         if isinstance(history_turns, list):
@@ -351,10 +362,11 @@ class LocalLlmAdapter:
             "messages": messages,
             "options": {"num_predict": self.max_output_tokens, "num_ctx": num_ctx},
         }
-        # Match the bounded JSS probe for identity dialogue only. Preserve
+        # Match the bounded JSS probe for short dialogue. Preserve
         # model defaults for tasks that need deliberation.
         if (self.model.rsplit("/", 1)[-1].lower().startswith("qwen3")
-                and (request.system_context or {}).get("detected_intent") == "identity_boundary_question"):
+                and (simple_memory or (request.system_context or {}).get("detected_intent") == "identity_boundary_question")):
+            payload["options"]["num_predict"] = min(self.max_output_tokens, 192)
             payload["think"] = False
             payload["options"].update(repeat_penalty=1.12, repeat_last_n=128)
         encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -373,7 +385,7 @@ class LocalLlmAdapter:
             "accepted_history_turns_sent": history_turn_count,
             "history_source": "accepted_conversation_projection" if history_turn_count else "no_verified_history",
             "ollama_num_ctx": num_ctx,
-            "num_predict": self.max_output_tokens,
+            "num_predict": payload["options"]["num_predict"],
             "request_bytes": len(encoded),
             "request_max_bytes": request_max_bytes,
             "estimated_prompt_tokens": estimated_prompt_tokens,
@@ -546,6 +558,8 @@ class LocalLlmAdapter:
                 max(0.0, perf_counter() - request_started) * 1000.0,
                 3,
             )
+            from latka_jazn.core.local_observations import model_sample
+            model_sample(metadata)
             self._record_performance_sample(metadata)
 
     def _failure_response(

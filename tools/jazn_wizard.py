@@ -479,6 +479,20 @@ class Wizard:
                 raise engine.Error("Wskaż paczkę MEMORY lub wybierz instalację bez dołączania.")
             if self.page in ("folder", "model", "memory", "review"):
                 plan = self.build_plan()
+                if self.page == "memory" and plan.memory_root and not plan.memory and not plan.create_memory:
+                    engine.check_memory_destination(plan, setup.ROOT)
+                    if not any(Path(plan.memory_root).iterdir()):
+                        choice = messagebox.askyesnocancel(
+                            "Pusty folder MEMORY",
+                            f"{plan.memory_root} jest pusty. Utworzyć niezależną bazę przy instalacji?\n"
+                            "Tak — nowa baza. Nie — zachowaj samą ścieżkę. Anuluj — wróć do wyboru.",
+                            parent=self.window)
+                        if choice is None:
+                            return
+                        if choice:
+                            self.new_folder.set(plan.memory_root)
+                            self.create_memory.set(True)
+                            plan = self.build_plan()
                 if self.page == "folder" and plan.mode in ("Instalacja", "Aktualizacja", "Naprawa"):
                     engine.check_ports(plan.daemon_port, plan.mcp_port)
                 if self.page == "folder":

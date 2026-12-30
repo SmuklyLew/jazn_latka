@@ -180,13 +180,15 @@ def evaluate_final_response_contract(contract: dict[str, Any] | None) -> Runtime
         errors.append("one_shot_degraded_disclosure_missing")
 
     blocking_errors = [error for error in errors if error in TIMESTAMP_BLOCKING_ERRORS]
-    if (contract.get("runtime_route") == "identity_boundary"
-            or contract.get("detected_user_intent") == "identity_boundary_question"):
-        from latka_jazn.core.handlers.identity_boundary_handler import identity_output_issue
-        issue = identity_output_issue(str(contract.get("final_visible_text") or ""))
-        if issue:
-            errors.append(issue)
-            blocking_errors.append(issue)
+    from latka_jazn.core.handlers.identity_boundary_handler import dialogue_output_issue
+    from latka_jazn.core.message_envelope import strip_recognized_visible_envelope
+    identity = (contract.get("runtime_route") == "identity_boundary"
+                or contract.get("detected_user_intent") == "identity_boundary_question")
+    issue = dialogue_output_issue(strip_recognized_visible_envelope(str(contract.get("final_visible_text") or "")),
+                                  identity=identity)
+    if issue:
+        errors.append(issue)
+        blocking_errors.append(issue)
     ok = not blocking_errors
     degraded = bool(degradations) and ok
     if trusted is True and _source_is_network(source):
