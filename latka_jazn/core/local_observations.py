@@ -42,7 +42,7 @@ def model_sample(metadata: dict[str, Any]) -> None:
     for key in ("context_compile_duration_ms", "request_transport_duration_ms",
                 "load_duration", "prompt_eval_duration", "eval_duration", "eval_count"):
         value = metadata.get(key)
-        if type(value) in (float, int) and 0 <= value < 1e18 and math.isfinite(value):
+        if isinstance(value, (float, int)) and not isinstance(value, bool) and 0 <= value < 1e18 and math.isfinite(value):
             if key.endswith("_duration"):
                 sample[key + "_ms"] = round(value / 1e6, 2)
             else:

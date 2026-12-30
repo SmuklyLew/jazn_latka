@@ -59,13 +59,13 @@ def model_diagnostics(ready: dict[str, Any]) -> str:
                            ("prompt_eval_duration_ms", "wejście"), ("eval_duration_ms", "generacja"),
                            ("request_transport_duration_ms", "całe żądanie")):
             value = measurements.get(key)
-            if type(value) in (float, int):
+            if isinstance(value, (float, int)) and not isinstance(value, bool):
                 details.append(f"{label} {value / 1000:.2f} s")
     steps = obs.get("last_steps_ms")
     if isinstance(steps, dict):
         for key, label in (("lookup", "ostatni odczyt faktu"), ("validation", "ostatnia walidacja")):
             value = steps.get(key)
-            if type(value) in (float, int):
+            if isinstance(value, (float, int)) and not isinstance(value, bool):
                 details.append(f"{label} {value:.2f} ms")
     return " • " + " • ".join(details)
 
