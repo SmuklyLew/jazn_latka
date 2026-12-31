@@ -69,6 +69,9 @@ OWNERS = {
     "view_settings.py": [
         "_settings",
         "settings_model_selected",
+        "pick_memory_root",
+        "pick_ollama_path",
+        "detect_configured_models",
         "set_settings_installed_models",
         "fill_discovered_defaults",
         "choose_custom_color",

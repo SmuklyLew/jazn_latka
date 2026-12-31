@@ -10320,5 +10320,6 @@
     ],
     "full_gate_status": "BLOCKED"
   },
-  "installer_runtime_8723_calendar": {"notes": ["2026-12-31 • 87.23 • Pyright 669ec3907764e8b63c7fe26f65d0913b07009259 RED na niezmienniczym list[str]. Zastosowano słownik nazw i numerów miesięcy. Testy 87.23 PASS 17/17 na drzewie cf650c34ef0cd0b86057d24e82d209877caacc68. Następnie sprawdzenie CI, pełny odbiór nadal BLOCKED."]}
+  "installer_runtime_8723_calendar": {"notes": ["2026-12-31 • 87.23 • Pyright 669ec3907764e8b63c7fe26f65d0913b07009259 RED na niezmienniczym list[str]. Zastosowano słownik nazw i numerów miesięcy. Testy 87.23 PASS 17/17 na drzewie cf650c34ef0cd0b86057d24e82d209877caacc68. Następnie sprawdzenie CI, pełny odbiór nadal BLOCKED."]},
+  "installer_runtime_8723_ownership": {"notes": ["2026-12-31 • 87.23 • 7bce58f32da0185b63ea0abc281581507b23744b i metadane 3094c1b61744ccd37f277aa6e7548b9cc07f9213. Pyright, Windows, wydajność, memory-cloud, zgodność MCP i lokalna kopia z zachowaniem MEMORY PASS. Linux 6323 PASS, 52 SKIP, 35 podtestów PASS, 1 FAIL w teście własności metod JSS. Trzy istniejące metody ustawień były poza listą. Zachowano oryginał z pochodzeniem i uzupełniono ścisłą listę bez zmiany asercji. Powtórka testu lokalnie 2 PASS, katalog i kontrakty PASS. Następnie pełne CI."]}
 }
