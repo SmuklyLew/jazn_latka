@@ -280,6 +280,13 @@ def test_windows_desktop_wizard_navigation(tmp_path, monkeypatch):
                         app.daemon_port.set(str(first.getsockname()[1]))
                         app.mcp_port.set(str(second.getsockname()[1]))
                     app.destination.set(str(tmp_path / "Nowa Jaźń"))
+                if page == "model":
+                    app.model.set("")
+                    monkeypatch.setattr(ui.messagebox, "askyesno", lambda *a, **k: False)
+                    app.advance()
+                    assert app.page == "model"
+                    monkeypatch.setattr(ui.messagebox, "askyesno",
+                                        lambda title, *a, **k: title == "Brak wybranego modelu")
                 app.advance()
             assert app.page == "review"
             app.advance()

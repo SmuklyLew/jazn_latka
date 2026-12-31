@@ -184,7 +184,8 @@ class OpenAICompatibleLocalAdapter:
             return {"model": self.model, "stream": False, "instructions": instructions, "input": prompt, "max_output_tokens": token_limit}
         if endpoint == "/chat/completions":
             return {"model": self.model, "stream": False, "messages": [{"role": "system", "content": instructions}, {"role": "user", "content": prompt}], "max_tokens": token_limit}
-        return {"model": self.model, "stream": False, "system": instructions, "prompt": prompt, "options": {"num_predict": token_limit}}
+        from latka_jazn.ollama_policy import direct_options
+        return {**direct_options(self.model), "model": self.model, "stream": False, "system": instructions, "prompt": prompt, "options": {"num_predict": token_limit}}
 
     def _post_json(self, endpoint: str, payload: dict[str, Any]) -> dict[str, Any]:
         headers = {"Content-Type": "application/json; charset=utf-8"}

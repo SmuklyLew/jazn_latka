@@ -52,6 +52,14 @@ def _compact_model_context(
         max_chars = max(8000, int(os.environ.get("JAZN_MODEL_CONTEXT_MAX_CHARS", MODEL_CONTEXT_MAX_CHARS_DEFAULT)))
     except (TypeError, ValueError):
         max_chars = MODEL_CONTEXT_MAX_CHARS_DEFAULT
+    # For explicit project deposits prefer a smaller optional context. The
+    # compiler protects required truth and evidence. Retry compilation only
+    # (never the model request) if the smaller budget cannot hold them.
+    from latka_jazn.core.session_fact import project_statements
+    if max_chars > 10_000 and project_statements(user_text):
+        concise = compile_local_model_context(value, user_text=user_text, max_chars=10_000)
+        if concise.diagnostics.get("ok"):
+            return concise.context, concise.diagnostics
     result = compile_local_model_context(
         value,
         user_text=user_text,
@@ -245,7 +253,7 @@ class LocalLlmAdapter:
     def _system_text(self, request: ModelAdapterRequest, *, strict_retry: bool = False, model_context: dict[str, Any] | None = None) -> str:
         text = (
             "Jesteś wyłącznie językową warstwą wykonawczą Jaźni Łatki. "
-            "Odpowiadaj naturalnie po polsku, bez listy przypadkowych dalszych opcji. "
+            "Pisz naturalnie po polsku. Zacznij od konkretnej odpowiedzi, bez opisu procesu jej tworzenia. "
             "Nie wymyślaj pamięci ani faktów poza przekazanym kontekstem. "
             "Nie wspominaj o ChatGPT ani o zewnętrznym hoście, chyba że użytkownik pyta o nie wprost. "
             "Odpowiedz bezpośrednio na ostatnią wiadomość użytkownika i uwzględnij wcześniejsze role user/assistant. "
@@ -307,13 +315,12 @@ class LocalLlmAdapter:
         simple_memory = bool(project_statements(request.prompt))
         if simple_memory:
             if system_context.get("detected_intent") in {"self_state_question", "reciprocal_self_state_question"}:
-                system_text += ("\nNa pytanie o samopoczucie opisz w jednym zdaniu stan operacyjny zgodny "
-                                "z self_state_runtime. Wyraźnie zaznacz, że jest to stan modelowany, "
-                                "nie biologiczne samopoczucie.")
+                system_text += ("\nNa powitanie odpowiedz krótko o gotowości do rozmowy zgodnie "
+                                "z self_state_runtime. Nie przypisuj sobie biologicznych odczuć.")
             system_text += ("\nOdpowiedz po polsku, krótko i bez komentarzy o tworzeniu odpowiedzi. "
                             "Zachowaj nazwę projektu, identyfikator, podany termin i przypisania osób do zadań. "
                             "Jeśli użytkownik pyta o opinię, odpowiedz na to pytanie osobnym zdaniem. "
-                            "Nie deklaruj trwałego zapisu ani zapamiętania.")
+                            "Nie obiecuj zapisu. Pomiń techniczne zastrzeżenia o pamięci, chyba że o nie zapytano.")
         messages = [{"role": "system", "content": system_text}]
         history_turn_count = 0
         if isinstance(history_turns, list):
@@ -362,19 +369,20 @@ class LocalLlmAdapter:
             "messages": messages,
             "options": {"num_predict": self.max_output_tokens, "num_ctx": num_ctx},
         }
-        # Match the bounded JSS probe for short dialogue. Preserve
-        # model defaults for tasks that need deliberation.
-        if (self.model.rsplit("/", 1)[-1].lower().startswith("qwen3")
-                and (simple_memory or (request.system_context or {}).get("detected_intent") == "identity_boundary_question")):
+        from latka_jazn.ollama_policy import direct_options
+        direct = direct_options(self.model)
+        payload.update(direct)
+        if direct:
+            payload["keep_alive"] = "10m"
+        if direct and (simple_memory or (request.system_context or {}).get("detected_intent") == "identity_boundary_question"):
             payload["options"]["num_predict"] = min(self.max_output_tokens, 384 if simple_memory and "?" in request.prompt else 192)
-            payload["think"] = False
             payload["options"].update(repeat_penalty=1.12, repeat_last_n=128)
         encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         estimated_prompt_tokens = int(math.ceil(sum(
             len(str(message.get("content") or ""))
             for message in messages
         ) / 4.0))
-        available_prompt_tokens = max(512, num_ctx - self.max_output_tokens - 512)
+        available_prompt_tokens = max(512, num_ctx - int(payload["options"]["num_predict"]) - 512)
         metadata: dict[str, Any] = {
             "requested_model": self.model,
             "strict_retry": strict_retry,

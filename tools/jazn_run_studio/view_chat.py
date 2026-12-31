@@ -198,7 +198,30 @@ class ChatViewMixin:
                           "eval_duration_ms": "Generacja (ms)", "prompt_eval_count": "Tokeny wejściowe",
                           "eval_count": "Tokeny wygenerowane", "num_predict": "Limit tokenów",
                           "tokens_per_second": "Tokeny/s", "thinking_disabled": "Wyłączone rozumowanie (1 = tak)"}
-                summary = "\n".join(f"{label}  {metrics[k]}" for k, label in labels.items() if k in metrics)
+                from latka_jazn.core.local_observations import FALLBACK_CODES, VALIDATION_CODES
+                lines = []
+                index = metrics.get("fallback_code")
+                if type(index) is int and 0 <= index < len(FALLBACK_CODES):
+                    lines.append("Klasa wyniku • " + FALLBACK_CODES[index])
+                cause = metrics.get("candidate_reason")
+                if type(cause) is int and 0 <= cause < len(VALIDATION_CODES):
+                    lines.append("Powód odrzucenia kandydata • " + VALIDATION_CODES[cause])
+                labels.update(missing_components="Brakujące elementy", read="Odczyty historii", found="Trafienia", committed="Zapisy",
+                              validation_passed="Walidacja poprawna", requires_host_model="Wymagany model hosta",
+                              thinking_disabled="Wysłano think=false")
+                for key, label in labels.items():
+                    if key not in metrics:
+                        continue
+                    number = metrics[key]
+                    if key in ("validation_passed", "requires_host_model", "thinking_disabled"):
+                        shown = "tak" if number == 1 else "nie"
+                    elif key.endswith("_ms"):
+                        label = label.removesuffix(" (ms)")
+                        shown = f"{number / 1000:.2f} s" if number >= 1000 else f"{number:.2f} ms"
+                    else:
+                        shown = f"{number:.2f}" if key == "tokens_per_second" else str(int(number))
+                    lines.append(f"{label}  {shown}")
+                summary = "\n".join(lines)
                 reports.append((stamp, code, path.name, reason if isinstance(reason, str) else "", completed, summary))
             except (OSError, ValueError, KeyError, StudioError):
                 continue

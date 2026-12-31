@@ -1791,7 +1791,10 @@ class HardIsolatedRuntimeSessionWorker:
                     message="runtime worker process returned an invalid result envelope",
                 )
             from latka_jazn.core.local_observations import merge_worker_metrics
+            from latka_jazn.core.local_observations import publish_process_metrics
             merge_worker_metrics(response.get("turn_metrics"))
+            if hasattr(self._config, "root"):
+                publish_process_metrics(self._config.root, response.get("turn_metrics"))
             result = dict(response["result"])
             result["hard_worker_process"] = {
                 "active": True,

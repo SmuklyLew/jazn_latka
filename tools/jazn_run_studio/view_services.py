@@ -332,6 +332,11 @@ class ServiceViewMixin:
             from .monitor_bridge import MAX_MONITOR_AGE_SECONDS, SERVICE_NAMES
             daemon_state = (daemon.get("state") if age is not None and 0 <= age <= MAX_MONITOR_AGE_SECONDS
                             and isinstance(daemon, dict) else "unknown")
+            if service == "runtime" and report is not None:
+                # Project the same expiring, root-validated snapshot as the row.
+                verified = state == "ready" and daemon_state == "ready"
+                self.sidebar_footnote.setText("Runtime • gotowy" if verified else "Runtime • gotowość niezweryfikowana")
+                self.workbench_status.setText("Lokalne Studio • runtime gotowy" if verified else "Lokalne Studio • status niezweryfikowany")
             live = activity(SERVICE_NAMES.get(service) or "", state, str(daemon_state))
             label = LABELS[state] + " — " + detail
             if live != "—":

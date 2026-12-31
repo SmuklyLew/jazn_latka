@@ -132,8 +132,8 @@ def ollama_generation(model: str, *, installation: bool = False, api_base: str |
     evidence = {**(ollama(model, api_base=api_base) if api_base else ollama(model)), "accepted_visible_turn": False}
     if evidence["selected_model_present"] is not True:
         return {**evidence, "generation_verified": False, "reason": "model_not_visible"}
-    # Qwen3 can spend the entire short probe on thinking. Keep normal chat settings intact.
-    direct = model.rsplit("/", 1)[-1].lower().startswith("qwen3")
+    from latka_jazn.ollama_policy import direct_options
+    direct = direct_options(model)
     options = {"num_predict": 64 if direct else 12}
     if direct:
         try:
@@ -145,7 +145,7 @@ def ollama_generation(model: str, *, installation: bool = False, api_base: str |
         data=json.dumps({
             "model": model, "messages": [{"role": "user", "content": "Odpowiedz: OK"}],
             "stream": False, "options": options,
-            **({"think": False, "keep_alive": "10m"} if direct else {}),
+            **({**direct, "keep_alive": "10m"} if direct else {}),
         }).encode("utf-8"),
         headers={"Content-Type": "application/json", "Accept": "application/json"},
         method="POST",

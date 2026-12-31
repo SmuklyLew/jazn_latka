@@ -173,6 +173,8 @@ def evaluate_final_response_contract(contract: dict[str, Any] | None) -> Runtime
     if not valid and not truthful_degraded_disclosure:
         errors.append("final_visible_integrity_invalid")
     if truthful_degraded_disclosure:
+        from latka_jazn.core.local_observations import observe_rejection
+        observe_rejection(fallback_classification, validation_passed, requires_host_model)
         errors.append(disclosure_error)
     if process_lifecycle == "daemon_persistent" and daemon_confirmed is not True:
         errors.append("daemon_persistence_unconfirmed")

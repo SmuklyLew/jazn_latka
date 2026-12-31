@@ -32,13 +32,45 @@ def merge_worker_metrics(data: object) -> None:
         target.update(safe_metrics(data))
 
 
+# Fixed vocabulary only. Never copy free text from contracts into telemetry.
+FALLBACK_CODES = ("other", "technical_fallback", "stale_route_mismatch",
+                  "obligation_instead_of_answer", "contract_instead_of_answer",
+                  "generic_no_source_instead_of_dialogue", "diagnostic_question_misread_as_correction",
+                  "generic_status_instead_of_answer", "cannot_answer_directly", "rule_handler_response")
+
+
+VALIDATION_CODES = (
+    "other", "session_fact_source_mismatch", "compound_component_coverage_incomplete",
+    "missing_required_components_for_intent", "generic_template_on_specific_request",
+    "unverified_recall_claim", "ordinary_dialogue_meta_report_or_template",
+    "self_state_question_missing_operational_state", "natural_self_state_exposes_diagnostic_axes",
+    "generic_no_source_instead_of_dialogue", "identity_missing_components",
+    "self_memory_recall_answered_as_update_summary", "self_state_answered_as_status",
+)
+
+
+def observe_candidate(reason: object, missing: int) -> None:
+    target = _turn.get()
+    if target is not None:
+        target["candidate_reason"] = VALIDATION_CODES.index(reason) if isinstance(reason, str) and reason in VALIDATION_CODES else 0
+        target["missing_components"] = missing
+
+
+def observe_rejection(classification: str, validated: bool, requires_model: bool) -> None:
+    target = _turn.get()
+    if target is not None:
+        target.update(fallback_code=FALLBACK_CODES.index(classification) if classification in FALLBACK_CODES else 0,
+                      validation_passed=int(validated), requires_host_model=int(requires_model))
+
+
 def safe_metrics(data: object) -> dict[str, float]:
     if not isinstance(data, dict):
         return {}
     allowed = ("elapsed_ms", "lookup_ms", "validation_ms", "model_attempts", "num_predict",
                "prompt_eval_count", "eval_count", "tokens_per_second", "thinking_disabled",
                "context_compile_duration_ms", "request_transport_duration_ms", "load_duration_ms",
-               "prompt_eval_duration_ms", "eval_duration_ms", "model_total_ms", "committed", "found")
+               "prompt_eval_duration_ms", "eval_duration_ms", "model_total_ms", "committed", "read", "found",
+               "fallback_code", "validation_passed", "requires_host_model", "candidate_reason", "missing_components")
     return {k: data[k] for k in allowed if type(data.get(k)) in (int, float)
             and 0 <= data[k] < 1e18}
 
@@ -72,7 +104,7 @@ def timed_step(key: str) -> Callable[[Callable[_P, _R]], Callable[_P, _R]]:
 def event(storage: Path, key: str) -> None:
     with _lock:
         current = _turn.get()
-        if current is not None and key in ("committed", "found"):
+        if current is not None and key in ("committed", "read", "found"):
             current[key] = current.get(key, 0) + 1
         counters = _counts.setdefault(storage, {})
         counters[key] = counters.get(key, 0) + 1
@@ -104,6 +136,38 @@ def model_sample(metadata: dict[str, Any]) -> None:
     with _lock:
         _latest.clear()
         _latest.update(sample)
+
+
+def publish_process_metrics(root: Path, data: object) -> None:
+    """Import one isolated worker result. Thread workers already share these counters."""
+    metrics = safe_metrics(data)
+    if not metrics:
+        return
+    storage = None
+    if any(k in metrics for k in ("committed", "read", "found")):
+        from latka_jazn.memory.local_profile import session_directory
+        try:
+            directory = session_directory(root)
+            if directory is not None:
+                storage = directory / "conversation_state"
+        except (OSError, ValueError, RuntimeError):
+            pass
+    with _lock:
+        if metrics.get("model_attempts"):
+            _latest.clear()
+            _latest.update({k: v for k, v in metrics.items() if k in (
+                "load_duration_ms", "prompt_eval_duration_ms", "eval_duration_ms",
+                "context_compile_duration_ms", "request_transport_duration_ms",
+                "num_predict", "prompt_eval_count", "eval_count", "tokens_per_second", "thinking_disabled")})
+        for key in ("lookup", "validation"):
+            if key + "_ms" in metrics:
+                _timings[key] = metrics[key + "_ms"]
+        if storage is not None:
+            counts = _counts.setdefault(storage, {})
+            for key in ("committed", "read", "found"):
+                value = metrics.get(key)
+                if type(value) is int and value > 0:
+                    counts[key] = counts.get(key, 0) + value
 
 
 def snapshot(root: Path) -> dict[str, Any]:

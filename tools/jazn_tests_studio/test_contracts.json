@@ -1,7 +1,7 @@
 {
   "schema": "jazn_tests_studio_contract_catalog/v2",
-  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.23",
-  "active_definition_count": 4394,
+  "system_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.24",
+  "active_definition_count": 4399,
   "contracts": {
     "tests/test_accepted_visible_turn_e2e.py::test_phase_ready_to_accepted_visible_final_e2e": {
       "path": "tests/test_accepted_visible_turn_e2e.py",
@@ -27988,13 +27988,13 @@
       "path": "tests/test_identity_turn_8714.py",
       "name": "test_identity_request",
       "purpose": "Identity request",
-      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [],
       "markers": [
         "parametrize"
       ],
-      "assertion_count": 3,
+      "assertion_count": 4,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
@@ -28054,7 +28054,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 144
+      "line": 146
     },
     "tests/test_identity_turn_8714.py::test_direct_config_respects_mode_and_shared_root": {
       "path": "tests/test_identity_turn_8714.py",
@@ -28091,7 +28091,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 184
+      "line": 186
     },
     "tests/test_identity_turn_8714.py::test_hard_block_takes_priority_over_degraded_disclosure": {
       "path": "tests/test_identity_turn_8714.py",
@@ -28126,7 +28126,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 204
+      "line": 206
     },
     "tests/test_identity_turn_8714.py::test_failure_report_qt_redacts_unknown_reasons": {
       "path": "tests/test_identity_turn_8714.py",
@@ -28161,7 +28161,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 213
+      "line": 215
     },
     "tests/test_identity_turn_8714.py::test_sqlite_readonly_paths_with_fragment_and_percent": {
       "path": "tests/test_identity_turn_8714.py",
@@ -28198,7 +28198,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 251
+      "line": 253
     },
     "tests/test_in_place_8721.py::test_perform_stays_at_source": {
       "path": "tests/test_in_place_8721.py",
@@ -33901,14 +33901,14 @@
       "path": "tests/test_jazn_setup_installer.py",
       "name": "test_windows_desktop_wizard_navigation",
       "purpose": "Drive real Tk screens on Windows, with no installation or service access.",
-      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 7 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "unit",
       "tags": [
         "repository",
         "windows"
       ],
       "markers": [],
-      "assertion_count": 6,
+      "assertion_count": 7,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.core.system_config"
@@ -33934,7 +33934,7 @@
       ],
       "status": "current",
       "description_source": "native_docstring",
-      "line": 305
+      "line": 312
     },
     "tests/test_jazn_setup_installer.py::test_explicit_missing_python_does_not_fall_back": {
       "path": "tests/test_jazn_setup_installer.py",
@@ -33953,7 +33953,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 326
+      "line": 333
     },
     "tests/test_jazn_setup_installer.py::test_qwen_installation_probe": {
       "path": "tests/test_jazn_setup_installer.py",
@@ -33976,7 +33976,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 340
+      "line": 347
     },
     "tests/test_jazn_setup_installer.py::test_vendor_app_needs_consent_and_no_duplicate": {
       "path": "tests/test_jazn_setup_installer.py",
@@ -33995,7 +33995,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 365
+      "line": 372
     },
     "tests/test_jazn_setup_installer.py::test_installer_loopback_ports_and_memory_shared_with_cli": {
       "path": "tests/test_jazn_setup_installer.py",
@@ -34017,7 +34017,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 389
+      "line": 396
     },
     "tests/test_jazn_start_studio_mcp_2026.py::test_mcp_2026_request_metadata": {
       "path": "tests/test_jazn_start_studio_mcp_2026.py",
@@ -68205,6 +68205,136 @@
       "status": "current",
       "description_source": "source_identity",
       "line": 239
+    },
+    "tests/test_runtime_recall_8724.py::test_scoped_question": {
+      "path": "tests/test_runtime_recall_8724.py",
+      "name": "test_scoped_question",
+      "purpose": "Scoped question",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_truth_gate",
+        "latka_jazn.core.session_fact",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.ollama_policy"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 25
+    },
+    "tests/test_runtime_recall_8724.py::test_new_runtime_recalls_compound_request": {
+      "path": "tests/test_runtime_recall_8724.py",
+      "name": "test_new_runtime_recalls_compound_request",
+      "purpose": "New runtime recalls compound request",
+      "expected": "Pytest completes this contract cleanly and all 3 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 3,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_truth_gate",
+        "latka_jazn.core.session_fact",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.ollama_policy"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 34
+    },
+    "tests/test_runtime_recall_8724.py::test_rejection_telemetry_does_not_grant_acceptance": {
+      "path": "tests/test_runtime_recall_8724.py",
+      "name": "test_rejection_telemetry_does_not_grant_acceptance",
+      "purpose": "Rejection telemetry does not grant acceptance",
+      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 4,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_truth_gate",
+        "latka_jazn.core.session_fact",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.ollama_policy"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 61
+    },
+    "tests/test_runtime_recall_8724.py::test_native_policy": {
+      "path": "tests/test_runtime_recall_8724.py",
+      "name": "test_native_policy",
+      "purpose": "Native policy",
+      "expected": "Pytest completes this contract cleanly and all 2 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 2,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_truth_gate",
+        "latka_jazn.core.session_fact",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.ollama_policy"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 77
+    },
+    "tests/test_runtime_recall_8724.py::test_recall_in_separate_worker_after_upgrade": {
+      "path": "tests/test_runtime_recall_8724.py",
+      "name": "test_recall_in_separate_worker_after_upgrade",
+      "purpose": "Recall in separate worker after upgrade",
+      "expected": "Pytest completes this contract cleanly and all 6 explicit assertion(s) plus declared expected exceptions hold.",
+      "category": "integration",
+      "tags": [
+        "runtime"
+      ],
+      "markers": [],
+      "assertion_count": 6,
+      "expected_exceptions": [],
+      "targets": [
+        "latka_jazn.config",
+        "latka_jazn.core.conversation_state_store",
+        "latka_jazn.core.local_observations",
+        "latka_jazn.core.runtime_session",
+        "latka_jazn.core.runtime_truth_gate",
+        "latka_jazn.core.session_fact",
+        "latka_jazn.core.turn_timeout",
+        "latka_jazn.ollama_policy"
+      ],
+      "status": "current",
+      "description_source": "source_identity",
+      "line": 83
     },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_process_fingerprint_binds_pid_to_start_identity": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",

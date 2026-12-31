@@ -409,7 +409,7 @@ class Wizard:
         self.combo.pack(fill="x", pady=6)
         self.detect = ttk.Button(self.body, text="Wykryj modele lokalne", command=self.inventory)
         self.detect.pack(anchor="w", pady=8)
-        self.hint = self.text("Przykład nazwy: qwen3:4b. Puste pole pomija ten krok.")
+        self.hint = self.text("Przykład nazwy: qwen3:4b. Wybierz model albo potwierdź konfigurację później.")
         if self.network():
             self.text("Po potwierdzeniu instalator może pobrać Ollamę i model. Sprawdzi dostępność modelu w API.")
         else:
@@ -575,7 +575,7 @@ class Wizard:
         else:
             self.text("Jaźń, JSS" + "".join(", " + OPTIONS[k] for k in plan.profiles if k in OPTIONS))
             self.text("Biblioteki · " + ("pobieranie z internetu" if plan.online else plan.bundle))
-            self.text("Model · " + (plan.model or "bez zmian"))
+            self.text("Model · " + (plan.model or "bez wyboru • dotychczasowe ustawienia pozostają bez zmian"))
             if plan.ollama_port:
                 self.text("Ollama · " + plan.ollama_host + ":" + plan.ollama_port + " • " + (plan.ollama_models or "folder domyślny"))
             if plan.model:
@@ -641,6 +641,15 @@ class Wizard:
                 if self.page == "folder":
                     plan = replace(plan, model="", memory="", create_memory=False, memory_root="", bundle="")
                 elif self.page == "model":
+                    if not plan.model:
+                        if not messagebox.askyesno(
+                            "Brak wybranego modelu",
+                            "Nie wybrano modelu do czatu. Możesz skonfigurować go później w JSS.\n"
+                            "Kontynuować bez wyboru modelu?", default="no", parent=self.window
+                        ):
+                            self.combo.focus_set()
+                            return
+                        self.test_generation.set(False)
                     plan = replace(plan, memory="", create_memory=False, memory_root="")
                 plan.validate(setup.ROOT)
                 if self.page == "folder" and plan.mode == maintenance.REPAIR:
@@ -745,7 +754,7 @@ class Wizard:
                     if kind == "models":
                         value = (f"Dostępne modele: {len(self.models)}. Wybierz z listy."
                                  if self.models else "Ollama działa. Brak lokalnych modeli.")
-                    self.hint.configure(text=value + " Puste pole pomija ten krok.")
+                    self.hint.configure(text=value + " Możesz też potwierdzić konfigurację później.")
             elif kind == "log":
                 self.logs.append(value)
                 count = re.fullmatch(r"Kopiuję pliki · ([0-9]+) / ([0-9]+)", value)

@@ -260,6 +260,8 @@ class RecoveryPolicy:
                         and getattr(state.model_executor, "available", False) is True
                     )
                     validation = getattr(state, "retry_validation", None) or state.first_validation
+                    from latka_jazn.core.local_observations import observe_candidate
+                    observe_candidate(validation.mismatch_reason, len(validation.missing_required_components or []))
                     state.decision_dict["rejected_candidate_validation"] = {
                         "accepted": validation.accepted,
                         "mismatch_reason": validation.mismatch_reason,

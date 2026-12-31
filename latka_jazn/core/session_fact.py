@@ -103,7 +103,15 @@ def project_statements(text: str) -> list[tuple[str, str]]:
 
 
 def project_query(question: str) -> str | None:
-    q = question.lower().rstrip("?.!")
+    q = " ".join(question.lower().split()).rstrip("?.!")
+    # Only route complete requests. An extra instruction or a different
+    # project must never be silently discarded by the exact fact path.
+    if re.fullmatch(
+        r"(?:podaj|przypomnij(?: mi)?|wymień) (?:wszystkie )?(?:szczegóły|dane) (?:naszego |tego )?projektu"
+        r"(?:[.:] (?:jak się nazywa|jak nazywa się projekt), jaki ma (?:numer|kod|identyfikator)"
+        r"(?: identyfikacyjny)?, kiedy (?:rozpoczynamy|zaczynamy) prac[ęe] (?:i|oraz) kto za co odpowiada)?", q
+    ):
+        return "szczegóły projektu"
     if re.fullmatch(r"(?:podaj|przypomnij(?: mi)?) (?:nazwę|nazwę projektu),? (?:i )?"
                     r"(?:kod|numer(?: identyfikacyjny)?)(?: projektu)?,? (?:i )?(?:datę|termin)"
                     r"(?: rozpoczęcia prac| startu)? (?:i|oraz) (?:osoby odpowiedzialne|podział obowiązków)", q):
@@ -135,6 +143,8 @@ def project_value(project: dict[str, str], field: str) -> str:
 
 def fact_request(text: str) -> tuple[str, str] | None:
     question = without_conditional_absence(text)
+    question = re.sub(r"^łatko[,!]?\s+", "", question, flags=re.I)
+    question = re.sub(r"^(przypomnij(?: mi)?|podaj|wymień),?\s+proszę,?\s+", r"\1 ", question, flags=re.I)
     question = re.sub(r"^(?:proszę,? |czy możesz |możesz )", "", question, flags=re.I)
     question = re.sub(r"^przypomnieć ", "przypomnij ", question, flags=re.I)
     if re.search(r"\b(?:wczoraj\w*|inn(?:ej|ą) sesj\w*|poprzedni\w* czat\w*|sprzed)\b", question, re.I):

@@ -225,6 +225,7 @@ class StudioCore:
                     self.emit(key, "INFO", f"Ollama API 200; modele: {names}")
                 else:
                     data = http_json("/api/generate", {
+                        **({"think": False} if str(self.model).rsplit("/", 1)[-1].casefold().startswith("qwen3") else {}),
                         "model": self.model,
                         "prompt": "Napisz jedno zdanie po polsku: czy możesz odpowiadać?",
                         "stream": False,

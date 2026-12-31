@@ -116,7 +116,7 @@ def test_late_timeout_cannot_replace_confirmed_failure():
 
 @pytest.mark.parametrize("model,intent,direct", [
     ("qwen3.8:27b", INTENT, True), ("gemma3:latest", INTENT, False),
-    ("qwen3:latest", "ordinary_conversation", False)])
+    ("qwen3:latest", "ordinary_conversation", True)])
 def test_identity_request(monkeypatch, model, intent, direct):
     from io import BytesIO
     from latka_jazn.model_adapters.base import ModelAdapterRequest
@@ -137,7 +137,9 @@ def test_identity_request(monkeypatch, model, intent, direct):
                                        strict_retry=False)
     assert error is None and text
     assert (captured.get("think") is False) is direct
-    if direct:
+    if intent == "ordinary_conversation":
+        assert captured["options"]["num_predict"] == 100
+    if direct and intent == INTENT:
         assert "samopoczucie" in captured["messages"][0]["content"]
 
 

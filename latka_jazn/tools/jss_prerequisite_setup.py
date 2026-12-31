@@ -275,9 +275,11 @@ def verify_model_generation(model: str = DEFAULT_MODEL) -> dict[str, Any]:
     """Probe Ollama generation; never imply an accepted Jaźń turn."""
     if not MODEL_NAME.fullmatch(model):
         raise ProvisioningError("invalid_model_name")
+    from latka_jazn.ollama_policy import direct_options
     response = ollama_api(
         "POST", "/api/chat",
         payload={
+            **direct_options(model),
             "model": model,
             "messages": [{"role": "user", "content": "Odpowiedz jednym słowem: gotowe."}],
             "stream": False,

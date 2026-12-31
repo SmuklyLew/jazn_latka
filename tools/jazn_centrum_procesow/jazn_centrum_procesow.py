@@ -200,6 +200,7 @@ def make_script(job: Job, cfg: dict[str, str]) -> str:
 
     if job.kind == "generate":
         payload = json.dumps({
+            **({"think": False} if str(cfg["model"]).rsplit("/", 1)[-1].casefold().startswith("qwen3") else {}),
             "model": cfg["model"],
             "prompt": "Odpowiedz jednym zdaniem po polsku: czy działasz?",
             "stream": False,
