@@ -202,7 +202,8 @@ class EventViewMixin:
                     if chat.can_resolve_terminal_failure():
                         self.chat_controls_toggle.setChecked(True)
                         self.chat_history_toggle.setChecked(True)
-                        reason = "Model nie odpowiedział na czas." if "model_request_timeout" in message else "Rozmowa przerwana."
+                        reason = "Model nie odpowiedział na czas." if "model_request_timeout" in message else (
+                            "Model osiągnął limit tokenów. Odpowiedź była niepełna." if "model_output_limit_reached" in message else "Rozmowa przerwana.")
                         self._end_chat_activity(reason + " Wybierz Zamknij nieudaną turę, aby zapisać raport. Szczegóły w Historii operacji.")
                     elif message.startswith((
                         "Błąd transportu", "Runtime zgłosił błąd",

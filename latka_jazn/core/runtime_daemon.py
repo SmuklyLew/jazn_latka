@@ -833,6 +833,7 @@ class DaemonChatJob:
     execution_daemon_instance_id: str | None = None
     watchdog_terminalized: bool = False
     execution_phase: str = "queued"
+    turn_metrics: dict[str, float] = field(default_factory=dict)
     pickup_timings_ms: dict[str, float] = field(default_factory=dict)
     execution_settlement_pending: bool = False
     host_settlement_unverified: bool = False
@@ -919,6 +920,7 @@ class DaemonChatJob:
             "execution_daemon_instance_id": self.execution_daemon_instance_id,
             "watchdog_terminalized": self.watchdog_terminalized,
             "execution_phase": self.execution_phase,
+            "turn_metrics": dict(self.turn_metrics) if self.terminal() else {},
             "pickup_timings_ms": dict(self.pickup_timings_ms),
             "phase_result_ready_at_utc": self.phase_result_ready_at_utc,
             "host_turn_id": self.host_turn_id,
@@ -4619,19 +4621,21 @@ class JaznDaemonServer(ThreadingHTTPServer):
                 authority_reason = job.turn_context.check_daemon_execution_authority()
                 if authority_reason is not None:
                     raise RuntimeError(authority_reason)
-            result = session.process_user_text(
-                job.user_text,
-                client=job.client,
-                lifecycle="persistent_daemon_async_job",
-                session_id_source=session_id_source,
-                process_reused=True,
-                command=job.command,
-                model_channel_config=job.model_channel_config,
-                _turn_context=job.turn_context,
-                _timeout_seconds_override=job.execution_timeout_seconds,
-                _timeout_profile=job.timeout_profile,
-                _heartbeat_callback=lambda: setattr(job, "last_heartbeat_at_utc", utc_now_iso()),
-            )
+            from latka_jazn.core.local_observations import observe_turn
+            with observe_turn(job.turn_metrics):
+                result = session.process_user_text(
+                    job.user_text,
+                    client=job.client,
+                    lifecycle="persistent_daemon_async_job",
+                    session_id_source=session_id_source,
+                    process_reused=True,
+                    command=job.command,
+                    model_channel_config=job.model_channel_config,
+                    _turn_context=job.turn_context,
+                    _timeout_seconds_override=job.execution_timeout_seconds,
+                    _timeout_profile=job.timeout_profile,
+                    _heartbeat_callback=lambda: setattr(job, "last_heartbeat_at_utc", utc_now_iso()),
+                )
             with self._chat_jobs_lock:
                 if job.terminal():
                     return

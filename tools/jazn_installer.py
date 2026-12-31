@@ -49,10 +49,16 @@ class Plan:
     repair_files: tuple[str, ...] = ()
     archive_env: bool = False
     migrate_preferences: bool = False
+    test_generation: bool = False
+    memory_off: bool = False
 
     def validate(self, root: Path) -> None:
         new_resume = (self.mode == "Wznów" and bool(self.destination) and Path(self.destination) != root
                       and maintenance.pending(root, Path(self.destination)))
+        if self.memory_off and (self.memory or self.memory_root or self.create_memory
+                or self.mode not in (IN_PLACE, "Instalacja", "Aktualizacja", "Naprawa") and not new_resume
+                or os.environ.get("JAZN_MEMORY_MODE") not in (None, "off")):
+            raise Error("Sprawdź konflikt ustawień trybu bez pamięci.")
         if self.migrate_preferences and self.mode != "Aktualizacja":
             raise Error("Przeniesienie preferencji jest dostępne przy aktualizacji.")
         if self.archive_env and self.mode != "Odinstaluj":
@@ -68,7 +74,7 @@ class Plan:
             if self.destination != str(root):
                 raise Error("Konfiguracja na miejscu wymaga folderu tego wydania.")
             if (self.daemon_port or self.mcp_port or self.model or self.ollama or self.ollama_port
-                    or self.ollama_models or self.memory or self.memory_root) and configured_root(root):
+                    or self.ollama_models or self.memory or self.memory_root or self.memory_off) and configured_root(root):
                 raise Error("Wykryto zapisane ustawienia. Otwórz kreator ponownie i zachowaj konfigurację.")
         if self.ollama_port or self.ollama_models or self.ollama:
             from tools.jazn_run_studio.core import Settings
@@ -155,15 +161,15 @@ def check_ports(daemon: str, mcp: str) -> None:
 
 
 def previous_profile(previous: Path) -> str:
-    """Only suggest a complete external profile, never change the previous install."""
+    """Suggest only a verified local profile. Keep the data in place."""
     from latka_jazn.core.system_config import read_system_config
     from latka_jazn.memory.local_profile import is_profile
     raw = read_system_config(previous).values.get("JAZN_MEMORY_ROOT", "")
-    if raw:
-        path = Path(raw)
+    if raw or (previous / "memory" / "JAZN_LOCAL_MEMORY.json").is_file():
+        path = Path(raw) if raw else previous / "memory"
         layout._local(path)
-        if not path.resolve().is_relative_to(previous.resolve()) and is_profile(path, verify_schema=True):
-            return raw
+        if is_profile(path, verify_schema=True):
+            return str(path)
     return ""
 
 
@@ -177,8 +183,10 @@ def check_memory_destination(plan: Plan, root: Path) -> None:
     if not plan.memory:
         from latka_jazn.memory.memory_root import memory_root_has_payload
         from latka_jazn.memory.local_profile import is_profile
+        canonical = Path(plan.destination) / "memory"
+        internal = target == canonical and target.resolve() == Path(plan.destination).resolve() / "memory"
         if plan.create_memory:
-            if not target.parent.is_dir() or (target.exists() and (not target.is_dir() or any(target.iterdir()))):
+            if (not internal and not target.parent.is_dir()) or (target.exists() and (not target.is_dir() or any(target.iterdir()))):
                 raise Error("Wybierz pusty folder lub wpisz nową nazwę w istniejącym folderze.")
         elif not target.is_dir() or target.parent == target or (any(target.iterdir()) and not memory_root_has_payload(target)
                 and not (target / "sqlite/runtime_write_v2/runtime_memory.sqlite3").is_file()):
@@ -188,7 +196,12 @@ def check_memory_destination(plan: Plan, root: Path) -> None:
                 is_profile(target, verify_schema=True)
             except ValueError as exc:
                 raise Error(str(exc)) from exc
+        previous_memory = (not plan.create_memory and plan.previous and target == Path(plan.previous) / "memory"
+                           and is_profile(target, verify_schema=True))
         for item in (root, plan.destination, plan.previous, plan.ollama_models):
+            if item and ((internal and Path(item) == Path(plan.destination) and str(item) != plan.ollama_models)
+                         or (previous_memory and item == plan.previous and item != plan.ollama_models)):
+                continue
             if item and (target.resolve().is_relative_to(Path(item).resolve()) or
                          Path(item).resolve().is_relative_to(target.resolve())):
                 raise Error("Folder MEMORY musi być osobny względem programu i modeli.")
@@ -217,13 +230,22 @@ def configure_installation(root: Path, plan: Plan) -> None:
                                     ollama_host=plan.ollama_host, ollama_port=plan.ollama_port or settings.ollama_port,
                                     ollama_models=plan.ollama_models or settings.ollama_models,
                                     ollama_auto=plan.ollama_auto), digest)
+    if plan.memory_off:
+        current = read_system_config(root)
+        write_system_config(root, {**current.values, "JAZN_MEMORY_MODE": "off"}, current.studio,
+                            expected_digest=current.digest)
     if plan.memory_root:
         check_memory_destination(plan, setup.ROOT)
         current = read_system_config(root)
         if plan.create_memory:
             from latka_jazn.memory.local_profile import create_profile
             create_profile(Path(plan.memory_root))
-        write_system_config(root, {**current.values, "JAZN_MEMORY_ROOT": plan.memory_root},
+        values = {**current.values, "JAZN_MEMORY_MODE": "optional"}
+        if Path(plan.memory_root) == root / "memory":
+            values.pop("JAZN_MEMORY_ROOT", None)
+        else:
+            values["JAZN_MEMORY_ROOT"] = plan.memory_root
+        write_system_config(root, values,
                             current.studio, expected_digest=current.digest)
 
 
@@ -350,7 +372,7 @@ def verify_model(model: str, api_base: str | None = None) -> None:
         raise Error(f"Ollama · {model} · " + detail.get(str(report.get("reason")), "Niepełna odpowiedź API."))
 
 
-def configure_model(root: Path, model: str, download: bool) -> None:
+def configure_model(root: Path, model: str, download: bool, *, generate: bool = True) -> None:
     from latka_jazn.core.ollama_endpoint import ollama_api_base
     from tools.jazn_run_studio import probes
     from tools.jazn_run_studio.core import load_settings, save_settings
@@ -394,10 +416,11 @@ def configure_model(root: Path, model: str, download: bool) -> None:
         if not download:
             raise Error("Brak modelu lokalnego. Pobieranie wyłączone.")
         invoke(root, [exe, "pull", model], 7200, env=env)
-    if settings.ollama_port:
-        verify_model(model, base)
-    else:
-        verify_model(model)
+        info = probes.ollama(model, api_base=base)
+        if not info["selected_model_present"]:
+            raise Error("Serwer nie potwierdził obecności pobranego modelu.")
+    if generate:
+        verify_model(model, base if settings.ollama_port else None)
     save_settings(root, replace(settings, model=model, ollama=exe), digest)
 
 
@@ -516,6 +539,8 @@ def verify_or_install(root: Path, plan: Plan, log: Callable[[str], None]) -> Pat
         profiles, failures = install_profiles(root, plan, profiles, log)
         args = ["--profile", ",".join(profiles), "--json"]
     if not setup._probe_venv(root)["ready"]:
+        if plan.mode == "Test" and not venv.exists():
+            raise Error("Środowisko .venv jeszcze nie istnieje. Wybierz Sprawdź i uzupełnij Jaźń w tym folderze.")
         raise Error("Brak sprawnego .venv. Wybierz naprawę z czystego wydania.")
     py = [str(interpreter), "-X", "utf8"]
     log("Weryfikacja profili i zależności")
@@ -530,20 +555,39 @@ def verify_or_install(root: Path, plan: Plan, log: Callable[[str], None]) -> Pat
         raise Error("Host nie zezwala na uruchomienie.")
     if failures:
         raise Error("Podstawowa instalacja przeszła testy zależności. Nie ukończono: " + "; ".join(failures))
-    if plan.daemon_port or plan.memory_root:
+    if plan.daemon_port or plan.memory_root or plan.memory_off:
         configure_installation(root, plan)
+    if plan.memory_off:
+        log("MEMORY · pamięć trwała wyłączona")
+    elif plan.memory_root and not plan.memory:
+        from latka_jazn.memory.local_profile import is_profile
+        if is_profile(Path(plan.memory_root), verify_schema=True):
+            log("MEMORY · " + ("utworzono" if plan.create_memory else "podłączono")
+                + " i sprawdzono schemat bazy · " + plan.memory_root)
+        else:
+            log("MEMORY · zapisano ścieżkę bez potwierdzenia profilu · " + plan.memory_root)
     if plan.model:
-        log("Ollama · konfiguracja i próba generacji")
+        log("Ollama · sprawdzam dostępność modelu")
         if plan.mode == "Test":
             verify_model(plan.model)
         else:
-            configure_model(root, plan.model, plan.online)
+            configure_model(root, plan.model, plan.online, generate=False)
+            log("Model · dostępny w API · " + plan.model)
+            if plan.test_generation:
+                from tools.jazn_run_studio.core import load_settings
+                try:
+                    verify_model(plan.model, load_settings(root)[0].api_base())
+                    log("Generacja · potwierdzona w API Ollamy")
+                except Error as exc:
+                    log("Generacja · test opcjonalny nieudany · " + str(exc))
+            else:
+                log("Generacja · pominięto test opcjonalny")
     if plan.memory:
         log("MEMORY · kontrola i dołączenie")
         invoke(root, [*run, "memory-attach", "--parts-dir", plan.memory,
                       "--time-budget-seconds", "1800", "--json"], 1900, expect_json=True)
-    integrity(root)
     log("Końcowa kontrola instalacji")
+    integrity(root)
     doctor = invoke(root, [*run, "doctor", "--json"], 300, expect_json=True)
     if doctor.get("installation_ok") is not True or doctor.get("activation_prerequisites_ready") is not True:
         raise Error("SYSTEM nie spełnia warunków aktywacji. Sprawdź run.py doctor --json.")

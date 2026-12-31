@@ -10293,5 +10293,23 @@
       "- Odniesienia https://docs.python.org/3/library/os.html#os.replace oraz https://learn.microsoft.com/en-us/windows/win32/msi/rollback-installation"
     ],
     "full_gate_status": "BLOCKED"
+  },
+  "installer_runtime_8723": {
+    "base": "42f899176afea0ea7e6b81cb791bf89cc0385349",
+    "tested_tree": "a5e611b57412bf441b6f80ecca4c87b0c6a89e76",
+    "notes": [
+      "### 2026-12-31 • 87.23 • Diagnostyka tury, dane projektu i instalator",
+      "Gałąź fix/runtime-installer-8723-20261230. Baza 42f899176afea0ea7e6b81cb791bf89cc0385349, MASTER 5adef1d6e3c911f9ccd0bf884b32c0364c866481. Drzewo testowane przed wpisem a5e611b57412bf441b6f80ecca4c87b0c6a89e76.",
+      "",
+      "- Za zgodą operatora nowy lokalny profil może powstać w SYSTEM/memory albo poza SYSTEM. Dane pozostają prywatne i wyłączone z Git i manifestu. Instalator rozróżnia nowy profil, podłączenie katalogu, import paczki i wyłączenie pamięci. Przy aktualizacji pozostaw stary folder, jeżeli nowa instalacja wskazuje na jego memory. Zewnętrzna konfiguracja środowiska pozostaje bez zmian.",
+      "- Brak .venv przed instalacją prowadzi do przygotowania na miejscu. Sprawdzanie API i obecności modelu oddzielono od opcjonalnej próby generacji. Sprawdzenie instalacji nie uruchamia daemona.",
+      "- Rozpoznawanie jawnych danych projektu w polskich deklaracjach. Nazwa, numer, data i dwie role pochodzą z jednego zaakceptowanego rekordu. Brak automatycznego łączenia sesji. Obsługa pytań złożonych jest ograniczona do zaimplementowanych konstrukcji. Nie potwierdzono swobodnego rozumienia dowolnych wypowiedzi.",
+      "- Dla rozpoznanych pytań z danymi projektu i znakiem zapytania Qwen3 ma wyłączone myślenie i do 384 tokenów w granicach ustawionego maksimum. Odrzucenie urwanego wyniku zachowane. Dodano wykrywanie komentarzy roboczych. Raport JSS po niezależnej kontroli porażki może zawierać ograniczony zestaw liczbowych pomiarów tury i ostatniej próby. Bez treści, brakujące pomiary pozostają nieznane. Dane z procesu roboczego przechodzą przez istniejący kanał po kontroli tożsamości żądania.",
+      "- RED podczas pracy: błąd wcięcia, konflikt domyślnej pamięci z nadpisaniem środowiska, niepełna atrapa sesji procesu i względna ścieżka w teście. Poprawiono. Dwa testy nawigacji Tk po ponowieniu PASS. Synchronizacja wersji, katalogu i kontrola kontraktów PASS.",
+      "- Windows Python 3.14.4, 186 PASS, 16 podtestów PASS, 1 SKIP POSIX, 1 FAIL test_windows_launcher (AuthorizationManager check failed przed wykonaniem setup.ps1). 17 nowych przypadków PASS, w tym odpowiedź i zapis po odczycie testowej zaakceptowanej tury, podłączenie poprzedniego profilu, izolacja innej sesji, test serwera HTTP zwracającego length, proces izolowany, nawigacja Tk. Polecenie: & $py -B -X utf8 -m pytest -q tests/test_installer_8722.py tests/test_in_place_8721.py tests/test_jazn_setup_installer.py tests/test_installer_local_config_8717.py tests/test_shared_memory_8719.py tests/test_desktop_installation.py tests/test_install_entry.py tests/test_installer_recovery.py tests/test_windows_installer.py tests/test_runtime_memory_8720.py tests/test_jazn_run_studio_chat_contract.py tests/test_stage05_studio_terminal_failure_async_qt.py tests/test_stage05_terminal_failure_recheck_concurrency.py tests/test_runtime_installer_8723.py tests/test_hard_process_isolation.py tests/test_runtime_turn_timeout_validation.py tests/test_turn_timeout_audit_nonblocking.py tests/test_stage05_ollama_presend_metadata_http.py --tb=line -rsf",
+      "- NOT_RUN pomiary na rzeczywistym qwen3.8:27b (GET /api/tags timeout, później odmowa połączenia), pełna pierwsza tura na fizycznym modelu, ponowne otwarcie produkcyjnej sesji po restarcie i test wszystkich klientów na tej samej bazie. Nie uruchamiano produkcji. Następny krok to test na stanowisku z działającą Ollamą i niezależnym profilem, przegląd CI i weryfikacja launchera. Odbiór pełny BLOCKED.",
+      "- Dokumentacja https://docs.ollama.com/api/chat , https://docs.ollama.com/capabilities/thinking , https://docs.python.org/3/library/contextvars.html , https://docs.python.org/3/library/venv.html ."
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }

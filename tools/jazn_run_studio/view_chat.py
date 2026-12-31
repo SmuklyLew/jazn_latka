@@ -189,13 +189,25 @@ class ChatViewMixin:
                 completed = data.get("completed_at_utc")
                 if not isinstance(completed, str) or not re.fullmatch(r"[0-9T:Z.+-]{10,40}", completed):
                     completed = ""
-                reports.append((stamp, code, path.name, reason if isinstance(reason, str) else "", completed))
+                from latka_jazn.core.local_observations import safe_metrics
+                metrics = safe_metrics(data.get("turn_metrics"))
+                labels = {"elapsed_ms": "Obsługa wiadomości (ms)", "lookup_ms": "Wyszukanie faktów (ms)",
+                          "validation_ms": "Walidacja (ms)", "model_attempts": "Próby modelu",
+                          "model_total_ms": "Łączny czas żądań (ms)", "context_compile_duration_ms": "Kontekst (ms)",
+                          "load_duration_ms": "Ładowanie (ms)", "prompt_eval_duration_ms": "Wejście (ms)",
+                          "eval_duration_ms": "Generacja (ms)", "prompt_eval_count": "Tokeny wejściowe",
+                          "eval_count": "Tokeny wygenerowane", "num_predict": "Limit tokenów",
+                          "tokens_per_second": "Tokeny/s", "thinking_disabled": "Wyłączone rozumowanie (1 = tak)"}
+                summary = "\n".join(f"{label}  {metrics[k]}" for k, label in labels.items() if k in metrics)
+                reports.append((stamp, code, path.name, reason if isinstance(reason, str) else "", completed, summary))
             except (OSError, ValueError, KeyError, StudioError):
                 continue
         selector.currentIndexChanged.connect(lambda _: report.setPlainText(selector.currentData() or ""))
-        for stamp, code, name, reason, completed in sorted(reports, reverse=True)[:50]:
+        for stamp, code, name, reason, completed, summary in sorted(reports, reverse=True)[:50]:
             hint = ("Minął czas oczekiwania na model. Sprawdź model na Pulpicie przed kolejną wiadomością."
                     if code == "model_request_timeout" else "Sprawdź szczegóły w Historii operacji.")
+            if code == "model_output_limit_reached":
+                hint = "Model osiągnął limit generacji. Nie opublikowano urwanej odpowiedzi."
             if code == "runtime_turn_not_accepted":
                 hints = {
                     "classified_non_dynamic_response": "System rozpoznał odpowiedź zastępczą i nie opublikował jej jako wypowiedzi Jaźni.",
@@ -206,7 +218,7 @@ class ChatViewMixin:
                         "System odrzucił wynik. Raport nie zawiera szczegółowej przyczyny.")
             timing = f"Zakończenie tury (UTC)  {completed}\n" if completed else ""
             selector.addItem(stamp + "   •   " + code,
-                             f"{hint}\n\n{timing}Zapis raportu (UTC)  {stamp}\nKod  {code}\nPlik  {name}")
+                             f"{hint}\n\n{timing}Zapis raportu (UTC)  {stamp}\nKod  {code}\nPlik  {name}\n\n{summary}")
         copy = self.button("Kopiuj opis", lambda: QApplication.clipboard().setText(report.toPlainText()), layout)
         copy.setEnabled(bool(reports))
         self.button("Otwórz folder raportów", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))), layout)

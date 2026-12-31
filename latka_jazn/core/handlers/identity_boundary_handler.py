@@ -37,6 +37,9 @@ def dialogue_output_issue(body: str, *, identity: bool) -> str | None:
     if len(body) > 6000 or "```" in body:
         return None
     issue = identity_output_issue(body)
+    if re.search(r"(?im)^(?:<think>|(?:analiza|plan odpowiedzi)\s*:\s*(?:użytkownik|muszę|najpierw)\b"
+                 r"|(?:i need to|i should) (?:respond to|answer|address) the user\b)", body):
+        return "dialogue_drafting_commentary"
     if issue == "identity_repetition_loop":
         return "dialogue_repetition_loop"
     if re.search(r"(?:^|[.!?]\s+|\n)(?:zaraz,? )?(?:muszę (?:teraz )?(?:sformułować odpowiedź|odpowiedzieć użytkownikowi)|"

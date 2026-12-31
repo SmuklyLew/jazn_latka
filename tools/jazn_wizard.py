@@ -129,6 +129,8 @@ class Wizard:
         self.mcp_port = tk.StringVar(w, "38788")
         self.memory_root = tk.StringVar(w)
         self.bundle_root = tk.StringVar(w)
+        self.memory_choice = tk.StringVar(w)
+        self.test_generation = tk.BooleanVar(w)
         self.attach = tk.BooleanVar(w)
         self.create_memory = tk.BooleanVar(w)
         self.suggested_for = ""
@@ -243,7 +245,12 @@ class Wizard:
                  "wymaga diagnostyki" if env.exists() else "brak")
         self.text(f"Python {platform.python_version()}  •  .venv: {state}  •  "
                   + ("wykryto ustawienia" if self.preserve else "pierwsza konfiguracja"), color=BLUE)
-        self.text("Pełna kontrola SYSTEM i zależności nastąpi po potwierdzeniu.", size=10)
+        if not env.exists():
+            self.text("Pierwsze przygotowanie · wybierz Sprawdź i uzupełnij, aby utworzyć .venv.")
+        elif not setup._project_markers_valid(setup.ROOT):
+            self.text("Nie potwierdzono pochodzenia .venv. Zachowaj folder i sprawdź instalację.", color="#864608")
+        else:
+            self.text("Środowisko rozpoznane. Wybierz Sprawdź instalację, aby zweryfikować zależności.")
         if (setup.ROOT / "workspace_runtime/JAZN_ACTIVE_RUNTIME.json").exists():
             self.text("Wykryto znacznik runtime. Sprawdź stan usług w JSS przed konserwacją.", color="#864608")
         if (self.base / maintenance.JOURNAL).is_file():
@@ -274,6 +281,8 @@ class Wizard:
             self.text("Wariant zalecany pobierze biblioteki po Twoim potwierdzeniu. Model i pamięć wybierzesz osobno.")
 
     def clear_memory(self) -> None:
+        self.memory_choice.set("")
+        self.test_generation.set(False)
         self.attach.set(False)
         self.create_memory.set(False)
         self.memory_root.set("")
@@ -402,10 +411,12 @@ class Wizard:
         self.detect.pack(anchor="w", pady=8)
         self.hint = self.text("Przykład nazwy: qwen3:4b. Puste pole pomija ten krok.")
         if self.network():
-            self.text("Po zatwierdzeniu instalator może pobrać Ollamę i wybrany model. Próba generacji sprawdzi działanie.")
+            self.text("Po potwierdzeniu instalator może pobrać Ollamę i model. Sprawdzi dostępność modelu w API.")
         else:
             self.text("W trybie offline wybierz model dostępny na tym komputerze.")
 
+        ttk.Checkbutton(self.body, text="Wykonaj też próbę generacji (opcjonalna, może potrwać kilka minut)",
+                            variable=self.test_generation).pack(anchor="w")
         if self.ollama_auto.get():
             self.inventory()
 
@@ -439,39 +450,53 @@ class Wizard:
             self.inventory(True)
 
     def show_memory(self) -> None:
-        self.text("Pamięć możesz dołączyć teraz lub później. Jaźń może działać bez prywatnej bazy.")
-        self.radio("Pamięć lokalna lub praca bez pamięci", self.attach, False)
-        self.radio("Dołącz istniejącą paczkę MEMORY", self.attach, True)
-        if self.attach.get():
-            self.text("Wskaż folder zawierający manifest i wszystkie części paczki. Instalator sprawdzi integralność.")
+        target = setup.ROOT if self.mode.get() == engine.IN_PLACE else Path(self.destination.get().strip())
+        default = target / "memory"
+        previous = self.previous.get().strip()
+        if os.environ.get("JAZN_MEMORY_ROOT") or os.environ.get("JAZN_RUNTIME_WORKSPACE_DIR"):
+            self.attach.set(False)
+            self.create_memory.set(False)
+            self.memory_root.set("")
+            self.memory_choice.set("keep")
+            self.heading("Pamięcią lub katalogiem roboczym steruje środowisko uruchomienia")
+            self.text("Zachowamy ustawienia. Aby zmienić pamięć, sprawdź JAZN_MEMORY_ROOT i "
+                      "JAZN_RUNTIME_WORKSPACE_DIR, a następnie otwórz instalator ponownie.")
+            return
+        if not self.memory_choice.get() or self.memory_choice.get() == "keep":
+            self.new_folder.set(str(default))
+            self.memory_choice.set("new")
+            if previous and self.mode.get() in ("Aktualizacja", "Naprawa"):
+                try:
+                    self.memory_root.set(engine.previous_profile(Path(previous)))
+                except (engine.Error, OSError, ValueError):
+                    self.memory_root.set("")
+                self.memory_choice.set("existing")
+            elif (default / "JAZN_LOCAL_MEMORY.json").is_file():
+                self.memory_choice.set("existing")
+                self.memory_root.set(str(default))
+        for value, label in (("new", "Utwórz nową pamięć"), ("existing", "Użyj istniejącego folderu pamięci"),
+                             ("import", "Importuj paczkę MEMORY"), ("off", "Wyłącz pamięć trwałą")):
+            self.radio(label, self.memory_choice, value)
+        choice = self.memory_choice.get()
+        self.attach.set(choice == "import")
+        self.create_memory.set(choice == "new")
+        if choice == "new":
+            self.heading("Nowy lub pusty folder pamięci")
+            self.field(self.new_folder)
+            self.text("Domyślnie użyjemy folderu memory w Jaźni. Możesz wybrać osobny folder lokalny.")
+            self.text("Zachowaj folder pamięci przy zmianie wersji. Jego usunięcie spowoduje utratę danych.")
+        elif choice == "existing":
+            self.heading("Folder zawierający istniejącą bazę")
+            self.field(self.memory_root)
+            self.text("Baza pozostanie w tym folderze. Jeśli należy do poprzedniej instalacji, zachowaj jej katalog.")
+        elif choice == "import":
+            self.heading("Źródło · folder z manifestem i wszystkimi częściami paczki")
             self.field(self.memory)
-            if self.mode.get() == "Wznów" and not self.partial:
-                self.text("Zachowamy lokalizację pamięci skonfigurowaną dla tej instalacji.")
-                return
-            self.heading("Gdzie zapisać zweryfikowaną pamięć")
+            self.heading("Cel · opcjonalny pusty folder na dysku programu")
             self.field(self.bundle_root)
-            self.text("Wybierz osobny pusty folder na dysku lokalnym. Wszystkie sposoby uruchomienia tej instalacji użyją tej samej lokalizacji. Puste pole zachowuje domyślny folder SYSTEM/memory.")
+            self.text("Domyślny cel · " + str(default))
         else:
-            if self.mode.get() != "Wznów" or self.partial:
-                ttk.Checkbutton(self.body, text="Utwórz nową, niezależną pamięć",
-                                variable=self.create_memory, command=self.render).pack(anchor="w")
-                if self.create_memory.get():
-                    self.heading("Nowy lub pusty folder poza instalacją")
-                    self.field(self.new_folder)
-                    self.text("Zachowaj ten folder. Po aktualizacji wskaż go jako istniejącą pamięć, aby wrócić do rozmów.")
-                    return
-            if self.mode.get() != "Wznów" or self.partial:
-                previous = self.previous.get().strip()
-                if self.mode.get() in ("Aktualizacja", "Naprawa") and previous and previous != self.suggested_for:
-                    self.suggested_for = previous
-                    try:
-                        self.memory_root.set(engine.previous_profile(Path(previous)))
-                    except (engine.Error, OSError, ValueError):
-                        self.memory_root.set("")
-                        self.text("Nie udało się potwierdzić poprzedniej pamięci. Sprawdź folder przed kontynuacją.")
-                self.heading("Istniejący folder MEMORY poza instalacją (opcjonalnie)")
-                self.field(self.memory_root)
-                self.text("Wskazanie folderu nie kopiuje danych ani nie potwierdza ciągłości.")
+            self.text("Wyłączysz prywatną pamięć. Dzienniki techniczne i stan pracy mogą pozostać na dysku.")
 
     def network(self) -> bool:
         return self.mode.get() not in ("Test", "Odinstaluj") and (not self.custom.get() or self.online.get())
@@ -507,9 +532,11 @@ class Wizard:
                            ollama_port=self.ollama_port.get().strip() if fresh else "",
                            ollama_models=self.ollama_models.get().strip() if fresh else "",
                            ollama_auto="1" if self.ollama_auto.get() else "0",
+                           test_generation=bool(fresh and self.model.get().strip() and self.test_generation.get()),
+                           memory_off=fresh and self.memory_choice.get() == "off",
                            create_memory=bool(fresh and not self.attach.get() and self.create_memory.get()),
                            memory_root=((self.bundle_root if self.attach.get() else self.new_folder if self.create_memory.get()
-                                         else self.memory_root).get().strip() if fresh else ""),
+                                         else self.memory_root).get().strip() if fresh and self.memory_choice.get() != "off" else ""),
                            memory=self.memory.get().strip() if install and self.attach.get() else "")
 
     def show_review(self) -> None:
@@ -528,8 +555,14 @@ class Wizard:
             self.text("Zachowana kopia · " + plan.previous)
         if plan.mode == maintenance.REPAIR:
             self.text(f"Pliki do odtworzenia: {len(plan.repair_files)}. Pamięć i ustawienia pozostaną bez zmian.")
-            for name in plan.repair_files:
-                self.text(name, size=9)
+            if len(plan.repair_files) > 15:
+                listing = tk.Text(self.body, height=10, wrap="word")
+                listing.insert("1.0", "\n".join(plan.repair_files))
+                listing.configure(state="disabled")
+                listing.pack(fill="x")
+            else:
+                for name in plan.repair_files:
+                    self.text(name, size=9)
             self.next.configure(text="Napraw" if plan.repair_files else "Zweryfikuj")
         elif plan.mode == "Odinstaluj":
             self.text("Usuniemy pliki programu. Zachowamy pamięć, ustawienia, logi i modele.")
@@ -545,7 +578,9 @@ class Wizard:
             self.text("Model · " + (plan.model or "bez zmian"))
             if plan.ollama_port:
                 self.text("Ollama · " + plan.ollama_host + ":" + plan.ollama_port + " • " + (plan.ollama_models or "folder domyślny"))
-            self.text("Pamięć · " + ("nowa baza lokalna" if plan.create_memory else plan.memory or ("istniejący folder" if plan.memory_root else "bez zmian")))
+            if plan.model:
+                self.text("Próba generacji · " + ("tak" if plan.test_generation else "pominięta"))
+            self.text("Pamięć · " + ("wyłączona" if plan.memory_off else "nowa baza lokalna" if plan.create_memory else plan.memory or ("istniejący folder" if plan.memory_root else "bez zmian")))
             if plan.memory_root:
                 self.text("Folder MEMORY · " + plan.memory_root)
             if plan.daemon_port:
@@ -567,6 +602,8 @@ class Wizard:
                 return
             if self.page == "options" and not self.network() and not self.bundle.get().strip():
                 raise engine.Error("Wskaż folder bibliotek offline.")
+            if self.page == "memory" and self.memory_choice.get() == "existing" and not self.memory_root.get().strip():
+                raise engine.Error("Wskaż istniejący folder lub wybierz inny sposób korzystania z pamięci.")
             if self.page == "memory" and self.attach.get() and not self.memory.get().strip():
                 raise engine.Error("Wskaż paczkę MEMORY lub wybierz instalację bez dołączania.")
             if self.page in ("folder", "model", "memory", "review"):
@@ -590,11 +627,12 @@ class Wizard:
                         choice = messagebox.askyesnocancel(
                             "Pusty folder MEMORY",
                             f"{plan.memory_root} jest pusty. Utworzyć niezależną bazę przy instalacji?\n"
-                            "Tak — nowa baza. Nie — zachowaj samą ścieżkę. Anuluj — wróć do wyboru.",
+                            "Tak — nowa baza. Nie lub Anuluj — wróć do wyboru.",
                             parent=self.window)
-                        if choice is None:
+                        if choice is not True:
                             return
                         if choice:
+                            self.memory_choice.set("new")
                             self.new_folder.set(plan.memory_root)
                             self.create_memory.set(True)
                             plan = self.build_plan()
@@ -621,8 +659,7 @@ class Wizard:
         if self.page == "done":
             self.preserve = engine.configured_root(setup.ROOT)
             self.model.set("")
-            self.attach.set(False)
-            self.create_memory.set(False)
+            self.clear_memory()
             self.suggested_for = ""
             self.memory.set("")
             self.memory_root.set("")
@@ -766,6 +803,10 @@ class Wizard:
             if self.logs and self.logs[-1].startswith("Instalacja zweryfikowana. "):
                 self.text(self.logs[-1].split(". ", 1)[1])
             self.text(str(self.result))
+            self.text("SYSTEM, środowisko Python i JSS · testy zakończone")
+            for line in self.logs:
+                if line.startswith(("MEMORY ·", "Model ·", "Generacja ·")):
+                    self.text(line, color="#864608" if "nieudany" in line else INK)
             self.text("Możesz otworzyć JSS. Stan usług sprawdzisz w panelu sterowania.")
             self.next.configure(text="Uruchom JSS")
         self.details()

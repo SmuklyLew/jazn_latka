@@ -359,6 +359,9 @@ class ChatClient:
                         and proof.get("user_text_sha256") != self._pending_user_text_sha256)
                     or (expected_proof is not None and proof != expected_proof)):
                 return None
+            if expected_proof is not None:
+                from latka_jazn.core.local_observations import safe_metrics
+                self._failure_metrics = safe_metrics(result.get("turn_metrics"))
             return proof
         except (OSError, ValueError, TypeError, subprocess.SubprocessError, StudioError):
             return None
@@ -471,6 +474,7 @@ class ChatClient:
 
         # Never hold the shared client lock across a slow subprocess/HTTP
         # validation. GUI status polling also acquires this lock.
+        self._failure_metrics: dict[str, float] = {}
         checked = self._verify_terminal_failure({}, request_id, expected_proof=proof)
         with self.lock:
             if (self.pending != request_id or self._awaiting_gui_ack is not None
@@ -495,6 +499,7 @@ class ChatClient:
                     raise StudioError("Archiwum nie odpowiada bieżącej turze")
             else:
                 data = {"schema_version": "jss_chat_failed_ack/v1", **proof,
+                        "turn_metrics": self._failure_metrics,
                         "operator_acknowledged_at_utc": datetime.now(timezone.utc).isoformat(),
                         "automatic_replay_performed": False,
                         "accepted_finalization_claimed": False,

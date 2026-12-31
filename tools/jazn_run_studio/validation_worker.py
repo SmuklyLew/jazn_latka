@@ -189,7 +189,7 @@ def validate_terminal_failure(
     except (OSError, ValueError, TypeError, RuntimeError, KeyError):
         return deny("terminal_failure_authority_unavailable")
     return {"accepted": False, "terminal_failure_verified": True,
-            "failure_proof": proof, "must_not_replay": True}
+            "failure_proof": proof, "turn_metrics": live.get("turn_metrics", {}), "must_not_replay": True}
 
 
 def validate_live(

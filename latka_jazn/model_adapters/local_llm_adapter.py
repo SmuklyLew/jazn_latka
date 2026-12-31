@@ -310,10 +310,10 @@ class LocalLlmAdapter:
                 system_text += ("\nNa pytanie o samopoczucie opisz w jednym zdaniu stan operacyjny zgodny "
                                 "z self_state_runtime. Wyraźnie zaznacz, że jest to stan modelowany, "
                                 "nie biologiczne samopoczucie.")
-            system_text += ("\nOdpowiedz bezpośrednio po polsku w maksymalnie trzech krótkich zdaniach. "
-                            "Uwzględnij powitanie i pytanie o stan, jeśli padły. Powtórz dokładnie nazwę i kod "
-                            "z bieżącej wiadomości. Podaj dane bez stwierdzeń o zapisywaniu lub zapamiętaniu. "
-                            "Bez opisu rozumowania. Zakończ po podaniu danych.")
+            system_text += ("\nOdpowiedz po polsku, krótko i bez komentarzy o tworzeniu odpowiedzi. "
+                            "Zachowaj nazwę projektu, identyfikator, podany termin i przypisania osób do zadań. "
+                            "Jeśli użytkownik pyta o opinię, odpowiedz na to pytanie osobnym zdaniem. "
+                            "Nie deklaruj trwałego zapisu ani zapamiętania.")
         messages = [{"role": "system", "content": system_text}]
         history_turn_count = 0
         if isinstance(history_turns, list):
@@ -366,7 +366,7 @@ class LocalLlmAdapter:
         # model defaults for tasks that need deliberation.
         if (self.model.rsplit("/", 1)[-1].lower().startswith("qwen3")
                 and (simple_memory or (request.system_context or {}).get("detected_intent") == "identity_boundary_question")):
-            payload["options"]["num_predict"] = min(self.max_output_tokens, 192)
+            payload["options"]["num_predict"] = min(self.max_output_tokens, 384 if simple_memory and "?" in request.prompt else 192)
             payload["think"] = False
             payload["options"].update(repeat_penalty=1.12, repeat_last_n=128)
         encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -386,6 +386,7 @@ class LocalLlmAdapter:
             "history_source": "accepted_conversation_projection" if history_turn_count else "no_verified_history",
             "ollama_num_ctx": num_ctx,
             "num_predict": payload["options"]["num_predict"],
+            "thinking_disabled": payload.get("think") is False,
             "request_bytes": len(encoded),
             "request_max_bytes": request_max_bytes,
             "estimated_prompt_tokens": estimated_prompt_tokens,

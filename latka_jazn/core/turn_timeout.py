@@ -492,7 +492,10 @@ class RuntimeSessionWorker:
                                 response_queue.put(("error", error))
                             continue
 
-                    result = session.process_user_text(**kwargs)
+                    from latka_jazn.core.local_observations import observe_turn
+                    metrics: dict[str, float] = {}
+                    with observe_turn(metrics):
+                        result = session.process_user_text(**kwargs)
                     if isinstance(turn_context, TurnExecutionContext) and turn_context.cancelled:
                         turn_context.mark_stage(
                             "final_result_serialization",
@@ -504,7 +507,7 @@ class RuntimeSessionWorker:
                             turn_context, event_type="runtime_turn_late_completion"
                         )
                     if response_queue is not None:
-                        response_queue.put(("ok", result))
+                        response_queue.put(("measured", (result, metrics)))
                 except BaseException as exc:  # noqa: BLE001
                     if isinstance(turn_context, TurnExecutionContext) and turn_context.cancelled:
                         turn_context.record_technical_event(
@@ -608,6 +611,10 @@ class RuntimeSessionWorker:
                 continue
         if status == "error":
             raise value  # type: ignore[misc]
+        if status == "measured" and isinstance(value, tuple):
+            from latka_jazn.core.local_observations import merge_worker_metrics
+            merge_worker_metrics(value[1])
+            return value[0]
         return value
 
     def process_user_text(self, user_text: str, **kwargs: Any) -> dict[str, Any]:
@@ -982,16 +989,20 @@ def _hard_worker_child_main(
                 )
                 if authority_reason is not None:
                     raise RuntimeError(authority_reason)
-                result = session.process_user_text(
-                    str(message.get("user_text") or ""),
-                    _turn_context=turn_context,
-                    **kwargs,
-                )
+                from latka_jazn.core.local_observations import observe_turn
+                metrics: dict[str, float] = {}
+                with observe_turn(metrics):
+                    result = session.process_user_text(
+                        str(message.get("user_text") or ""),
+                        _turn_context=turn_context,
+                        **kwargs,
+                    )
                 reply(
                     {
                         "kind": "result",
                         "pid": os.getpid(),
                         "result": result,
+                        "turn_metrics": metrics,
                         "turn_telemetry": turn_context.snapshot(),
                     }
                 )
@@ -1779,6 +1790,8 @@ class HardIsolatedRuntimeSessionWorker:
                     error_code="runtime_worker_process_invalid_result",
                     message="runtime worker process returned an invalid result envelope",
                 )
+            from latka_jazn.core.local_observations import merge_worker_metrics
+            merge_worker_metrics(response.get("turn_metrics"))
             result = dict(response["result"])
             result["hard_worker_process"] = {
                 "active": True,
