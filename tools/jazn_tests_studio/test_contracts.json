@@ -68262,13 +68262,13 @@
       "path": "tests/test_runtime_recall_8724.py",
       "name": "test_rejection_telemetry_does_not_grant_acceptance",
       "purpose": "Rejection telemetry does not grant acceptance",
-      "expected": "Pytest completes this contract cleanly and all 4 explicit assertion(s) plus declared expected exceptions hold.",
+      "expected": "Pytest completes this contract cleanly and all 5 explicit assertion(s) plus declared expected exceptions hold.",
       "category": "integration",
       "tags": [
         "runtime"
       ],
       "markers": [],
-      "assertion_count": 4,
+      "assertion_count": 5,
       "expected_exceptions": [],
       "targets": [
         "latka_jazn.config",
@@ -68308,7 +68308,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 77
+      "line": 79
     },
     "tests/test_runtime_recall_8724.py::test_recall_in_separate_worker_after_upgrade": {
       "path": "tests/test_runtime_recall_8724.py",
@@ -68334,7 +68334,7 @@
       ],
       "status": "current",
       "description_source": "source_identity",
-      "line": 83
+      "line": 85
     },
     "tests/test_runtime_reload_daemon_lifecycle.py::test_process_fingerprint_binds_pid_to_start_identity": {
       "path": "tests/test_runtime_reload_daemon_lifecycle.py",

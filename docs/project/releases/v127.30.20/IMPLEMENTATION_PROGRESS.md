@@ -868,3 +868,7 @@ DEV fix/runtime-recall-8724-20261231, baza 3ec1dba55036bec4ae83bf16ec1719ee68e18
 ### 2026-12-31 • 87.24 • runtime_recall_8724_windows
 
 Drzewo kodu i testów afd301aa5fa853d08ebd7c11a765b2f329f3eb87, Windows 3.14.4, pytest -m "not live_model and not live_mcp", 16 modułów (runtime, Ollama, JSS, instalator i Monitor), JUnit r8724d.xml. 147 PASS, 1 FAIL, 0 SKIP. Ponowna nawigacja Tk i polityka Qwen PASS. Test test_local_generation_cutoff RED przed POST, odczyt metadanych lokalnego serwera testowego przerwany przez PermissionError przy dostępie do aswMonFltProxy. Zabezpieczenia bez zmian. Audyt wersji i synchronizacja katalogu PASS. Następnie GitHub CI, full_gate_status BLOCKED.
+
+### 2026-12-31 • 87.24 • runtime_recall_8724_index
+
+GitHub c28a95cde8dc751bbb31dd1020935e6d1c064fda i metadane e11915b1d0b9b0417b9d3eebce10ebad77e714c9. Manifest 4564 pliki i pochodzenie zgodne. Instalator Windows i Ubuntu 3.12–3.14 oraz Monitor PASS. Pyright 53002432429 RED, indeks słownika klasyfikacji miał statyczny typ float w teście. Dodano asercję typu int, zachowano oryginał. Drzewo 3a9b95f76519c21ba883ae7101740dc6bd4452d5, Windows pytest tests/test_runtime_recall_8724.py 5 PASS (r8724e.xml). Kod runtime bez zmian. Następnie ponowne CI. Pełny odbiór BLOCKED.

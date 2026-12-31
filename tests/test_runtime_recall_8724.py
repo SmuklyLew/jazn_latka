@@ -69,7 +69,9 @@ def test_rejection_telemetry_does_not_grant_acceptance():
                     valid=True, timestamp_present=True, origin_truth_valid=False, validation_passed=False)))
         assert not result.normal_response_allowed
         assert "classified_non_dynamic_response" in result.errors
-        assert FALLBACK_CODES[safe_metrics(metrics)["fallback_code"]] == (
+        index = safe_metrics(metrics)["fallback_code"]
+        assert type(index) is int
+        assert FALLBACK_CODES[index] == (
             "technical_fallback" if category == "technical_fallback" else "other")
         assert "private" not in repr(metrics)
 
