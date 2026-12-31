@@ -3,11 +3,11 @@
   "version": "16.3.25.5.116.0.34.94.6.127.30.10.87.23-jss-v104-v80-convergence",
   "runtime_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.23-jss-v104-v80-convergence",
   "package_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.23-jss-v104-v80-convergence",
-  "generated_at_utc": "2026-12-31T11:19:42+00:00",
-  "updated_at_utc": "2026-12-31T11:19:42+00:00",
+  "generated_at_utc": "2026-12-31T11:34:30+00:00",
+  "updated_at_utc": "2026-12-31T11:34:30+00:00",
   "start_file": "run.py",
-  "file_count": 4556,
-  "static_file_count": 4556,
+  "file_count": 4558,
+  "static_file_count": 4558,
   "mutable_runtime_file_count": 0,
   "runtime_mutable_file_count": 0,
   "excluded_file_count": 368,
@@ -689,7 +689,7 @@
     {
       "path": "SOURCE_PROVENANCE.json",
       "size_bytes": 3031,
-      "sha256": "b5717e2619fcce79c31b3f9b1a2e2b4568744d7cccd1c247e6c8bf4c67fbb380",
+      "sha256": "8613734a6c3130032f9ff499d98d847826f2eda23a96d59bf15c81276b57ee6b",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3136,8 +3136,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/EVIDENCE_MANIFEST.json",
-      "size_bytes": 502599,
-      "sha256": "d81a100ab75978a5a7044fadf6042b369db4f18e23b5860e8446cc33e83eefaa",
+      "size_bytes": 503182,
+      "sha256": "edff10398dba0c85a2f9e4aaa8d8ab7e4c2a9003adc273d323ccb3f056e1456b",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -3190,8 +3190,8 @@
     },
     {
       "path": "docs/project/releases/v127.30.20/IMPLEMENTATION_PROGRESS.md",
-      "size_bytes": 164070,
-      "sha256": "4baa69cf89967ffbe2308c37493f8f2b802c95d3257b8b34bfebce3a2864e1a3",
+      "size_bytes": 164600,
+      "sha256": "e59ad8405eb7e5efab0f08748782201ff4ccbdbd1cca993f20e0a8de9a5efb64",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -29127,6 +29127,24 @@
       "hash_policy": "sha256_file_bytes"
     },
     {
+      "path": "tests/archive/v16.3.25.5.116.0.34.94.6.127.30.10.87.23-before-jss-settings-ownership/PROVENANCE.md",
+      "size_bytes": 361,
+      "sha256": "7dcb95ebb663d0f31487b826764fa54ef01fc7840363cdbee0c8e9ec2c6fd461",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
+      "path": "tests/archive/v16.3.25.5.116.0.34.94.6.127.30.10.87.23-before-jss-settings-ownership/test_jss_modular_view_boundaries.py",
+      "size_bytes": 4587,
+      "sha256": "27e6764572f90733a1276dd4e84bbf90497f2182e00c6bf408ac48a2a13edfc7",
+      "mutable_runtime": false,
+      "classification": "static_project_file",
+      "archive": false,
+      "hash_policy": "sha256_file_bytes"
+    },
+    {
       "path": "tests/archive/v16.3.25.5.116.0.34.94.6.127.4-before-config-memory-root-workspace-test-fix/test_config_memory_root.py",
       "size_bytes": 2027,
       "sha256": "659006bfed6c4701cf635a88eca48ed050dedb76075ea0150208f512cdf6ddc4",
@@ -34456,8 +34474,8 @@
     },
     {
       "path": "tests/test_jss_modular_view_boundaries.py",
-      "size_bytes": 4587,
-      "sha256": "27e6764572f90733a1276dd4e84bbf90497f2182e00c6bf408ac48a2a13edfc7",
+      "size_bytes": 4679,
+      "sha256": "d46dc3567ec0079beb12e4214cbd077cceb9ce8a5a3895892e024d3cc6fe112b",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
@@ -40784,7 +40802,7 @@
     {
       "path": "tools/jazn_tests_studio/test_contracts.json",
       "size_bytes": 3906196,
-      "sha256": "6f815304abec32dc5cd52707148baff4f0063d8dc9645d486fa36c5cc5beffcd",
+      "sha256": "883b8f81b8d222c38dd4f1b0b72229ba85cf3858022753c4dfe7fe19ef1bd8e0",
       "mutable_runtime": false,
       "classification": "static_project_file",
       "archive": false,
