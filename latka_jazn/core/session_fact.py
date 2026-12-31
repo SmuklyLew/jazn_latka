@@ -44,7 +44,7 @@ _CODE = re.compile(r"(?:jego )?(?:kod|numer(?: identyfikacyjny)?|identyfikator)(
 _DATE = re.compile(r"(?:rozpoczęcie prac|początek prac|start(?: projektu)?)"
                    r"(?: zaplanowa[łl](?:em|am)| zaplanowano| planujemy| przypada)? (?:na |to )?"
                    r"(\d{1,2}) ([a-ząćęłńóśźż]+) (\d{4})(?: roku| r)?", re.I)
-_MONTHS = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split()
+_MONTHS: list[str] = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split()
 _OWNER = re.compile(r"za (dokumentację|testy) odpowiada ([^\W\d_]+(?:-[^\W\d_]+)?)", re.I)
 _FIELDS = ("nazwa projektu", "kod projektu", "termin projektu", "dokumentacja", "testy")
 

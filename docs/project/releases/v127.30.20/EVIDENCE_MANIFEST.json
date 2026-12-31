@@ -10311,5 +10311,13 @@
       "- Dokumentacja https://docs.ollama.com/api/chat , https://docs.ollama.com/capabilities/thinking , https://docs.python.org/3/library/contextvars.html , https://docs.python.org/3/library/venv.html ."
     ],
     "full_gate_status": "BLOCKED"
+  },
+  "installer_runtime_8723_windows": {
+    "notes": [
+      "### 2026-12-31 • 87.23 • Kontrola kopii i korekta typu",
+      "Kod e95708fd4abbfee2c22cbeda51f4d55200dbd449, metadane 4f88cb804b28c76e2fc26819a9ad2f697bf04db9. Windows, oddzielny tymczasowy folder. PASS źródło, pełna kopia, utworzenie i kontrola schematu profilu w memory, integralność po utworzeniu bazy, przywrócenie uszkodzonego run.py oraz zachowanie poprawnego profilu po naprawie i po usunięciu programu. Bez uruchamiania usług produkcyjnych.",
+      "Pyright 1.1.411 RED 1/1848 plików (LiteralString w nazwie miesiąca). Jawny typ list[str]. Ponowny test tests/test_runtime_installer_8723.py PASS 17/17 na drzewie 3bcfdbca9ac487cea2369e49acf4fd4dfc279fdf przed zapisem tego wpisu. Następnie powtórzyć Pyright i synchronizację w CI. Ograniczenia pełnego odbioru z poprzedniego wpisu pozostają."
+    ],
+    "full_gate_status": "BLOCKED"
   }
 }
