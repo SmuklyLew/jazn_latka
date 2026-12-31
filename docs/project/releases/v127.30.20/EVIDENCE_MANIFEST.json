@@ -10319,5 +10319,6 @@
       "Pyright 1.1.411 RED 1/1848 plików (LiteralString w nazwie miesiąca). Jawny typ list[str]. Ponowny test tests/test_runtime_installer_8723.py PASS 17/17 na drzewie 3bcfdbca9ac487cea2369e49acf4fd4dfc279fdf przed zapisem tego wpisu. Następnie powtórzyć Pyright i synchronizację w CI. Ograniczenia pełnego odbioru z poprzedniego wpisu pozostają."
     ],
     "full_gate_status": "BLOCKED"
-  }
+  },
+  "installer_runtime_8723_calendar": {"notes": ["2026-12-31 • 87.23 • Pyright 669ec3907764e8b63c7fe26f65d0913b07009259 RED na niezmienniczym list[str]. Zastosowano słownik nazw i numerów miesięcy. Testy 87.23 PASS 17/17 na drzewie cf650c34ef0cd0b86057d24e82d209877caacc68. Następnie sprawdzenie CI, pełny odbiór nadal BLOCKED."]}
 }

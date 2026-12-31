@@ -44,7 +44,9 @@ _CODE = re.compile(r"(?:jego )?(?:kod|numer(?: identyfikacyjny)?|identyfikator)(
 _DATE = re.compile(r"(?:rozpoczęcie prac|początek prac|start(?: projektu)?)"
                    r"(?: zaplanowa[łl](?:em|am)| zaplanowano| planujemy| przypada)? (?:na |to )?"
                    r"(\d{1,2}) ([a-ząćęłńóśźż]+) (\d{4})(?: roku| r)?", re.I)
-_MONTHS: list[str] = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split()
+_MONTHS: dict[str, int] = {name: index for index, name in enumerate(
+    "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split(), 1
+)}
 _OWNER = re.compile(r"za (dokumentację|testy) odpowiada ([^\W\d_]+(?:-[^\W\d_]+)?)", re.I)
 _FIELDS = ("nazwa projektu", "kod projektu", "termin projektu", "dokumentacja", "testy")
 
@@ -79,7 +81,7 @@ def project_facts(text: str) -> list[dict[str, str]]:
             elif when := _DATE.fullmatch(part):
                 day, month, year = when.groups()
                 try:
-                    date(int(year), _MONTHS.index(month.lower()) + 1, int(day))
+                    date(int(year), _MONTHS.get(month.lower(), 0), int(day))
                 except ValueError:
                     continue
                 field, value = _FIELDS[2], f"{day} {month} {year}"

@@ -856,3 +856,5 @@ Gałąź fix/runtime-installer-8723-20261230. Baza 42f899176afea0ea7e6b81cb791bf
 ### 2026-12-31 • 87.23 • Kontrola kopii i korekta typu
 Kod e95708fd4abbfee2c22cbeda51f4d55200dbd449, metadane 4f88cb804b28c76e2fc26819a9ad2f697bf04db9. Windows, oddzielny tymczasowy folder. PASS źródło, pełna kopia, utworzenie i kontrola schematu profilu w memory, integralność po utworzeniu bazy, przywrócenie uszkodzonego run.py oraz zachowanie poprawnego profilu po naprawie i po usunięciu programu. Bez uruchamiania usług produkcyjnych.
 Pyright 1.1.411 RED 1/1848 plików (LiteralString w nazwie miesiąca). Jawny typ list[str]. Ponowny test tests/test_runtime_installer_8723.py PASS 17/17 na drzewie 3bcfdbca9ac487cea2369e49acf4fd4dfc279fdf przed zapisem tego wpisu. Następnie powtórzyć Pyright i synchronizację w CI. Ograniczenia pełnego odbioru z poprzedniego wpisu pozostają.
+
+2026-12-31 • 87.23 • Pyright 669ec3907764e8b63c7fe26f65d0913b07009259 RED na niezmienniczym list[str]. Zastosowano słownik nazw i numerów miesięcy. Testy 87.23 PASS 17/17 na drzewie cf650c34ef0cd0b86057d24e82d209877caacc68. Następnie sprawdzenie CI, pełny odbiór nadal BLOCKED.
