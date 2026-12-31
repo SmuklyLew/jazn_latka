@@ -1,12 +1,12 @@
 {
   "base_branch": "master",
-  "base_merge_commit": "e95708fd4abbfee2c22cbeda51f4d55200dbd449",
+  "base_merge_commit": "7bce58f32da0185b63ea0abc281581507b23744b",
   "base_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.23-jss-v104-v80-convergence",
-  "commit_date": "2026-12-31T12:13:06+01:00",
+  "commit_date": "2026-12-31T12:19:42+01:00",
   "dirty": false,
-  "generated_at_utc": "2026-12-31T11:13:06+00:00",
+  "generated_at_utc": "2026-12-31T11:19:42+00:00",
   "generation_mode": "release_metadata",
-  "git_tree_sha": "0903ecc585d2dba9a0c7e67e9f188e0fb44d2a9b",
+  "git_tree_sha": "eb9a39d533434f0b218ef16337af6dd5552bee04",
   "legacy_aliases": {
     "base_merge_commit": "source_commit",
     "base_version": "source_version",
@@ -18,7 +18,7 @@
     "base_version": "16.3.25.5.116.0.34.94.6.74-recall-ollama-jss-status",
     "relationship": "merge_base_to_immutable_source_commit",
     "resolution": "resolved",
-    "source_commit": "e95708fd4abbfee2c22cbeda51f4d55200dbd449",
+    "source_commit": "7bce58f32da0185b63ea0abc281581507b23744b",
     "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.23-jss-v104-v80-convergence"
   },
   "metadata_only_paths": [
@@ -48,7 +48,7 @@
     }
   },
   "schema_version": "source_provenance/v2",
-  "source_commit": "e95708fd4abbfee2c22cbeda51f4d55200dbd449",
+  "source_commit": "7bce58f32da0185b63ea0abc281581507b23744b",
   "source_commit_policy": "base_merge_commit identifies the immutable code/content commit; current HEAD may be that commit or a descendant changing only release metadata files",
   "source_version": "16.3.25.5.116.0.34.94.6.127.30.10.87.23-jss-v104-v80-convergence",
   "tag": null,
